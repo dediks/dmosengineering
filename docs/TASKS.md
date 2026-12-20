@@ -1,0 +1,65 @@
+# Project Execution Backlog — DMO Engineering (`TASKS.md`)
+
+Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dijalankan, diverifikasi otomatis (`astro check` + `Vitest` + *Security Scan*), di-*review* lewat `git diff`, dan di-*commit* secara bersih.
+
+---
+
+## Milestone 0 — AI Workflow & Repository Foundation
+- [x] **M0.1:** Finalisasi spesifikasi produk, palet warna (`pascal-audio` + Soft Green `#A3D9B1`), skema 24 tabel PostgreSQL, arsitektur Cloudflare R2 + VPS Nginx, serta pengaman kompresi gambar `sharp` di `docs/PRD.md` (v1.4).
+- [x] **M0.2:** Buat kontrak memori proyek `AGENTS.md` dan peta kerja bertahap `docs/TASKS.md`.
+- [x] **M0.3:** Siapkan `.gitignore`, inisialisasi repositori Git (`main`), dan simpan *initial commit* fondasi dokumentasi.
+
+---
+
+## Milestone 1 — Project Scaffold, Design System, Security Core & Database
+- [ ] **M1.1 — Astro SSR + Tailwind CSS + Design System & Living UI Kit:**
+  - Inisialisasi Astro (`@astrojs/node` standalone, `host: '127.0.0.1'`) + Tailwind CSS + `Vitest`.
+  - Terapkan token tema `pascal-audio` + Soft Green (`#A3D9B1`), font *self-hosted* `Lato` + Monospace, *Light/Dark Mode* tanpa *flash*, komponen UI dasar (Button Primary/Jade, Table, Deterministic `%` Progress Bar, Linear Activity Bar, Custom Impact Modal), dan halaman pratinjau komponen UI.
+- [ ] **M1.2 — Security Middleware & Core Utilities:**
+  - Bangun `src/middleware.ts` (HTTP method allow-list, Nonce CSP, `X-Frame-Options: DENY`, `nosniff`, `Permissions-Policy`, `no-store` di `/admin`, serta *301 Slug Redirect* handler).
+  - Bangun modul CSRF token, *in-memory/sliding-window rate limiter*, PII masker (`d***@company.com`), dan *unit tests* `Vitest`.
+- [ ] **M1.3 — Drizzle ORM PostgreSQL Schema (24 Tabel) & Seeder (`EN` + `ID`):**
+  - Definisikan seluruh 24 tabel & relasi Drizzle ORM sesuai Bab 9 `docs/PRD.md`, konfigurasi migrasi `drizzle-kit`, template `.env.example`, dan *seeder* data awal realistis (kategori modul amplifier, rack, controller, software, grup spesifikasi, solusi OEM/Custom, kebijakan garansi/RMA, artikel, & akun admin awal).
+
+---
+
+## Milestone 2 — Authentication, RBAC, Storage Pipeline & Core Catalog CMS
+- [ ] **M2.1 — Admin Auth (Argon2id + Hardened Session Cookie) & RBAC + Audit Logs:**
+  - Implementasi halaman `/admin/login`, hashing Argon2id, manajemen sesi PostgreSQL (`__Host-session` / localhost dev fallback, idle & absolute timeout, full logout invalidation), guard RBAC (`super_admin`, `editor`, `sales`), pencatatan `audit_logs`, dan Dashboard ringkasan `/admin`.
+- [ ] **M2.2 — Secure Upload Pipeline (`sharp` -> WebP + Magic-Bytes + Cloudflare R2 / Local Adapter):**
+  - Bangun adapter `StorageProvider` (`r2` & `local`), validasi *magic bytes* (`PDF`, `PNG`, `JPEG`, `WebP`, `ZIP` anti *Zip-Slip*), kompresi `sharp` ramah VPS (`concurrency(1)`, `cache(false)`, `limitInputPixels`), endpoint `/api/admin/upload` (mendukung progres `%` XHR), `/api/media/[id]`, dan `/api/downloads/[id]` (`attachment` + `nosniff` + `download_count`).
+  - Bangun modul Pustaka Media (`/admin/media`) & Manajemen Dokumen Teknis (`/admin/documents`) dengan *deterministic `%` progress bar* dan *Impact Confirmation Modal*.
+- [ ] **M2.3 — CMS Kategori Bertingkat, Master Grup Spesifikasi & Produk (`Dynamic Spec Builder`):**
+  - CRUD `/admin/categories` (*parent-child* + tab `EN`/`ID` + *auto slug redirect*).
+  - CRUD `/admin/spec-groups` & `/admin/products` lengkap dengan *Dynamic Spec Builder* (`spec_key`, `unit`, `is_highlight`, `show_in_matrix`), pengelola galeri produk, dan lampiran dokumen PDF *datasheet*.
+
+---
+
+## Milestone 3 — Extended CMS Modules & B2B Inquiry Engine
+- [ ] **M3.1 — CMS Solutions, Knowledge & Insights (Markdown + DOMPurify) & Policy Pages:**
+  - CRUD `/admin/solutions` (beserta pemilih produk rekomendasi `solution_products`).
+  - CRUD `/admin/insights` dan `/admin/pages` (*About, Warranty, RMA, ISO, Privacy*) menggunakan editor Markdown + sanitasi server-side `DOMPurify`.
+- [ ] **M3.2 — B2B Inquiry Backend, SMTP Mailer, Inbox Sales & System Settings:**
+  - Astro Action `submitInquiry` (validasi Zod, nomor referensi `DMO-YYYYMM-XXXX`, penyimpanan DB tahan gangguan SMTP, & notifikasi email).
+  - Modul `/admin/inquiries` (daftar *masked PII*, halaman detail untuk `sales`/`super_admin`, update status & *internal notes*), `/admin/users`, `/admin/settings`, dan `/admin/audit-logs`.
+
+---
+
+## Milestone 4 — Public B2B Showcase Frontend (`EN` Default & `ID`)
+- [ ] **M4.1 — Global Public Layout, Mega-Menu Header, Global Search & Enterprise Footer:**
+  - Implementasi Mega-Menu 3 pilar bergaya `pascal-audio.com`, modal *Global Search* (`/api/search`), *Language Switcher* (`EN`/`ID` + `hreflang`), *Theme Toggle*, dan *Footer* B2B lengkap.
+- [ ] **M4.2 — Homepage & Solutions / OEM Partnership Pages:**
+  - Bangun Homepage 7 seksi sesuai blueprint `pascal-audio.com`, halaman ikhtisar & detail `/solutions/[slug]` (*Residential, Commercial, Live, Custom Solutions, OEM, How We Partner*), `/about`, dan `/policies/[slug]`.
+- [ ] **M4.3 — Product Catalog, Series Comparison Matrix, Product Detail & Technical Resource Center:**
+  - Bangun `/products` (filter kategori/aplikasi/kata kunci), `/products/[categorySlug]` lengkap dengan **Side-by-Side Series Comparison Matrix**, `/products/[categorySlug]/[productSlug]` (galeri, *Grouped Technical Specifications*, unduhan *Datasheet*, CTA kontekstual), dan `/downloads`.
+- [ ] **M4.4 — Knowledge & Insights Frontend + B2B Contact / Request a Quote Page:**
+  - Bangun `/insights`, `/insights/[slug]` (dengan *table of contents* otomatis & produk terkait), serta `/contact` (mendukung *prefill* produk/solusi yang dipilih pengunjung).
+
+---
+
+## Milestone 5 — SEO, Deployment Configs (VPS Nginx + R2) & Final Security Audit
+- [ ] **M5.1 — Technical SEO & Production Deployment Package:**
+  - Endpoint `/sitemap.xml` multi-bahasa, `/robots.txt`, JSON-LD Schema.org (`Organization`, `Product`, `TechArticle`, `BreadcrumbList`), dan halaman error kustom (`404`, `403`, `429`, `500`).
+  - Siapkan paket `deploy/nginx/dmoengineering.conf`, `deploy/systemd/dmoengineering.service`, dan `deploy/scripts/backup-db-to-r2.sh` beserta panduan deploy langkah demi langkah.
+- [ ] **M5.2 — End-to-End QA, Automated Security Scan & Audit Report:**
+  - Jalankan seluruh suite `astro check` + `Vitest`, pindai seluruh file kode dengan *Security Scanner*, selesaikan semua temuan, dan hasilkan laporan akhir *Security Audit*.
