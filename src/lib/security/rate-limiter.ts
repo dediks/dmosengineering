@@ -8,6 +8,8 @@ export const RATE_LIMIT_POLICIES = {
   search: { maxRequests: 60, windowMs: 60_000 },
   inquiry: { maxRequests: 5, windowMs: 15 * 60_000 },
   login: { maxRequests: 5, windowMs: 15 * 60_000 },
+  // Coarse per-IP credential-stuffing guard for POST /admin/login (per IP+email failures use `login`).
+  loginIp: { maxRequests: 30, windowMs: 15 * 60_000 },
   adminApi: { maxRequests: 120, windowMs: 60_000 },
   actionsBaseline: { maxRequests: 60, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimitPolicy>;
@@ -96,6 +98,41 @@ export class SlidingWindowRateLimiter {
     };
   }
 
+  /**
+   * Non-consuming check: reports whether `compositeKey` is currently throttled
+   * under `policy` without recording a new hit (used for failed-login counters).
+   */
+  peekCustom(
+    policy: RateLimitPolicy,
+    compositeKey: string,
+    nowMs: number = Date.now(),
+  ): RateLimitDecision {
+    const windowStart = nowMs - policy.windowMs;
+    const active = (this.buckets.get(compositeKey) ?? []).filter((ts) => ts > windowStart);
+    const oldestTs = active[0] ?? nowMs;
+    const resetAtMs = oldestTs + policy.windowMs;
+    if (active.length >= policy.maxRequests) {
+      return {
+        allowed: false,
+        limit: policy.maxRequests,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, Math.ceil((resetAtMs - nowMs) / 1000)),
+        resetAtMs,
+      };
+    }
+    return {
+      allowed: true,
+      limit: policy.maxRequests,
+      remaining: Math.max(0, policy.maxRequests - active.length),
+      retryAfterSeconds: 0,
+      resetAtMs,
+    };
+  }
+
+  clearKey(compositeKey: string): void {
+    this.buckets.delete(compositeKey);
+  }
+
   get size(): number {
     return this.buckets.size;
   }
@@ -118,7 +155,13 @@ export class SlidingWindowRateLimiter {
 
 export const globalRateLimiter = new SlidingWindowRateLimiter();
 
-export function resolveRouteRateLimitPolicy(pathname: string): RateLimitPolicyName | null {
+export function resolveRouteRateLimitPolicy(
+  pathname: string,
+  method?: string,
+): RateLimitPolicyName | null {
+  if (method === 'POST' && (pathname === '/admin/login' || pathname === '/admin/login/')) {
+    return 'loginIp';
+  }
   if (pathname.startsWith('/api/downloads/')) return 'downloads';
   if (pathname === '/api/search' || pathname.startsWith('/api/search/')) return 'search';
   if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) return 'adminApi';

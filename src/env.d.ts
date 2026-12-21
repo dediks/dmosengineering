@@ -16,7 +16,13 @@ declare namespace App {
     readonly expiresAt: Date;
   }
 
+  interface SessionCookieSpec {
+    readonly name: string;
+    readonly options: import('./lib/security/csrf').HardenedCookieSpec['options'];
+  }
+
   interface Locals {
+    sessionCookie?: SessionCookieSpec;
     cspNonce?: string;
     csrfToken?: string;
     locale?: 'en' | 'id';

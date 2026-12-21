@@ -1,0 +1,124 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Button from '../../components/ui/Button.astro';
+import { authRuntime } from '../../lib/auth/runtime';
+import { loginFormSchema, resolvePostLoginTarget } from '../../lib/auth/schemas';
+
+// Access control: `/admin/login` is the only public admin page (middleware redirects signed-in users away).
+let errorMessage: string | null = null;
+let retryAfterSeconds = 0;
+const nextParam = Astro.url.searchParams.get('next');
+let nextValue = typeof nextParam === 'string' ? nextParam : '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (name: string): string => {
+    const value = form.get(name);
+    return typeof value === 'string' ? value : '';
+  };
+  nextValue = field('next');
+
+  const parsed = loginFormSchema.safeParse({
+    email: field('email'),
+    password: field('password'),
+    next: nextValue || undefined,
+  });
+
+  if (!parsed.success) {
+    errorMessage = 'Invalid email or password.';
+    Astro.response.status = 400;
+  } else {
+    const sessionCookie = Astro.locals.sessionCookie;
+    const result = await authRuntime.login({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      ipAddress: Astro.locals.clientIp ?? '127.0.0.1',
+      userAgent: Astro.request.headers.get('user-agent'),
+      previousRawToken: sessionCookie ? Astro.cookies.get(sessionCookie.name)?.value : null,
+    });
+
+    if (result.ok && sessionCookie) {
+      Astro.cookies.set(sessionCookie.name, result.rawToken, sessionCookie.options);
+      return Astro.redirect(resolvePostLoginTarget(parsed.data.next), 303);
+    }
+
+    if (!result.ok && result.reason === 'rate_limited') {
+      errorMessage = 'Too many failed attempts. Please wait before trying again.';
+      retryAfterSeconds = result.retryAfterSeconds;
+      Astro.response.status = 429;
+      Astro.response.headers.set('Retry-After', String(retryAfterSeconds));
+    } else {
+      errorMessage = 'Invalid email or password.';
+      Astro.response.status = 401;
+    }
+  }
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+// Only echo back `next` when it is a safe in-admin destination; otherwise drop it.
+const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextValue ? nextValue : '';
+---
+
+<AdminLayout title="Sign in" sectionLabel="Back-Office">
+  <section class="mx-auto w-full max-w-md" aria-labelledby="login-heading">
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 shadow-xs">
+      <h1 id="login-heading" class="text-2xl font-black tracking-tight text-[var(--foreground)]">
+        Sign in
+      </h1>
+      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+        Internal access for DMO Engineering staff only.
+      </p>
+
+      {
+        errorMessage && (
+          <p
+            role="alert"
+            class="mt-5 rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]"
+          >
+            {errorMessage}
+            {retryAfterSeconds > 0 && ` Retry in about ${Math.ceil(retryAfterSeconds / 60)} min.`}
+          </p>
+        )
+      }
+
+      <form method="POST" action="/admin/login" class="mt-6 space-y-5" autocomplete="on">
+        <input type="hidden" name="csrf_token" value={csrfToken} />
+        <input type="hidden" name="next" value={safeNext} />
+
+        <div>
+          <label for="login-email" class="block text-sm font-bold text-[var(--foreground)]">
+            Email
+          </label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            required
+            maxlength="255"
+            autocomplete="username"
+            class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-sm font-bold text-[var(--foreground)]">
+            Password
+          </label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            required
+            maxlength="128"
+            autocomplete="current-password"
+            class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          />
+        </div>
+
+        <Button type="submit" variant="primary" size="lg" class="w-full" id="login-submit">
+          Sign in
+        </Button>
+      </form>
+    </div>
+  </section>
+</AdminLayout>

@@ -24,11 +24,20 @@ import {
   type RateLimitDecision,
   type SlidingWindowRateLimiter,
 } from './lib/security/rate-limiter';
-import { resolveCanonicalEnRedirect, resolveSlugRedirect } from './lib/security/redirects';
+import {
+  isSafeInternalRedirectPath,
+  resolveCanonicalEnRedirect,
+  resolveSlugRedirect,
+} from './lib/security/redirects';
 import { resolveSecret } from './lib/security/secrets';
 import { registerDefaultDbSlugRedirects } from './db/slug-redirects';
+import { evaluateAdminAccess } from './lib/auth/rbac';
+import { authRuntime } from './lib/auth/runtime';
+import { SESSION_ABSOLUTE_TIMEOUT_SECONDS, type ResolvedSession } from './lib/auth/session';
 
 export interface SecurityMiddlewareRuntimeConfig {
+  /** Overrides the PostgreSQL-backed session lookup (tests / alternative stores). */
+  readonly resolveSession?: (rawToken: string) => Promise<ResolvedSession | null>;
   readonly rateLimiter?: SlidingWindowRateLimiter;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly isDev?: boolean;
@@ -113,6 +122,7 @@ function withOutgoingHeaders(
 
 export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRuntimeConfig) {
   const limiter = runtimeConfig?.rateLimiter ?? globalRateLimiter;
+  const resolveSession = runtimeConfig?.resolveSession ?? authRuntime.resolveSession;
 
   return async (context: APIContext, next: MiddlewareNext): Promise<Response> => {
     const envSource = runtimeConfig?.env ?? process.env;
@@ -195,7 +205,7 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
 
     // 3. Sliding-Window Rate Limiter on API & Action Endpoints
     let rateDecision: RateLimitDecision | undefined;
-    const ratePolicy = resolveRouteRateLimitPolicy(pathname);
+    const ratePolicy = resolveRouteRateLimitPolicy(pathname, method);
     if (ratePolicy) {
       rateDecision = limiter.consume(ratePolicy, clientIp);
       if (!rateDecision.allowed) {
@@ -210,8 +220,75 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
       }
     }
 
-    // 4. Session Auth / RBAC Hook (wired in M2.1) & CSRF + Origin Enforcement
-    // TODO(security): Wire PostgreSQL session lookup, idle/absolute timeout check, and /admin/* RBAC enforcement in M2.1.
+    // 4a. Session Resolution (PostgreSQL, idle + absolute timeout enforced in the session service)
+    const sessionCookieSpec = resolveHardenedCookieSpec(
+      'session',
+      effectiveUrl,
+      isProd,
+      SESSION_ABSOLUTE_TIMEOUT_SECONDS,
+    );
+    context.locals.sessionCookie = sessionCookieSpec;
+
+    if (!isStaticAssetPath(pathname)) {
+      const rawSessionToken = context.cookies.get(sessionCookieSpec.name)?.value;
+      if (rawSessionToken) {
+        try {
+          const resolved = await resolveSession(rawSessionToken);
+          if (resolved) {
+            context.locals.user = resolved.user;
+            context.locals.session = resolved.session;
+          } else {
+            // Unknown / expired / revoked token: drop the stale cookie.
+            context.cookies.set(sessionCookieSpec.name, '', {
+              ...sessionCookieSpec.options,
+              maxAge: 0,
+            });
+          }
+        } catch (err) {
+          // Store outage: fail closed for this request (treated as anonymous) but keep the cookie.
+          const errorName = err instanceof Error ? err.name : 'UnhandledError';
+          console.error(`[security] Session lookup failed: ${errorName}`);
+        }
+      }
+    }
+
+    // 4b. RBAC Guard for /admin/* and /api/admin/* (deny-by-default, see lib/auth/rbac.ts)
+    const adminDecision = evaluateAdminAccess({
+      pathname,
+      method,
+      role: context.locals.user?.role ?? null,
+    });
+    if (adminDecision.kind !== 'allow') {
+      let guarded: Response;
+      if (adminDecision.kind === 'redirect-login') {
+        const intended = `${pathname}${requestUrl.search}`;
+        const target = isSafeInternalRedirectPath(intended)
+          ? `/admin/login?next=${encodeURIComponent(intended)}`
+          : '/admin/login';
+        guarded = new Response(null, { status: 302, headers: { Location: target } });
+      } else if (adminDecision.kind === 'redirect-dashboard') {
+        guarded = new Response(null, { status: 302, headers: { Location: '/admin' } });
+      } else if (adminDecision.kind === 'unauthenticated') {
+        guarded = buildErrorResponse(
+          context.request,
+          pathname,
+          401,
+          'UNAUTHENTICATED',
+          'Authentication required.',
+        );
+      } else {
+        guarded = buildErrorResponse(
+          context.request,
+          pathname,
+          403,
+          'FORBIDDEN',
+          'You do not have permission to access this resource.',
+        );
+      }
+      return withOutgoingHeaders(guarded, securityHeaderOptions, rateDecision);
+    }
+
+    // 4c. CSRF + Origin Enforcement
     const csrfSigningKey = resolveSecret('CSRF_PUBLIC_SECRET', envSource);
     const cookieSpec = resolveHardenedCookieSpec(
       'csrf',

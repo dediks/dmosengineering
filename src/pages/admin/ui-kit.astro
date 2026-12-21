@@ -8,7 +8,7 @@ import LinearActivityBar from '../../components/ui/LinearActivityBar.astro';
 import ImpactModal from '../../components/admin/ImpactModal.astro';
 import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../../lib/theme/tokens';
 
-// TODO(security): Enforce authenticated RBAC guard (`super_admin` | `editor` | `sales`) on `/admin/ui-kit` when M2.1 auth middleware lands.
+// Access control: `/admin/*` is guarded centrally by src/middleware.ts (session + RBAC, all roles allowed here).
 
 const softGreenInkContrast = calculateContrastRatio('#332F29', '#A3D9B1');
 const lightBodyContrast = calculateContrastRatio('#332F29', '#FFFFFF');
