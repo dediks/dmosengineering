@@ -1,6 +1,7 @@
 ---
 import { z } from 'astro/zod';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
+import Breadcrumb from '../Breadcrumb.astro';
 import ArticleCard from '../ArticleCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
@@ -40,17 +41,27 @@ const tabs = [
 ---
 
 <PublicLayout
-  title={isId ? 'Pengetahuan & Riset — DMO Engineering' : 'Knowledge & Insights — DMO Engineering'}
-  description={isId ? 'Artikel teknik audio Class-D, whitepaper, dan berita DMO Engineering.' : 'Engineering insights, technical whitepapers, and company news from DMO Engineering.'}
+  title={isId ? 'Pengetahuan & Riset — DMOS Engineering' : 'Knowledge & Insights — DMOS Engineering'}
+  description={isId ? 'Artikel teknik audio Class-D, whitepaper, dan berita DMOS Engineering.' : 'Engineering insights, technical whitepapers, and company news from DMOS Engineering.'}
   locale={locale}
   canonicalPath={localePath(locale, '/insights')}
+  transparentAtTop={true}
+  navTone="light"
 >
-  <section class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60">
-    <div class="mx-auto max-w-7xl px-6 py-12">
-      <h1 class="text-4xl font-black tracking-tight text-[var(--foreground)]">
+  <section class="dmo-page-hero">
+    <div class="dmo-container pt-[calc(1.5rem+72px)] pb-4 lg:pt-[calc(2rem+72px)] lg:pb-6">
+      <Breadcrumb
+        locale={locale}
+        class="mb-6"
+        items={[
+          { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+          { label: isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights' },
+        ]}
+      />
+      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-[#162924] sm:text-4xl">
         {isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}
       </h1>
-      <p class="mt-2 max-w-2xl text-base text-[var(--foreground-muted)]">
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-[#4A5A55]">
         {isId
           ? 'Artikel mendalam dari tim rekayasa kami mengenai efisiensi daya, manajemen termal, dan arsitektur audio jaringan.'
           : 'In-depth articles from our engineering team covering power efficiency, thermal design, and networked audio architectures.'}
@@ -58,12 +69,12 @@ const tabs = [
     </div>
   </section>
 
-  <div class="mx-auto max-w-7xl px-6 py-10">
+  <div class="dmo-container py-12 lg:py-16">
     <div class="mb-8 flex flex-wrap gap-2">
       {tabs.map((tab) => (
         <a
           href={localePath(locale, tab.value ? `/insights?type=${encodeURIComponent(tab.value)}` : '/insights')}
-          class={`rounded-full border px-4 py-1.5 text-xs font-bold ${
+          class={`rounded-full border px-4 py-1.5 text-xs font-semibold ${
             typeFilter === tab.value
               ? 'border-transparent bg-[var(--brand-accent)] text-[#332F29]'
               : 'border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--brand-paper)]'
@@ -79,7 +90,7 @@ const tabs = [
         {isId ? 'Artikel sementara tidak tersedia.' : 'Articles are temporarily unavailable.'}
       </p>
     ) : data.items.length === 0 ? (
-      <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-sm text-[var(--foreground-muted)]">
+      <p class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-8 text-center text-sm text-[var(--foreground-muted)]">
         {copy.common.noResults}
       </p>
     ) : (
@@ -100,7 +111,7 @@ const tabs = [
     )}
 
     {data.lastPage > 1 && (
-      <nav aria-label="Pagination" class="mt-10 flex items-center justify-between text-sm font-bold">
+      <nav aria-label="Pagination" class="mt-10 flex items-center justify-between text-sm font-semibold">
         {data.page > 1 ? (
           <a href={localePath(locale, `/insights?page=${data.page - 1}${typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : ''}`)}>
             ← {isId ? 'Sebelumnya' : 'Previous'}

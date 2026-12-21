@@ -25,8 +25,18 @@ function isSafeRelativeHref(raw: string): boolean {
 }
 
 function initMegaMenus(): void {
+  const header = document.querySelector<HTMLElement>('.dmo-site-header');
   const menus = Array.from(document.querySelectorAll<HTMLElement>('[data-mega-menu]'));
   if (menus.length === 0) return;
+
+  const syncHeaderState = (): void => {
+    if (!header) return;
+    const anyOpen = menus.some((menu) => {
+      const panel = menu.querySelector<HTMLElement>('[data-mega-panel]');
+      return panel !== null && !panel.hidden;
+    });
+    header.dataset.megaOpen = anyOpen ? 'true' : 'false';
+  };
 
   const closeAll = (except?: HTMLElement): void => {
     menus.forEach((menu) => {
@@ -36,6 +46,7 @@ function initMegaMenus(): void {
       if (trigger) trigger.setAttribute('aria-expanded', 'false');
       if (panel) panel.hidden = true;
     });
+    syncHeaderState();
   };
 
   menus.forEach((menu) => {
@@ -51,6 +62,7 @@ function initMegaMenus(): void {
       closeAll(opening ? menu : undefined);
       trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
       panel.hidden = !opening;
+      syncHeaderState();
     });
   });
 
@@ -74,11 +86,13 @@ function initMegaMenus(): void {
     const closeMobile = (): void => {
       mobileDrawer.hidden = true;
       mobileToggle.setAttribute('aria-expanded', 'false');
+      if (header) header.dataset.mobileOpen = 'false';
     };
     mobileToggle.addEventListener('click', () => {
       const opening = mobileDrawer.hidden;
       mobileDrawer.hidden = !opening;
       mobileToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (header) header.dataset.mobileOpen = opening ? 'true' : 'false';
     });
     mobileDrawer.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', closeMobile);
@@ -138,6 +152,7 @@ function initGlobalSearch(): void {
   const input = dialog.querySelector<HTMLInputElement>('[data-search-input]');
   const resultsBox = dialog.querySelector<HTMLElement>('[data-search-results]');
   const statusEl = dialog.querySelector<HTMLElement>('[data-search-status]');
+  const quickLinks = dialog.querySelector<HTMLElement>('[data-search-quicklinks]');
   const activityBar = dialog.querySelector<HTMLElement>('[data-linear-activity]');
   const locale = dialog.dataset.locale === 'id' ? 'id' : 'en';
 
@@ -196,22 +211,22 @@ function initGlobalSearch(): void {
     section.className = 'space-y-1.5';
 
     const title = document.createElement('h3');
-    title.className = 'px-2 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]';
+    title.className = 'px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]';
     title.textContent = heading;
     section.appendChild(title);
 
     const list = document.createElement('ul');
-    list.className = 'space-y-1';
+    list.className = 'space-y-0.5';
 
     items.forEach((item) => {
       if (!isSafeRelativeHref(item.href)) return;
       const li = document.createElement('li');
       const link = document.createElement('a');
       link.href = item.href;
-      link.className = 'flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-[var(--brand-accent)]';
+      link.className = 'group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-[var(--brand-accent-soft)]/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 
       const name = document.createElement('span');
-      name.className = 'font-bold text-[var(--foreground)]';
+      name.className = 'min-w-0 truncate font-semibold text-[var(--foreground)] group-hover:text-[var(--brand-eucalyptus)]';
       name.textContent = item.title;
 
       const sub = document.createElement('span');
@@ -236,7 +251,15 @@ function initGlobalSearch(): void {
     if (query.length < 2) {
       setBusy(false);
       resultsBox.replaceChildren();
-      statusEl.textContent = msgMin;
+      if (query.length === 0) {
+        statusEl.textContent = '';
+        statusEl.hidden = true;
+        if (quickLinks) quickLinks.hidden = false;
+      } else {
+        statusEl.textContent = msgMin;
+        statusEl.hidden = false;
+        if (quickLinks) quickLinks.hidden = true;
+      }
       return;
     }
 
@@ -244,6 +267,8 @@ function initGlobalSearch(): void {
     activeController = controller;
     setBusy(true);
     statusEl.textContent = '';
+    statusEl.hidden = true;
+    if (quickLinks) quickLinks.hidden = true;
 
     try {
       const response = await fetch(
@@ -263,14 +288,17 @@ function initGlobalSearch(): void {
       if (groups.length === 0) {
         resultsBox.replaceChildren();
         statusEl.textContent = msgEmpty;
+        statusEl.hidden = false;
       } else {
         resultsBox.replaceChildren(...groups);
         statusEl.textContent = '';
+        statusEl.hidden = true;
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       resultsBox.replaceChildren();
       statusEl.textContent = msgError;
+      statusEl.hidden = false;
     } finally {
       if (activeController === controller) {
         setBusy(false);
@@ -287,8 +315,125 @@ function initGlobalSearch(): void {
   });
 }
 
+function initHeroCarousel(): void {
+  const carousel = document.querySelector<HTMLElement>('[data-hero-carousel]');
+  if (!carousel || carousel.dataset.boundHero === 'true') return;
+  carousel.dataset.boundHero = 'true';
+
+  const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-hero-slide]'));
+  const segments = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-hero-segment]'));
+  if (slides.length <= 1 || segments.length !== slides.length) return;
+
+  const prefersReduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DURATION_MS = 7000;
+  let current = 0;
+  let timer: number | null = null;
+  let paused = false;
+
+  const stopTimer = (): void => {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  };
+
+  const startTimer = (): void => {
+    stopTimer();
+    if (prefersReduced || paused) return;
+    timer = window.setInterval(() => {
+      goTo((current + 1) % slides.length, false);
+    }, DURATION_MS);
+  };
+
+  const goTo = (index: number, restartProgress: boolean): void => {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, idx) => {
+      const active = idx === current;
+      slide.dataset.slideActive = active ? 'true' : 'false';
+      slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      slide.querySelectorAll('a, button').forEach((el) => {
+        if (active) {
+          el.removeAttribute('tabindex');
+        } else {
+          el.setAttribute('tabindex', '-1');
+        }
+      });
+    });
+
+    segments.forEach((seg, idx) => {
+      const active = idx === current;
+      if (active && restartProgress) {
+        seg.setAttribute('aria-selected', 'false');
+        // Force reflow so the pure CSS progress animation restarts cleanly from 0.
+        void seg.offsetWidth;
+      }
+      seg.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    if (restartProgress) startTimer();
+  };
+
+  segments.forEach((seg, idx) => {
+    seg.addEventListener('click', () => goTo(idx, true));
+  });
+
+  carousel.addEventListener('mouseenter', () => {
+    paused = true;
+    carousel.dataset.heroPaused = 'true';
+    stopTimer();
+  });
+
+  carousel.addEventListener('mouseleave', () => {
+    paused = false;
+    carousel.dataset.heroPaused = 'false';
+    startTimer();
+  });
+
+  carousel.addEventListener('focusin', () => {
+    paused = true;
+    carousel.dataset.heroPaused = 'true';
+    stopTimer();
+  });
+
+  carousel.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && carousel.contains(event.relatedTarget)) return;
+    paused = false;
+    carousel.dataset.heroPaused = 'false';
+    startTimer();
+  });
+
+  carousel.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goTo(current + 1, true);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goTo(current - 1, true);
+    }
+  });
+
+  goTo(0, false);
+  startTimer();
+}
+
+function initHeaderScrollState(): void {
+  const header = document.querySelector<HTMLElement>('.dmo-site-header');
+  if (!header || header.dataset.boundScroll === 'true') return;
+  header.dataset.boundScroll = 'true';
+
+  const sync = (): void => {
+    header.dataset.scrolled = window.scrollY > 24 ? 'true' : 'false';
+  };
+  sync();
+  window.addEventListener('scroll', sync, { passive: true });
+}
+
 if (typeof document !== 'undefined') {
+  initHeaderScrollState();
   initMegaMenus();
   initGlobalSearch();
   initProductGallery();
+  initHeroCarousel();
 }

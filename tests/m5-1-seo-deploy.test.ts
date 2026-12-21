@@ -29,7 +29,7 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     expect(serialized).toContain('\\u0026');
 
     const org = buildOrganizationJsonLd('https://dmoengineering.com', {
-      brandName: 'DMO Engineering',
+      brandName: 'DMOS Engineering',
       legalName: 'PT DMO',
       headquarters: 'Surabaya',
       supportEmail: 'eng@dmo.test',

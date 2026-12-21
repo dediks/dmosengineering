@@ -62,7 +62,7 @@ export function buildProductJsonLd(
     description: product.description,
     url: `${siteOrigin}${path}`,
     ...(product.heroMediaId ? { image: `${siteOrigin}/api/media/${product.heroMediaId}` } : {}),
-    brand: { '@type': 'Brand', name: 'DMO Engineering' },
+    brand: { '@type': 'Brand', name: 'DMOS Engineering' },
   };
 }
 
@@ -88,6 +88,6 @@ export function buildTechArticleJsonLd(
     ...(article.coverMediaId ? { image: `${siteOrigin}/api/media/${article.coverMediaId}` } : {}),
     ...(article.publishedAt ? { datePublished: article.publishedAt.toISOString() } : {}),
     dateModified: article.updatedAt.toISOString(),
-    publisher: { '@type': 'Organization', name: 'DMO Engineering' },
+    publisher: { '@type': 'Organization', name: 'DMOS Engineering' },
   };
 }

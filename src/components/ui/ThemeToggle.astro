@@ -2,9 +2,22 @@
 export interface Props {
   id?: string;
   class?: string;
+  iconOnly?: boolean;
+  surface?: 'default' | 'dark';
 }
 
-const { id = 'theme-toggle', class: className = '' } = Astro.props;
+const { id = 'theme-toggle', class: className = '', iconOnly = false, surface = 'default' } = Astro.props;
+
+const baseClasses =
+  surface === 'dark'
+    ? iconOnly
+      ? 'inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/12 text-white transition-colors hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] cursor-pointer'
+      : 'inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/12 px-3.5 text-xs font-bold tracking-wide text-white transition-colors hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] cursor-pointer'
+    : iconOnly
+      ? 'inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] cursor-pointer'
+      : 'inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3.5 text-xs font-bold tracking-wide text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] cursor-pointer';
+
+const moonColor = surface === 'dark' ? 'text-white' : 'text-[var(--foreground)]';
 ---
 
 <button
@@ -12,8 +25,9 @@ const { id = 'theme-toggle', class: className = '' } = Astro.props;
   id={id}
   data-theme-toggle="true"
   aria-label="Toggle color theme"
+  title="Toggle color theme"
   aria-pressed="false"
-  class={`inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3.5 text-xs font-bold tracking-wide text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] cursor-pointer ${className}`.trim()}
+  class={`${baseClasses} ${className}`.trim()}
 >
   <svg
     aria-hidden="true"
@@ -43,9 +57,9 @@ const { id = 'theme-toggle', class: className = '' } = Astro.props;
     stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    class="h-4 w-4 block dark:hidden text-[var(--foreground)]"
+    class={`h-4 w-4 block dark:hidden ${moonColor}`}
   >
     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
   </svg>
-  <span data-theme-toggle-label="true">Theme</span>
+  {!iconOnly && <span data-theme-toggle-label="true">Theme</span>}
 </button>

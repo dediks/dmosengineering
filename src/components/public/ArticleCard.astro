@@ -1,5 +1,4 @@
 ---
-import Badge from '../ui/Badge.astro';
 import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
 import type { SupportedLocale } from '../../i18n/config';
 
@@ -21,42 +20,72 @@ const dateFmt = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { d
 const typeLabel = articleType.replaceAll('_', ' ');
 ---
 
-<article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-accent)] hover:shadow-[var(--shadow-panel)]">
-  <a href={href} class="dmo-media-placeholder relative flex aspect-[16/9] items-end overflow-hidden border-b border-[var(--border)]">
+<article class="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25">
+  <a href={href} class="dmo-media-placeholder relative flex aspect-[16/9] items-center justify-center overflow-hidden">
     {coverMediaId ? (
       <img
         src={`/api/media/${coverMediaId}`}
         alt={title}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
       />
     ) : (
-      <div class="flex h-full w-full flex-col justify-between p-5">
-        <span class="tabular-specs self-end rounded border border-[var(--border)] bg-[var(--card)]/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[var(--foreground-muted)]">
-          TECH NOTE
-        </span>
-        <span class="text-xs font-black uppercase tracking-widest text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
-          {typeLabel}
-        </span>
-      </div>
+      <span class="tabular-specs text-[11px] uppercase tracking-[0.16em] text-[var(--foreground-muted)]">
+        TECH NOTE
+      </span>
     )}
   </a>
 
   <div class="flex flex-1 flex-col p-6">
-    <div class="mb-3 flex items-center justify-between gap-2 text-xs">
-      <Badge variant="paper">{typeLabel}</Badge>
-      <span class="tabular-specs text-[var(--foreground-muted)]">{readingMinutes} {copy.common.minRead}</span>
+    <div class="flex items-center justify-between gap-3">
+      <span class="truncate text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+        {typeLabel}
+      </span>
+      <span class="tabular-specs shrink-0 text-[11px] text-[var(--foreground-muted)]/80">
+        {readingMinutes} {copy.common.minRead}
+      </span>
     </div>
-    <h3 class="text-lg font-black leading-snug tracking-tight text-[var(--foreground)]">
-      <a href={href} class="hover:underline">{title}</a>
-    </h3>
-    {excerpt && <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">{excerpt}</p>}
-    <div class="mt-auto flex items-center justify-between border-t border-[var(--border)]/60 pt-4 text-xs">
-      <a href={href} class="font-bold text-[var(--foreground)] underline underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] dark:hover:text-[var(--brand-accent)]">
-        {copy.common.readMore} →
+
+    <h3 class="mt-2.5 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
+      <a
+        href={href}
+        class="transition-colors duration-200 hover:text-[var(--brand-eucalyptus)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] dark:hover:text-[var(--brand-accent)]"
+      >
+        {title}
       </a>
-      {publishedAt && <time datetime={publishedAt.toISOString()} class="text-[var(--foreground-muted)]">{dateFmt.format(publishedAt)}</time>}
+    </h3>
+
+    {excerpt && (
+      <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+        {excerpt}
+      </p>
+    )}
+
+    <div class="mt-auto flex items-center justify-between gap-4 pt-6 text-xs">
+      <a
+        href={href}
+        class="group/link inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--brand-eucalyptus)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] dark:hover:text-[var(--brand-accent)]"
+      >
+        <span class="underline decoration-[var(--border)] decoration-1 underline-offset-4 transition-colors group-hover/link:decoration-[var(--brand-accent)]">
+          {copy.common.readMore}
+        </span>
+        <svg
+          class="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      {publishedAt && (
+        <time datetime={publishedAt.toISOString()} class="tabular-specs text-[11px] text-[var(--foreground-muted)]/85">
+          {dateFmt.format(publishedAt)}
+        </time>
+      )}
     </div>
   </div>
 </article>

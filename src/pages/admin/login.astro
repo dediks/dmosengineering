@@ -62,11 +62,22 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
 <AdminLayout title="Sign in" sectionLabel="Back-Office">
   <section class="mx-auto w-full max-w-md" aria-labelledby="login-heading">
     <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 shadow-xs">
-      <h1 id="login-heading" class="text-2xl font-black tracking-tight text-[var(--foreground)]">
+      <div class="mb-5 flex items-center gap-3">
+        <img
+          src="/images/dmo-logo-hd.webp"
+          alt="DMOS Engineering"
+          width="46"
+          height="48"
+          decoding="async"
+          class="h-12 w-auto object-contain"
+        />
+        <span class="text-sm font-bold tracking-[0.08em] text-[var(--foreground)]">DMOS ENGINEERING</span>
+      </div>
+      <h1 id="login-heading" class="text-2xl font-bold tracking-tight text-[var(--foreground)]">
         Sign in
       </h1>
       <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-        Internal access for DMO Engineering staff only.
+        Internal access for DMOS Engineering staff only.
       </p>
 
       {

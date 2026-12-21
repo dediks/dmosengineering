@@ -1,8 +1,8 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
-import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
+import Breadcrumb from '../Breadcrumb.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -25,35 +25,64 @@ const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: '
 ---
 
 <PublicLayout
-  title={page ? (page.seoTitle || `${page.title} — DMO Engineering`) : (isId ? 'Halaman Tidak Ditemukan' : 'Page Not Found')}
+  title={page ? (page.seoTitle || `${page.title} — DMOS Engineering`) : (isId ? 'Halaman Tidak Ditemukan' : 'Page Not Found')}
   description={page?.seoDescription || page?.subtitle || undefined}
   locale={locale}
   canonicalPath={localePath(locale, canonicalBasePath)}
+  transparentAtTop={true}
+  navTone="light"
   robots={page ? 'index, follow' : 'noindex, nofollow'}
 >
   {!page ? (
     <section class="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h1 class="text-3xl font-black">{isId ? 'Halaman tidak ditemukan' : 'Page not found'}</h1>
-      <Button href={localePath(locale, '/')} variant="primary" size="md" class="mt-6">
+      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Halaman tidak ditemukan' : 'Page not found'}</h1>
+      <a
+        href={localePath(locale, '/')}
+        class="mt-6 inline-flex h-11 items-center rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D]"
+      >
         {isId ? 'Kembali ke Beranda' : 'Back to Home'}
-      </Button>
+      </a>
     </section>
   ) : (
-    <article class="mx-auto max-w-4xl px-6 py-14">
-      <header class="mb-10 border-b border-[var(--border)] pb-8">
-        <div class="flex flex-wrap items-center gap-2">
-          <Badge variant="jade">{page.pageGroup.toUpperCase()}</Badge>
-          {page.isFallbackUsed && <Badge variant="paper">{copy.common.fallbackNotice}</Badge>}
+    <>
+      <section class="dmo-page-hero">
+        <div class="dmo-container pt-[calc(1.5rem+72px)] pb-4 lg:pt-[calc(2rem+72px)] lg:pb-6">
+          <Breadcrumb
+            locale={locale}
+            class="mb-6"
+            items={[
+              { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+              ...(page.slug !== 'about' ? [{ label: isId ? 'Kebijakan' : 'Policies' }] : []),
+              { label: page.title },
+            ]}
+          />
+          {page.isFallbackUsed && (
+            <div class="mb-3">
+              <Badge variant="paper">{copy.common.fallbackNotice}</Badge>
+            </div>
+          )}
+          <h1 class="max-w-3xl text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-[#162924] sm:text-4xl">
+            {page.title}
+          </h1>
+          {page.subtitle && (
+            <p class="mt-3 max-w-2xl text-base leading-relaxed text-[#4A5A55]">
+              {page.subtitle}
+            </p>
+          )}
+          <p class="mt-4 text-xs text-[#4A5A55]">
+            {isId ? 'Terakhir diperbarui:' : 'Last updated:'}{' '}
+            <time datetime={page.updatedAt.toISOString()} class="tabular-specs">
+              {dateFmt.format(page.updatedAt)}
+            </time>
+          </p>
         </div>
-        <h1 class="mt-4 text-4xl font-black tracking-tight text-[var(--foreground)]">{page.title}</h1>
-        {page.subtitle && <p class="mt-3 text-lg text-[var(--foreground-muted)]">{page.subtitle}</p>}
-        <p class="mt-4 text-xs text-[var(--foreground-muted)]">
-          {isId ? 'Terakhir diperbarui:' : 'Last updated:'}{' '}
-          <time datetime={page.updatedAt.toISOString()}>{dateFmt.format(page.updatedAt)}</time>
-        </p>
-      </header>
+      </section>
 
-      <SafeMarkdown markdown={page.bodyMarkdown} />
-    </article>
+      <article class="dmo-container py-12 lg:py-16">
+        <div class="max-w-3xl">
+          <SafeMarkdown markdown={page.bodyMarkdown} />
+        </div>
+      </article>
+    </>
   )}
 </PublicLayout>

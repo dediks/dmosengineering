@@ -1,7 +1,7 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
+import Breadcrumb from '../Breadcrumb.astro';
 import SolutionCard from '../SolutionCard.astro';
-import Button from '../../ui/Button.astro';
 import { localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -26,17 +26,27 @@ const partnerships = items.filter((i) => i.solutionKind === 'partnership_model')
 ---
 
 <PublicLayout
-  title={isId ? 'Solusi & Kemitraan — DMO Engineering' : 'Solutions & Partnership — DMO Engineering'}
+  title={isId ? 'Solusi & Kemitraan — DMOS Engineering' : 'Solutions & Partnership — DMOS Engineering'}
   description={isId ? 'Aplikasi industri audio dan model kemitraan OEM / solusi kustom.' : 'Industry audio applications and OEM / custom engineering partnership models.'}
   locale={locale}
   canonicalPath={localePath(locale, '/solutions')}
+  transparentAtTop={true}
+  navTone="light"
 >
-  <section class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60">
-    <div class="mx-auto max-w-7xl px-6 py-14">
-      <h1 class="text-4xl font-black tracking-tight text-[var(--foreground)]">
+  <section class="dmo-page-hero">
+    <div class="dmo-container pt-[calc(1.5rem+72px)] pb-4 lg:pt-[calc(2rem+72px)] lg:pb-6">
+      <Breadcrumb
+        locale={locale}
+        class="mb-6"
+        items={[
+          { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+          { label: isId ? 'Solusi' : 'Solutions' },
+        ]}
+      />
+      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-[#162924] sm:text-4xl">
         {isId ? 'Solusi & Model Kemitraan' : 'Solutions & Partnership Models'}
       </h1>
-      <p class="mt-3 max-w-2xl text-base text-[var(--foreground-muted)]">
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-[#4A5A55]">
         {isId
           ? 'Pilih arsitektur daya berdasarkan lingkungan aplikasi Anda atau jajaki kerja sama OEM & pengembangan kustom.'
           : 'Explore power architectures tailored to your acoustic environment or partner with our engineering team on OEM and custom platforms.'}
@@ -44,7 +54,7 @@ const partnerships = items.filter((i) => i.solutionKind === 'partnership_model')
     </div>
   </section>
 
-  <div class="mx-auto max-w-7xl space-y-16 px-6 py-14">
+  <div class="dmo-container space-y-16 py-12 lg:py-16">
     {loadFailed && (
       <p role="status" class="rounded-xl border border-[var(--border)] p-4 text-sm text-[var(--foreground-muted)]">
         {isId ? 'Data solusi sementara tidak tersedia.' : 'Solutions are temporarily unavailable.'}
@@ -53,7 +63,7 @@ const partnerships = items.filter((i) => i.solutionKind === 'partnership_model')
 
     {applications.length > 0 && (
       <section>
-        <h2 class="mb-6 text-2xl font-black tracking-tight text-[var(--foreground)]">
+        <h2 class="mb-6 text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
           {isId ? 'Aplikasi Industri' : 'Industry Applications'}
         </h2>
         <div class="grid gap-6 md:grid-cols-3">
@@ -74,7 +84,7 @@ const partnerships = items.filter((i) => i.solutionKind === 'partnership_model')
 
     {partnerships.length > 0 && (
       <section>
-        <h2 class="mb-6 text-2xl font-black tracking-tight text-[var(--foreground)]">
+        <h2 class="mb-6 text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
           {isId ? 'Model Kemitraan OEM & Kustom' : 'OEM & Custom Partnership Models'}
         </h2>
         <div class="grid gap-6 md:grid-cols-3">
@@ -93,16 +103,23 @@ const partnerships = items.filter((i) => i.solutionKind === 'partnership_model')
       </section>
     )}
 
-    <section class="rounded-3xl border border-[var(--brand-accent)]/50 bg-[var(--brand-accent-soft)] p-8 text-[#332F29] sm:flex sm:items-center sm:justify-between sm:gap-6">
-      <div>
-        <h2 class="text-2xl font-black">{isId ? 'Punya Spesifikasi Proyek Khusus?' : 'Planning a New Platform?'}</h2>
-        <p class="mt-1 text-sm text-[#4A6353]">
+    <section class="rounded-2xl border border-white/10 bg-[#0F2620] p-8 text-[#F4F4F4] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12">
+      <div class="max-w-2xl">
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3D9B1]">
+          {isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
+        </p>
+        <h2 class="mt-2 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] sm:text-3xl">{isId ? 'Punya Spesifikasi Proyek Khusus?' : 'Planning a New Platform?'}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#D9D5CE]">
           {isId ? 'Tim engineering kami siap mengevaluasi kebutuhan daya, DSP, dan jadwal produksi Anda.' : 'Share your power targets, mechanical envelope, and annual volume with our engineers.'}
         </p>
       </div>
-      <Button href={localePath(locale, '/contact?type=oem_custom_project')} variant="primary" size="lg" class="mt-4 shrink-0 sm:mt-0">
-        {isId ? 'Hubungi Tim Engineering' : 'Talk to Engineering'}
-      </Button>
+      <a
+        href={localePath(locale, '/contact?type=oem_custom_project')}
+        class="mt-6 inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:mt-0"
+      >
+        <span>{isId ? 'Hubungi Tim Engineering' : 'Talk to Engineering'}</span>
+        <span aria-hidden="true">›</span>
+      </a>
     </section>
   </div>
 </PublicLayout>

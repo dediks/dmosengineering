@@ -1,0 +1,71 @@
+---
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface BreadcrumbItem {
+  readonly label: string;
+  readonly href?: string;
+  readonly mono?: boolean;
+}
+
+export interface Props {
+  items: readonly BreadcrumbItem[];
+  locale?: SupportedLocale;
+  surface?: 'light' | 'dark';
+  class?: string;
+}
+
+const { items, locale = 'en', surface = 'light', class: className = '' } = Astro.props;
+const navLabel = locale === 'id' ? 'Navigasi jejak halaman' : 'Breadcrumb';
+const isDark = surface === 'dark';
+---
+
+<nav
+  aria-label={navLabel}
+  class={`min-w-0 border-b pb-3 ${isDark ? 'border-white/12' : 'border-[#0F2620]/[0.08]'} ${className}`.trim()}
+>
+  <ol class={`flex flex-wrap items-center gap-1 text-[12px] leading-none ${isDark ? 'text-white/65' : 'text-[var(--foreground-muted)]'}`}>
+    {items.map((item, idx) => {
+      const isFirst = idx === 0;
+      const isLast = idx === items.length - 1;
+      return (
+        <li class="inline-flex min-w-0 items-center gap-1">
+          {!isFirst && (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              class={`h-3 w-3 shrink-0 ${isDark ? 'text-white/40' : 'text-[var(--foreground-muted)]/50'}`}
+            >
+              <path d="M6 3.5l4.5 4.5L6 12.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          )}
+
+          {isLast || !item.href ? (
+            <span
+              aria-current={isLast ? 'page' : undefined}
+              title={item.label}
+              class={`inline-flex max-w-[16rem] items-center px-1 py-1 font-normal sm:max-w-[26rem] ${
+                isDark ? 'text-white' : 'text-[var(--foreground)]'
+              } ${item.mono ? 'tabular-specs tracking-tight' : ''}`}
+            >
+              <span class="truncate">{item.label}</span>
+            </span>
+          ) : (
+            <a
+              href={item.href}
+              class={`inline-flex items-center rounded-md px-1.5 py-1 font-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                isDark
+                  ? 'text-white/70 hover:bg-white/10 hover:text-white'
+                  : 'text-[var(--foreground-muted)] hover:bg-[var(--foreground)]/[0.06] hover:text-[var(--foreground)] dark:hover:bg-white/[0.08]'
+              } ${item.mono ? 'tabular-specs tracking-tight' : ''}`}
+            >
+              <span>{item.label}</span>
+            </a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

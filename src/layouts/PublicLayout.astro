@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import ThemeToggle from '../components/ui/ThemeToggle.astro';
 import GlobalSearchModal from '../components/public/GlobalSearchModal.astro';
 import { PUBLIC_COPY, localePath, stripLocalePrefix } from '../lib/public/i18n';
 import { publicRuntime } from '../lib/public/runtime';
@@ -13,6 +12,8 @@ export interface Props {
   canonicalPath?: string;
   robots?: string;
   shell?: SiteShellData;
+  transparentAtTop?: boolean;
+  navTone?: 'dark' | 'light';
 }
 
 const {
@@ -22,6 +23,8 @@ const {
   canonicalPath = '/',
   robots = 'index, follow',
   shell: providedShell,
+  transparentAtTop = false,
+  navTone = 'dark',
 } = Astro.props;
 
 const siteOrigin = (
@@ -37,8 +40,11 @@ const idBasePath = normalizedBase === '/' ? '/id' : `/id${normalizedBase}`;
 const enHref = `${siteOrigin}${enBasePath}`;
 const idHref = `${siteOrigin}${idBasePath}`;
 const canonicalHref = locale === 'id' ? idHref : enHref;
-const switchEnHref = `${enBasePath}${querySuffix}`;
-const switchIdHref = `${idBasePath}${querySuffix}`;
+const enSwitchHref = `${enBasePath}${querySuffix}`;
+const idSwitchHref = `${idBasePath}${querySuffix}`;
+const switchTargetHref = locale === 'en' ? idSwitchHref : enSwitchHref;
+const switchTargetLabel = locale === 'en' ? 'ID' : 'EN';
+const switchAriaLabel = locale === 'en' ? 'Switch language to Bahasa Indonesia' : 'Ganti bahasa ke English';
 const cspNonce = Astro.locals?.cspNonce;
 const copy = PUBLIC_COPY[locale];
 
@@ -55,7 +61,7 @@ const currentYear = new Date().getUTCFullYear();
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="canonical" href={canonicalHref} />
     <link rel="alternate" hreflang="en" href={enHref} />
     <link rel="alternate" hreflang="id" href={idHref} />
@@ -67,14 +73,7 @@ const currentYear = new Date().getUTCFullYear();
     <meta property="og:site_name" content={shell.company.brandName} />
     <link
       rel="preload"
-      href="/fonts/lato-latin-400-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="preload"
-      href="/fonts/lato-latin-700-normal.woff2"
+      href="/fonts/manrope-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin="anonymous"
@@ -88,84 +87,94 @@ const currentYear = new Date().getUTCFullYear();
     />
     <title>{title}</title>
     <script is:inline nonce={cspNonce}>
-      (function () {
-        try {
-          var stored = window.localStorage.getItem('dmo-theme');
-          var prefersDark =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = stored === 'dark' || (stored !== 'light' && prefersDark);
-          document.documentElement.classList.toggle('dark', isDark);
-        } catch (_err) {
-          // Fail-safe to default light theme.
-        }
-      })();
+      // Default to light mode while the dark mode toggle is temporarily hidden.
+      document.documentElement.classList.remove('dark');
     </script>
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
-    <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
-        <div class="flex items-center gap-5 xl:gap-7">
-          <a
-            href={localePath(locale, '/')}
-            class="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-black tracking-tight text-[var(--foreground)]"
-          >
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-black)] text-xs font-black tracking-tighter text-[var(--brand-accent)] ring-1 ring-[var(--brand-accent)]/30">
-              DMO
-            </span>
-            <span class="hidden sm:inline">DMO ENGINEERING</span>
-          </a>
+    <!-- Adaptive Scandinavian Industrial Header (transparent over hero Home, clean frosted white everywhere else) -->
+    <header
+      class="dmo-site-header fixed inset-x-0 top-0 z-40"
+      data-transparent-top={transparentAtTop ? 'true' : 'false'}
+      data-nav-tone={navTone}
+      data-scrolled="false"
+      data-mega-open="false"
+      data-mobile-open="false"
+    >
+      <div class="dmo-container flex h-[72px] items-center justify-between gap-4">
+        <a
+          href={localePath(locale, '/')}
+          aria-label="DMOS Engineering — Home"
+          title="DMOS Engineering"
+          class="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
+        >
+          <img
+            src="/images/dmo-logo.webp"
+            alt=""
+            width="35"
+            height="36"
+            decoding="async"
+            class="h-9 w-auto object-contain"
+          />
+        </a>
 
-          <!-- Desktop 3-Pillar Mega-Menu (pascal-audio.com Blueprint) -->
-          <nav aria-label="Main navigation" class="hidden items-center gap-0.5 lg:flex">
+        <!-- Right-Aligned Navigation + Utility Controls (no relative wrapper so mega-panels span header width) -->
+        <div class="flex shrink-0 items-center gap-3 lg:gap-5">
+          <!-- Desktop 4-Item Calm Navigation -->
+          <nav aria-label="Main navigation" class="hidden items-center gap-1 lg:flex">
             <!-- Pillar 1: Partnering -->
-            <div class="relative" data-mega-menu="partnering">
+            <div data-mega-menu="partnering">
               <button
                 type="button"
                 data-mega-trigger="true"
                 aria-expanded="false"
-                class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+                class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
               >
-                <span>{copy.nav.partnering}</span>
-                <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--foreground-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <span>{locale === 'id' ? 'Bermitra dengan Kami' : 'Partnering with Us'}</span>
+                <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </button>
               <div
                 data-mega-panel="true"
                 hidden
-                class="absolute left-0 top-full mt-2 w-[38rem] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-panel)]"
+                class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#162924]"
               >
-                <div class="grid grid-cols-2 gap-6">
-                  <div class="space-y-3">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-                      {copy.nav.waysToWork}
-                    </p>
-                    <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-xl border border-transparent p-3 transition-colors hover:border-[var(--brand-accent)]/40 hover:bg-[var(--brand-paper)]">
-                      <span class="block text-sm font-bold text-[var(--foreground)]">{copy.nav.customSolutions}</span>
-                      <span class="mt-1 block text-xs leading-relaxed text-[var(--foreground-muted)]">{copy.nav.customSolutionsDesc}</span>
-                    </a>
-                    <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-xl border border-transparent p-3 transition-colors hover:border-[var(--brand-accent)]/40 hover:bg-[var(--brand-paper)]">
-                      <span class="block text-sm font-bold text-[var(--foreground)]">{copy.nav.oem}</span>
-                      <span class="mt-1 block text-xs leading-relaxed text-[var(--foreground-muted)]">{copy.nav.oemDesc}</span>
-                    </a>
-                  </div>
-                  <div class="flex flex-col justify-between space-y-3">
-                    <div class="space-y-1.5">
-                      <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-                        {copy.nav.howItWorks}
+                <div class="dmo-container border-t border-[#0F2620]/10 py-9">
+                  <div class="grid grid-cols-12 gap-8">
+                    <div class="col-span-5 space-y-3">
+                      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#006C54]">
+                        {copy.nav.waysToWork}
                       </p>
-                      <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-lg px-3 py-2 text-sm font-bold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]">
-                        {copy.nav.howWePartner}
+                      <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-xl border border-transparent bg-white/45 p-3.5 transition-colors hover:border-[#A3D9B1] hover:bg-white/85">
+                        <span class="block text-sm font-semibold text-[#162924]">{copy.nav.customSolutions}</span>
+                        <span class="mt-1 block text-xs leading-relaxed text-[#4A5A55]">{copy.nav.customSolutionsDesc}</span>
                       </a>
-                      <a href={localePath(locale, '/solutions')} class="block rounded-lg px-3 py-2 text-sm font-semibold text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)]">
-                        {copy.nav.byApplication}
+                      <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-xl border border-transparent bg-white/45 p-3.5 transition-colors hover:border-[#A3D9B1] hover:bg-white/85">
+                        <span class="block text-sm font-semibold text-[#162924]">{copy.nav.oem}</span>
+                        <span class="mt-1 block text-xs leading-relaxed text-[#4A5A55]">{copy.nav.oemDesc}</span>
                       </a>
                     </div>
-                    <div class="rounded-xl border border-[var(--brand-accent)]/50 bg-[var(--brand-accent-soft)] p-4">
-                      <p class="text-xs font-semibold leading-relaxed text-[#332F29]">{copy.nav.promptText}</p>
-                      <a href={localePath(locale, '/contact?type=oem_custom_project')} class="mt-2 inline-flex items-center gap-1 text-xs font-black text-[#332F29] underline underline-offset-2">
-                        {copy.nav.getInTouch} →
+                    <div class="col-span-3 space-y-1.5 border-l border-[#0F2620]/10 pl-8">
+                      <p class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[#006C54]">
+                        {copy.nav.howItWorks}
+                      </p>
+                      <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-lg px-2.5 py-2 text-sm font-semibold text-[#162924] transition-colors hover:bg-[#0F2620]/[0.05]">
+                        {copy.nav.howWePartner}
+                      </a>
+                      <a href={localePath(locale, '/solutions')} class="block rounded-lg px-2.5 py-2 text-sm text-[#4A5A55] transition-colors hover:bg-[#0F2620]/[0.05] hover:text-[#162924]">
+                        {copy.nav.byApplication}
+                      </a>
+                      <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-lg px-2.5 py-2 text-sm text-[#4A5A55] transition-colors hover:bg-[#0F2620]/[0.05] hover:text-[#162924]">
+                        {copy.nav.qualityAndTesting}
+                      </a>
+                    </div>
+                    <div class="col-span-4 flex flex-col justify-between rounded-xl border border-[#A3D9B1]/65 bg-[#EAF5ED]/80 p-6 text-[#162924] backdrop-blur-sm">
+                      <p class="text-sm font-medium leading-relaxed text-[#162924]">{copy.nav.promptText}</p>
+                      <a href={localePath(locale, '/contact?type=oem_custom_project')} class="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[#0F2620] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#006C54]">
+                        <span>{copy.nav.getInTouch}</span>
+                        <span aria-hidden="true">›</span>
                       </a>
                     </div>
                   </div>
@@ -174,71 +183,73 @@ const currentYear = new Date().getUTCFullYear();
             </div>
 
             <!-- Pillar 2: Products -->
-            <div class="relative" data-mega-menu="products">
+            <div data-mega-menu="products">
               <button
                 type="button"
                 data-mega-trigger="true"
                 aria-expanded="false"
-                class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+                class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
               >
                 <span>{copy.nav.products}</span>
-                <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--foreground-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </button>
               <div
                 data-mega-panel="true"
                 hidden
-                class="absolute left-0 top-full mt-2 w-[44rem] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-panel)]"
+                class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#162924]"
               >
-                <div class="grid grid-cols-3 gap-6">
-                  <div>
-                    <p class="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-                      {copy.nav.byType}
-                    </p>
-                    <ul class="space-y-1">
-                      {shell.categories.length > 0 ? (
-                        shell.categories.map((cat) => (
+                <div class="dmo-container border-t border-[#0F2620]/10 py-9">
+                  <div class="grid grid-cols-12 gap-8">
+                    <div class="col-span-4">
+                      <p class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[#006C54]">
+                        {copy.nav.byType}
+                      </p>
+                      <ul class="space-y-1">
+                        {shell.categories.length > 0 ? (
+                          shell.categories.map((cat) => (
+                            <li>
+                              <a href={localePath(locale, `/products/${cat.slug}`)} class="block rounded-lg px-3 py-2 text-sm font-semibold text-[#162924] transition-colors hover:bg-[#0F2620]/[0.05]">
+                                {cat.name}
+                              </a>
+                            </li>
+                          ))
+                        ) : (
                           <li>
-                            <a href={localePath(locale, `/products/${cat.slug}`)} class="block rounded-lg px-2.5 py-1.5 text-sm font-bold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]">
-                              {cat.name}
+                            <a href={localePath(locale, '/products')} class="block rounded-lg px-3 py-2 text-sm font-semibold text-[#162924] transition-colors hover:bg-[#0F2620]/[0.05]">
+                              {copy.nav.viewAllProducts}
                             </a>
                           </li>
-                        ))
-                      ) : (
-                        <li>
-                          <a href={localePath(locale, '/products')} class="block rounded-lg px-2.5 py-1.5 text-sm font-bold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]">
-                            {copy.nav.viewAllProducts}
-                          </a>
-                        </li>
-                      )}
-                    </ul>
-                  </div>
+                        )}
+                      </ul>
+                    </div>
 
-                  <div>
-                    <p class="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-                      {copy.nav.byApplication}
-                    </p>
-                    <ul class="space-y-1">
-                      {navApplications.map((app) => (
-                        <li>
-                          <a href={localePath(locale, `/solutions/${app.slug}`)} class="block rounded-lg px-2.5 py-1.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]">
-                            {app.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                    <div class="col-span-4 border-l border-[#0F2620]/10 pl-8">
+                      <p class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[#006C54]">
+                        {copy.nav.byApplication}
+                      </p>
+                      <ul class="space-y-1">
+                        {navApplications.map((app) => (
+                          <li>
+                            <a href={localePath(locale, `/solutions/${app.slug}`)} class="block rounded-lg px-3 py-2 text-sm text-[#4A5A55] transition-colors hover:bg-[#0F2620]/[0.05] hover:text-[#162924]">
+                              {app.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
 
-                  <div class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--brand-paper)] p-4">
-                    <p class="text-xs leading-relaxed text-[var(--foreground-muted)]">{copy.nav.datasheetCallout}</p>
-                    <div class="mt-4 space-y-2 border-t border-[var(--border)] pt-3">
-                      <a href={localePath(locale, '/downloads')} class="block text-xs font-black text-[var(--foreground)] underline underline-offset-2">
-                        {copy.nav.downloadsCenter} →
-                      </a>
-                      <a href={localePath(locale, '/products')} class="block text-xs font-bold text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)] hover:underline">
-                        {copy.nav.viewAllProducts} →
-                      </a>
+                    <div class="col-span-4 flex flex-col justify-between rounded-xl border border-white/80 bg-white/65 p-6 backdrop-blur-sm">
+                      <p class="text-xs leading-relaxed text-[#4A5A55]">{copy.nav.datasheetCallout}</p>
+                      <div class="mt-5 flex flex-col gap-2.5 border-t border-[#0F2620]/10 pt-4">
+                        <a href={localePath(locale, '/downloads')} class="text-sm font-semibold text-[#162924] underline decoration-[#A3D9B1] decoration-2 underline-offset-4 hover:text-[#006C54]">
+                          {copy.nav.downloadsCenter} →
+                        </a>
+                        <a href={localePath(locale, '/products')} class="text-xs font-medium text-[#006C54] hover:underline">
+                          {copy.nav.viewAllProducts} →
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -246,167 +257,159 @@ const currentYear = new Date().getUTCFullYear();
             </div>
 
             <!-- Pillar 3: Knowledge & Insights -->
-            <div class="relative" data-mega-menu="insights">
+            <div data-mega-menu="insights">
               <button
                 type="button"
                 data-mega-trigger="true"
                 aria-expanded="false"
-                class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+                class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
               >
-                <span>{copy.nav.insights}</span>
-                <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--foreground-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <span>{locale === 'id' ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}</span>
+                <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </button>
               <div
                 data-mega-panel="true"
                 hidden
-                class="absolute left-0 top-full mt-2 w-[31rem] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-panel)]"
+                class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#162924]"
               >
-                <div class="mb-3 flex items-center justify-between border-b border-[var(--border)] pb-2.5">
-                  <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">{copy.nav.insights}</p>
-                  <a href={localePath(locale, '/insights')} class="text-xs font-bold text-[var(--foreground)] underline underline-offset-2">{copy.nav.allInsights}</a>
-                </div>
-                <ul class="space-y-1.5">
-                  {shell.latestArticles.map((art) => (
-                    <li>
-                      <a href={localePath(locale, `/insights/${art.slug}`)} class="block rounded-xl p-2.5 transition-colors hover:bg-[var(--brand-paper)]">
-                        <span class="block text-sm font-bold leading-snug text-[var(--foreground)]">{art.title}</span>
-                        <span class="tabular-specs mt-1 block text-xs text-[var(--foreground-muted)]">{art.readingMinutes} {copy.common.minRead}</span>
+                <div class="dmo-container border-t border-[#0F2620]/10 py-9">
+                  <div class="mb-4 flex items-center justify-between border-b border-[#0F2620]/10 pb-3">
+                    <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#006C54]">
+                      {locale === 'id' ? 'Pengetahuan & Riset Terbaru' : 'Latest Knowledge & Insights'}
+                    </p>
+                    <a href={localePath(locale, '/insights')} class="text-xs font-medium text-[#006C54] underline decoration-[#A3D9B1] decoration-2 underline-offset-4 hover:text-[#162924]">
+                      {copy.nav.allInsights} →
+                    </a>
+                  </div>
+                  <div class="grid grid-cols-3 gap-4">
+                    {shell.latestArticles.map((art) => (
+                      <a href={localePath(locale, `/insights/${art.slug}`)} class="block rounded-xl border border-white/80 bg-white/60 p-4 backdrop-blur-sm transition-colors hover:border-[#A3D9B1] hover:bg-white/90">
+                        <span class="tabular-specs text-[11px] font-normal uppercase tracking-[0.1em] text-[#4A5A55]">
+                          {art.readingMinutes} {copy.common.minRead}
+                        </span>
+                        <span class="mt-2 block text-sm font-semibold leading-snug text-[#162924]">{art.title}</span>
                       </a>
-                    </li>
-                  ))}
-                  {shell.latestArticles.length === 0 && (
-                    <li>
-                      <a href={localePath(locale, '/insights')} class="block rounded-lg p-2 text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--brand-paper)]">
+                    ))}
+                    {shell.latestArticles.length === 0 && (
+                      <a href={localePath(locale, '/insights')} class="block rounded-xl p-3 text-sm font-semibold text-[#162924] hover:bg-[#0F2620]/[0.05]">
                         {copy.nav.allInsights} →
                       </a>
-                    </li>
-                  )}
-                </ul>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
             <a
-              href={localePath(locale, '/downloads')}
-              class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
-            >
-              {locale === 'id' ? 'Unduhan' : 'Downloads'}
-            </a>
-
-            <a
               href={localePath(locale, '/about')}
-              class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+              class="inline-flex items-center whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)]"
             >
               {copy.nav.about}
             </a>
           </nav>
-        </div>
 
-        <!-- Utility Controls -->
-        <div class="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            data-open-global-search="true"
-            aria-label={copy.search.title}
-            class="inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--border)] bg-transparent px-3 text-xs font-bold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
-          >
-            <svg class="h-3.5 w-3.5 text-[var(--foreground-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="7" cy="7" r="4.5" />
-              <path d="M10.5 10.5L14 14" stroke-linecap="round" />
-            </svg>
-            <span class="hidden sm:inline">{copy.nav.search}</span>
-            <kbd class="hidden rounded border border-[var(--border)] px-1 font-mono text-[10px] text-[var(--foreground-muted)] xl:inline">⌘K</kbd>
-          </button>
-
-          <nav aria-label="Language Switcher" class="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border)] p-0.5 text-xs font-bold">
-            <a
-              href={switchEnHref}
-              class={`rounded-md px-2 py-1 transition-colors ${
-                locale === 'en'
-                  ? 'bg-[var(--brand-accent)] text-[#332F29]'
-                  : 'text-[var(--foreground-muted)] hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)]'
-              }`}
+          <!-- Utility Controls (Search Circle + Soft Green Pill CTA) -->
+          <div class="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              data-open-global-search="true"
+              aria-label={`${copy.search.title} (Ctrl+K)`}
+              title={`${copy.search.title} (Ctrl+K)`}
+              class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] text-[var(--nav-fg)] backdrop-blur-md transition-colors hover:bg-[var(--nav-control-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
             >
-              EN
-            </a>
+              <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5L14 14" stroke-linecap="round" />
+              </svg>
+            </button>
+
             <a
-              href={switchIdHref}
-              class={`rounded-md px-2 py-1 transition-colors ${
-                locale === 'id'
-                  ? 'bg-[var(--brand-accent)] text-[#332F29]'
-                  : 'text-[var(--foreground-muted)] hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)]'
-              }`}
+              href={localePath(locale, '/contact')}
+              class="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--nav-cta-bg)] px-5 text-sm font-semibold text-[var(--nav-cta-fg)] transition-colors hover:bg-[var(--nav-cta-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nav-cta-focus)] md:inline-flex"
             >
-              ID
+              <span>{copy.nav.getInTouch}</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </a>
-          </nav>
 
-          <ThemeToggle id="public-theme-toggle" />
-
-          <a
-            href={localePath(locale, '/contact')}
-            class="hidden h-9 items-center whitespace-nowrap rounded-lg bg-[var(--brand-accent)] px-3.5 text-xs font-bold text-[#332F29] transition-colors hover:bg-[var(--brand-accent-hover)] md:inline-flex"
-          >
-            {copy.nav.getInTouch}
-          </a>
-
-          <button
-            type="button"
-            data-mobile-nav-toggle="true"
-            aria-expanded="false"
-            aria-label="Toggle navigation menu"
-            class="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[var(--border)] px-2.5 text-xs font-bold lg:hidden"
-          >
-            Menu
-          </button>
+            <button
+              type="button"
+              data-mobile-nav-toggle="true"
+              aria-expanded="false"
+              aria-label="Toggle navigation menu"
+              class="inline-flex h-10 cursor-pointer items-center rounded-full border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-4 text-xs font-semibold text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-control-hover)] lg:hidden"
+            >
+              Menu
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Mobile Navigation Drawer -->
-      <div data-mobile-nav-drawer="true" hidden class="border-t border-[var(--border)] bg-[var(--card)] px-6 py-5 lg:hidden">
+      <div data-mobile-nav-drawer="true" hidden class="border-t border-[#0F2620]/10 bg-white/80 px-6 py-5 text-[#162924] backdrop-blur-2xl lg:hidden">
         <nav aria-label="Mobile navigation" class="space-y-5 text-sm">
           <div>
-            <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">{copy.nav.products}</p>
+            <p class="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#006C54]">{copy.nav.products}</p>
             <div class="grid gap-1">
-              <a href={localePath(locale, '/products')} class="rounded-lg px-2.5 py-2 font-bold hover:bg-[var(--brand-paper)]">{copy.nav.viewAllProducts}</a>
+              <a href={localePath(locale, '/products')} class="rounded-lg px-2.5 py-2 font-semibold hover:bg-[#0F2620]/[0.05]">{copy.nav.viewAllProducts}</a>
               {shell.categories.map((cat) => (
-                <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-lg px-2.5 py-1.5 text-[var(--foreground-muted)] hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)]">
+                <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-lg px-2.5 py-1.5 text-[#4A5A55] hover:bg-[#0F2620]/[0.05] hover:text-[#162924]">
                   {cat.name}
                 </a>
               ))}
             </div>
           </div>
 
-          <div class="border-t border-[var(--border)] pt-4">
-            <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">{copy.nav.partnering}</p>
-            <div class="grid gap-1 font-bold">
-              <a href={localePath(locale, '/solutions')} class="rounded-lg px-2.5 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.partnering}</a>
-              <a href={localePath(locale, '/downloads')} class="rounded-lg px-2.5 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.downloadsCenter}</a>
-              <a href={localePath(locale, '/insights')} class="rounded-lg px-2.5 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.insights}</a>
-              <a href={localePath(locale, '/about')} class="rounded-lg px-2.5 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.about}</a>
+          <div class="border-t border-[#0F2620]/10 pt-4">
+            <p class="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#006C54]">{copy.nav.partnering}</p>
+            <div class="grid gap-1 font-medium">
+              <a href={localePath(locale, '/solutions')} class="rounded-lg px-2.5 py-2 hover:bg-[#0F2620]/[0.05]">{copy.nav.partnering}</a>
+              <a href={localePath(locale, '/downloads')} class="rounded-lg px-2.5 py-2 hover:bg-[#0F2620]/[0.05]">{copy.nav.downloadsCenter}</a>
+              <a href={localePath(locale, '/insights')} class="rounded-lg px-2.5 py-2 hover:bg-[#0F2620]/[0.05]">{copy.nav.insights}</a>
+              <a href={localePath(locale, '/about')} class="rounded-lg px-2.5 py-2 hover:bg-[#0F2620]/[0.05]">{copy.nav.about}</a>
             </div>
           </div>
 
-          <a href={localePath(locale, '/contact')} class="inline-flex w-full justify-center rounded-lg bg-[var(--brand-accent)] px-4 py-2.5 text-sm font-bold text-[#332F29]">
-            {copy.nav.getInTouch}
+          <div class="flex items-center justify-between gap-3 border-t border-[#0F2620]/10 pt-4 text-xs">
+            <span class="text-[#4A5A55]">{locale === 'id' ? 'Bahasa' : 'Language'}</span>
+            <a
+              href={switchTargetHref}
+              aria-label={switchAriaLabel}
+              class="rounded-full border border-[#0F2620]/15 bg-white/60 px-3 py-1 font-medium text-[#162924] transition-colors hover:bg-white"
+            >
+              {locale === 'en' ? 'EN → ID' : 'ID → EN'} ({switchTargetLabel})
+            </a>
+          </div>
+
+          <a href={localePath(locale, '/contact')} class="inline-flex w-full justify-center gap-2 rounded-full bg-[#0F2620] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#006C54]">
+            <span>{copy.nav.getInTouch}</span>
+            <span aria-hidden="true">›</span>
           </a>
         </nav>
       </div>
     </header>
 
-    <main class="flex-1">
+    <main class={`flex-1 ${transparentAtTop ? '' : 'pt-[72px]'}`.trim()}>
       <slot />
     </main>
 
-    <footer class="mt-20 border-t border-[var(--brand-accent)]/30 bg-[#0D0D0C] text-[#F4F4F4]">
-      <div class="mx-auto max-w-7xl px-6 py-16">
+    <footer class="mt-16 border-t border-white/10 bg-[#0F2620] text-[#F4F4F4]">
+      <div class="dmo-container py-16">
         <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div class="space-y-4">
-            <div class="inline-flex items-center gap-2.5 text-sm font-black tracking-tight">
-              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-accent)] text-xs font-black tracking-tighter text-[#332F29]">
-                DMO
-              </span>
+            <div class="inline-flex items-center gap-2.5 text-sm font-bold tracking-[0.06em]">
+              <img
+                src="/images/dmo-logo.webp"
+                alt=""
+                width="31"
+                height="32"
+                loading="lazy"
+                decoding="async"
+                class="h-8 w-auto object-contain"
+              />
               <span>{shell.company.brandName.toUpperCase()}</span>
             </div>
             <p class="text-xs leading-relaxed text-[#B8B3AC]">{copy.footer.tagline}</p>
@@ -414,7 +417,7 @@ const currentYear = new Date().getUTCFullYear();
           </div>
 
           <div>
-            <h2 class="mb-3.5 text-[11px] font-bold uppercase tracking-widest text-[var(--brand-accent)]">{copy.footer.products}</h2>
+            <h2 class="mb-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-accent)]">{copy.footer.products}</h2>
             <ul class="space-y-2.5 text-sm text-[#D9D5CE]">
               <li><a href={localePath(locale, '/products')} class="transition-colors hover:text-white hover:underline">{copy.nav.viewAllProducts}</a></li>
               {shell.categories.slice(0, 4).map((cat) => (
@@ -425,7 +428,7 @@ const currentYear = new Date().getUTCFullYear();
           </div>
 
           <div>
-            <h2 class="mb-3.5 text-[11px] font-bold uppercase tracking-widest text-[var(--brand-accent)]">{copy.footer.partnering}</h2>
+            <h2 class="mb-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-accent)]">{copy.footer.partnering}</h2>
             <ul class="space-y-2.5 text-sm text-[#D9D5CE]">
               <li><a href={localePath(locale, '/solutions/custom-solutions')} class="transition-colors hover:text-white hover:underline">{copy.nav.customSolutions}</a></li>
               <li><a href={localePath(locale, '/solutions/standard-oem')} class="transition-colors hover:text-white hover:underline">{copy.nav.oem}</a></li>
@@ -436,7 +439,7 @@ const currentYear = new Date().getUTCFullYear();
           </div>
 
           <div>
-            <h2 class="mb-3.5 text-[11px] font-bold uppercase tracking-widest text-[var(--brand-accent)]">{copy.footer.policies}</h2>
+            <h2 class="mb-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-accent)]">{copy.footer.policies}</h2>
             <ul class="space-y-2.5 text-sm text-[#D9D5CE]">
               {policyLinks.length > 0
                 ? policyLinks.map((p) => (
@@ -454,11 +457,29 @@ const currentYear = new Date().getUTCFullYear();
           </div>
         </div>
 
-        <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#9C968E]">
+        <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#C6D4CE]">
           <p>© {currentYear} {shell.company.legalName}. {copy.footer.rights}</p>
-          <a href={localePath(locale, '/contact')} class="font-bold text-[var(--brand-accent)] hover:underline">
-            {copy.nav.getInTouch} →
-          </a>
+          <div class="flex flex-wrap items-center gap-5">
+            <nav aria-label={locale === 'id' ? 'Pilih bahasa' : 'Language switcher'} class="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.12em]">
+              <a
+                href={enSwitchHref}
+                aria-current={locale === 'en' ? 'page' : undefined}
+                class={locale === 'en' ? 'font-semibold text-white' : 'text-[#9EB0A8] transition-colors hover:text-white'}
+              >
+                EN
+              </a>
+              <span class="text-white/25" aria-hidden="true">/</span>
+              <a
+                href={idSwitchHref}
+                aria-current={locale === 'id' ? 'page' : undefined}
+                class={locale === 'id' ? 'font-semibold text-white' : 'text-[#9EB0A8] transition-colors hover:text-white'}
+              >
+                ID
+              </a>
+            </nav>
+            <span class="text-white/20" aria-hidden="true">·</span>
+            <span>Designed by <strong class="font-medium text-white/90">kodingus</strong></span>
+          </div>
         </div>
       </div>
     </footer>

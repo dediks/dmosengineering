@@ -2,37 +2,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Self-Hosted Typography — Lato (300, 400, 700, 900) & JetBrains Mono (400, 600) */
+/* Self-Hosted Typography — Manrope Variable (200–800) & JetBrains Mono (400, 600) */
 @font-face {
-  font-family: 'Lato';
+  font-family: 'Manrope';
   font-style: normal;
-  font-weight: 300;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/lato-latin-300-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Lato';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/lato-latin-400-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Lato';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/lato-latin-700-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Lato';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('/fonts/lato-latin-900-normal.woff2') format('woff2');
+  src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
 }
 
 @font-face {
@@ -126,7 +102,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
@@ -157,6 +133,59 @@
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Minimalist cross-browser scrollbar (arrowless floating pill in Chromium/Safari, thin in Firefox) */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(51 47 41 / 20%);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(51 47 41 / 38%);
+  }
+
+  .dark *::-webkit-scrollbar-thumb {
+    background-color: rgb(244 244 244 / 20%);
+  }
+
+  .dark *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(244 244 244 / 38%);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(51 47 41 / 22%) transparent;
+    }
+
+    .dark * {
+      scrollbar-color: rgb(244 244 244 / 22%) transparent;
+    }
   }
 
   body {
@@ -199,7 +228,28 @@
 
 dialog.dmo-impact-dialog::backdrop {
   background-color: var(--backdrop-scrim);
-  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Crisp frosted light glass utility for command-palette search modal */
+.dmo-glass-light {
+  background-color: rgb(255 255 255 / 96%);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .dmo-glass-light {
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 76%) 0%,
+      rgb(255 255 255 / 66%) 100%
+    );
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    backdrop-filter: blur(28px) saturate(190%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 85%),
+      0 24px 64px rgb(15 38 32 / 26%);
+  }
 }
 
 /* Native Semantic Deterministic Progress Bar (CSP-safe: zero inline style attributes) */
@@ -258,7 +308,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
 .dmo-prose h3,
 .dmo-prose h4 {
   color: var(--foreground);
-  font-weight: 900;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
   margin-top: 1.8em;
@@ -297,7 +347,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
   color: var(--brand-eucalyptus);
   text-decoration: underline;
   text-underline-offset: 3px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .dark .dmo-prose a {
   color: var(--brand-accent);
@@ -372,6 +422,34 @@ progress.dmo-progress-bar::-moz-progress-bar {
     linear-gradient(to bottom, rgb(244 244 244 / 4%) 1px, transparent 1px);
 }
 
+/* Open-canvas sub-page editorial header: soft ambient mint/teal wash + fading engineering grid */
+.dmo-page-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 68% 95% at 88% -15%, rgb(163 217 177 / 28%) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 80% at 14% -20%, rgb(0 108 84 / 10%) 0%, transparent 58%);
+}
+
+.dmo-page-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(15 38 32 / 4.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 38 32 / 4.5%) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 85%) 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 85%) 0%, transparent 100%);
+}
+
+.dmo-page-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Smooth Mega-Menu chevron rotation tied to ARIA state */
 .dmo-mega-chevron {
   transition: transform 180ms ease;
@@ -395,4 +473,216 @@ progress.dmo-progress-bar::-moz-progress-bar {
   background-image:
     linear-gradient(to right, rgb(163 217 177 / 6%) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(163 217 177 / 6%) 1px, transparent 1px);
+}
+
+/* Wide architectural desktop container (single source of truth for public page width) */
+.dmo-container {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .dmo-container {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dmo-container {
+    padding-inline: 3.5rem;
+  }
+}
+
+/* Signature DMOS Engineering adaptive frosted-glass header:
+ * - Always light frosted glassmorphism (#162924 ink) when scrolled or mega-menu opens
+ * - Transparent at y=0 over both Home hero (nav-tone="dark" -> white ink) and
+ *   sub-page .dmo-page-hero mint wash (nav-tone="light" -> #162924 ink)
+ */
+.dmo-site-header {
+  --nav-fg: #162924;
+  --nav-fg-muted: #4a5a55;
+  --nav-hover-bg: rgb(15 38 32 / 6%);
+  --nav-active-bg: rgb(15 38 32 / 9%);
+  --nav-control-bg: rgb(255 255 255 / 62%);
+  --nav-control-border: rgb(15 38 32 / 14%);
+  --nav-control-hover: rgb(255 255 255 / 92%);
+  --nav-cta-bg: #0f2620;
+  --nav-cta-fg: #ffffff;
+  --nav-cta-hover: #006c54;
+  --nav-cta-focus: #006c54;
+
+  background-color: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid rgb(15 38 32 / 8%);
+  box-shadow: none;
+  color: var(--nav-fg);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+}
+
+.dmo-site-header[data-scrolled='true'] {
+  background-color: rgb(255 255 255 / 95%);
+  border-bottom-color: rgb(15 38 32 / 10%);
+  box-shadow: 0 10px 28px rgb(15 38 32 / 8%);
+}
+
+/* Unified fused light frosted mega-menu surface (subtle translucent white -> mint mist) */
+.dmo-mega-surface {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 96%) 0%,
+    rgb(246 250 247 / 98%) 55%,
+    rgb(238 245 240 / 99%) 100%
+  );
+  border-bottom: 1px solid rgb(15 38 32 / 12%);
+  box-shadow: 0 24px 48px rgb(15 38 32 / 12%);
+}
+
+.dmo-site-header[data-mega-open='true'] {
+  background-color: rgb(255 255 255 / 96%);
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .dmo-site-header[data-scrolled='true'] {
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 72%) 0%,
+      rgb(246 251 248 / 64%) 100%
+    );
+    border-bottom-color: rgb(15 38 32 / 10%);
+    box-shadow:
+      0 12px 32px rgb(15 38 32 / 9%),
+      inset 0 1px 0 rgb(255 255 255 / 88%),
+      inset 0 -1px 0 rgb(255 255 255 / 55%);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
+  }
+
+  .dmo-mega-surface {
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 92%) 0%,
+      rgb(246 250 247 / 95%) 52%,
+      rgb(236 244 239 / 98%) 100%
+    );
+    border-bottom-color: rgb(15 38 32 / 12%);
+    box-shadow:
+      0 26px 52px rgb(15 38 32 / 14%),
+      inset 0 -1px 0 rgb(255 255 255 / 75%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+  }
+
+  .dmo-site-header[data-mega-open='true'] {
+    background: rgb(255 255 255 / 92%);
+    border-bottom-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+  }
+}
+
+/* Transparent header at top of page until scrolled or any menu opens */
+.dmo-site-header[data-transparent-top='true'][data-scrolled='false'][data-mega-open='false'][data-mobile-open='false'] {
+  background: transparent;
+  background-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* White ink only while sitting transparently over the dark Home hero */
+.dmo-site-header[data-transparent-top='true'][data-nav-tone='dark'][data-scrolled='false'][data-mega-open='false'][data-mobile-open='false'] {
+  --nav-fg: #ffffff;
+  --nav-fg-muted: rgb(255 255 255 / 72%);
+  --nav-hover-bg: rgb(255 255 255 / 12%);
+  --nav-active-bg: rgb(255 255 255 / 16%);
+  --nav-control-bg: rgb(255 255 255 / 14%);
+  --nav-control-border: rgb(255 255 255 / 24%);
+  --nav-control-hover: rgb(255 255 255 / 24%);
+  --nav-cta-bg: #a3d9b1;
+  --nav-cta-fg: #0f2620;
+  --nav-cta-hover: #8ec99d;
+  --nav-cta-focus: #ffffff;
+}
+
+/* Full-bleed editorial Hero Carousel (CSP-safe: zero inline style attributes) */
+.dmo-hero-canvas {
+  background-color: #2e2b26;
+}
+
+.dark .dmo-hero-canvas {
+  background-color: #141311;
+}
+
+.dmo-hero-scrim {
+  background: linear-gradient(
+    90deg,
+    rgb(46 43 38 / 90%) 0%,
+    rgb(46 43 38 / 66%) 44%,
+    rgb(46 43 38 / 24%) 78%,
+    rgb(46 43 38 / 16%) 100%
+  );
+}
+
+.dark .dmo-hero-scrim {
+  background: linear-gradient(
+    90deg,
+    rgb(20 19 17 / 92%) 0%,
+    rgb(20 19 17 / 68%) 44%,
+    rgb(20 19 17 / 28%) 78%,
+    rgb(20 19 17 / 20%) 100%
+  );
+}
+
+.dmo-hero-bottom-fade {
+  background: linear-gradient(to top, rgb(32 30 26 / 65%) 0%, transparent 100%);
+}
+
+.dmo-hero-slide {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 550ms cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+}
+
+.dmo-hero-slide[data-slide-active='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+@keyframes dmo-hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.dmo-hero-progress-fill {
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+[data-hero-segment][aria-selected='true'] .dmo-hero-progress-fill {
+  animation: dmo-hero-progress 7000ms linear forwards;
+}
+
+[data-hero-carousel][data-hero-paused='true'] [data-hero-segment][aria-selected='true'] .dmo-hero-progress-fill {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmo-hero-slide {
+    transition: none;
+  }
+  [data-hero-segment][aria-selected='true'] .dmo-hero-progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
 }

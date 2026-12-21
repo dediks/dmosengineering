@@ -14,8 +14,8 @@ import {
 
 export const DEFAULT_SITE_SETTINGS: AllSiteSettings = {
   companyProfile: {
-    brandName: 'DMO Engineering',
-    legalName: 'PT DMO Engineering Indonesia',
+    brandName: 'DMOS Engineering',
+    legalName: 'PT DMOS Engineering Indonesia',
     headquarters: 'Surabaya & Jakarta, Indonesia',
     supportEmail: 'engineering@dmoengineering.com',
     salesEmail: 'sales@dmoengineering.com',
@@ -23,8 +23,8 @@ export const DEFAULT_SITE_SETTINGS: AllSiteSettings = {
   },
   seoDefaults: {
     defaultLocale: 'en',
-    titleTemplateEn: '%s | DMO Engineering',
-    titleTemplateId: '%s | DMO Engineering Indonesia',
+    titleTemplateEn: '%s | DMOS Engineering',
+    titleTemplateId: '%s | DMOS Engineering Indonesia',
     defaultDescriptionEn: 'High-efficiency Class-D audio amplifier modules, rack amplifiers, DSP controllers, and custom OEM platforms.',
     defaultDescriptionId: 'Modul amplifier Class-D efisiensi tinggi, amplifier rak, kontroler DSP, dan platform OEM kustom.',
   },

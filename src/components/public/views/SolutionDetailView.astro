@@ -1,8 +1,8 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
-import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
+import Breadcrumb from '../Breadcrumb.astro';
 import ProductCard from '../ProductCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
@@ -24,59 +24,74 @@ if (!solution) {
 ---
 
 <PublicLayout
-  title={solution ? (solution.seoTitle || `${solution.title} — DMO Engineering`) : (isId ? 'Solusi Tidak Ditemukan' : 'Solution Not Found')}
+  title={solution ? (solution.seoTitle || `${solution.title} — DMOS Engineering`) : (isId ? 'Solusi Tidak Ditemukan' : 'Solution Not Found')}
   description={solution?.seoDescription || solution?.subtitle || undefined}
   locale={locale}
   canonicalPath={localePath(locale, `/solutions/${slug}`)}
+  transparentAtTop={true}
+  navTone="light"
   robots={solution ? 'index, follow' : 'noindex, nofollow'}
 >
   {!solution ? (
     <section class="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h1 class="text-3xl font-black">{isId ? 'Solusi tidak ditemukan' : 'Solution not found'}</h1>
+      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Solusi tidak ditemukan' : 'Solution not found'}</h1>
       <p class="mt-3 text-sm text-[var(--foreground-muted)]">
         {isId ? 'Halaman yang Anda cari tidak tersedia.' : 'The solution page you requested is not available.'}
       </p>
-      <Button href={localePath(locale, '/solutions')} variant="primary" size="md" class="mt-6">
+      <a
+        href={localePath(locale, '/solutions')}
+        class="mt-6 inline-flex h-11 items-center rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D]"
+      >
         {isId ? 'Kembali ke Solusi' : 'Back to Solutions'}
-      </Button>
+      </a>
     </section>
   ) : (
     <>
-      <section class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60">
-        <div class="mx-auto max-w-7xl px-6 py-14">
-          <nav aria-label="Breadcrumb" class="mb-4 text-xs font-semibold text-[var(--foreground-muted)]">
-            <a href={localePath(locale, '/')} class="hover:underline">{isId ? 'Beranda' : 'Home'}</a> /{' '}
-            <a href={localePath(locale, '/solutions')} class="hover:underline">{isId ? 'Solusi' : 'Solutions'}</a> /{' '}
-            <span class="text-[var(--foreground)]">{solution.title}</span>
-          </nav>
+      <section class="dmo-page-hero">
+        <div class="dmo-container pt-[calc(1.5rem+72px)] pb-4 lg:pt-[calc(2rem+72px)] lg:pb-6">
+          <Breadcrumb
+            locale={locale}
+            class="mb-6"
+            items={[
+              { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+              { label: isId ? 'Solusi' : 'Solutions', href: localePath(locale, '/solutions') },
+              { label: solution.title },
+            ]}
+          />
 
-          <div class="flex flex-wrap items-center gap-2">
-            <Badge variant={solution.solutionKind === 'partnership_model' ? 'eucalyptus' : 'jade'}>
-              {solution.solutionKind === 'partnership_model' ? (isId ? 'Model Kemitraan' : 'Partnership Model') : (isId ? 'Aplikasi Industri' : 'Industry Application')}
-            </Badge>
-            {solution.isFallbackUsed && <Badge variant="paper">{copy.common.fallbackNotice}</Badge>}
-          </div>
+          {solution.isFallbackUsed && (
+            <div class="mb-3">
+              <Badge variant="paper">{copy.common.fallbackNotice}</Badge>
+            </div>
+          )}
 
-          <h1 class="mt-4 max-w-4xl text-4xl font-black tracking-tight text-[var(--foreground)] sm:text-5xl">
+          <h1 class="max-w-4xl text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-[#162924] sm:text-4xl">
             {solution.title}
           </h1>
           {solution.subtitle && (
-            <p class="mt-4 max-w-2xl text-lg text-[var(--foreground-muted)]">{solution.subtitle}</p>
+            <p class="mt-3 max-w-2xl text-base leading-relaxed text-[#4A5A55]">{solution.subtitle}</p>
           )}
           <div class="mt-7 flex flex-wrap gap-3">
-            <Button href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)} variant="primary" size="lg">
-              {copy.common.requestQuote}
-            </Button>
-            <Button href={localePath(locale, '/products')} variant="outline" size="lg">
+            <a
+              href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
+              class="inline-flex h-11 items-center gap-2 rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#0F2620] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2620]"
+            >
+              <span>{copy.common.requestQuote}</span>
+              <span aria-hidden="true">›</span>
+            </a>
+            <a
+              href={localePath(locale, '/products')}
+              class="inline-flex h-11 items-center rounded-full border border-[#162924]/20 px-6 text-sm font-semibold text-[#162924] transition-colors hover:bg-[#162924]/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2620]"
+            >
               {copy.common.backToCatalog}
-            </Button>
+            </a>
           </div>
         </div>
       </section>
 
-      <div class="mx-auto max-w-7xl space-y-14 px-6 py-14">
+      <div class="dmo-container space-y-14 py-12 lg:py-16">
         {solution.heroMediaId && (
-          <div class="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--brand-paper)]">
+          <div class="overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--brand-paper)]">
             <img src={`/api/media/${solution.heroMediaId}`} alt={solution.title} class="max-h-[28rem] w-full object-cover" />
           </div>
         )}
@@ -85,13 +100,13 @@ if (!solution) {
           <div class="space-y-10 lg:col-span-8">
             {solution.challengeMarkdown && (
               <section>
-                <h2 class="mb-4 text-2xl font-black">{isId ? 'Tantangan Teknis' : 'Engineering Challenge'}</h2>
+                <h2 class="mb-4 text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">{isId ? 'Tantangan Teknis' : 'Engineering Challenge'}</h2>
                 <SafeMarkdown markdown={solution.challengeMarkdown} />
               </section>
             )}
             {solution.approachMarkdown && (
               <section class="border-t border-[var(--border)] pt-10">
-                <h2 class="mb-4 text-2xl font-black">{isId ? 'Pendekatan DMO Engineering' : 'Our Engineering Approach'}</h2>
+                <h2 class="mb-4 text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">{isId ? 'Pendekatan DMOS Engineering' : 'Our Engineering Approach'}</h2>
                 <SafeMarkdown markdown={solution.approachMarkdown} />
               </section>
             )}
@@ -99,14 +114,14 @@ if (!solution) {
 
           {solution.highlights.length > 0 && (
             <aside class="lg:col-span-4">
-              <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-                <h2 class="text-sm font-black uppercase tracking-wider text-[var(--foreground-muted)]">
+              <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-6">
+                <h2 class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
                   {isId ? 'Keunggulan Utama' : 'Key Advantages'}
                 </h2>
-                <ul class="mt-4 space-y-3 text-sm">
+                <ul class="mt-4 divide-y divide-[var(--border)]/60 text-sm">
                   {solution.highlights.map((h) => (
-                    <li class="flex items-start gap-2.5">
-                      <span class="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                    <li class="flex items-start gap-2.5 py-3 first:pt-0 last:pb-0">
+                      <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
                       <span>{h}</span>
                     </li>
                   ))}
@@ -118,7 +133,7 @@ if (!solution) {
 
         {solution.recommendedProducts.length > 0 && (
           <section class="border-t border-[var(--border)] pt-12">
-            <h2 class="mb-6 text-2xl font-black">{isId ? 'Produk yang Direkomendasikan' : 'Recommended Platforms'}</h2>
+            <h2 class="mb-6 text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">{isId ? 'Produk yang Direkomendasikan' : 'Recommended Platforms'}</h2>
             <div class="grid gap-6 md:grid-cols-3">
               {solution.recommendedProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
             </div>

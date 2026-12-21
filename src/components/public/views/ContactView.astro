@@ -1,8 +1,7 @@
 ---
 import { actions, isInputError } from 'astro:actions';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import Badge from '../../ui/Badge.astro';
-import Button from '../../ui/Button.astro';
+import Breadcrumb from '../Breadcrumb.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -47,19 +46,28 @@ const inputClass =
 ---
 
 <PublicLayout
-  title={isId ? 'Hubungi Kami & Minta Penawaran — DMO Engineering' : 'Contact & Request a Quote — DMO Engineering'}
-  description={isId ? 'Ajukan penawaran harga B2B, konsultasi OEM, atau pertanyaan teknis kepada tim engineering DMO.' : 'Submit a B2B quote request, OEM/custom platform inquiry, or engineering question to DMO Engineering.'}
+  title={isId ? 'Hubungi Kami & Minta Penawaran — DMOS Engineering' : 'Contact & Request a Quote — DMOS Engineering'}
+  description={isId ? 'Ajukan penawaran harga B2B, konsultasi OEM, atau pertanyaan teknis kepada tim engineering DMOS.' : 'Submit a B2B quote request, OEM/custom platform inquiry, or engineering question to DMOS Engineering.'}
   locale={locale}
   canonicalPath={localePath(locale, '/contact')}
   shell={shell}
+  transparentAtTop={true}
+  navTone="light"
 >
-  <section class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60">
-    <div class="mx-auto max-w-7xl px-6 py-12">
-      <Badge variant="accent">{isId ? 'Konsultasi B2B & OEM' : 'B2B Engineering & OEM Sales'}</Badge>
-      <h1 class="mt-3 text-4xl font-black tracking-tight text-[var(--foreground)]">
+  <section class="dmo-page-hero">
+    <div class="dmo-container pt-[calc(1.5rem+72px)] pb-4 lg:pt-[calc(2rem+72px)] lg:pb-6">
+      <Breadcrumb
+        locale={locale}
+        class="mb-6"
+        items={[
+          { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+          { label: isId ? 'Hubungi Kami' : 'Contact' },
+        ]}
+      />
+      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-[#162924] sm:text-4xl">
         {isId ? 'Hubungi Tim Engineering & Sales' : 'Contact Engineering & Sales'}
       </h1>
-      <p class="mt-2 max-w-2xl text-base text-[var(--foreground-muted)]">
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-[#4A5A55]">
         {isId
           ? 'Jelaskan target daya, spesifikasi produk, atau estimasi volume tahunan Anda. Setiap pengajuan mendapatkan nomor referensi unik.'
           : 'Share your power targets, selected model, or estimated annual volume. Every submission receives a unique tracking reference.'}
@@ -67,14 +75,14 @@ const inputClass =
     </div>
   </section>
 
-  <div class="mx-auto grid max-w-7xl gap-8 px-6 py-12 lg:grid-cols-12 lg:items-start">
+  <div class="dmo-container grid gap-8 py-12 lg:grid-cols-12 lg:items-start lg:py-16">
     <div class="lg:col-span-8">
     {result?.data && (
       <div
         role="status"
-        class="mb-8 rounded-2xl border border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] p-6 text-[#332F29]"
+        class="mb-8 rounded-xl border border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] p-6 text-[#332F29]"
       >
-        <h2 class="text-xl font-black">
+        <h2 class="text-xl font-semibold">
           {isId ? 'Terima kasih — Pengajuan Anda telah diterima!' : 'Thank you — Your inquiry has been received!'}
         </h2>
         <p class="mt-2 text-sm">
@@ -98,7 +106,7 @@ const inputClass =
     <form
       method="POST"
       action={actions.public.submitInquiry}
-      class="space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8"
+      class="space-y-6 rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-6 sm:p-8"
     >
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="sourceLocale" value={locale} />
@@ -111,7 +119,7 @@ const inputClass =
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <label for="inq-type" class="block text-sm font-bold">
+          <label for="inq-type" class="block text-sm font-semibold">
             {isId ? 'Jenis Pertanyaan *' : 'Inquiry Type *'}
           </label>
           <select id="inq-type" name="inquiryType" required class={inputClass}>
@@ -123,14 +131,14 @@ const inputClass =
         </div>
 
         <div>
-          <label for="inq-qty" class="block text-sm font-bold">
+          <label for="inq-qty" class="block text-sm font-semibold">
             {isId ? 'Estimasi Volume Tahunan' : 'Estimated Annual Volume'}
           </label>
           <input id="inq-qty" name="estimatedQty" type="text" maxlength="100" placeholder={isId ? 'mis. 250 unit/tahun' : 'e.g. 250 units/year'} class={inputClass} />
         </div>
 
         <div>
-          <label for="inq-product" class="block text-sm font-bold">
+          <label for="inq-product" class="block text-sm font-semibold">
             {isId ? 'Produk Terkait (opsional)' : 'Related Product (optional)'}
           </label>
           <select id="inq-product" name="productId" class={inputClass}>
@@ -142,7 +150,7 @@ const inputClass =
         </div>
 
         <div>
-          <label for="inq-solution" class="block text-sm font-bold">
+          <label for="inq-solution" class="block text-sm font-semibold">
             {isId ? 'Solusi Terkait (opsional)' : 'Related Solution (optional)'}
           </label>
           <select id="inq-solution" name="solutionId" class={inputClass}>
@@ -154,36 +162,36 @@ const inputClass =
         </div>
 
         <div>
-          <label for="inq-name" class="block text-sm font-bold">{isId ? 'Nama Lengkap *' : 'Full Name *'}</label>
+          <label for="inq-name" class="block text-sm font-semibold">{isId ? 'Nama Lengkap *' : 'Full Name *'}</label>
           <input id="inq-name" name="fullName" type="text" required minlength="2" maxlength="180" autocomplete="name" class={inputClass} />
           {fieldErrors.fullName?.[0] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.fullName[0]}</p>}
         </div>
 
         <div>
-          <label for="inq-company" class="block text-sm font-bold">{isId ? 'Nama Perusahaan *' : 'Company Name *'}</label>
+          <label for="inq-company" class="block text-sm font-semibold">{isId ? 'Nama Perusahaan *' : 'Company Name *'}</label>
           <input id="inq-company" name="companyName" type="text" required minlength="2" maxlength="200" autocomplete="organization" class={inputClass} />
           {fieldErrors.companyName?.[0] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.companyName[0]}</p>}
         </div>
 
         <div>
-          <label for="inq-email" class="block text-sm font-bold">{isId ? 'Email Kerja *' : 'Work Email *'}</label>
+          <label for="inq-email" class="block text-sm font-semibold">{isId ? 'Email Kerja *' : 'Work Email *'}</label>
           <input id="inq-email" name="workEmail" type="email" required maxlength="255" autocomplete="email" class={inputClass} />
           {fieldErrors.workEmail?.[0] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.workEmail[0]}</p>}
         </div>
 
         <div>
-          <label for="inq-phone" class="block text-sm font-bold">{isId ? 'Telepon / WhatsApp' : 'Phone / WhatsApp'}</label>
+          <label for="inq-phone" class="block text-sm font-semibold">{isId ? 'Telepon / WhatsApp' : 'Phone / WhatsApp'}</label>
           <input id="inq-phone" name="phone" type="tel" maxlength="64" autocomplete="tel" class={inputClass} />
         </div>
 
         <div class="sm:col-span-2">
-          <label for="inq-country" class="block text-sm font-bold">{isId ? 'Negara / Wilayah *' : 'Country / Region *'}</label>
+          <label for="inq-country" class="block text-sm font-semibold">{isId ? 'Negara / Wilayah *' : 'Country / Region *'}</label>
           <input id="inq-country" name="country" type="text" required minlength="2" maxlength="100" autocomplete="country-name" class={inputClass} />
           {fieldErrors.country?.[0] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.country[0]}</p>}
         </div>
 
         <div class="sm:col-span-2">
-          <label for="inq-message" class="block text-sm font-bold">
+          <label for="inq-message" class="block text-sm font-semibold">
             {isId ? 'Ringkasan Kebutuhan Proyek *' : 'Project Brief / Technical Requirements *'}
           </label>
           <textarea
@@ -199,51 +207,55 @@ const inputClass =
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)]/70 pt-5">
         <p class="text-xs text-[var(--foreground-muted)]">
           {isId ? 'Data Anda digunakan hanya untuk menanggapi permintaan ini.' : 'Your contact details are used strictly to respond to this inquiry.'}
         </p>
-        <Button type="submit" variant="primary" size="lg">
-          {isId ? 'Kirim Pengajuan' : 'Submit Inquiry'}
-        </Button>
+        <button
+          type="submit"
+          class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#A3D9B1] px-7 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+        >
+          <span>{isId ? 'Kirim Pengajuan' : 'Submit Inquiry'}</span>
+          <span aria-hidden="true">›</span>
+        </button>
       </div>
     </form>
     </div>
 
     <aside class="space-y-5 lg:col-span-4">
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-        <p class="text-[11px] font-bold uppercase tracking-widest text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
+      <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-6">
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]">
           {shell.company.brandName}
         </p>
-        <h2 class="mt-1.5 text-xl font-black tracking-tight text-[var(--foreground)]">
+        <h2 class="mt-2 text-xl font-semibold tracking-tight text-[var(--foreground)]">
           {copy.contact.directTitle}
         </h2>
         <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
           {copy.contact.directSubtitle}
         </p>
 
-        <dl class="mt-6 space-y-4 border-t border-[var(--border)] pt-5 text-sm">
-          <div>
-            <dt class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+        <dl class="mt-6 divide-y divide-[var(--border)]/70 border-t border-[var(--border)]/70 text-sm">
+          <div class="py-3.5">
+            <dt class="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
               {copy.contact.emailLabel}
             </dt>
             <dd class="mt-1">
               <a
                 href={`mailto:${shell.company.salesEmail}`}
-                class="tabular-specs font-bold text-[var(--brand-eucalyptus)] underline underline-offset-4 dark:text-[var(--brand-accent)]"
+                class="tabular-specs text-xs font-semibold text-[var(--brand-eucalyptus)] underline decoration-[var(--brand-accent)] underline-offset-4 hover:text-[var(--foreground)]"
               >
                 {shell.company.salesEmail}
               </a>
             </dd>
           </div>
-          <div>
-            <dt class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          <div class="py-3.5">
+            <dt class="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
               {copy.contact.hqLabel}
             </dt>
             <dd class="mt-1 text-[var(--foreground)]">{shell.company.headquarters}</dd>
           </div>
-          <div>
-            <dt class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          <div class="pt-3.5">
+            <dt class="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
               {copy.contact.responseLabel}
             </dt>
             <dd class="mt-1 font-semibold text-[var(--foreground)]">{copy.contact.responseValue}</dd>
@@ -251,24 +263,27 @@ const inputClass =
         </dl>
       </div>
 
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--brand-paper)] p-6">
-        <h3 class="text-xs font-black uppercase tracking-wider text-[var(--foreground-muted)]">
+      <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--brand-paper)] p-6">
+        <h3 class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
           {copy.contact.resourcesLabel}
         </h3>
-        <ul class="mt-3 space-y-2 text-sm font-bold">
-          <li>
-            <a href={localePath(locale, '/downloads')} class="hover:underline">
-              {copy.nav.downloadsCenter} →
+        <ul class="mt-3 divide-y divide-[var(--border)]/70 text-sm font-semibold">
+          <li class="py-2.5 first:pt-0">
+            <a href={localePath(locale, '/downloads')} class="flex items-center justify-between gap-2 transition-colors hover:text-[var(--brand-eucalyptus)]">
+              <span>{copy.nav.downloadsCenter}</span>
+              <span aria-hidden="true">→</span>
             </a>
           </li>
-          <li>
-            <a href={localePath(locale, '/solutions/how-we-partner')} class="hover:underline">
-              {copy.nav.howWePartner} →
+          <li class="py-2.5">
+            <a href={localePath(locale, '/solutions/how-we-partner')} class="flex items-center justify-between gap-2 transition-colors hover:text-[var(--brand-eucalyptus)]">
+              <span>{copy.nav.howWePartner}</span>
+              <span aria-hidden="true">→</span>
             </a>
           </li>
-          <li>
-            <a href={localePath(locale, '/policies/oem-warranty-policy')} class="hover:underline">
-              {copy.nav.warrantyAndRma} →
+          <li class="py-2.5 last:pb-0">
+            <a href={localePath(locale, '/policies/oem-warranty-policy')} class="flex items-center justify-between gap-2 transition-colors hover:text-[var(--brand-eucalyptus)]">
+              <span>{copy.nav.warrantyAndRma}</span>
+              <span aria-hidden="true">→</span>
             </a>
           </li>
         </ul>

@@ -178,8 +178,8 @@ export async function seedDatabase(
       sizeBytes: 184_320,
       width: 1600,
       height: 1000,
-      altEn: 'DMO Engineering Class-D OEM Amplifier Module Family',
-      altId: 'Jajaran Modul Amplifier OEM Kelas-D DMO Engineering',
+      altEn: 'DMOS Engineering Class-D OEM Amplifier Module Family',
+      altId: 'Jajaran Modul Amplifier OEM Kelas-D DMOS Engineering',
     },
     {
       id: SEED_IDS.media.x2500Hero,
@@ -222,8 +222,8 @@ export async function seedDatabase(
       sizeBytes: 244_900,
       width: 1600,
       height: 1000,
-      altEn: 'DMO Engineering EMC Pre-Compliance and Thermal Validation Laboratory',
-      altId: 'Laboratorium Uji Pra-Kepatuhan EMC dan Validasi Termal DMO Engineering',
+      altEn: 'DMOS Engineering EMC Pre-Compliance and Thermal Validation Laboratory',
+      altId: 'Laboratorium Uji Pra-Kepatuhan EMC dan Validasi Termal DMOS Engineering',
     },
   ];
   await db.insert(schema.mediaAssets).values(mediaRows).onConflictDoNothing();
@@ -293,7 +293,7 @@ export async function seedDatabase(
       tagline: 'Integrated Class-D power & universal PFC modules for active loudspeaker OEMs.',
       description:
         'Engineered for loudspeaker manufacturers requiring compact thermal footprints, universal mains compliance, and predictable acoustic headroom.',
-      seoTitle: 'OEM Amplifier Modules | DMO Engineering',
+      seoTitle: 'OEM Amplifier Modules | DMOS Engineering',
       seoDescription: 'High-density Class-D OEM amplifier modules with integrated universal PFC.',
     },
     {
@@ -303,7 +303,7 @@ export async function seedDatabase(
       tagline: 'Modul daya Kelas-D terintegrasi & PFC universal untuk produsen speaker aktif.',
       description:
         'Dirancang bagi pabrikan audio profesional yang membutuhkan dimensi ringkas, manajemen termal presisi, dan keandalan daya kontinu.',
-      seoTitle: 'Modul Amplifier OEM | DMO Engineering',
+      seoTitle: 'Modul Amplifier OEM | DMOS Engineering',
       seoDescription: 'Modul amplifier OEM Kelas-D berdensitas daya tinggi dengan PFC universal.',
     },
     {
@@ -313,7 +313,7 @@ export async function seedDatabase(
       tagline: 'Touring-grade 1.2 kW – 2.5 kW OEM modules with integrated 96 kHz DSP.',
       description:
         'Built for line-array enclosures and high-SPL active monitors requiring deterministic limiting and remote telemetry.',
-      seoTitle: 'X-PRO High-Density OEM Modules | DMO Engineering',
+      seoTitle: 'X-PRO High-Density OEM Modules | DMOS Engineering',
       seoDescription: 'Compare X-PRO Series high-output OEM amplifier modules.',
     },
     {
@@ -323,7 +323,7 @@ export async function seedDatabase(
       tagline: 'Modul OEM kelas tur 1,2 kW – 2,5 kW dengan DSP 96 kHz terintegrasi.',
       description:
         'Dikembangkan untuk kabinet line-array dan monitor aktif bertekanan suara tinggi dengan telemetri jarak jauh.',
-      seoTitle: 'Seri Modul OEM X-PRO | DMO Engineering',
+      seoTitle: 'Seri Modul OEM X-PRO | DMOS Engineering',
       seoDescription: 'Bandingkan seri modul amplifier OEM berdaya tinggi X-PRO.',
     },
     {
@@ -333,7 +333,7 @@ export async function seedDatabase(
       tagline: 'Ultra-compact subwoofer and architectural installation amplifier modules.',
       description:
         'Convection-friendly power stages tailored for architectural subwoofers, studio monitors, and commercial ceiling systems.',
-      seoTitle: 'M-Compact OEM Modules | DMO Engineering',
+      seoTitle: 'M-Compact OEM Modules | DMOS Engineering',
       seoDescription: 'Compact Class-D OEM modules for residential and commercial loudspeakers.',
     },
     {
@@ -343,7 +343,7 @@ export async function seedDatabase(
       tagline: 'Modul amplifier ultra-ringkas untuk subwoofer dan instalasi arsitektural.',
       description:
         'Tahap daya efisien berpendingin konveksi untuk subwoofer arsitektural, monitor studio, dan sistem audio komersial.',
-      seoTitle: 'Seri Modul OEM M-Compact | DMO Engineering',
+      seoTitle: 'Seri Modul OEM M-Compact | DMOS Engineering',
       seoDescription: 'Modul OEM Kelas-D ringkas untuk speaker residensial dan komersial.',
     },
     {
@@ -353,7 +353,7 @@ export async function seedDatabase(
       tagline: '1U multi-channel Dante / AES67 installation and touring power platforms.',
       description:
         'Turnkey rack-mounted amplification platforms ready for private-label OEM branding and system integration.',
-      seoTitle: 'Networked Rack Amplifiers | DMO Engineering',
+      seoTitle: 'Networked Rack Amplifiers | DMOS Engineering',
       seoDescription: '1U Dante and AES67 networked rack amplifiers for commercial and live audio.',
     },
     {
@@ -363,7 +363,7 @@ export async function seedDatabase(
       tagline: 'Platform daya 1U multi-kanal Dante / AES67 untuk instalasi dan tur.',
       description:
         'Amplifier rak siap pakai dengan dukungan OEM private-label dan kontrol jaringan audio terstandar.',
-      seoTitle: 'Amplifier Rak Jaringan | DMO Engineering',
+      seoTitle: 'Amplifier Rak Jaringan | DMOS Engineering',
       seoDescription: 'Amplifier rak 1U berjaringan Dante dan AES67 untuk sistem audio komersial.',
     },
     {
@@ -373,7 +373,7 @@ export async function seedDatabase(
       tagline: 'Dedicated matrix processors, FIR crossover engines, and hardware control surfaces.',
       description:
         'Low-latency acoustic management processors for complex multi-zone venues and stadium arrays.',
-      seoTitle: 'DSP & System Controllers | DMO Engineering',
+      seoTitle: 'DSP & System Controllers | DMOS Engineering',
       seoDescription: 'Hardware DSP matrices and loudspeaker management controllers.',
     },
     {
@@ -383,7 +383,7 @@ export async function seedDatabase(
       tagline: 'Prosesor matriks khusus, mesin crossover FIR, dan panel kontrol perangkat keras.',
       description:
         'Prosesor manajemen akustik berlatensi rendah untuk gedung multi-zona dan tata suara skala besar.',
-      seoTitle: 'Kontroler Sistem & DSP | DMO Engineering',
+      seoTitle: 'Kontroler Sistem & DSP | DMOS Engineering',
       seoDescription: 'Prosesor matriks DSP perangkat keras dan kontroler manajemen tata suara.',
     },
     {
@@ -393,7 +393,7 @@ export async function seedDatabase(
       tagline: 'Cross-platform firmware suites, preset authoring tools, and monitoring SDKs.',
       description:
         'Streamline production-line QC, acoustic tuning, and live venue diagnostics with verified software utilities.',
-      seoTitle: 'Control & Telemetry Software | DMO Engineering',
+      seoTitle: 'Control & Telemetry Software | DMOS Engineering',
       seoDescription: 'Engineering control software and OEM telemetry SDKs.',
     },
     {
@@ -403,7 +403,7 @@ export async function seedDatabase(
       tagline: 'Suite firmware lintas platform, perangkat penyetelan preset, dan SDK pemantauan.',
       description:
         'Mempermudah uji mutu lini produksi, penyetelan akustik, dan diagnostik operasional secara real-time.',
-      seoTitle: 'Perangkat Lunak Kontrol & Telemetri | DMO Engineering',
+      seoTitle: 'Perangkat Lunak Kontrol & Telemetri | DMOS Engineering',
       seoDescription: 'Perangkat lunak kontrol teknis dan SDK telemetri OEM.',
     },
   ];
@@ -546,7 +546,7 @@ export async function seedDatabase(
           '96 kHz / 32-bit floating-point FIR & IIR DSP engine',
           'CE, UL, and FCC Class B pre-compliance verified',
         ],
-        seoTitle: 'DMO-X2500-DSP OEM Amplifier Module | DMO Engineering',
+        seoTitle: 'DMO-X2500-DSP OEM Amplifier Module | DMOS Engineering',
         seoDescription: '2 x 1250 W @ 4Ω Class-D OEM amplifier module with universal PFC and 96 kHz DSP.',
       },
       {
@@ -564,7 +564,7 @@ export async function seedDatabase(
           'Prosesor DSP FIR & IIR 96 kHz / 32-bit floating-point',
           'Terverifikasi pra-kepatuhan CE, UL, dan FCC Kelas B',
         ],
-        seoTitle: 'Modul Amplifier OEM DMO-X2500-DSP | DMO Engineering',
+        seoTitle: 'Modul Amplifier OEM DMO-X2500-DSP | DMOS Engineering',
         seoDescription: 'Modul amplifier OEM Kelas-D 2 x 1250 W @ 4Ω dengan PFC universal dan DSP 96 kHz.',
       },
       {
@@ -581,7 +581,7 @@ export async function seedDatabase(
           'Shared mounting footprint with DMO-X2500-DSP',
           'Ultra-low standby power consumption (< 0.5 W ErP)',
         ],
-        seoTitle: 'DMO-X1200-PFC OEM Amplifier Module | DMO Engineering',
+        seoTitle: 'DMO-X1200-PFC OEM Amplifier Module | DMOS Engineering',
         seoDescription: '2 x 600 W @ 4Ω compact touring Class-D OEM amplifier module.',
       },
       {
@@ -598,7 +598,7 @@ export async function seedDatabase(
           'Dimensi dudukan identik dengan DMO-X2500-DSP',
           'Konsumsi daya siaga sangat rendah (< 0,5 W ErP)',
         ],
-        seoTitle: 'Modul Amplifier OEM DMO-X1200-PFC | DMO Engineering',
+        seoTitle: 'Modul Amplifier OEM DMO-X1200-PFC | DMOS Engineering',
         seoDescription: 'Modul amplifier OEM Kelas-D ringkas 2 x 600 W @ 4Ω.',
       },
       {
@@ -615,7 +615,7 @@ export async function seedDatabase(
           'Fanless passive convection thermal plate',
           'Auto-sense trigger and 12 V control input',
         ],
-        seoTitle: 'DMO-M800-SUB Subwoofer Module | DMO Engineering',
+        seoTitle: 'DMO-M800-SUB Subwoofer Module | DMOS Engineering',
         seoDescription: 'Fanless 800 W OEM subwoofer amplifier module for residential and studio integration.',
       },
       {
@@ -632,7 +632,7 @@ export async function seedDatabase(
           'Pelat termal konveksi pasif tanpa kipas',
           'Sensor sinyal otomatis dan input pemicu 12 V',
         ],
-        seoTitle: 'Modul Subwoofer DMO-M800-SUB | DMO Engineering',
+        seoTitle: 'Modul Subwoofer DMO-M800-SUB | DMOS Engineering',
         seoDescription: 'Modul amplifier subwoofer OEM 800 W tanpa kipas untuk integrasi residensial.',
       },
       {
@@ -649,7 +649,7 @@ export async function seedDatabase(
           'Dual Gigabit Primary/Secondary Dante & AES67 ports',
           'Asymmetric channel power sharing for mixed zones',
         ],
-        seoTitle: 'DMO-R4800-DANTE 1U Rack Amplifier | DMO Engineering',
+        seoTitle: 'DMO-R4800-DANTE 1U Rack Amplifier | DMOS Engineering',
         seoDescription: '4-channel 1U Dante/AES67 networked power amplifier.',
       },
       {
@@ -666,7 +666,7 @@ export async function seedDatabase(
           'Port Gigabit Dante & AES67 Primer/Sekunder redundan',
           'Pembagian daya kanal asimetris untuk zona campuran',
         ],
-        seoTitle: 'Amplifier Rak 1U DMO-R4800-DANTE | DMO Engineering',
+        seoTitle: 'Amplifier Rak 1U DMO-R4800-DANTE | DMOS Engineering',
         seoDescription: 'Amplifier daya rak 1U 4-kanal dengan Dante/AES67.',
       },
       {
@@ -683,7 +683,7 @@ export async function seedDatabase(
           'Phase-linear FIR filter banks on every output',
           'Open TCP/TLS control protocol for third-party panels',
         ],
-        seoTitle: 'DMO-C88-DSP Matrix System Controller | DMO Engineering',
+        seoTitle: 'DMO-C88-DSP Matrix System Controller | DMOS Engineering',
         seoDescription: '8x8 96 kHz acoustic matrix and FIR loudspeaker system controller.',
       },
       {
@@ -700,7 +700,7 @@ export async function seedDatabase(
           'Bank filter FIR linear-fase pada setiap keluaran',
           'Protokol kontrol TCP/TLS terbuka untuk panel pihak ketiga',
         ],
-        seoTitle: 'Kontroler Matriks DMO-C88-DSP | DMO Engineering',
+        seoTitle: 'Kontroler Matriks DMO-C88-DSP | DMOS Engineering',
         seoDescription: 'Kontroler matriks akustik dan sistem speaker FIR 8x8 96 kHz.',
       },
     ])
@@ -1080,7 +1080,7 @@ export async function seedDatabase(
         approachMarkdown:
           'Our networked rack platforms and PFC modules eliminate transformer bulk while meeting strict energy standby regulations.',
         highlightsJson: ['70V/100V direct drive', 'Dual redundant Dante/AES67', 'ErP standby compliance'],
-        seoTitle: 'Commercial Audio Solutions | DMO Engineering',
+        seoTitle: 'Commercial Audio Solutions | DMOS Engineering',
         seoDescription: 'Amplification platforms engineered for commercial venues and multi-zone audio.',
       },
       {
@@ -1093,7 +1093,7 @@ export async function seedDatabase(
         approachMarkdown:
           'Platform rak berjaringan dan modul PFC kami menghilangkan trafo berat sekaligus memenuhi regulasi efisiensi daya siaga.',
         highlightsJson: ['Penggerak langsung 70V/100V', 'Dante/AES67 redundan ganda', 'Kepatuhan siaga ErP'],
-        seoTitle: 'Solusi Audio Komersial | DMO Engineering',
+        seoTitle: 'Solusi Audio Komersial | DMOS Engineering',
         seoDescription: 'Platform amplifikasi untuk gedung komersial dan sistem audio multi-zona.',
       },
       {
@@ -1106,7 +1106,7 @@ export async function seedDatabase(
         approachMarkdown:
           'Universal active PFC and precision thermal limiting keep line arrays consistent from 85 VAC to 265 VAC.',
         highlightsJson: ['85–265 VAC universal mains', '96 kHz FIR DSP protection', 'High peak voltage swing'],
-        seoTitle: 'Live Performance & Touring Audio | DMO Engineering',
+        seoTitle: 'Live Performance & Touring Audio | DMOS Engineering',
         seoDescription: 'High-density amplifier modules for touring line arrays and stage monitors.',
       },
       {
@@ -1119,7 +1119,7 @@ export async function seedDatabase(
         approachMarkdown:
           'PFC aktif universal serta pembatas termal presisi menjaga konsistensi line-array dari 85 VAC hingga 265 VAC.',
         highlightsJson: ['Jala universal 85–265 VAC', 'Proteksi DSP FIR 96 kHz', 'Ayunan tegangan puncak tinggi'],
-        seoTitle: 'Solusi Audio Tur & Pertunjukan | DMO Engineering',
+        seoTitle: 'Solusi Audio Tur & Pertunjukan | DMOS Engineering',
         seoDescription: 'Modul amplifier berdensitas tinggi untuk line-array dan monitor panggung.',
       },
       {
@@ -1132,7 +1132,7 @@ export async function seedDatabase(
         approachMarkdown:
           'High-efficiency passive-convection topologies deliver clean low-frequency control without audible artifacts.',
         highlightsJson: ['Fanless silent cooling', '> 119 dBA dynamic range', 'Compact sealed enclosure fit'],
-        seoTitle: 'Residential Audio Solutions | DMO Engineering',
+        seoTitle: 'Residential Audio Solutions | DMOS Engineering',
         seoDescription: 'Fanless high-efficiency OEM modules for residential and architectural audio.',
       },
       {
@@ -1145,7 +1145,7 @@ export async function seedDatabase(
         approachMarkdown:
           'Topologi konveksi pasif efisiensi tinggi menghadirkan kontrol bas bersih tanpa gangguan akustik.',
         highlightsJson: ['Pendinginan pasif tanpa kipas', 'Jangkauan dinamis > 119 dBA', 'Ringkas untuk kabinet tertutup'],
-        seoTitle: 'Solusi Audio Residensial | DMO Engineering',
+        seoTitle: 'Solusi Audio Residensial | DMOS Engineering',
         seoDescription: 'Modul OEM efisiensi tinggi tanpa kipas untuk audio residensial dan arsitektural.',
       },
       {
@@ -1158,8 +1158,8 @@ export async function seedDatabase(
         approachMarkdown:
           'Our hardware, firmware, and EMC engineers co-develop proprietary boards from schematic capture through global safety certification.',
         highlightsJson: ['Dedicated hardware & firmware R&D', 'EMC/UL/CE compliance ownership', 'Long-term lifecycle supply'],
-        seoTitle: 'Custom OEM/ODM Co-Development | DMO Engineering',
-        seoDescription: 'Co-develop custom power electronics and DSP platforms with DMO Engineering.',
+        seoTitle: 'Custom OEM/ODM Co-Development | DMOS Engineering',
+        seoDescription: 'Co-develop custom power electronics and DSP platforms with DMOS Engineering.',
       },
       {
         solutionId: SEED_IDS.solutions.customSolutions,
@@ -1171,7 +1171,7 @@ export async function seedDatabase(
         approachMarkdown:
           'Tim R&D perangkat keras, firmware, dan EMC kami bermitra mulai dari desain skematik hingga sertifikasi keselamatan global.',
         highlightsJson: ['R&D perangkat keras & firmware khusus', 'Pendampingan uji EMC/UL/CE', 'Jaminan pasokan jangka panjang'],
-        seoTitle: 'Solusi Kustom OEM/ODM | DMO Engineering',
+        seoTitle: 'Solusi Kustom OEM/ODM | DMOS Engineering',
         seoDescription: 'Pengembangan bersama platform elektronika daya dan DSP kustom.',
       },
       {
@@ -1184,7 +1184,7 @@ export async function seedDatabase(
         approachMarkdown:
           'Select proven DMO standard modules with complete CAD packages, datasheets, and pre-compliance test reports ready for immediate integration.',
         highlightsJson: ['Immediate engineering samples', 'Complete 3D STEP CAD & datasheets', 'Predictable volume pricing'],
-        seoTitle: 'Standard OEM Partnership | DMO Engineering',
+        seoTitle: 'Standard OEM Partnership | DMOS Engineering',
         seoDescription: 'Pre-certified standard OEM amplifier modules for fast product launches.',
       },
       {
@@ -1197,7 +1197,7 @@ export async function seedDatabase(
         approachMarkdown:
           'Pilih modul standar DMO yang terbukti andal lengkap dengan file CAD 3D, datasheet, dan laporan uji kepatuhan siap integrasi.',
         highlightsJson: ['Sampel engineering siap kirim', 'Paket lengkap CAD 3D & datasheet', 'Struktur harga volume transparan'],
-        seoTitle: 'Kemitraan Modul OEM Standar | DMO Engineering',
+        seoTitle: 'Kemitraan Modul OEM Standar | DMOS Engineering',
         seoDescription: 'Modul amplifier OEM standar pra-tersertifikasi untuk peluncuran produk lebih cepat.',
       },
       {
@@ -1210,8 +1210,8 @@ export async function seedDatabase(
         approachMarkdown:
           'Every project follows four audited gates: Architecture Feasibility -> EVT/DVT Validation -> Pre-Compliance & Pilot Run -> ISO Mass Production.',
         highlightsJson: ['Stage-gate engineering reviews', '100% automated end-of-line testing', 'Dedicated OEM account engineers'],
-        seoTitle: 'How We Partner | DMO Engineering',
-        seoDescription: 'Explore DMO Engineering 4-stage OEM & Custom Co-Development workflow.',
+        seoTitle: 'How We Partner | DMOS Engineering',
+        seoDescription: 'Explore DMOS Engineering 4-stage OEM & Custom Co-Development workflow.',
       },
       {
         solutionId: SEED_IDS.solutions.howWePartner,
@@ -1223,8 +1223,8 @@ export async function seedDatabase(
         approachMarkdown:
           'Setiap proyek melewati empat gerbang verifikasi: Studi Arsitektur -> Validasi EVT/DVT -> Uji Pra-Kepatuhan & Pilot -> Produksi Massal ISO.',
         highlightsJson: ['Review engineering bertahap', '100% pengujian otomatis akhir lini', 'Engineer akun OEM khusus'],
-        seoTitle: 'Cara Kami Bermitra | DMO Engineering',
-        seoDescription: 'Pelajari alur kerja 4 tahap kemitraan OEM & Co-Development DMO Engineering.',
+        seoTitle: 'Cara Kami Bermitra | DMOS Engineering',
+        seoDescription: 'Pelajari alur kerja 4 tahap kemitraan OEM & Co-Development DMOS Engineering.',
       },
     ])
     .onConflictDoNothing();
@@ -1257,22 +1257,22 @@ export async function seedDatabase(
       {
         pageId: SEED_IDS.pages.about,
         locale: 'en',
-        title: 'About DMO Engineering',
+        title: 'About DMOS Engineering',
         subtitle: 'Precision power electronics, acoustic DSP, and disciplined OEM manufacturing.',
         bodyMarkdown:
-          '## Engineering Built for Long-Term Partners\n\nDMO Engineering designs and supplies Class-D amplification modules, networked rack platforms, and co-developed electronics for global professional audio brands.',
-        seoTitle: 'About Us | DMO Engineering',
-        seoDescription: 'Learn about DMO Engineering R&D, testing facilities, and OEM manufacturing heritage.',
+          '## Engineering Built for Long-Term Partners\n\nDMOS Engineering designs and supplies Class-D amplification modules, networked rack platforms, and co-developed electronics for global professional audio brands.',
+        seoTitle: 'About Us | DMOS Engineering',
+        seoDescription: 'Learn about DMOS Engineering R&D, testing facilities, and OEM manufacturing heritage.',
       },
       {
         pageId: SEED_IDS.pages.about,
         locale: 'id',
-        title: 'Tentang DMO Engineering',
+        title: 'Tentang DMOS Engineering',
         subtitle: 'Elektronika daya presisi, DSP akustik, dan disiplin manufaktur OEM.',
         bodyMarkdown:
-          '## Rekayasa untuk Kemitraan Jangka Panjang\n\nDMO Engineering merancang dan memasok modul amplifikasi Kelas-D, platform rak berjaringan, serta elektronika co-development bagi merek audio profesional.',
-        seoTitle: 'Tentang Kami | DMO Engineering',
-        seoDescription: 'Kenali fasilitas R&D, pengujian mutu, dan manufaktur OEM DMO Engineering.',
+          '## Rekayasa untuk Kemitraan Jangka Panjang\n\nDMOS Engineering merancang dan memasok modul amplifikasi Kelas-D, platform rak berjaringan, serta elektronika co-development bagi merek audio profesional.',
+        seoTitle: 'Tentang Kami | DMOS Engineering',
+        seoDescription: 'Kenali fasilitas R&D, pengujian mutu, dan manufaktur OEM DMOS Engineering.',
       },
       {
         pageId: SEED_IDS.pages.warranty,
@@ -1280,8 +1280,8 @@ export async function seedDatabase(
         title: 'OEM Warranty Policy',
         subtitle: 'Clear hardware warranty coverage terms for authorized OEM partners.',
         bodyMarkdown:
-          '## Standard 36-Month OEM Coverage\n\nAll standard DMO Engineering amplifier modules and rack platforms carry a 36-month factory defect warranty from manufacturing date code.',
-        seoTitle: 'OEM Warranty Policy | DMO Engineering',
+          '## Standard 36-Month OEM Coverage\n\nAll standard DMOS Engineering amplifier modules and rack platforms carry a 36-month factory defect warranty from manufacturing date code.',
+        seoTitle: 'OEM Warranty Policy | DMOS Engineering',
         seoDescription: 'Standard OEM hardware warranty policy and coverage terms.',
       },
       {
@@ -1290,9 +1290,9 @@ export async function seedDatabase(
         title: 'Kebijakan Garansi OEM',
         subtitle: 'Ketentuan cakupan garansi perangkat keras yang transparan bagi mitra OEM resmi.',
         bodyMarkdown:
-          '## Cakupan Garansi Standar OEM 36 Bulan\n\nSeluruh modul amplifier standar dan platform rak DMO Engineering dilengkapi garansi cacat produksi selama 36 bulan sejak kode tanggal manufaktur.',
-        seoTitle: 'Kebijakan Garansi OEM | DMO Engineering',
-        seoDescription: 'Ketentuan resmi garansi perangkat keras OEM DMO Engineering.',
+          '## Cakupan Garansi Standar OEM 36 Bulan\n\nSeluruh modul amplifier standar dan platform rak DMOS Engineering dilengkapi garansi cacat produksi selama 36 bulan sejak kode tanggal manufaktur.',
+        seoTitle: 'Kebijakan Garansi OEM | DMOS Engineering',
+        seoDescription: 'Ketentuan resmi garansi perangkat keras OEM DMOS Engineering.',
       },
       {
         pageId: SEED_IDS.pages.rma,
@@ -1301,7 +1301,7 @@ export async function seedDatabase(
         subtitle: 'Structured Return Merchandise Authorization workflow for rapid turnaround.',
         bodyMarkdown:
           '## Submitting an RMA Request\n\nInclude the serial barcode, failure symptoms, and operating mains voltage when initiating an RMA ticket through our engineering support desk.',
-        seoTitle: 'RMA Claim Procedure | DMO Engineering',
+        seoTitle: 'RMA Claim Procedure | DMOS Engineering',
         seoDescription: 'Step-by-step OEM Return Merchandise Authorization (RMA) procedure.',
       },
       {
@@ -1311,7 +1311,7 @@ export async function seedDatabase(
         subtitle: 'Alur terstruktur Return Merchandise Authorization untuk penanganan cepat.',
         bodyMarkdown:
           '## Pengajuan Klaim RMA\n\nSertakan nomor seri unit, gejala kerusakan, serta tegangan kerja saat mengajukan tiket RMA ke tim dukungan teknis kami.',
-        seoTitle: 'Prosedur Klaim RMA | DMO Engineering',
+        seoTitle: 'Prosedur Klaim RMA | DMOS Engineering',
         seoDescription: 'Panduan langkah demi langkah pengajuan klaim RMA OEM.',
       },
       {
@@ -1321,7 +1321,7 @@ export async function seedDatabase(
         subtitle: 'Traceable serial testing, RoHS/REACH compliance, and EMC verification.',
         bodyMarkdown:
           '## Zero-Defect Quality Gate\n\nEvery production module undergoes automated audio analyzer verification, high-pot safety testing, and thermal burn-in with serial-level test logs.',
-        seoTitle: 'ISO Quality & Compliance | DMO Engineering',
+        seoTitle: 'ISO Quality & Compliance | DMOS Engineering',
         seoDescription: 'Quality management standards, RoHS/REACH, and automated testing protocols.',
       },
       {
@@ -1331,27 +1331,27 @@ export async function seedDatabase(
         subtitle: 'Pengujian tertelusur per nomor seri, kepatuhan RoHS/REACH, serta verifikasi EMC.',
         bodyMarkdown:
           '## Gerbang Mutu Tanpa Kompromi\n\nSetiap modul produksi melewati uji analyzer audio otomatis, uji isolasi keselamatan high-pot, dan burn-in termal dengan catatan per nomor seri.',
-        seoTitle: 'Mutu ISO & Kepatuhan | DMO Engineering',
+        seoTitle: 'Mutu ISO & Kepatuhan | DMOS Engineering',
         seoDescription: 'Standar manajemen mutu ISO, kepatuhan RoHS/REACH, dan protokol pengujian.',
       },
       {
         pageId: SEED_IDS.pages.privacy,
         locale: 'en',
         title: 'Privacy Policy',
-        subtitle: 'How DMO Engineering handles B2B inquiry records and technical contact data.',
+        subtitle: 'How DMOS Engineering handles B2B inquiry records and technical contact data.',
         bodyMarkdown:
           '## Data Minimization & B2B Confidentiality\n\nContact details submitted via Request-a-Quote forms are strictly used to respond to your engineering or procurement inquiry and are never sold to third parties.',
-        seoTitle: 'Privacy Policy | DMO Engineering',
+        seoTitle: 'Privacy Policy | DMOS Engineering',
         seoDescription: 'Privacy policy governing B2B inquiry and technical contact data handling.',
       },
       {
         pageId: SEED_IDS.pages.privacy,
         locale: 'id',
         title: 'Kebijakan Privasi',
-        subtitle: 'Cara DMO Engineering melindungi data kontak teknis dan permintaan penawaran B2B.',
+        subtitle: 'Cara DMOS Engineering melindungi data kontak teknis dan permintaan penawaran B2B.',
         bodyMarkdown:
           '## Minimasi Data & Kerahasiaan B2B\n\nData kontak yang dikirimkan melalui formulir permintaan penawaran hanya digunakan untuk menindaklanjuti konsultasi teknis atau pengadaan Anda.',
-        seoTitle: 'Kebijakan Privasi | DMO Engineering',
+        seoTitle: 'Kebijakan Privasi | DMOS Engineering',
         seoDescription: 'Kebijakan privasi pengelolaan data permintaan penawaran B2B.',
       },
     ])
@@ -1392,7 +1392,7 @@ export async function seedDatabase(
         bodyMarkdown:
           '## Why Active PFC Matters on Global Tours\n\nWhen active loudspeakers operate across 100V, 120V, and 230V mains, active PFC regulates internal bus voltage consistently while reducing RMS input current peaks.',
         readingMinutes: 5,
-        seoTitle: 'Thermal & Active PFC Design in Class-D OEM Modules | DMO Engineering',
+        seoTitle: 'Thermal & Active PFC Design in Class-D OEM Modules | DMOS Engineering',
         seoDescription: 'Engineering guide on active PFC and thermal derating in Class-D amplifier modules.',
       },
       {
@@ -1404,7 +1404,7 @@ export async function seedDatabase(
         bodyMarkdown:
           '## Pentingnya PFC Aktif pada Tur Global\n\nSaat speaker aktif beroperasi di tegangan 100V, 120V, maupun 230V, PFC aktif menjaga tegangan bus internal tetap stabil dan meredam lonjakan arus puncak.',
         readingMinutes: 5,
-        seoTitle: 'Desain Termal & PFC Aktif Modul OEM Kelas-D | DMO Engineering',
+        seoTitle: 'Desain Termal & PFC Aktif Modul OEM Kelas-D | DMOS Engineering',
         seoDescription: 'Panduan engineering mengenai PFC aktif dan manajemen termal modul amplifier Kelas-D.',
       },
       {
@@ -1416,7 +1416,7 @@ export async function seedDatabase(
         bodyMarkdown:
           '## Designing Resilient Multi-Zone Audio Networks\n\nSeparating primary and secondary Ethernet switches prevents single-point cable faults from interrupting critical public-address announcements.',
         readingMinutes: 6,
-        seoTitle: 'Redundant Dante & AES67 Network Whitepaper | DMO Engineering',
+        seoTitle: 'Redundant Dante & AES67 Network Whitepaper | DMOS Engineering',
         seoDescription: 'Technical whitepaper on redundant Dante and AES67 installation architectures.',
       },
       {
@@ -1428,7 +1428,7 @@ export async function seedDatabase(
         bodyMarkdown:
           '## Membangun Jaringan Audio Multi-Zona yang Tangguh\n\nPemisahan switch Ethernet primer dan sekunder mencegah gangguan kabel tunggal memutus sistem tata suara gedung.',
         readingMinutes: 6,
-        seoTitle: 'Whitepaper Jaringan Dante & AES67 Redundan | DMO Engineering',
+        seoTitle: 'Whitepaper Jaringan Dante & AES67 Redundan | DMOS Engineering',
         seoDescription: 'Whitepaper teknis perancangan jaringan audio komersial Dante dan AES67 redundan.',
       },
     ])
@@ -1439,8 +1439,8 @@ export async function seedDatabase(
     {
       key: 'company_profile',
       valueJson: {
-        brandName: 'DMO Engineering',
-        legalName: 'PT DMO Engineering Indonesia',
+        brandName: 'DMOS Engineering',
+        legalName: 'PT DMOS Engineering Indonesia',
         headquarters: 'Surabaya & Jakarta, Indonesia',
         supportEmail: 'engineering@dmoengineering.com',
         salesEmail: 'sales@dmoengineering.com',
@@ -1450,8 +1450,8 @@ export async function seedDatabase(
       key: 'seo_defaults',
       valueJson: {
         defaultLocale: 'en',
-        titleTemplateEn: '%s | DMO Engineering',
-        titleTemplateId: '%s | DMO Engineering Indonesia',
+        titleTemplateEn: '%s | DMOS Engineering',
+        titleTemplateId: '%s | DMOS Engineering Indonesia',
       },
     },
     {

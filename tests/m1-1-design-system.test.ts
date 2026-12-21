@@ -76,10 +76,7 @@ describe('M1.1 — Pascal Audio + Soft Green Design Tokens & Self-Hosted Fonts',
 
   it('serves genuine self-hosted WOFF2 binaries from public/fonts without external font CDNs', () => {
     const expectedFonts = [
-      'lato-latin-300-normal.woff2',
-      'lato-latin-400-normal.woff2',
-      'lato-latin-700-normal.woff2',
-      'lato-latin-900-normal.woff2',
+      'manrope-latin-wght-normal.woff2',
       'jetbrains-mono-latin-400-normal.woff2',
       'jetbrains-mono-latin-600-normal.woff2',
     ];
@@ -318,7 +315,7 @@ describe('M1.1 — Static Security & Localization Invariants Across Source Files
     expect(uiKitRes.status).toBe(200);
     expect(uiKitRes.headers.get('Cache-Control')).toBe('no-store');
     const uiKitHtml = await uiKitRes.text();
-    expect(uiKitHtml).toContain('DMO Engineering — Living UI Kit');
+    expect(uiKitHtml).toContain('DMOS Engineering — Living UI Kit');
     expect(uiKitHtml).toContain('CTA Contrast 8.31:1 (WCAG AAA)');
     expect(uiKitHtml).toContain('id="demo-upload-progress"');
     expect(uiKitHtml).toContain('id="demo-linear-scanner"');

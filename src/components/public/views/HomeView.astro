@@ -2,8 +2,6 @@
 import JsonLd from '../../ui/JsonLd.astro';
 import { buildOrganizationJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import Badge from '../../ui/Badge.astro';
-import Button from '../../ui/Button.astro';
 import ProductCard from '../ProductCard.astro';
 import SolutionCard from '../SolutionCard.astro';
 import ArticleCard from '../ArticleCard.astro';
@@ -31,30 +29,153 @@ if (process.env.DATABASE_URL?.trim()) {
   }
 }
 
-const heroShowcase = featuredProducts[0] ?? null;
 const homeApps = shell.applications.length > 0 ? shell.applications.slice(0, 3) : copy.fallbackApps;
+
+interface HeroSlide {
+  readonly id: string;
+  readonly image: string;
+  readonly imageAlt: string;
+  readonly eyebrow: string;
+  readonly titleLine1: string;
+  readonly titleLine2: string;
+  readonly body: string;
+  readonly primaryLabel: string;
+  readonly primaryHref: string;
+  readonly secondaryLabel: string;
+  readonly secondaryHref: string;
+  readonly segmentLabel: string;
+}
+
+const heroSlides: readonly HeroSlide[] = isId
+  ? [
+      {
+        id: 'global-reach',
+        image: '/images/hero-global-reach.webp',
+        imageAlt: 'Peta jangkauan mitra OEM global DMOS Engineering',
+        eyebrow: 'Daya di Balik Kualitas Suara Presisi',
+        titleLine1: 'Dirancang dengan Presisi.',
+        titleLine2: 'Dipercaya Mitra Global.',
+        body: 'Kami merancang dan memproduksi elektronika penguat daya untuk produsen audio profesional. Setiap platform memadukan stabilitas termal, kemudahan integrasi, dan keandalan siap produksi massal.',
+        primaryLabel: 'Solusi Kustom',
+        primaryHref: localePath(locale, '/solutions/custom-solutions'),
+        secondaryLabel: 'Cara Kami Bermitra',
+        secondaryHref: localePath(locale, '/solutions/how-we-partner'),
+        segmentLabel: 'Slide 1: Jangkauan OEM Global',
+      },
+      {
+        id: 'class-d-modules',
+        image: '/images/hero-x2500-dark.webp',
+        imageAlt: 'Modul amplifier OEM Kelas-D densitas tinggi DMO-X2500-DSP',
+        eyebrow: 'Platform Modul OEM Kelas-D + PFC',
+        titleLine1: 'Densitas Daya Tinggi.',
+        titleLine2: 'Siap untuk Line Array Aktif.',
+        body: 'Arsitektur DMO-X2500-DSP menghadirkan efisiensi 92%+, catu daya PFC universal 85–265 VAC, serta DSP FIR 96 kHz dalam tapak mekanis ringkas.',
+        primaryLabel: 'Lihat DMO-X2500-DSP',
+        primaryHref: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
+        secondaryLabel: 'Jelajahi Katalog',
+        secondaryHref: localePath(locale, '/products'),
+        segmentLabel: 'Slide 2: Modul OEM DMO-X2500-DSP',
+      },
+      {
+        id: 'rack-amplifiers',
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'Amplifier rak jaringan 1U DMO-R4800-DANTE',
+        eyebrow: 'Amplifikasi Jaringan 1U',
+        titleLine1: 'Daya Rak 4-Kanal.',
+        titleLine2: 'Dante & AES67 Redundan.',
+        body: 'DMO-R4800-DANTE menggerakkan beban impedansi rendah maupun jalur 70V/100V secara simultan dengan port jaringan ganda dan pembagian daya adaptif.',
+        primaryLabel: 'Lihat DMO-R4800-DANTE',
+        primaryHref: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
+        secondaryLabel: 'Unduh Datasheet',
+        secondaryHref: localePath(locale, '/downloads'),
+        segmentLabel: 'Slide 3: Amplifier Rak Dante',
+      },
+      {
+        id: 'co-development',
+        image: '/images/hero-lab-dark.webp',
+        imageAlt: 'Laboratorium riset dan validasi EMC DMOS Engineering',
+        eyebrow: 'Laboratorium R&D & Validasi',
+        titleLine1: 'Pengembangan Bersama.',
+        titleLine2: 'Dari Skematik ke EMC.',
+        body: 'Kolaborasi rekayasa penuh mulai dari desain PCB, manajemen termal, pengujian burn-in otomatis 100%, hingga kesiapan sertifikasi CE, UL, dan FCC.',
+        primaryLabel: 'Diskusi Proyek OEM',
+        primaryHref: localePath(locale, '/contact?type=oem_custom_project'),
+        secondaryLabel: 'Kepatuhan Kualitas',
+        secondaryHref: localePath(locale, '/policies/iso-quality-compliance'),
+        segmentLabel: 'Slide 4: Pengembangan Bersama & Lab R&D',
+      },
+    ]
+  : [
+      {
+        id: 'global-reach',
+        image: '/images/hero-global-reach.webp',
+        imageAlt: 'DMOS Engineering global OEM partner network map',
+        eyebrow: 'The Power Behind Great Sound',
+        titleLine1: 'Engineered for Precision.',
+        titleLine2: 'Amplified Worldwide.',
+        body: 'We design and manufacture amplifier electronics for audio brands worldwide. Our platforms let you tailor every integration on field-proven Class-D architecture—lower risk, faster launch, built to last.',
+        primaryLabel: 'Custom Solutions',
+        primaryHref: localePath(locale, '/solutions/custom-solutions'),
+        secondaryLabel: 'How We Partner',
+        secondaryHref: localePath(locale, '/solutions/how-we-partner'),
+        segmentLabel: 'Slide 1: Global Engineering Reach',
+      },
+      {
+        id: 'class-d-modules',
+        image: '/images/hero-x2500-dark.webp',
+        imageAlt: 'DMO-X2500-DSP high-density Class-D OEM amplifier module',
+        eyebrow: 'Class-D + Active PFC OEM Modules',
+        titleLine1: 'High-Density Power.',
+        titleLine2: 'Built for Active Arrays.',
+        body: 'DMO-X2500-DSP delivers 92%+ typical efficiency, universal 85–265 VAC active PFC, and 96 kHz FIR processing inside a compact OEM footprint.',
+        primaryLabel: 'Explore DMO-X2500-DSP',
+        primaryHref: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
+        secondaryLabel: 'All Products',
+        secondaryHref: localePath(locale, '/products'),
+        segmentLabel: 'Slide 2: DMO-X2500-DSP OEM Module',
+      },
+      {
+        id: 'rack-amplifiers',
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'DMO-R4800-DANTE 1U networked rack amplifier',
+        eyebrow: '1U Networked Power Platforms',
+        titleLine1: 'Four-Channel Density.',
+        titleLine2: 'Redundant Dante & AES67.',
+        body: 'DMO-R4800-DANTE drives mixed low-impedance and 70V/100V lines simultaneously with dual Gigabit audio networking and asymmetric power sharing.',
+        primaryLabel: 'Explore DMO-R4800-DANTE',
+        primaryHref: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
+        secondaryLabel: 'Datasheets & CAD',
+        secondaryHref: localePath(locale, '/downloads'),
+        segmentLabel: 'Slide 3: Dante Rack Amplifier',
+      },
+      {
+        id: 'co-development',
+        image: '/images/hero-lab-dark.webp',
+        imageAlt: 'DMOS Engineering R&D and EMC pre-compliance laboratory',
+        eyebrow: 'R&D & Pre-Compliance Lab',
+        titleLine1: 'Custom Co-Development.',
+        titleLine2: 'From Schematic to EMC.',
+        body: 'Partner directly with our electronics and thermal engineers through schematic capture, mechanical fitment, automated EOL testing, and compliance readiness.',
+        primaryLabel: 'Start OEM Project',
+        primaryHref: localePath(locale, '/contact?type=oem_custom_project'),
+        secondaryLabel: 'Quality & Compliance',
+        secondaryHref: localePath(locale, '/policies/iso-quality-compliance'),
+        segmentLabel: 'Slide 4: Co-Development & Lab',
+      },
+    ];
 
 const t = isId
   ? {
-      title: 'DMO Engineering — Rekayasa Audio Kelas Industri & Solusi OEM',
+      title: 'DMOS Engineering — Rekayasa Audio Kelas Industri & Solusi OEM',
       desc: 'Modul amplifier Class-D efisiensi tinggi, amplifier rak jaringan Dante, DSP, dan platform OEM kustom untuk mitra B2B global.',
-      badge: 'Platform Elektronika Daya & Audio B2B',
-      heroHeading: 'Rekayasa Penguat Daya Presisi untuk Mitra OEM & Sistem Profesional',
-      heroSub:
-        'Dari modul Class-D terintegrasi hingga platform amplifier rak jaringan Dante/AES67 — dirancang untuk stabilitas termal, keandalan 24/7, dan produksi massal.',
-      ctaPrimary: 'Jelajahi Katalog Produk',
-      ctaSecondary: 'Diskusi Proyek OEM / Kustom',
-      heroCaptionLabel: 'Platform Unggulan',
-      spotlight1Title: 'Solusi Kustom',
-      spotlight1Desc: 'Pengembangan platform bersama dari skematik, mekanik, hingga sertifikasi EMC.',
-      spotlight2Title: 'Modul OEM Standar',
-      spotlight2Desc: 'Siap integrasi cepat dengan dokumentasi CAD dan datasheet lengkap.',
-      stripItems: [
-        { k: '92%+', v: 'Efisiensi Tipikal Class-D + PFC' },
-        { k: '100%', v: 'Burn-in & Uji Otomatis per Unit' },
-        { k: 'ISO', v: 'Prosedur Kualitas & Traceability' },
-        { k: 'EN / ID', v: 'Dukungan Rekayasa & Dokumentasi' },
-      ],
+      introEyebrow: 'Tentang DMOS Engineering',
+      introHeading: 'Kami merancang platform daya di balik sistem audio profesional yang andal.',
+      introBody1:
+        'DMOS Engineering berfokus pada desain dan manufaktur elektronika penguat daya kelas industri — mulai dari modul amplifier OEM Class-D ultra-ringkas, platform rak 1U berjaringan Dante/AES67, hingga kontroler DSP presisi.',
+      introBody2:
+        'Setiap platform dibangun di atas fondasi rekayasa yang teruji di lapangan agar produsen audio dan integrator sistem dapat mempercepat peluncuran produk dengan risiko teknis lebih rendah serta konsistensi mutu tiap unit.',
+      introPrimary: 'Tentang Kami',
+      introSecondary: 'Cara Kami Bermitra',
       solHeading: 'Solusi Berdasarkan Ruang & Aplikasi',
       solSub: 'Arsitektur daya dan kontrol yang dioptimalkan untuk karakter beban akustik yang berbeda.',
       prodHeading: 'Jelajahi Kategori Produk',
@@ -69,27 +190,20 @@ const t = isId
       insSub: 'Catatan teknis seputar desain termal PFC, jaringan audio redundan, dan manufaktur OEM.',
       finalHeading: 'Siap Mengembangkan Platform Audio Berikutnya?',
       finalSub: 'Bagikan target daya, dimensi kabinet, dan estimasi volume tahunan Anda kepada tim kami.',
+      ctaPrimary: 'Jelajahi Katalog Produk',
+      ctaSecondary: 'Diskusi Proyek OEM / Kustom',
     }
   : {
-      title: 'DMO Engineering — Precision Class-D Power & OEM Engineering Platforms',
+      title: 'DMOS Engineering — Precision Class-D Power & OEM Engineering Platforms',
       desc: 'High-efficiency Class-D amplifier modules, Dante rack amplifiers, DSP controllers, and custom OEM platforms for B2B audio manufacturers.',
-      badge: 'B2B Power Electronics & OEM Audio Platforms',
-      heroHeading: 'Precision Amplifier Engineering for OEM Partners & Pro Systems',
-      heroSub:
-        'From compact Class-D OEM modules to redundant Dante/AES67 rack amplifiers — engineered for thermal headroom, 24/7 uptime, and repeatable volume manufacturing.',
-      ctaPrimary: 'Explore Product Catalog',
-      ctaSecondary: 'Start Custom / OEM Discussion',
-      heroCaptionLabel: 'Flagship Platform',
-      spotlight1Title: 'Custom Solutions',
-      spotlight1Desc: 'Co-developed electronics, firmware, and mechanical integration tailored to your enclosure.',
-      spotlight2Title: 'Standard OEM Modules',
-      spotlight2Desc: 'Field-proven modules supplied as-is with complete CAD & datasheet packages.',
-      stripItems: [
-        { k: '92%+', v: 'Typical Class-D + PFC Efficiency' },
-        { k: '100%', v: 'Automated EOL & Burn-In Testing' },
-        { k: 'ISO', v: 'Controlled Quality & Traceability' },
-        { k: 'EN / ID', v: 'Direct Engineering Documentation' },
-      ],
+      introEyebrow: 'About DMOS Engineering',
+      introHeading: 'We engineer the power platforms behind dependable professional sound.',
+      introBody1:
+        'DMOS Engineering specializes in the design and manufacture of industrial-grade audio amplifier electronics—from ultra-compact Class-D OEM modules and customizable 1U Dante/AES67 rack amplifiers to precision DSP controllers.',
+      introBody2:
+        'Every platform is built on field-proven engineering architecture so loudspeaker brands and system integrators can bring reliable products to market faster, with lower development risk and repeatable production quality.',
+      introPrimary: 'About DMOS Engineering',
+      introSecondary: 'How We Partner',
       solHeading: 'Solutions by Space & Purpose',
       solSub: 'Power, DSP, and thermal architectures tuned for distinct acoustic environments.',
       prodHeading: 'Explore Our Products',
@@ -104,6 +218,8 @@ const t = isId
       insSub: 'Engineering articles on PFC thermal design, redundant audio networking, and OEM reliability.',
       finalHeading: 'Ready to Engineer Your Next Audio Platform?',
       finalSub: 'Share your power targets, mechanical envelope, and annual volume with our engineers.',
+      ctaPrimary: 'Explore Product Catalog',
+      ctaSecondary: 'Start Custom / OEM Discussion',
     };
 
 const siteOrigin = (
@@ -114,143 +230,173 @@ const siteOrigin = (
 const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
 ---
 
-<PublicLayout title={t.title} description={t.desc} locale={locale} canonicalPath={localePath(locale, '/')} shell={shell}>
+<PublicLayout title={t.title} description={t.desc} locale={locale} canonicalPath={localePath(locale, '/')} shell={shell} transparentAtTop={true}>
   <JsonLd slot="head" data={orgJsonLd} />
 
-  <!-- 1. Editorial Scandinavian Industrial Hero -->
-  <section class="dmo-hero-grid border-b border-[var(--border)] bg-[var(--background)]">
-    <div class="mx-auto max-w-7xl px-6 py-14 lg:py-20">
-      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
-        <div class="space-y-6 lg:col-span-7">
-          <Badge variant="accent">{t.badge}</Badge>
-          <h1 class="text-4xl font-black leading-[1.06] tracking-tight text-[var(--foreground)] sm:text-5xl lg:text-[3.5rem]">
-            {t.heroHeading}
-          </h1>
-          <p class="max-w-2xl text-base leading-relaxed text-[var(--foreground-muted)] sm:text-lg">
-            {t.heroSub}
-          </p>
-          <div class="flex flex-wrap gap-3 pt-1">
-            <Button href={localePath(locale, '/products')} variant="primary" size="lg">
-              {t.ctaPrimary}
-            </Button>
-            <Button href={localePath(locale, '/contact?type=oem_custom_project')} variant="outline" size="lg">
-              {t.ctaSecondary}
-            </Button>
-          </div>
+  <!-- 1. Full-Bleed Dark Editorial Multi-Slide Hero Carousel -->
+  <section
+    data-hero-carousel="true"
+    data-hero-paused="false"
+    aria-roledescription="carousel"
+    aria-label={isId ? 'Sorotan DMOS Engineering' : 'DMOS Engineering Highlights'}
+    class="dmo-hero-canvas relative overflow-hidden text-white"
+  >
+    <div class="grid min-h-[38rem] lg:min-h-[100svh] lg:max-h-[50rem]">
+      {heroSlides.map((slide, idx) => (
+        <article
+          data-hero-slide={slide.id}
+          data-slide-active={idx === 0 ? 'true' : 'false'}
+          aria-hidden={idx === 0 ? 'false' : 'true'}
+          class="dmo-hero-slide relative col-start-1 row-start-1 flex items-center"
+        >
+          <img
+            src={slide.image}
+            alt={slide.imageAlt}
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            decoding={idx === 0 ? 'sync' : 'async'}
+            fetchpriority={idx === 0 ? 'high' : 'low'}
+            class="absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div class="dmo-hero-scrim absolute inset-0" aria-hidden="true"></div>
+          <div class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-32" aria-hidden="true"></div>
 
-          <div class="grid gap-3 pt-4 sm:grid-cols-2">
-            <a
-              href={localePath(locale, '/solutions/custom-solutions')}
-              class="group block rounded-xl border border-[var(--border)] bg-[var(--card)]/90 p-4 transition-colors hover:border-[var(--brand-accent)]"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <Badge variant="eucalyptus">{isId ? 'Kustom' : 'Co-Development'}</Badge>
-                <span class="text-xs font-bold text-[var(--foreground-muted)] transition-transform group-hover:translate-x-0.5">→</span>
-              </div>
-              <h2 class="mt-2.5 text-sm font-black text-[var(--foreground)]">{t.spotlight1Title}</h2>
-              <p class="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">{t.spotlight1Desc}</p>
-            </a>
-            <a
-              href={localePath(locale, '/solutions/standard-oem')}
-              class="group block rounded-xl border border-[var(--border)] bg-[var(--brand-paper)]/95 p-4 transition-colors hover:border-[var(--brand-accent)]"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <Badge variant="jade">OEM</Badge>
-                <span class="text-xs font-bold text-[var(--foreground-muted)] transition-transform group-hover:translate-x-0.5">→</span>
-              </div>
-              <h2 class="mt-2.5 text-sm font-black text-[var(--foreground)]">{t.spotlight2Title}</h2>
-              <p class="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">{t.spotlight2Desc}</p>
-            </a>
-          </div>
-        </div>
+          <div class="dmo-container relative z-10 pb-20 pt-[calc(4rem+72px)] lg:pb-24 lg:pt-[calc(5rem+72px)]">
+            <div class="max-w-2xl">
+              <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3D9B1]">
+                {slide.eyebrow}
+              </p>
 
-        <div class="lg:col-span-5">
-          {heroShowcase ? (
-            <a
-              href={localePath(locale, `/products/${heroShowcase.categorySlug}/${heroShowcase.slug}`)}
-              class="group block overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-panel)] transition-all duration-200 hover:border-[var(--brand-accent)]"
-            >
-              <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden border-b border-[var(--border)]">
-                {heroShowcase.heroMediaId ? (
-                  <img
-                    src={`/api/media/${heroShowcase.heroMediaId}`}
-                    alt={heroShowcase.name}
-                    width={heroShowcase.heroWidth ?? undefined}
-                    height={heroShowcase.heroHeight ?? undefined}
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div class="flex h-full items-center justify-center">
-                    <span class="tabular-specs text-sm font-black uppercase tracking-widest text-[var(--foreground-muted)]">
-                      {heroShowcase.skuCode}
-                    </span>
-                  </div>
-                )}
-              </div>
-              <div class="space-y-3 p-6">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-widest text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
-                    {t.heroCaptionLabel}
-                  </span>
-                  <Badge variant="mono">{heroShowcase.skuCode}</Badge>
-                </div>
-                <p class="text-lg font-black leading-snug tracking-tight text-[var(--foreground)] group-hover:underline">
-                  {heroShowcase.name}
-                </p>
-                {heroShowcase.highlights.length > 0 && (
-                  <dl class="grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-3 text-xs">
-                    {heroShowcase.highlights.slice(0, 2).map((spec) => (
-                      <div>
-                        <dt class="truncate text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-                          {spec.label}
-                        </dt>
-                        <dd class="tabular-specs mt-0.5 text-sm font-black text-[var(--foreground)]">
-                          {spec.value}{spec.unit ? ` ${spec.unit}` : ''}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </div>
-            </a>
-          ) : (
-            <div class="dmo-media-placeholder flex aspect-[4/3] flex-col justify-between rounded-3xl border border-[var(--border)] p-8 shadow-[var(--shadow-panel)]">
-              <Badge variant="mono">DMO // CLASS-D + PFC</Badge>
-              <div>
-                <p class="tabular-specs text-4xl font-black tracking-tight text-[var(--foreground)]">92%+</p>
-                <p class="mt-2 text-sm font-semibold text-[var(--foreground-muted)]">
-                  {isId ? 'Arsitektur audio daya presisi siap integrasi OEM.' : 'Precision power-audio architecture engineered for OEM integration.'}
-                </p>
+              {idx === 0 ? (
+                <h1 class="mt-4 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.5rem]">
+                  <span class="block">{slide.titleLine1}</span>
+                  <span class="block">{slide.titleLine2}</span>
+                </h1>
+              ) : (
+                <h2 class="mt-4 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.5rem]">
+                  <span class="block">{slide.titleLine1}</span>
+                  <span class="block">{slide.titleLine2}</span>
+                </h2>
+              )}
+
+              <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#D9D5CE] sm:text-base">
+                {slide.body}
+              </p>
+
+              <div class="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href={slide.primaryHref}
+                  tabindex={idx === 0 ? undefined : -1}
+                  class="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#A3D9B1] px-7 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span>{slide.primaryLabel}</span>
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+                <a
+                  href={slide.secondaryHref}
+                  tabindex={idx === 0 ? undefined : -1}
+                  class="inline-flex h-12 items-center gap-2.5 rounded-full border border-white/25 bg-white/12 px-7 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                >
+                  <span>{slide.secondaryLabel}</span>
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Bottom 4-Segment Linear Progress Track (never paired with a rotating spinner) -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-7 z-20">
+      <div
+        role="tablist"
+        aria-label={isId ? 'Pilih slide hero' : 'Select hero slide'}
+        class="dmo-container pointer-events-auto grid grid-cols-4 gap-3"
+      >
+        {heroSlides.map((slide, idx) => (
+          <button
+            type="button"
+            role="tab"
+            data-hero-segment={slide.id}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-label={slide.segmentLabel}
+            class="group cursor-pointer py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          >
+            <span class="block h-[3px] w-full overflow-hidden rounded-full bg-white/25 transition-colors group-hover:bg-white/40">
+              <span class="dmo-hero-progress-fill block h-full w-full rounded-full bg-white"></span>
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- 2. Full-Bleed Dark Industrial Credibility Strip -->
-  <section class="border-b border-white/10 bg-[#0D0D0C] text-[#F4F4F4]">
-    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-6 py-11 lg:grid-cols-4">
-      {t.stripItems.map((item) => (
-        <div class="border-l border-[var(--brand-accent)]/40 pl-4">
-          <p class="tabular-specs text-3xl font-black tracking-tight text-[var(--brand-accent)]">{item.k}</p>
-          <p class="mt-1.5 text-xs font-semibold leading-snug text-[#D9D5CE]">{item.v}</p>
+  <!-- 2. Brand Introduction & Engineering Manifesto -->
+  <section aria-labelledby="home-intro-heading" class="border-b border-[var(--border)] bg-[var(--background)]">
+    <div class="dmo-container py-16 lg:py-24">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
+        <div class="lg:col-span-7">
+          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
+            {t.introEyebrow}
+          </p>
+          <h2
+            id="home-intro-heading"
+            class="mt-5 max-w-3xl text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl"
+          >
+            {t.introHeading}
+          </h2>
         </div>
-      ))}
+
+        <div class="space-y-5 lg:col-span-5 lg:pt-8">
+          <p class="text-[15px] leading-relaxed text-[var(--foreground-muted)] sm:text-base">
+            {t.introBody1}
+          </p>
+          <p class="text-[15px] leading-relaxed text-[var(--foreground-muted)] sm:text-base">
+            {t.introBody2}
+          </p>
+          <div class="flex flex-wrap items-center gap-5 pt-3">
+            <a
+              href={localePath(locale, '/about')}
+              class="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-transparent px-6 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+            >
+              <span>{t.introPrimary}</span>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a
+              href={localePath(locale, '/solutions/how-we-partner')}
+              class="text-sm font-semibold text-[var(--foreground)] underline decoration-[var(--brand-accent)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] dark:hover:text-[var(--brand-accent)]"
+            >
+              {t.introSecondary} →
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- 3. Solutions by Space & Purpose -->
-  <section class="mx-auto max-w-7xl px-6 py-16 lg:py-20">
-    <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+  <section class="dmo-container py-16 lg:py-24">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-3xl font-black tracking-tight text-[var(--foreground)]">{t.solHeading}</h2>
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]">
+          {isId ? 'Berdasarkan Aplikasi' : 'By Application'}
+        </p>
+        <h2 class="mt-3 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">{t.solHeading}</h2>
         <p class="mt-2 max-w-2xl text-sm text-[var(--foreground-muted)]">{t.solSub}</p>
       </div>
-      <Button href={localePath(locale, '/solutions')} variant="outline" size="sm">
-        {isId ? 'Semua Solusi' : 'All Solutions'} →
-      </Button>
+      <a
+        href={localePath(locale, '/solutions')}
+        class="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] px-5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/30 hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+      >
+        <span>{isId ? 'Semua Solusi' : 'All Solutions'}</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
 
     <div class="grid gap-6 md:grid-cols-3">
@@ -269,15 +415,22 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
 
   <!-- 4. Explore Our Products (Categories with Covers + Featured) -->
   <section class="border-y border-[var(--border)] bg-[var(--brand-paper)]/70">
-    <div class="mx-auto max-w-7xl px-6 py-16 lg:py-20">
-      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+    <div class="dmo-container py-16 lg:py-24">
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 class="text-3xl font-black tracking-tight text-[var(--foreground)]">{t.prodHeading}</h2>
+          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]">
+            {isId ? 'Katalog Perangkat' : 'Product Lineup'}
+          </p>
+          <h2 class="mt-3 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">{t.prodHeading}</h2>
           <p class="mt-2 max-w-2xl text-sm text-[var(--foreground-muted)]">{t.prodSub}</p>
         </div>
-        <Button href={localePath(locale, '/products')} variant="primary" size="sm">
-          {t.ctaPrimary} →
-        </Button>
+        <a
+          href={localePath(locale, '/products')}
+          class="inline-flex h-10 items-center gap-2 rounded-full bg-[#A3D9B1] px-5 text-xs font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+        >
+          <span>{t.ctaPrimary}</span>
+          <span aria-hidden="true">›</span>
+        </a>
       </div>
 
       {shell.categories.length > 0 ? (
@@ -285,80 +438,97 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
           {shell.categories.map((cat) => (
             <a
               href={localePath(locale, `/products/${cat.slug}`)}
-              class="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-accent)] hover:shadow-[var(--shadow-panel)]"
+              class="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25"
             >
-              <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden border-b border-[var(--border)]">
+              <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden">
                 {cat.coverMediaId ? (
                   <img
                     src={`/api/media/${cat.coverMediaId}`}
                     alt={cat.name}
                     loading="lazy"
                     decoding="async"
-                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                    class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div class="flex h-full items-center justify-center">
-                    <span class="tabular-specs text-[11px] font-bold uppercase tracking-widest text-[var(--foreground-muted)]">
+                    <span class="tabular-specs text-[11px] uppercase tracking-[0.18em] text-[var(--foreground-muted)]">
                       {copy.common.categoryWord}
                     </span>
                   </div>
                 )}
               </div>
-              <div class="flex flex-1 flex-col p-5">
-                <span class="tabular-specs text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+              <div class="flex flex-1 flex-col p-6">
+                <span class="tabular-specs text-[10px] uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
                   {cat.children.length > 0
                     ? `${cat.children.length} ${copy.common.seriesWord}`
                     : copy.common.categoryWord}
                 </span>
-                <h3 class="mt-1.5 text-lg font-black leading-snug text-[var(--foreground)]">{cat.name}</h3>
-                {cat.tagline && <p class="mt-1.5 text-xs leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
-                <span class="mt-auto pt-4 text-xs font-bold text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
-                  {isId ? 'Lihat Seri' : 'Explore series'} →
+                <h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-eucalyptus)] dark:group-hover:text-[var(--brand-accent)]">{cat.name}</h3>
+                {cat.tagline && <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
+                <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-[var(--foreground)]">
+                  <span class="underline decoration-[var(--border)] underline-offset-4 transition-colors group-hover:decoration-[var(--brand-accent)]">
+                    {isId ? 'Lihat Seri' : 'Explore series'}
+                  </span>
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
                 </span>
               </div>
             </a>
           ))}
         </div>
       ) : (
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center">
+        <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-8 text-center">
           <p class="text-sm text-[var(--foreground-muted)]">{t.emptyCatalogNote}</p>
-          <Button href={localePath(locale, '/contact?type=oem_custom_project')} variant="outline" size="sm" class="mt-4">
+          <a
+            href={localePath(locale, '/contact?type=oem_custom_project')}
+            class="mt-4 inline-flex h-10 items-center rounded-full border border-[var(--border)] px-5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-paper)]"
+          >
             {t.ctaSecondary}
-          </Button>
+          </a>
         </div>
       )}
 
       {featuredProducts.length > 0 && (
-        <>
-          <h3 class="mb-6 text-xs font-black uppercase tracking-widest text-[var(--foreground-muted)]">{t.featHeading}</h3>
+        <div class="border-t border-[var(--border)] pt-10">
+          <h3 class="mb-6 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">{t.featHeading}</h3>
           <div class="grid gap-6 md:grid-cols-3">
             {featuredProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
           </div>
-        </>
+        </div>
       )}
     </div>
   </section>
 
   <!-- 5. Partner Case Study / Testimonial -->
-  <section class="mx-auto max-w-5xl px-6 py-16">
-    <figure class="rounded-3xl border border-[var(--brand-accent)]/55 bg-[var(--brand-accent-soft)] p-8 text-[#332F29] sm:p-12">
-      <p class="text-xs font-black uppercase tracking-widest text-[#4A6353]">{t.quoteHeading}</p>
-      <blockquote class="mt-4 text-xl font-bold leading-snug sm:text-2xl">{t.quoteBody}</blockquote>
-      <figcaption class="mt-6 text-xs font-bold uppercase tracking-wider text-[#4A6353]">— {t.quoteCite}</figcaption>
+  <section class="dmo-container py-16 lg:py-24">
+    <figure class="rounded-xl border border-[var(--brand-accent)]/55 bg-[var(--brand-accent-soft)] p-8 text-[#332F29] sm:p-12">
+      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#4A6353]">
+        {t.quoteHeading}
+      </p>
+      <blockquote class="mt-5 max-w-4xl text-xl font-semibold leading-snug sm:text-2xl">{t.quoteBody}</blockquote>
+      <figcaption class="mt-6 text-xs font-medium uppercase tracking-wider text-[#4A6353]">— {t.quoteCite}</figcaption>
     </figure>
   </section>
 
   <!-- 6. Latest Knowledge & Insights -->
   {shell.latestArticles.length > 0 && (
-    <section class="mx-auto max-w-7xl px-6 pb-12">
-      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+    <section class="dmo-container pb-16 lg:pb-24">
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 class="text-3xl font-black tracking-tight text-[var(--foreground)]">{t.insHeading}</h2>
+          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]">
+            {isId ? 'Catatan Teknis' : 'Engineering Journal'}
+          </p>
+          <h2 class="mt-3 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">{t.insHeading}</h2>
           <p class="mt-2 text-sm text-[var(--foreground-muted)]">{t.insSub}</p>
         </div>
-        <Button href={localePath(locale, '/insights')} variant="outline" size="sm">
-          {isId ? 'Semua Artikel' : 'All Insights'} →
-        </Button>
+        <a
+          href={localePath(locale, '/insights')}
+          class="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] px-5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/30 hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+        >
+          <span>{isId ? 'Semua Artikel' : 'All Insights'}</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
       <div class="grid gap-6 md:grid-cols-3">
         {shell.latestArticles.map((art) => (
@@ -378,22 +548,29 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
   )}
 
   <!-- 7. Engineering Partnership CTA Band -->
-  <section class="mx-auto max-w-7xl px-6 pt-6">
-    <div class="rounded-3xl border border-white/10 bg-[#0D0D0C] p-8 text-[#F4F4F4] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12">
+  <section class="dmo-container pt-4">
+    <div class="rounded-2xl border border-white/10 bg-[#0F2620] p-8 text-[#F4F4F4] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12">
       <div class="max-w-2xl">
-        <p class="text-[11px] font-bold uppercase tracking-widest text-[var(--brand-accent)]">
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3D9B1]">
           {isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
         </p>
-        <h2 class="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t.finalHeading}</h2>
-        <p class="mt-2 text-sm leading-relaxed text-[#B8B3AC]">{t.finalSub}</p>
+        <h2 class="mt-2 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] sm:text-3xl">{t.finalHeading}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#D9D5CE]">{t.finalSub}</p>
       </div>
       <div class="mt-6 flex shrink-0 flex-wrap gap-3 sm:mt-0">
-        <Button href={localePath(locale, '/contact?type=oem_custom_project')} variant="primary" size="lg">
-          {copy.nav.getInTouch}
-        </Button>
-        <Button href={localePath(locale, '/downloads')} variant="outline" size="lg" class="border-white/25 text-white hover:bg-white/10">
-          {copy.nav.downloadsCenter}
-        </Button>
+        <a
+          href={localePath(locale, '/contact?type=oem_custom_project')}
+          class="inline-flex h-11 items-center gap-2 rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <span>{copy.nav.getInTouch}</span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <a
+          href={localePath(locale, '/downloads')}
+          class="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3D9B1]"
+        >
+          <span>{copy.nav.downloadsCenter}</span>
+        </a>
       </div>
     </div>
   </section>
