@@ -1,7 +1,12 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import Badge from '../../../components/ui/Badge.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import SlugField from '../../../components/admin/SlugField.astro';
+import LocaleTabs from '../../../components/admin/LocaleTabs.astro';
 import Button from '../../../components/ui/Button.astro';
 import SafeMarkdown from '../../../components/ui/SafeMarkdown.astro';
 import ImpactModal from '../../../components/admin/ImpactModal.astro';
@@ -131,163 +136,113 @@ if (!loadError && Astro.request.method === 'POST') {
 }
 
 const selectedProducts = new Set(formValues.productIds);
-const inputClass =
-  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
-const areaClass =
-  'mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 ---
 
 <AdminLayout title={isNew ? 'New Solution' : `Edit ${existing?.en.title || 'Solution'}`} sectionLabel="Content">
-  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <a href="/admin/solutions" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">← Back to solutions</a>
-      <h1 class="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)]">
-        {isNew ? 'New solution' : `Edit: ${existing?.en.title || formValues.slug}`}
-      </h1>
-    </div>
+  <AdminPageHeader
+    title={isNew ? 'New solution' : `Edit: ${existing?.en.title || formValues.slug}`}
+    backHref="/admin/solutions"
+    backLabel="Back to solutions"
+  >
     {existing && (
-      <Button variant="destructive" size="sm" type="button" dataOpenImpactModal="delete-current-solution" ariaHaspopup="dialog" ariaControls="delete-current-solution">
+      <Button
+        slot="actions"
+        variant="destructive"
+        size="sm"
+        type="button"
+        dataOpenImpactModal="delete-current-solution"
+        ariaHaspopup="dialog"
+        ariaControls="delete-current-solution"
+      >
         Delete solution…
       </Button>
     )}
-  </header>
+  </AdminPageHeader>
 
-  {loadError && <p role="alert" class="rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]">{loadError}</p>}
+  {loadError && <FlashBanner tone="error" role="alert" message={loadError} />}
 
   {!loadError && (
     <>
-      {flash && (
-        <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
-          {flash.text}
-        </p>
-      )}
+      {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
       <form method="POST" action={`/admin/solutions/${isNew ? 'new' : routeId}`} class="space-y-8">
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
-        <section class="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label for="sol-kind" class="block text-sm font-bold text-[var(--foreground)]">Type *</label>
-            <select id="sol-kind" name="solutionKind" class={inputClass}>
-              <option value="application" selected={formValues.solutionKind === 'application'}>Industry Application</option>
-              <option value="partnership_model" selected={formValues.solutionKind === 'partnership_model'}>Partnership Model</option>
-            </select>
-          </div>
+        <AdminCard class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <FormField as="select" id="sol-kind" name="solutionKind" label="Type *">
+            <option value="application" selected={formValues.solutionKind === 'application'}>Industry Application</option>
+            <option value="partnership_model" selected={formValues.solutionKind === 'partnership_model'}>Partnership Model</option>
+          </FormField>
 
-          <div class="lg:col-span-2">
-            <label for="sol-slug" class="block text-sm font-bold text-[var(--foreground)]">Slug *</label>
-            <div class="mt-1.5 flex gap-2">
-              <input id="sol-slug" name="slug" type="text" required maxlength="160" value={formValues.slug} class="tabular-specs h-10.5 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)]" />
-              <button type="button" data-slugify-from="sol-en-title" data-slugify-target="sol-slug" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 text-xs font-semibold hover:bg-[var(--brand-paper)]">Generate</button>
-            </div>
-            {fieldErrors.slug && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.slug}</p>}
-          </div>
+          <SlugField
+            id="sol-slug"
+            value={formValues.slug}
+            slugifyFrom="sol-en-title"
+            error={fieldErrors.slug}
+            class="lg:col-span-2"
+          />
 
-          <div>
-            <label for="sol-hero" class="block text-sm font-bold text-[var(--foreground)]">Hero image</label>
-            <select id="sol-hero" name="heroMediaId" class={inputClass}>
-              <option value="">— None —</option>
-              {mediaOptions.map((m) => <option value={m.id} selected={formValues.heroMediaId === m.id}>{m.originalFilename}</option>)}
-            </select>
-          </div>
+          <FormField as="select" id="sol-hero" name="heroMediaId" label="Hero image">
+            <option value="">— None —</option>
+            {mediaOptions.map((m) => <option value={m.id} selected={formValues.heroMediaId === m.id}>{m.originalFilename}</option>)}
+          </FormField>
 
-          <div>
-            <label for="sol-sort" class="block text-sm font-bold text-[var(--foreground)]">Sort order</label>
-            <input id="sol-sort" name="sortOrder" type="number" min="-1000" max="100000" value={formValues.sortOrder} class={`${inputClass} tabular-specs`} />
-          </div>
+          <FormField
+            id="sol-sort"
+            name="sortOrder"
+            type="number"
+            label="Sort order"
+            min="-1000"
+            max="100000"
+            value={formValues.sortOrder}
+            mono
+          />
 
           <div class="flex items-end pb-2.5">
-            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--foreground)]">
               <input type="checkbox" name="isPublished" checked={formValues.isPublished} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
               Published
             </label>
           </div>
-        </section>
+        </AdminCard>
 
-        <section data-locale-tabs="true" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-          <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
-            <h2 class="text-lg font-black text-[var(--foreground)]">Localized Copy (Markdown sanitized server-side)</h2>
-            <div role="tablist" aria-label="Solution translation language" class="inline-flex gap-1.5">
-              <button type="button" role="tab" aria-selected="true" data-tab-target="en" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">English (EN) *</button>
-              <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab-target="id" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">Bahasa Indonesia (ID)</button>
+        <LocaleTabs
+          title="Localized Copy (Markdown sanitized server-side)"
+          ariaLabel="Solution translation language"
+          fallbackPath="/id/solutions/..."
+        >
+          <Fragment slot="en">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <FormField id="sol-en-title" name="en.title" label="Title (EN) *" required maxlength="220" value={formValues.en.title} />
+              <FormField id="sol-en-subtitle" name="en.subtitle" label="Subtitle (EN)" maxlength="255" value={formValues.en.subtitle} />
             </div>
-          </div>
+            <FormField as="textarea" id="sol-en-challenge" name="en.challengeMarkdown" label="Engineering Challenge (Markdown, EN)" rows={5} value={formValues.en.challengeMarkdown} mono />
+            <FormField as="textarea" id="sol-en-approach" name="en.approachMarkdown" label="DMO Approach (Markdown, EN)" rows={5} value={formValues.en.approachMarkdown} mono />
+            <FormField as="textarea" id="sol-en-highlights" name="en.highlights" label="Key Highlights (one per line, EN)" rows={3} value={formValues.en.highlightsText} />
+            <div class="grid gap-4 sm:grid-cols-2">
+              <FormField id="sol-en-seo-t" name="en.seoTitle" label="SEO Title (EN)" maxlength="255" value={formValues.en.seoTitle} />
+              <FormField id="sol-en-seo-d" name="en.seoDescription" label="SEO Description (EN)" maxlength="320" value={formValues.en.seoDescription} />
+            </div>
+          </Fragment>
 
-          <div role="tabpanel" data-tab-panel="en" class="space-y-4">
+          <Fragment slot="id">
             <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="sol-en-title" class="block text-sm font-bold">Title (EN) *</label>
-                <input id="sol-en-title" name="en.title" type="text" required maxlength="220" value={formValues.en.title} class={inputClass} />
-              </div>
-              <div>
-                <label for="sol-en-subtitle" class="block text-sm font-bold">Subtitle (EN)</label>
-                <input id="sol-en-subtitle" name="en.subtitle" type="text" maxlength="255" value={formValues.en.subtitle} class={inputClass} />
-              </div>
+              <FormField id="sol-id-title" name="id.title" label="Judul (ID)" maxlength="220" value={formValues.id_.title} />
+              <FormField id="sol-id-subtitle" name="id.subtitle" label="Subjudul (ID)" maxlength="255" value={formValues.id_.subtitle} />
             </div>
-            <div>
-              <label for="sol-en-challenge" class="block text-sm font-bold">Engineering Challenge (Markdown, EN)</label>
-              <textarea id="sol-en-challenge" name="en.challengeMarkdown" rows="5" class={`${areaClass} font-mono text-xs`}>{formValues.en.challengeMarkdown}</textarea>
-            </div>
-            <div>
-              <label for="sol-en-approach" class="block text-sm font-bold">DMO Approach (Markdown, EN)</label>
-              <textarea id="sol-en-approach" name="en.approachMarkdown" rows="5" class={`${areaClass} font-mono text-xs`}>{formValues.en.approachMarkdown}</textarea>
-            </div>
-            <div>
-              <label for="sol-en-highlights" class="block text-sm font-bold">Key Highlights (one per line, EN)</label>
-              <textarea id="sol-en-highlights" name="en.highlights" rows="3" class={areaClass}>{formValues.en.highlightsText}</textarea>
-            </div>
+            <FormField as="textarea" id="sol-id-challenge" name="id.challengeMarkdown" label="Tantangan Teknis (Markdown, ID)" rows={5} value={formValues.id_.challengeMarkdown} mono />
+            <FormField as="textarea" id="sol-id-approach" name="id.approachMarkdown" label="Pendekatan DMO (Markdown, ID)" rows={5} value={formValues.id_.approachMarkdown} mono />
+            <FormField as="textarea" id="sol-id-highlights" name="id.highlights" label="Poin Unggulan (satu per baris, ID)" rows={3} value={formValues.id_.highlightsText} />
             <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="sol-en-seo-t" class="block text-sm font-bold">SEO Title (EN)</label>
-                <input id="sol-en-seo-t" name="en.seoTitle" type="text" maxlength="255" value={formValues.en.seoTitle} class={inputClass} />
-              </div>
-              <div>
-                <label for="sol-en-seo-d" class="block text-sm font-bold">SEO Description (EN)</label>
-                <input id="sol-en-seo-d" name="en.seoDescription" type="text" maxlength="320" value={formValues.en.seoDescription} class={inputClass} />
-              </div>
+              <FormField id="sol-id-seo-t" name="id.seoTitle" label="SEO Title (ID)" maxlength="255" value={formValues.id_.seoTitle} />
+              <FormField id="sol-id-seo-d" name="id.seoDescription" label="SEO Description (ID)" maxlength="320" value={formValues.id_.seoDescription} />
             </div>
-          </div>
+          </Fragment>
+        </LocaleTabs>
 
-          <div role="tabpanel" data-tab-panel="id" hidden class="space-y-4">
-            <p class="text-xs text-[var(--foreground-muted)]">Optional. Empty fields fall back to EN on <Badge variant="paper">/id/solutions/...</Badge>.</p>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="sol-id-title" class="block text-sm font-bold">Judul (ID)</label>
-                <input id="sol-id-title" name="id.title" type="text" maxlength="220" value={formValues.id_.title} class={inputClass} />
-              </div>
-              <div>
-                <label for="sol-id-subtitle" class="block text-sm font-bold">Subjudul (ID)</label>
-                <input id="sol-id-subtitle" name="id.subtitle" type="text" maxlength="255" value={formValues.id_.subtitle} class={inputClass} />
-              </div>
-            </div>
-            <div>
-              <label for="sol-id-challenge" class="block text-sm font-bold">Tantangan Teknis (Markdown, ID)</label>
-              <textarea id="sol-id-challenge" name="id.challengeMarkdown" rows="5" class={`${areaClass} font-mono text-xs`}>{formValues.id_.challengeMarkdown}</textarea>
-            </div>
-            <div>
-              <label for="sol-id-approach" class="block text-sm font-bold">Pendekatan DMO (Markdown, ID)</label>
-              <textarea id="sol-id-approach" name="id.approachMarkdown" rows="5" class={`${areaClass} font-mono text-xs`}>{formValues.id_.approachMarkdown}</textarea>
-            </div>
-            <div>
-              <label for="sol-id-highlights" class="block text-sm font-bold">Poin Unggulan (satu per baris, ID)</label>
-              <textarea id="sol-id-highlights" name="id.highlights" rows="3" class={areaClass}>{formValues.id_.highlightsText}</textarea>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="sol-id-seo-t" class="block text-sm font-bold">SEO Title (ID)</label>
-                <input id="sol-id-seo-t" name="id.seoTitle" type="text" maxlength="255" value={formValues.id_.seoTitle} class={inputClass} />
-              </div>
-              <div>
-                <label for="sol-id-seo-d" class="block text-sm font-bold">SEO Description (ID)</label>
-                <input id="sol-id-seo-d" name="id.seoDescription" type="text" maxlength="320" value={formValues.id_.seoDescription} class={inputClass} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-          <h2 class="text-lg font-black text-[var(--foreground)]">Recommended Products</h2>
+        <AdminCard>
+          <h2 class="text-lg font-bold text-[var(--foreground)]">Recommended Products</h2>
           <p class="mt-1 text-xs text-[var(--foreground-muted)]">Select models showcased on this solution page.</p>
           {productChoices.length === 0 ? (
             <p class="mt-3 text-xs text-[var(--foreground-muted)]">No products available yet.</p>
@@ -296,21 +251,21 @@ const areaClass =
               {productChoices.map((p) => (
                 <li class="flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
                   <input type="checkbox" name="productIds" value={p.id} checked={selectedProducts.has(p.id)} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
-                  <span class="tabular-specs font-bold text-[var(--foreground)]">{p.skuCode}</span>
+                  <span class="tabular-specs font-semibold text-[var(--foreground)]">{p.skuCode}</span>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </AdminCard>
 
         {existing && (existing.en.challengeMarkdown || existing.en.approachMarkdown) && (
-          <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-            <h2 class="mb-3 text-sm font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          <AdminCard>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">
               Sanitized Markdown Preview (EN — DOMPurify)
             </h2>
             <SafeMarkdown markdown={existing.en.challengeMarkdown} />
             <SafeMarkdown markdown={existing.en.approachMarkdown} class="mt-4 border-t border-[var(--border)] pt-4" />
-          </section>
+          </AdminCard>
         )}
 
         <div class="flex justify-end gap-3">

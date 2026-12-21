@@ -1,5 +1,9 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/admin/AdminCard.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
 import Badge from '../../components/ui/Badge.astro';
 import { authRuntime } from '../../lib/auth/runtime';
 import type { DashboardStats } from '../../lib/admin/dashboard';
@@ -57,23 +61,15 @@ if (stats?.leads) {
 ---
 
 <AdminLayout title="Dashboard" sectionLabel="Dashboard">
-  <header class="mb-8">
-    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">
-      Welcome, {user.fullName}
-    </h1>
-    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+  <AdminPageHeader title={`Welcome, ${user.fullName}`}>
+    <p slot="meta" class="mt-2 text-sm text-[var(--foreground-muted)]">
       Signed in as <Badge variant="jade">{user.role.replace('_', ' ')}</Badge>
     </p>
-  </header>
+  </AdminPageHeader>
 
   {
     statsUnavailable && (
-      <p
-        role="status"
-        class="mb-6 rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]"
-      >
-        Statistics are temporarily unavailable.
-      </p>
+      <FlashBanner tone="info" message="Statistics are temporarily unavailable." />
     )
   }
 
@@ -81,15 +77,15 @@ if (stats?.leads) {
     cards.length > 0 && (
       <section aria-label="Key figures" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => (
-          <article class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
-            <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--foreground-muted)]">
+          <AdminCard as="article" padding="md">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--foreground-muted)]">
               {card.label}
             </h2>
             <p class="mt-2 font-mono text-3xl font-semibold text-[var(--foreground)]">
               {card.value}
             </p>
             {card.hint && <p class="mt-1 text-xs text-[var(--foreground-muted)]">{card.hint}</p>}
-          </article>
+          </AdminCard>
         ))}
       </section>
     )
@@ -98,11 +94,11 @@ if (stats?.leads) {
   {
     stats?.recentAudit && (
       <section aria-labelledby="recent-audit-heading" class="mt-10">
-        <h2 id="recent-audit-heading" class="text-lg font-black text-[var(--foreground)]">
+        <h2 id="recent-audit-heading" class="text-lg font-bold text-[var(--foreground)]">
           Recent activity
         </h2>
         {stats.recentAudit.length === 0 ? (
-          <p class="mt-3 text-sm text-[var(--foreground-muted)]">No audit events recorded yet.</p>
+          <EmptyState variant="plain" message="No audit events recorded yet." class="mt-3" />
         ) : (
           <ul class="mt-3 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)]">
             {stats.recentAudit.map((entry) => (

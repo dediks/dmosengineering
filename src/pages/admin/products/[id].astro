@@ -1,6 +1,13 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import SlugField from '../../../components/admin/SlugField.astro';
+import LocaleTabs from '../../../components/admin/LocaleTabs.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import Button from '../../../components/ui/Button.astro';
 import ImpactModal from '../../../components/admin/ImpactModal.astro';
@@ -197,30 +204,21 @@ if (!loadError && Astro.request.method === 'POST') {
   };
 }
 
-const inputClass =
-  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
-const areaClass =
-  'mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
-
-const errorEntries = Object.entries(fieldErrors);
 ---
 
 <AdminLayout
   title={isNew ? 'New Product' : `Edit ${existing?.skuCode || 'Product'}`}
   sectionLabel="Catalog"
 >
-  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <a href="/admin/products" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">
-        ← Back to products
-      </a>
-      <h1 class="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)]">
-        {isNew ? 'New product' : `Edit: ${existing?.en.name || formValues.skuCode}`}
-      </h1>
-    </div>
+  <AdminPageHeader
+    title={isNew ? 'New product' : `Edit: ${existing?.en.name || formValues.skuCode}`}
+    backHref="/admin/products"
+    backLabel="Back to products"
+  >
     {
       existing && (
         <Button
+          slot="actions"
           variant="destructive"
           size="sm"
           type="button"
@@ -232,40 +230,15 @@ const errorEntries = Object.entries(fieldErrors);
         </Button>
       )
     }
-  </header>
+  </AdminPageHeader>
 
-  {
-    loadError && (
-      <p role="alert" class="rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]">
-        {loadError}
-      </p>
-    )
-  }
+  {loadError && <FlashBanner tone="error" role="alert" message={loadError} />}
 
   {
     !loadError && (
       <>
         {flash && (
-          <div
-            role="status"
-            class:list={[
-              'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
-              flash.tone === 'error'
-                ? 'border-[var(--destructive)] text-[var(--destructive)]'
-                : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
-            ]}
-          >
-            <p>{flash.text}</p>
-            {errorEntries.length > 0 && (
-              <ul class="mt-2 list-disc pl-5 text-xs font-normal">
-                {errorEntries.map(([path, message]) => (
-                  <li>
-                    <span class="font-mono font-bold">{path}</span>: {message}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <FlashBanner tone={flash.tone} message={flash.text} errors={fieldErrors} />
         )}
 
         <form method="POST" action={`/admin/products/${isNew ? 'new' : routeId}`} class="space-y-8">
@@ -273,201 +246,245 @@ const errorEntries = Object.entries(fieldErrors);
           <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
           {/* Core Identity */}
-          <section class="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-            <h2 class="text-lg font-black text-[var(--foreground)]">Core Identity & Publication</h2>
+          <AdminCard class="space-y-5">
+            <h2 class="text-lg font-bold text-[var(--foreground)]">Core Identity & Publication</h2>
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label for="prod-sku" class="block text-sm font-bold text-[var(--foreground)]">SKU Code *</label>
-                <input id="prod-sku" name="skuCode" type="text" required maxlength="100" value={formValues.skuCode} placeholder="DMO-X2500-DSP" class={`${inputClass} tabular-specs`} />
-                {fieldErrors.skuCode && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.skuCode}</p>}
-              </div>
+              <FormField
+                id="prod-sku"
+                name="skuCode"
+                label="SKU Code *"
+                required
+                maxlength="100"
+                value={formValues.skuCode}
+                placeholder="DMO-X2500-DSP"
+                mono
+                error={fieldErrors.skuCode}
+              />
 
-              <div class="lg:col-span-2">
-                <label for="prod-slug" class="block text-sm font-bold text-[var(--foreground)]">Slug *</label>
-                <div class="mt-1.5 flex gap-2">
-                  <input id="prod-slug" name="slug" type="text" required maxlength="160" value={formValues.slug} placeholder="dmo-x2500-dsp" class="tabular-specs h-10.5 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]" />
-                  <button
-                    type="button"
-                    data-slugify-from="prod-en-name"
-                    data-slugify-target="prod-slug"
-                    class="cursor-pointer rounded-lg border border-[var(--border)] bg-transparent px-3.5 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
-                  >
-                    Generate
-                  </button>
-                </div>
-                {fieldErrors.slug && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.slug}</p>}
-                {existing?.publishedAt && (
-                  <p class="mt-1 text-xs text-[var(--foreground-muted)]">
-                    Previously published — changing slug or category automatically adds a 301 redirect.
-                  </p>
-                )}
-              </div>
+              <SlugField
+                id="prod-slug"
+                value={formValues.slug}
+                placeholder="dmo-x2500-dsp"
+                slugifyFrom="prod-en-name"
+                error={fieldErrors.slug}
+                hint={
+                  existing?.publishedAt
+                    ? 'Previously published — changing slug or category automatically adds a 301 redirect.'
+                    : undefined
+                }
+                class="lg:col-span-2"
+              />
 
-              <div>
-                <label for="prod-category" class="block text-sm font-bold text-[var(--foreground)]">Category *</label>
-                <select id="prod-category" name="categoryId" required class={inputClass}>
-                  {categoryOptions.map((opt) => (
-                    <option value={opt.id} selected={formValues.categoryId === opt.id}>{opt.label}</option>
-                  ))}
-                </select>
-                {fieldErrors.categoryId && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.categoryId}</p>}
-              </div>
+              <FormField
+                as="select"
+                id="prod-category"
+                name="categoryId"
+                label="Category *"
+                required
+                error={fieldErrors.categoryId}
+              >
+                {categoryOptions.map((opt) => (
+                  <option value={opt.id} selected={formValues.categoryId === opt.id}>{opt.label}</option>
+                ))}
+              </FormField>
 
-              <div>
-                <label for="prod-status" class="block text-sm font-bold text-[var(--foreground)]">Status</label>
-                <select id="prod-status" name="status" class={inputClass}>
-                  <option value="draft" selected={formValues.status === 'draft'}>Draft</option>
-                  <option value="published" selected={formValues.status === 'published'}>Published</option>
-                  <option value="archived" selected={formValues.status === 'archived'}>Archived</option>
-                </select>
-              </div>
+              <FormField as="select" id="prod-status" name="status" label="Status">
+                <option value="draft" selected={formValues.status === 'draft'}>Draft</option>
+                <option value="published" selected={formValues.status === 'published'}>Published</option>
+                <option value="archived" selected={formValues.status === 'archived'}>Archived</option>
+              </FormField>
 
-              <div>
-                <label for="prod-hero" class="block text-sm font-bold text-[var(--foreground)]">Hero image</label>
-                <select id="prod-hero" name="heroMediaId" class={inputClass}>
-                  <option value="">— None —</option>
-                  {mediaOptions.map((m) => (
-                    <option value={m.id} selected={formValues.heroMediaId === m.id}>{m.originalFilename}</option>
-                  ))}
-                </select>
-              </div>
+              <FormField as="select" id="prod-hero" name="heroMediaId" label="Hero image">
+                <option value="">— None —</option>
+                {mediaOptions.map((m) => (
+                  <option value={m.id} selected={formValues.heroMediaId === m.id}>{m.originalFilename}</option>
+                ))}
+              </FormField>
 
-              <div class="sm:col-span-2">
-                <label for="prod-tags" class="block text-sm font-bold text-[var(--foreground)]">
-                  Application tags (comma-separated)
-                </label>
-                <input id="prod-tags" name="applicationTags" type="text" value={formValues.applicationTags} placeholder="residential, commercial, live, touring" class={inputClass} />
-              </div>
+              <FormField
+                id="prod-tags"
+                name="applicationTags"
+                label="Application tags (comma-separated)"
+                value={formValues.applicationTags}
+                placeholder="residential, commercial, live, touring"
+                class="sm:col-span-2"
+              />
 
               <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="prod-sort" class="block text-sm font-bold text-[var(--foreground)]">Sort order</label>
-                  <input id="prod-sort" name="sortOrder" type="number" min="-1000" max="100000" value={formValues.sortOrder} class={`${inputClass} tabular-specs`} />
-                </div>
+                <FormField
+                  id="prod-sort"
+                  name="sortOrder"
+                  type="number"
+                  label="Sort order"
+                  min="-1000"
+                  max="100000"
+                  value={formValues.sortOrder}
+                  mono
+                />
                 <div class="flex items-end pb-2.5">
-                  <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+                  <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--foreground)]">
                     <input type="checkbox" name="isFeatured" checked={formValues.isFeatured} class="h-4 w-4 rounded border-[var(--border)] accent-[var(--brand-eucalyptus)]" />
                     Featured
                   </label>
                 </div>
               </div>
             </div>
-          </section>
+          </AdminCard>
 
           {/* Bilingual Copy */}
-          <section data-locale-tabs="true" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
-              <h2 class="text-lg font-black text-[var(--foreground)]">Localized Copy, Features & SEO</h2>
-              <div role="tablist" aria-label="Product translation language" class="inline-flex gap-1.5">
-                <button type="button" role="tab" aria-selected="true" data-tab-target="en" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">
-                  English (EN) *
-                </button>
-                <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab-target="id" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">
-                  Bahasa Indonesia (ID)
-                </button>
+          <LocaleTabs title="Localized Copy, Features & SEO" ariaLabel="Product translation language">
+            <Fragment slot="en">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  id="prod-en-name"
+                  name="en.name"
+                  label="Product Name (EN) *"
+                  required
+                  maxlength="220"
+                  value={formValues.en.name}
+                />
+                <FormField
+                  id="prod-en-tagline"
+                  name="en.shortTagline"
+                  label="Short Tagline (EN)"
+                  maxlength="255"
+                  value={formValues.en.shortTagline}
+                />
               </div>
-            </div>
+              <FormField
+                as="textarea"
+                id="prod-en-summary"
+                name="en.summary"
+                label="Summary (EN)"
+                rows={3}
+                maxlength="5000"
+                value={formValues.en.summary}
+              />
+              <FormField
+                as="textarea"
+                id="prod-en-md"
+                name="en.descriptionMarkdown"
+                label="Technical Description (Markdown, EN)"
+                rows={6}
+                maxlength="50000"
+                value={formValues.en.descriptionMarkdown}
+                mono
+              />
+              <FormField
+                as="textarea"
+                id="prod-en-features"
+                name="en.keyFeatures"
+                label="Key Features (one per line, EN)"
+                rows={4}
+                value={formValues.en.keyFeaturesText}
+              />
+              <div class="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  id="prod-en-seo-title"
+                  name="en.seoTitle"
+                  label="SEO Title (EN)"
+                  maxlength="255"
+                  value={formValues.en.seoTitle}
+                />
+                <FormField
+                  id="prod-en-seo-desc"
+                  name="en.seoDescription"
+                  label="SEO Description (EN)"
+                  maxlength="320"
+                  value={formValues.en.seoDescription}
+                />
+              </div>
+            </Fragment>
 
-            <div role="tabpanel" data-tab-panel="en" class="space-y-4">
+            <Fragment slot="id">
               <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label for="prod-en-name" class="block text-sm font-bold text-[var(--foreground)]">Product Name (EN) *</label>
-                  <input id="prod-en-name" name="en.name" type="text" required maxlength="220" value={formValues.en.name} class={inputClass} />
-                </div>
-                <div>
-                  <label for="prod-en-tagline" class="block text-sm font-bold text-[var(--foreground)]">Short Tagline (EN)</label>
-                  <input id="prod-en-tagline" name="en.shortTagline" type="text" maxlength="255" value={formValues.en.shortTagline} class={inputClass} />
-                </div>
+                <FormField
+                  id="prod-id-name"
+                  name="id.name"
+                  label="Nama Produk (ID)"
+                  maxlength="220"
+                  value={formValues.id_.name}
+                />
+                <FormField
+                  id="prod-id-tagline"
+                  name="id.shortTagline"
+                  label="Tagline Singkat (ID)"
+                  maxlength="255"
+                  value={formValues.id_.shortTagline}
+                />
               </div>
-              <div>
-                <label for="prod-en-summary" class="block text-sm font-bold text-[var(--foreground)]">Summary (EN)</label>
-                <textarea id="prod-en-summary" name="en.summary" rows="3" maxlength="5000" class={areaClass}>{formValues.en.summary}</textarea>
-              </div>
-              <div>
-                <label for="prod-en-md" class="block text-sm font-bold text-[var(--foreground)]">Technical Description (Markdown, EN)</label>
-                <textarea id="prod-en-md" name="en.descriptionMarkdown" rows="6" maxlength="50000" class={`${areaClass} font-mono text-xs`}>{formValues.en.descriptionMarkdown}</textarea>
-              </div>
-              <div>
-                <label for="prod-en-features" class="block text-sm font-bold text-[var(--foreground)]">Key Features (one per line, EN)</label>
-                <textarea id="prod-en-features" name="en.keyFeatures" rows="4" class={areaClass}>{formValues.en.keyFeaturesText}</textarea>
-              </div>
+              <FormField
+                as="textarea"
+                id="prod-id-summary"
+                name="id.summary"
+                label="Ringkasan (ID)"
+                rows={3}
+                maxlength="5000"
+                value={formValues.id_.summary}
+              />
+              <FormField
+                as="textarea"
+                id="prod-id-md"
+                name="id.descriptionMarkdown"
+                label="Deskripsi Teknis (Markdown, ID)"
+                rows={6}
+                maxlength="50000"
+                value={formValues.id_.descriptionMarkdown}
+                mono
+              />
+              <FormField
+                as="textarea"
+                id="prod-id-features"
+                name="id.keyFeatures"
+                label="Fitur Utama (satu per baris, ID)"
+                rows={4}
+                value={formValues.id_.keyFeaturesText}
+              />
               <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label for="prod-en-seo-title" class="block text-sm font-bold text-[var(--foreground)]">SEO Title (EN)</label>
-                  <input id="prod-en-seo-title" name="en.seoTitle" type="text" maxlength="255" value={formValues.en.seoTitle} class={inputClass} />
-                </div>
-                <div>
-                  <label for="prod-en-seo-desc" class="block text-sm font-bold text-[var(--foreground)]">SEO Description (EN)</label>
-                  <input id="prod-en-seo-desc" name="en.seoDescription" type="text" maxlength="320" value={formValues.en.seoDescription} class={inputClass} />
-                </div>
+                <FormField
+                  id="prod-id-seo-title"
+                  name="id.seoTitle"
+                  label="SEO Title (ID)"
+                  maxlength="255"
+                  value={formValues.id_.seoTitle}
+                />
+                <FormField
+                  id="prod-id-seo-desc"
+                  name="id.seoDescription"
+                  label="SEO Description (ID)"
+                  maxlength="320"
+                  value={formValues.id_.seoDescription}
+                />
               </div>
-            </div>
-
-            <div role="tabpanel" data-tab-panel="id" hidden class="space-y-4">
-              <p class="text-xs text-[var(--foreground-muted)]">
-                Optional. Leave empty to fall back automatically to English on <Badge variant="paper">/id/...</Badge> pages.
-              </p>
-              <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label for="prod-id-name" class="block text-sm font-bold text-[var(--foreground)]">Nama Produk (ID)</label>
-                  <input id="prod-id-name" name="id.name" type="text" maxlength="220" value={formValues.id_.name} class={inputClass} />
-                </div>
-                <div>
-                  <label for="prod-id-tagline" class="block text-sm font-bold text-[var(--foreground)]">Tagline Singkat (ID)</label>
-                  <input id="prod-id-tagline" name="id.shortTagline" type="text" maxlength="255" value={formValues.id_.shortTagline} class={inputClass} />
-                </div>
-              </div>
-              <div>
-                <label for="prod-id-summary" class="block text-sm font-bold text-[var(--foreground)]">Ringkasan (ID)</label>
-                <textarea id="prod-id-summary" name="id.summary" rows="3" maxlength="5000" class={areaClass}>{formValues.id_.summary}</textarea>
-              </div>
-              <div>
-                <label for="prod-id-md" class="block text-sm font-bold text-[var(--foreground)]">Deskripsi Teknis (Markdown, ID)</label>
-                <textarea id="prod-id-md" name="id.descriptionMarkdown" rows="6" maxlength="50000" class={`${areaClass} font-mono text-xs`}>{formValues.id_.descriptionMarkdown}</textarea>
-              </div>
-              <div>
-                <label for="prod-id-features" class="block text-sm font-bold text-[var(--foreground)]">Fitur Utama (satu per baris, ID)</label>
-                <textarea id="prod-id-features" name="id.keyFeatures" rows="4" class={areaClass}>{formValues.id_.keyFeaturesText}</textarea>
-              </div>
-              <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label for="prod-id-seo-title" class="block text-sm font-bold text-[var(--foreground)]">SEO Title (ID)</label>
-                  <input id="prod-id-seo-title" name="id.seoTitle" type="text" maxlength="255" value={formValues.id_.seoTitle} class={inputClass} />
-                </div>
-                <div>
-                  <label for="prod-id-seo-desc" class="block text-sm font-bold text-[var(--foreground)]">SEO Description (ID)</label>
-                  <input id="prod-id-seo-desc" name="id.seoDescription" type="text" maxlength="320" value={formValues.id_.seoDescription} class={inputClass} />
-                </div>
-              </div>
-            </div>
-          </section>
+            </Fragment>
+          </LocaleTabs>
 
           {/* Dynamic Spec Builder */}
-          <section
-            data-repeater="spec"
-            data-next-index={String(formValues.specs.length)}
-            class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6"
+          <AdminCard
+            dataRepeater="spec"
+            dataNextIndex={String(formValues.specs.length)}
+            class="space-y-4"
           >
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-black text-[var(--foreground)]">
+                <h2 class="text-lg font-bold text-[var(--foreground)]">
                   Dynamic Spec Builder <Badge variant="jade"><span data-repeater-count="true">{formValues.specs.length}</span></Badge>
                 </h2>
                 <p class="mt-1 text-xs text-[var(--foreground-muted)]">
-                  Align rows across a product series using the same <span class="font-mono font-bold">spec_key</span>. Mark <strong>Matrix</strong> to show in side-by-side comparison tables.
+                  Align rows across a product series using the same <span class="font-mono font-semibold">spec_key</span>. Mark <strong>Matrix</strong> to show in side-by-side comparison tables.
                 </p>
               </div>
               {specGroups.length > 0 ? (
                 <button
                   type="button"
                   data-repeater-add="true"
-                  class="cursor-pointer rounded-lg bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold text-[#332F29] hover:bg-[var(--brand-accent-hover)]"
+                  class="cursor-pointer rounded-lg bg-[var(--brand-accent)] px-4 py-2 text-xs font-semibold text-[#332F29] hover:bg-[var(--brand-accent-hover)]"
                 >
                   + Add specification
                 </button>
               ) : (
-                <a href="/admin/spec-groups" class="text-xs font-bold text-[var(--destructive)] underline">
+                <a href="/admin/spec-groups" class="text-xs font-semibold text-[var(--destructive)] underline">
                   Create a specification group first →
                 </a>
               )}
@@ -479,26 +496,29 @@ const errorEntries = Object.entries(fieldErrors);
               ))}
             </div>
 
-            <p data-repeater-empty="true" hidden={formValues.specs.length > 0} class="rounded-lg border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--foreground-muted)]">
-              No specifications added yet.
-            </p>
+            <EmptyState
+              variant="dashed"
+              dataRepeaterEmpty="true"
+              hidden={formValues.specs.length > 0}
+              message="No specifications added yet."
+            />
 
             {specGroups.length > 0 && (
               <template data-repeater-template="true">
                 <ProductSpecRow index="__INDEX__" specGroups={specGroups} />
               </template>
             )}
-          </section>
+          </AdminCard>
 
           {/* Gallery & Diagrams */}
-          <section
-            data-repeater="gallery"
-            data-next-index={String(formValues.gallery.length)}
-            class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6"
+          <AdminCard
+            dataRepeater="gallery"
+            dataNextIndex={String(formValues.gallery.length)}
+            class="space-y-4"
           >
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="text-lg font-black text-[var(--foreground)]">
+                <h2 class="text-lg font-bold text-[var(--foreground)]">
                   Gallery & Diagrams <Badge variant="jade"><span data-repeater-count="true">{formValues.gallery.length}</span></Badge>
                 </h2>
                 <p class="mt-1 text-xs text-[var(--foreground-muted)]">
@@ -509,7 +529,7 @@ const errorEntries = Object.entries(fieldErrors);
                 <button
                   type="button"
                   data-repeater-add="true"
-                  class="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--brand-paper)] px-4 py-2 text-xs font-bold text-[var(--foreground)] hover:opacity-90"
+                  class="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--brand-paper)] px-4 py-2 text-xs font-semibold text-[var(--foreground)] hover:opacity-90"
                 >
                   + Add image slot
                 </button>
@@ -522,21 +542,24 @@ const errorEntries = Object.entries(fieldErrors);
               ))}
             </div>
 
-            <p data-repeater-empty="true" hidden={formValues.gallery.length > 0} class="rounded-lg border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--foreground-muted)]">
-              No gallery or diagram images attached yet.
-            </p>
+            <EmptyState
+              variant="dashed"
+              dataRepeaterEmpty="true"
+              hidden={formValues.gallery.length > 0}
+              message="No gallery or diagram images attached yet."
+            />
 
             {mediaOptions.length > 0 && (
               <template data-repeater-template="true">
                 <ProductGalleryRow index="__INDEX__" mediaOptions={mediaOptions} />
               </template>
             )}
-          </section>
+          </AdminCard>
 
           {/* Technical Document Attachments */}
-          <section class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+          <AdminCard class="space-y-4">
             <div>
-              <h2 class="text-lg font-black text-[var(--foreground)]">Attached Technical Documents</h2>
+              <h2 class="text-lg font-bold text-[var(--foreground)]">Attached Technical Documents</h2>
               <p class="mt-1 text-xs text-[var(--foreground-muted)]">
                 Link PDF datasheets, manuals, CAD packages, or certificates uploaded in <a href="/admin/documents" class="underline">Documents</a>.
               </p>
@@ -593,7 +616,7 @@ const errorEntries = Object.entries(fieldErrors);
                 </div>
               </div>
             )}
-          </section>
+          </AdminCard>
 
           <div class="flex flex-wrap items-center justify-end gap-3">
             <Button href="/admin/products" variant="outline" size="md">Cancel</Button>

@@ -5,10 +5,24 @@ import { describe, expect, it } from 'vitest';
 import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../src/lib/theme/tokens';
 import Button from '../src/components/ui/Button.astro';
 import Badge from '../src/components/ui/Badge.astro';
+import SelectField from '../src/components/ui/SelectField.astro';
+import FilterChip from '../src/components/public/FilterChip.astro';
+import PageHero from '../src/components/public/PageHero.astro';
+import CtaBand from '../src/components/public/CtaBand.astro';
+import SectionHeader from '../src/components/public/SectionHeader.astro';
 import Table from '../src/components/ui/Table.astro';
 import ProgressTrack from '../src/components/ui/ProgressTrack.astro';
 import LinearActivityBar from '../src/components/ui/LinearActivityBar.astro';
 import ImpactModal from '../src/components/admin/ImpactModal.astro';
+import AdminPageHeader from '../src/components/admin/AdminPageHeader.astro';
+import AdminCard from '../src/components/admin/AdminCard.astro';
+import FlashBanner from '../src/components/admin/FlashBanner.astro';
+import FormField from '../src/components/admin/FormField.astro';
+import SlugField from '../src/components/admin/SlugField.astro';
+import LocaleTabs from '../src/components/admin/LocaleTabs.astro';
+import Pagination from '../src/components/admin/Pagination.astro';
+import EmptyState from '../src/components/admin/EmptyState.astro';
+import RepeaterRowActions from '../src/components/admin/RepeaterRowActions.astro';
 import HomeEnPage from '../src/pages/index.astro';
 import HomeIdPage from '../src/pages/id/index.astro';
 import UiKitAdminPage from '../src/pages/admin/ui-kit.astro';
@@ -118,6 +132,85 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     });
     expect(jadeHtml).toContain('href="/products"');
     expect(jadeHtml).toContain('btn-secondary');
+
+    const mistHeroHtml = await container.renderToString(Button, {
+      props: { variant: 'mist', shape: 'pill', size: 'hero', arrow: 'chevron', href: '/contact' },
+      slots: { default: 'Start Project' },
+    });
+    expect(mistHeroHtml).toContain('rounded-full');
+    expect(mistHeroHtml).toContain('bg-[#CDE0D4]');
+    expect(mistHeroHtml).toContain('h-12');
+    expect(mistHeroHtml).toContain('<svg');
+
+    const ghostDarkHtml = await container.renderToString(Button, {
+      props: { variant: 'ghost-dark', shape: 'pill', arrow: 'right', href: '/products' },
+      slots: { default: 'Browse Catalog' },
+    });
+    expect(ghostDarkHtml).toContain('bg-transparent');
+    expect(ghostDarkHtml).toContain('border-transparent');
+    expect(ghostDarkHtml).toContain('underline-offset-4');
+
+    const sageSubmitHtml = await container.renderToString(Button, {
+      props: { variant: 'sage', shape: 'pill', size: 'cta', type: 'submit' },
+      slots: { default: 'Submit' },
+    });
+    expect(sageSubmitHtml).toContain('type="submit"');
+    expect(sageSubmitHtml).toContain('bg-[#6BC48E]');
+
+    const navHtml = await container.renderToString(Button, {
+      props: { variant: 'nav', shape: 'pill', size: 'compact', href: '/contact' },
+      slots: { default: 'Get in Touch' },
+    });
+    expect(navHtml).toContain('var(--nav-cta-bg)');
+  });
+
+  it('renders shared public primitives (FilterChip, SelectField, PageHero, CtaBand, SectionHeader)', async () => {
+    const container = await AstroContainer.create();
+
+    const activeChip = await container.renderToString(FilterChip, {
+      props: { href: '/products', active: true, ariaCurrent: 'page' },
+      slots: { default: 'All' },
+    });
+    expect(activeChip).toContain('bg-[#3A403E]');
+    expect(activeChip).toContain('aria-current="page"');
+
+    const inactiveChip = await container.renderToString(FilterChip, {
+      props: { href: '/products/rack', active: false },
+      slots: { default: 'Rack' },
+    });
+    expect(inactiveChip).not.toContain('aria-current');
+
+    const selectHtml = await container.renderToString(SelectField, {
+      props: { id: 'cat-sel', name: 'category', label: 'Category', variant: 'toolbar' },
+      slots: { default: '<option value="">All</option>' },
+    });
+    expect(selectHtml).toContain('appearance-none');
+    expect(selectHtml).toContain('for="cat-sel"');
+    expect(selectHtml).toContain('<select');
+
+    const heroHtml = await container.renderToString(PageHero, {
+      props: {
+        locale: 'en',
+        title: 'Product Catalog',
+        subtitle: 'Class-D amplifier platforms.',
+        breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Products' }],
+      },
+    });
+    expect(heroHtml).toContain('dmo-page-hero');
+    expect(heroHtml).toContain('aria-label="Breadcrumb"');
+    expect(heroHtml).toContain('Product Catalog');
+
+    const ctaHtml = await container.renderToString(CtaBand, {
+      props: { eyebrow: 'OEM Desk', heading: 'Start a Project', description: 'Talk to engineers.' },
+      slots: { actions: '<a href="/contact">Contact</a>' },
+    });
+    expect(ctaHtml).toContain('bg-[#383E3C]');
+    expect(ctaHtml).toContain('Start a Project');
+
+    const headerHtml = await container.renderToString(SectionHeader, {
+      props: { eyebrow: 'Lineup', heading: 'Explore Products', description: 'All series.' },
+    });
+    expect(headerHtml).toContain('Explore Products');
   });
 
   it('renders ProgressTrack as a deterministic % progress bar with zero rotating spinners', async () => {
@@ -203,6 +296,123 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     expect(modalHtml).toContain('Linked Products');
     expect(modalHtml).toContain('data-close-impact-modal="delete-category-modal"');
     expect(modalHtml).toContain('data-action="confirm-impact:delete-category-modal"');
+  });
+
+  it('renders shared admin primitives with accessible attributes and catalog-admin script hooks', async () => {
+    const container = await AstroContainer.create();
+
+    const headerHtml = await container.renderToString(AdminPageHeader, {
+      props: {
+        title: 'Products',
+        subtitle: 'Manage catalog entries.',
+        backHref: '/admin',
+        backLabel: 'Dashboard',
+      },
+      slots: { actions: '<button type="button">New</button>' },
+    });
+    expect(headerHtml).toContain('Products');
+    expect(headerHtml).toContain('href="/admin"');
+    expect(headerHtml).toContain('Dashboard');
+
+    const cardHtml = await container.renderToString(AdminCard, {
+      props: { as: 'form', method: 'GET', action: '/admin/products', padding: 'sm' },
+      slots: { default: '<span>Filters</span>' },
+    });
+    expect(cardHtml).toContain('<form');
+    expect(cardHtml).toContain('action="/admin/products"');
+    expect(cardHtml).toContain('p-4');
+
+    const flashHtml = await container.renderToString(FlashBanner, {
+      props: {
+        tone: 'error',
+        role: 'alert',
+        message: 'Validation failed.',
+        errors: { skuCode: 'Required field' },
+      },
+    });
+    expect(flashHtml).toContain('role="alert"');
+    expect(flashHtml).toContain('Validation failed.');
+    expect(flashHtml).toContain('skuCode');
+
+    const inputHtml = await container.renderToString(FormField, {
+      props: {
+        id: 'sku-in',
+        name: 'skuCode',
+        label: 'SKU *',
+        mono: true,
+        error: 'Invalid SKU',
+      },
+    });
+    expect(inputHtml).toContain('aria-invalid="true"');
+    expect(inputHtml).toContain('aria-describedby="sku-in-error"');
+    expect(inputHtml).toContain('tabular-specs');
+
+    const selectHtml = await container.renderToString(FormField, {
+      props: { as: 'select', id: 'status-in', name: 'status', label: 'Status' },
+      slots: { default: '<option value="draft">Draft</option>' },
+    });
+    expect(selectHtml).toContain('<select');
+    expect(selectHtml).toContain('appearance-none');
+
+    const textareaHtml = await container.renderToString(FormField, {
+      props: {
+        as: 'textarea',
+        id: 'body-in',
+        name: 'body',
+        label: 'Body',
+        mono: true,
+        value: '# Title',
+      },
+    });
+    expect(textareaHtml).toContain('<textarea');
+    expect(textareaHtml).toContain('# Title');
+
+    const slugHtml = await container.renderToString(SlugField, {
+      props: { id: 'item-slug', value: 'amp-x2500', slugifyFrom: 'item-name' },
+    });
+    expect(slugHtml).toContain('data-slugify-from="item-name"');
+    expect(slugHtml).toContain('data-slugify-target="item-slug"');
+
+    const tabsHtml = await container.renderToString(LocaleTabs, {
+      props: { title: 'Localized Copy', ariaLabel: 'Language' },
+      slots: { en: '<p>EN fields</p>', id: '<p>ID fields</p>' },
+    });
+    expect(tabsHtml).toContain('data-locale-tabs="true"');
+    expect(tabsHtml).toContain('data-tab-target="en"');
+    expect(tabsHtml).toContain('data-tab-target="id"');
+    expect(tabsHtml).toContain('data-tab-panel="en"');
+    expect(tabsHtml).toContain('data-tab-panel="id"');
+
+    const paginationHtml = await container.renderToString(Pagination, {
+      props: {
+        page: 2,
+        lastPage: 4,
+        basePath: '/admin/products',
+        params: { q: 'DMO', statusFilter: '' },
+      },
+    });
+    expect(paginationHtml).toContain('Page 2 of 4');
+    expect(paginationHtml).toContain('/admin/products?page=1&amp;q=DMO');
+    expect(paginationHtml).toContain('/admin/products?page=3&amp;q=DMO');
+    expect(paginationHtml).not.toContain('statusFilter');
+
+    const singlePageHtml = await container.renderToString(Pagination, {
+      props: { page: 1, lastPage: 1, basePath: '/admin/products' },
+    });
+    expect(singlePageHtml.trim()).toBe('');
+
+    const emptyHtml = await container.renderToString(EmptyState, {
+      props: { variant: 'dashed', dataRepeaterEmpty: 'true', message: 'No rows yet.' },
+    });
+    expect(emptyHtml).toContain('data-repeater-empty="true"');
+    expect(emptyHtml).toContain('No rows yet.');
+
+    const rowActionsHtml = await container.renderToString(RepeaterRowActions, {
+      props: { entityLabel: 'spec row', compact: true },
+    });
+    expect(rowActionsHtml).toContain('data-row-move="up"');
+    expect(rowActionsHtml).toContain('data-row-move="down"');
+    expect(rowActionsHtml).toContain('data-row-remove="true"');
   });
 });
 

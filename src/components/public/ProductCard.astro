@@ -1,4 +1,5 @@
 ---
+import Button from '../ui/Button.astro';
 import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
 import type { PublicProductCard } from '../../lib/public/queries';
 import type { SupportedLocale } from '../../i18n/config';
@@ -96,12 +97,15 @@ const topSpecs = product.highlights.slice(0, 2);
         </svg>
       </a>
 
-      <a
+      <Button
         href={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
-        class="shrink-0 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-[11px] font-medium text-[var(--foreground)] transition-colors duration-200 hover:border-[#6BC48E] hover:bg-[#6BC48E] hover:text-[#0F241D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6BC48E]"
+        variant="outline-sage"
+        shape="pill"
+        size="xs"
+        class="shrink-0"
       >
         {copy.common.requestQuote}
-      </a>
+      </Button>
     </div>
   </div>
 </article>

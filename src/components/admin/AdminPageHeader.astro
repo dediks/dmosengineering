@@ -1,0 +1,45 @@
+---
+export interface Props {
+  title: string;
+  subtitle?: string;
+  backHref?: string;
+  backLabel?: string;
+  class?: string;
+}
+
+const { title, subtitle, backHref, backLabel, class: className = '' } = Astro.props;
+const hasActions = Astro.slots.has('actions');
+---
+
+<header class={`mb-8 flex flex-wrap items-end justify-between gap-4 ${className}`.trim()}>
+  <div class="min-w-0">
+    {
+      backHref && backLabel && (
+        <a
+          href={backHref}
+          class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] hover:underline"
+        >
+          ← {backLabel}
+        </a>
+      )
+    }
+    <h1
+      class={`${backHref ? 'mt-2 ' : ''}text-3xl font-bold tracking-tight text-[var(--foreground)]`}
+    >
+      {title}
+    </h1>
+    {
+      subtitle && (
+        <p class="mt-2 max-w-3xl text-sm text-[var(--foreground-muted)]">{subtitle}</p>
+      )
+    }
+    <slot name="meta" />
+  </div>
+  {
+    hasActions && (
+      <div class="flex shrink-0 flex-wrap items-center gap-2">
+        <slot name="actions" />
+      </div>
+    )
+  }
+</header>

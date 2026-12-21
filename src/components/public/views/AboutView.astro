@@ -1,10 +1,10 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import JsonLd from '../../ui/JsonLd.astro';
-import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
-import Breadcrumb from '../Breadcrumb.astro';
+import PageHero from '../PageHero.astro';
+import CtaBand from '../CtaBand.astro';
 import { buildBreadcrumbJsonLd } from '../../../lib/public/jsonld';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
@@ -207,44 +207,23 @@ const t = isId
   {!page ? (
     <section class="mx-auto max-w-3xl px-6 py-24 text-center">
       <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Halaman tidak ditemukan' : 'Page not found'}</h1>
-      <Button href={localePath(locale, '/')} variant="primary" size="md" class="mt-6">
+      <Button href={localePath(locale, '/')} variant="sage" shape="pill" size="cta" class="mt-6">
         {isId ? 'Kembali ke Beranda' : 'Back to Home'}
       </Button>
     </section>
   ) : (
     <>
       <!-- 1. Dark Editorial Page Header -->
-      <section class="dmo-page-hero">
-        <div class="dmo-container pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16">
-          {page.isFallbackUsed && (
-            <div class="mb-3">
-              <Badge variant="dark-glass">{copy.common.fallbackNotice}</Badge>
-            </div>
-          )}
-
-          <h1 class="max-w-3xl text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.5rem]">
-            {page.title}
-          </h1>
-
-          {page.subtitle && (
-            <p class="mt-3.5 max-w-2xl text-base leading-relaxed text-[#DCE3E1]">
-              {page.subtitle}
-            </p>
-          )}
-        </div>
-      </section>
-
-      <div class="border-b border-[var(--border)]/70 bg-[var(--background)]">
-        <div class="dmo-container py-2.5">
-          <Breadcrumb
-            locale={locale}
-            items={[
-              { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
-              { label: page.title },
-            ]}
-          />
-        </div>
-      </div>
+      <PageHero
+        locale={locale}
+        title={page.title}
+        subtitle={page.subtitle || undefined}
+        fallbackLabel={page.isFallbackUsed ? copy.common.fallbackNotice : undefined}
+        breadcrumbs={[
+          { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+          { label: page.title },
+        ]}
+      />
 
       <!-- 2. R&D Hero Visual & CMS-Driven Overview -->
       <section id="overview" class="dmo-container py-12 lg:py-16">
@@ -430,32 +409,33 @@ const t = isId
         </div>
       </section>
 
-      <!-- 6. Closing Deep Forest CTA Band -->
+      <!-- 6. Closing Charcoal CTA Band -->
       <section class="dmo-container pt-12 lg:pt-16">
-        <div class="rounded-2xl border border-white/10 bg-[#383E3C] p-8 text-[#F4F4F4] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12">
-          <div class="max-w-2xl">
-            <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">
-              {t.ctaEyebrow}
-            </p>
-            <h2 class="mt-2 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] sm:text-3xl">{t.ctaHeading}</h2>
-            <p class="mt-2 text-sm leading-relaxed text-[#C6D4CE]">{t.ctaSub}</p>
-          </div>
-          <div class="mt-6 flex shrink-0 flex-wrap gap-3 sm:mt-0">
-            <a
+        <CtaBand
+          eyebrow={t.ctaEyebrow}
+          heading={t.ctaHeading}
+          description={t.ctaSub}
+        >
+          <Fragment slot="actions">
+            <Button
               href={localePath(locale, '/contact?type=oem_custom_project')}
-              class="inline-flex h-11 items-center gap-2 rounded-full bg-[#6BC48E] px-6 text-sm font-semibold text-[#0F241D] transition-colors hover:bg-[#59B57D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              variant="sage"
+              shape="pill"
+              size="cta"
+              arrow="chevron"
             >
-              <span>{t.ctaPrimary}</span>
-              <span aria-hidden="true">›</span>
-            </a>
-            <a
+              {t.ctaPrimary}
+            </Button>
+            <Button
               href={localePath(locale, '/products')}
-              class="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A3D9B1]"
+              variant="outline-dark"
+              shape="pill"
+              size="cta"
             >
-              <span>{t.ctaSecondary}</span>
-            </a>
-          </div>
-        </div>
+              {t.ctaSecondary}
+            </Button>
+          </Fragment>
+        </CtaBand>
       </section>
     </>
   )}

@@ -1,6 +1,11 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import FormField from '../../components/admin/FormField.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
+import Pagination from '../../components/admin/Pagination.astro';
 import FileUploader from '../../components/admin/FileUploader.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Button from '../../components/ui/Button.astro';
@@ -65,29 +70,12 @@ const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
 ---
 
 <AdminLayout title="Media Library" sectionLabel="Media">
-  <header class="mb-8">
-    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Media Library</h1>
-    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-      PNG, JPEG or WebP up to {Math.round(limits.maxImageBytes / (1024 * 1024))} MB. Images are converted to WebP
-      (max 1920 px wide) with metadata removed.
-    </p>
-  </header>
+  <AdminPageHeader
+    title="Media Library"
+    subtitle={`PNG, JPEG or WebP up to ${Math.round(limits.maxImageBytes / (1024 * 1024))} MB. Images are converted to WebP (max 1920 px wide) with metadata removed.`}
+  />
 
-  {
-    flash && (
-      <p
-        role="status"
-        class:list={[
-          'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
-          flash.tone === 'error'
-            ? 'border-[var(--destructive)] text-[var(--destructive)]'
-            : 'border-[var(--brand-accent)] text-[var(--foreground)]',
-        ]}
-      >
-        {flash.text}
-      </p>
-    )
-  }
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
   <FileUploader
     id="media-upload-form"
@@ -99,48 +87,20 @@ const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
     fileLabel="Image file"
   >
     <div class="grid gap-4 sm:grid-cols-2">
-      <div>
-        <label for="media-alt-en" class="block text-sm font-bold text-[var(--foreground)]">Alt text (EN)</label>
-        <input
-          id="media-alt-en"
-          name="altEn"
-          type="text"
-          maxlength="255"
-          class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm"
-        />
-      </div>
-      <div>
-        <label for="media-alt-id" class="block text-sm font-bold text-[var(--foreground)]">Alt text (ID)</label>
-        <input
-          id="media-alt-id"
-          name="altId"
-          type="text"
-          maxlength="255"
-          class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm"
-        />
-      </div>
+      <FormField id="media-alt-en" name="altEn" label="Alt text (EN)" maxlength="255" />
+      <FormField id="media-alt-id" name="altId" label="Alt text (ID)" maxlength="255" />
     </div>
   </FileUploader>
 
   <section class="mt-10" aria-labelledby="media-grid-heading">
     <div class="mb-4 flex items-baseline justify-between">
-      <h2 id="media-grid-heading" class="text-lg font-black text-[var(--foreground)]">Library</h2>
-      <span class="text-xs font-semibold text-[var(--foreground-muted)]">{total} assets</span>
+      <h2 id="media-grid-heading" class="text-lg font-bold text-[var(--foreground)]">Library</h2>
+      <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} assets</span>
     </div>
 
-    {
-      loadFailed && (
-        <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
-          The media library is temporarily unavailable.
-        </p>
-      )
-    }
+    {loadFailed && <FlashBanner tone="info" message="The media library is temporarily unavailable." />}
 
-    {
-      !loadFailed && items.length === 0 && (
-        <p class="text-sm text-[var(--foreground-muted)]">No media uploaded yet.</p>
-      )
-    }
+    {!loadFailed && items.length === 0 && <EmptyState variant="plain" message="No media uploaded yet." />}
 
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
@@ -199,15 +159,7 @@ const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
       }
     </ul>
 
-    {
-      lastPage > 1 && (
-        <nav aria-label="Pagination" class="mt-6 flex items-center justify-between text-sm font-semibold">
-          {page > 1 ? <a href={`/admin/media?page=${page - 1}`}>← Previous</a> : <span />}
-          <span class="text-[var(--foreground-muted)]">Page {page} of {lastPage}</span>
-          {page < lastPage ? <a href={`/admin/media?page=${page + 1}`}>Next →</a> : <span />}
-        </nav>
-      )
-    }
+    <Pagination page={page} lastPage={lastPage} basePath="/admin/media" />
   </section>
 
   <script>

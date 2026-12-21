@@ -1,0 +1,45 @@
+---
+export interface Props {
+  tone: 'success' | 'error' | 'info';
+  message: string;
+  role?: 'status' | 'alert';
+  errors?: Readonly<Record<string, string>>;
+  class?: string;
+}
+
+const { tone, message, role = 'status', errors, class: className = '' } = Astro.props;
+
+const toneClasses: Record<Props['tone'], string> = {
+  error: 'border-[var(--destructive)] text-[var(--destructive)]',
+  success: 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+  info: 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground-muted)]',
+};
+
+const errorEntries = errors ? Object.entries(errors) : [];
+const classes = [
+  'mb-6 rounded-lg border px-4 py-3 text-sm',
+  tone === 'info' ? 'font-normal' : 'font-semibold',
+  toneClasses[tone],
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<div role={role} class={classes}>
+  <p>
+    {message}
+    <slot />
+  </p>
+  {
+    errorEntries.length > 0 && (
+      <ul class="mt-2 list-disc space-y-0.5 pl-5 text-xs font-normal">
+        {errorEntries.map(([path, err]) => (
+          <li>
+            <span class="font-mono font-semibold">{path}</span>: {err}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</div>

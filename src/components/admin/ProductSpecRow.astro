@@ -1,6 +1,8 @@
 ---
 import type { SpecGroupListItem } from '../../lib/catalog/spec-groups';
 import type { ProductSpecItem } from '../../lib/catalog/products';
+import FormField from './FormField.astro';
+import RepeaterRowActions from './RepeaterRowActions.astro';
 
 /**
  * Single Dynamic Spec Builder row (also rendered inside `<template>` with `index="__INDEX__"`).
@@ -15,8 +17,6 @@ export interface Props {
 const { index, specGroups, row = {} } = Astro.props;
 const prefix = `spec.${index}`;
 const idPrefix = `spec-row-${index}`;
-const fieldClass =
-  'mt-1 h-9.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 ---
 
 <div
@@ -24,90 +24,55 @@ const fieldClass =
   class="rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-4"
 >
   <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
-    <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+    <span class="text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">
       Specification Row
     </span>
-    <div class="flex items-center gap-1.5">
-      <button
-        type="button"
-        data-row-move="up"
-        class="cursor-pointer rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
-        aria-label="Move specification row up"
-      >
-        ↑
-      </button>
-      <button
-        type="button"
-        data-row-move="down"
-        class="cursor-pointer rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
-        aria-label="Move specification row down"
-      >
-        ↓
-      </button>
-      <button
-        type="button"
-        data-row-remove="true"
-        class="cursor-pointer rounded-md border border-[var(--destructive)]/40 bg-transparent px-2.5 py-1 text-xs font-bold text-[var(--destructive)] hover:bg-[var(--destructive)]/10"
-      >
-        Remove
-      </button>
-    </div>
+    <RepeaterRowActions entityLabel="specification row" compact />
   </div>
 
   <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-    <div>
-      <label for={`${idPrefix}-group`} class="block text-xs font-bold text-[var(--foreground)]">
-        Group *
-      </label>
-      <select
-        id={`${idPrefix}-group`}
-        name={`${prefix}.specGroupId`}
-        required
-        class={fieldClass}
-      >
-        {
-          specGroups.map((group) => (
-            <option value={group.id} selected={row.specGroupId === group.id}>
-              {group.nameEn}
-            </option>
-          ))
-        }
-      </select>
-    </div>
+    <FormField
+      as="select"
+      size="sm"
+      id={`${idPrefix}-group`}
+      name={`${prefix}.specGroupId`}
+      label="Group *"
+      required
+    >
+      {
+        specGroups.map((group) => (
+          <option value={group.id} selected={row.specGroupId === group.id}>
+            {group.nameEn}
+          </option>
+        ))
+      }
+    </FormField>
 
-    <div>
-      <label for={`${idPrefix}-key`} class="block text-xs font-bold text-[var(--foreground)]">
-        Spec Key *
-      </label>
-      <input
-        id={`${idPrefix}-key`}
-        name={`${prefix}.specKey`}
-        type="text"
-        required
-        maxlength="120"
-        placeholder="max_output_power"
-        value={row.specKey ?? ''}
-        class={`${fieldClass} tabular-specs`}
-      />
-    </div>
+    <FormField
+      size="sm"
+      id={`${idPrefix}-key`}
+      name={`${prefix}.specKey`}
+      label="Spec Key *"
+      required
+      maxlength="120"
+      placeholder="max_output_power"
+      value={row.specKey ?? ''}
+      mono
+    />
 
-    <div>
-      <label for={`${idPrefix}-unit`} class="block text-xs font-bold text-[var(--foreground)]">
-        Unit
-      </label>
-      <input
-        id={`${idPrefix}-unit`}
-        name={`${prefix}.unit`}
-        type="text"
-        maxlength="40"
-        placeholder="W / dB / mm"
-        value={row.unit ?? ''}
-        class={`${fieldClass} tabular-specs`}
-      />
-    </div>
+    <FormField
+      size="sm"
+      id={`${idPrefix}-unit`}
+      name={`${prefix}.unit`}
+      label="Unit"
+      maxlength="40"
+      placeholder="W / dB / mm"
+      value={row.unit ?? ''}
+      mono
+    />
 
     <div class="flex flex-wrap items-end gap-4 pb-1.5">
-      <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[var(--foreground)]">
+      <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
         <input
           type="checkbox"
           name={`${prefix}.isHighlight`}
@@ -116,7 +81,7 @@ const fieldClass =
         />
         Highlight
       </label>
-      <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[var(--foreground)]">
+      <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
         <input
           type="checkbox"
           name={`${prefix}.showInMatrix`}
@@ -129,66 +94,50 @@ const fieldClass =
   </div>
 
   <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-    <div>
-      <label for={`${idPrefix}-label-en`} class="block text-xs font-bold text-[var(--foreground)]">
-        Label (EN) *
-      </label>
-      <input
-        id={`${idPrefix}-label-en`}
-        name={`${prefix}.labelEn`}
-        type="text"
-        required
-        maxlength="180"
-        placeholder="Max Output Power @ 4Ω"
-        value={row.labelEn ?? ''}
-        class={fieldClass}
-      />
-    </div>
+    <FormField
+      size="sm"
+      id={`${idPrefix}-label-en`}
+      name={`${prefix}.labelEn`}
+      label="Label (EN) *"
+      required
+      maxlength="180"
+      placeholder="Max Output Power @ 4Ω"
+      value={row.labelEn ?? ''}
+    />
 
-    <div>
-      <label for={`${idPrefix}-value-en`} class="block text-xs font-bold text-[var(--foreground)]">
-        Value (EN) *
-      </label>
-      <input
-        id={`${idPrefix}-value-en`}
-        name={`${prefix}.valueEn`}
-        type="text"
-        required
-        maxlength="255"
-        placeholder="2 × 1250"
-        value={row.valueEn ?? ''}
-        class={`${fieldClass} tabular-specs`}
-      />
-    </div>
+    <FormField
+      size="sm"
+      id={`${idPrefix}-value-en`}
+      name={`${prefix}.valueEn`}
+      label="Value (EN) *"
+      required
+      maxlength="255"
+      placeholder="2 × 1250"
+      value={row.valueEn ?? ''}
+      mono
+    />
 
-    <div>
-      <label for={`${idPrefix}-label-id`} class="block text-xs font-bold text-[var(--foreground-muted)]">
-        Label (ID)
-      </label>
-      <input
-        id={`${idPrefix}-label-id`}
-        name={`${prefix}.labelId`}
-        type="text"
-        maxlength="180"
-        placeholder="Daya Maksimal @ 4Ω"
-        value={row.labelId ?? ''}
-        class={fieldClass}
-      />
-    </div>
+    <FormField
+      size="sm"
+      labelTone="muted"
+      id={`${idPrefix}-label-id`}
+      name={`${prefix}.labelId`}
+      label="Label (ID)"
+      maxlength="180"
+      placeholder="Daya Maksimal @ 4Ω"
+      value={row.labelId ?? ''}
+    />
 
-    <div>
-      <label for={`${idPrefix}-value-id`} class="block text-xs font-bold text-[var(--foreground-muted)]">
-        Value (ID)
-      </label>
-      <input
-        id={`${idPrefix}-value-id`}
-        name={`${prefix}.valueId`}
-        type="text"
-        maxlength="255"
-        placeholder="2 × 1250"
-        value={row.valueId ?? ''}
-        class={`${fieldClass} tabular-specs`}
-      />
-    </div>
+    <FormField
+      size="sm"
+      labelTone="muted"
+      id={`${idPrefix}-value-id`}
+      name={`${prefix}.valueId`}
+      label="Value (ID)"
+      maxlength="255"
+      placeholder="2 × 1250"
+      value={row.valueId ?? ''}
+      mono
+    />
   </div>
 </div>

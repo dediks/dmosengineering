@@ -1,6 +1,8 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import Breadcrumb from '../Breadcrumb.astro';
+import Button from '../../ui/Button.astro';
+import PageHero from '../PageHero.astro';
+import CtaBand from '../CtaBand.astro';
 import SolutionCard from '../SolutionCard.astro';
 import { localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
@@ -32,30 +34,19 @@ const partnerships = items.filter((i) => i.solutionKind === 'partnership_model')
   canonicalPath={localePath(locale, '/solutions')}
   transparentAtTop={true}
 >
-  <section class="dmo-page-hero">
-    <div class="dmo-container pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16">
-      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.5rem]">
-        {isId ? 'Solusi & Model Kemitraan' : 'Solutions & Partnership Models'}
-      </h1>
-      <p class="mt-3.5 max-w-2xl text-base leading-relaxed text-[#DCE3E1]">
-        {isId
-          ? 'Pilih arsitektur daya berdasarkan lingkungan aplikasi Anda atau jajaki kerja sama OEM & pengembangan kustom.'
-          : 'Explore power architectures tailored to your acoustic environment or partner with our engineering team on OEM and custom platforms.'}
-      </p>
-    </div>
-  </section>
-
-  <div class="border-b border-[var(--border)]/70 bg-[var(--background)]">
-    <div class="dmo-container py-2.5">
-      <Breadcrumb
-        locale={locale}
-        items={[
-          { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
-          { label: isId ? 'Solusi' : 'Solutions' },
-        ]}
-      />
-    </div>
-  </div>
+  <PageHero
+    locale={locale}
+    title={isId ? 'Solusi & Model Kemitraan' : 'Solutions & Partnership Models'}
+    subtitle={
+      isId
+        ? 'Pilih arsitektur daya berdasarkan lingkungan aplikasi Anda atau jajaki kerja sama OEM & pengembangan kustom.'
+        : 'Explore power architectures tailored to your acoustic environment or partner with our engineering team on OEM and custom platforms.'
+    }
+    breadcrumbs={[
+      { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+      { label: isId ? 'Solusi' : 'Solutions' },
+    ]}
+  />
 
   <div class="dmo-container space-y-16 py-12 lg:py-16">
     {loadFailed && (
@@ -106,23 +97,25 @@ const partnerships = items.filter((i) => i.solutionKind === 'partnership_model')
       </section>
     )}
 
-    <section class="rounded-2xl border border-white/10 bg-[#383E3C] p-8 text-[#F4F4F4] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12">
-      <div class="max-w-2xl">
-        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">
-          {isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
-        </p>
-        <h2 class="mt-2 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] sm:text-3xl">{isId ? 'Punya Spesifikasi Proyek Khusus?' : 'Planning a New Platform?'}</h2>
-        <p class="mt-2 text-sm leading-relaxed text-[#D9D5CE]">
-          {isId ? 'Tim engineering kami siap mengevaluasi kebutuhan daya, DSP, dan jadwal produksi Anda.' : 'Share your power targets, mechanical envelope, and annual volume with our engineers.'}
-        </p>
-      </div>
-      <a
+    <CtaBand
+      eyebrow={isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
+      heading={isId ? 'Punya Spesifikasi Proyek Khusus?' : 'Planning a New Platform?'}
+      description={
+        isId
+          ? 'Tim engineering kami siap mengevaluasi kebutuhan daya, DSP, dan jadwal produksi Anda.'
+          : 'Share your power targets, mechanical envelope, and annual volume with our engineers.'
+      }
+    >
+      <Button
+        slot="actions"
         href={localePath(locale, '/contact?type=oem_custom_project')}
-        class="mt-6 inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#6BC48E] px-6 text-sm font-semibold text-[#0F241D] transition-colors hover:bg-[#59B57D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:mt-0"
+        variant="sage"
+        shape="pill"
+        size="cta"
+        arrow="chevron"
       >
-        <span>{isId ? 'Hubungi Tim Engineering' : 'Talk to Engineering'}</span>
-        <span aria-hidden="true">›</span>
-      </a>
-    </section>
+        {isId ? 'Hubungi Tim Engineering' : 'Talk to Engineering'}
+      </Button>
+    </CtaBand>
   </div>
 </PublicLayout>

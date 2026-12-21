@@ -1,6 +1,10 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/admin/AdminCard.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import FormField from '../../components/admin/FormField.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Button from '../../components/ui/Button.astro';
 import Table from '../../components/ui/Table.astro';
@@ -114,63 +118,48 @@ const headers = [
   { label: 'Status', align: 'center' as const },
   { label: 'Actions', align: 'right' as const },
 ];
-const inputClass =
-  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)]';
 ---
 
 <AdminLayout title="Admin Users" sectionLabel="System">
-  <header class="mb-8">
-    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Admin Users & Roles</h1>
-    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-      Email addresses are masked in the overview table. Deactivating an account immediately revokes all active server sessions.
-    </p>
-  </header>
+  <AdminPageHeader
+    title="Admin Users & Roles"
+    subtitle="Email addresses are masked in the overview table. Deactivating an account immediately revokes all active server sessions."
+  />
 
-  {flash && (
-    <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
-      {flash.text}
-    </p>
-  )}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
-  <section class="mb-10 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-    <h2 class="mb-4 text-lg font-black text-[var(--foreground)]">Create Admin Account</h2>
+  <AdminCard class="mb-10">
+    <h2 class="mb-4 text-lg font-bold text-[var(--foreground)]">Create Admin Account</h2>
     <form method="POST" action="/admin/users" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="intent" value="create" />
 
-      <div>
-        <label for="usr-name" class="block text-sm font-bold">Full Name *</label>
-        <input id="usr-name" name="fullName" type="text" required maxlength="255" class={inputClass} />
-        {fieldErrors.fullName && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.fullName}</p>}
-      </div>
-      <div>
-        <label for="usr-email" class="block text-sm font-bold">Email *</label>
-        <input id="usr-email" name="email" type="email" required maxlength="255" class={inputClass} />
-        {fieldErrors.email && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.email}</p>}
-      </div>
-      <div>
-        <label for="usr-role" class="block text-sm font-bold">Role *</label>
-        <select id="usr-role" name="role" class={inputClass}>
-          <option value="editor">Editor (Catalog & CMS)</option>
-          <option value="sales">Sales (B2B Inquiries)</option>
-          <option value="super_admin">Super Admin (Full)</option>
-        </select>
-      </div>
-      <div>
-        <label for="usr-pass" class="block text-sm font-bold">Password (12+ recommended) *</label>
-        <input id="usr-pass" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" class={inputClass} />
-        {fieldErrors.password && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.password}</p>}
-      </div>
+      <FormField id="usr-name" name="fullName" label="Full Name *" required maxlength="255" error={fieldErrors.fullName} />
+      <FormField id="usr-email" name="email" type="email" label="Email *" required maxlength="255" error={fieldErrors.email} />
+      <FormField as="select" id="usr-role" name="role" label="Role *">
+        <option value="editor">Editor (Catalog & CMS)</option>
+        <option value="sales">Sales (B2B Inquiries)</option>
+        <option value="super_admin">Super Admin (Full)</option>
+      </FormField>
+      <FormField
+        id="usr-pass"
+        name="password"
+        type="password"
+        label="Password (12+ recommended) *"
+        required
+        minlength="8"
+        maxlength="128"
+        autocomplete="new-password"
+        error={fieldErrors.password}
+      />
       <div class="flex justify-end sm:col-span-2 lg:col-span-4">
         <Button type="submit" variant="primary" size="md">Create Account</Button>
       </div>
     </form>
-  </section>
+  </AdminCard>
 
   {loadFailed ? (
-    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
-      Users are temporarily unavailable.
-    </p>
+    <FlashBanner tone="info" message="Users are temporarily unavailable." />
   ) : (
     <Table caption="Admin user accounts" headers={headers} dense>
       {usersList.map((u) => (

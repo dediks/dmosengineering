@@ -1,0 +1,62 @@
+---
+export interface Props {
+  as?: 'section' | 'div' | 'article' | 'form';
+  padding?: 'sm' | 'md' | 'lg';
+  id?: string;
+  method?: 'GET' | 'POST';
+  action?: string;
+  enctype?: 'application/x-www-form-urlencoded' | 'multipart/form-data';
+  ariaLabel?: string;
+  ariaLabelledby?: string;
+  dataLocaleTabs?: string;
+  dataRepeater?: string;
+  dataNextIndex?: string;
+  class?: string;
+}
+
+const {
+  as = 'section',
+  padding = 'md',
+  id,
+  method,
+  action,
+  enctype,
+  ariaLabel,
+  ariaLabelledby,
+  dataLocaleTabs,
+  dataRepeater,
+  dataNextIndex,
+  class: className = '',
+} = Astro.props;
+
+const paddingClasses: Record<NonNullable<Props['padding']>, string> = {
+  sm: 'p-4',
+  md: 'p-6',
+  lg: 'p-8',
+};
+
+const classes = [
+  'rounded-2xl border border-[var(--border)] bg-[var(--card)]',
+  paddingClasses[padding],
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+
+const Tag = as;
+---
+
+<Tag
+  id={id}
+  method={as === 'form' ? method : undefined}
+  action={as === 'form' ? action : undefined}
+  enctype={as === 'form' ? enctype : undefined}
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabelledby}
+  data-locale-tabs={dataLocaleTabs}
+  data-repeater={dataRepeater}
+  data-next-index={dataNextIndex}
+  class={classes}
+>
+  <slot />
+</Tag>

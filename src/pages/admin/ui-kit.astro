@@ -2,10 +2,19 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import Button from '../../components/ui/Button.astro';
 import Badge from '../../components/ui/Badge.astro';
+import SelectField from '../../components/ui/SelectField.astro';
+import FilterChip from '../../components/public/FilterChip.astro';
 import Table from '../../components/ui/Table.astro';
 import ProgressTrack from '../../components/ui/ProgressTrack.astro';
 import LinearActivityBar from '../../components/ui/LinearActivityBar.astro';
 import ImpactModal from '../../components/admin/ImpactModal.astro';
+import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/admin/AdminCard.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import FormField from '../../components/admin/FormField.astro';
+import SlugField from '../../components/admin/SlugField.astro';
+import Pagination from '../../components/admin/Pagination.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
 import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../../lib/theme/tokens';
 
 // Access control: `/admin/*` is guarded centrally by src/middleware.ts (session + RBAC, all roles allowed here).
@@ -218,6 +227,42 @@ const sampleImpacts = [
           </Button>
         </div>
 
+        <div class="space-y-3 border-t border-[var(--border)] pt-5">
+          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+            Public Editorial Pill Variants
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <Button variant="sage" shape="pill" size="cta" arrow="chevron">
+              Sage Primary
+            </Button>
+            <Button variant="outline-sage" shape="pill" size="xs">
+              Outline Sage
+            </Button>
+            <div class="flex flex-wrap items-center gap-2 rounded-xl bg-[#38423F] px-4 py-3">
+              <Button variant="mist" shape="pill" size="compact" arrow="chevron">
+                Mist Hero
+              </Button>
+              <Button variant="light" shape="pill" size="compact" arrow="chevron">
+                Light Navbar
+              </Button>
+              <Button variant="outline-dark" shape="pill" size="compact">
+                Outline Dark
+              </Button>
+              <Button variant="ghost-dark" shape="pill" size="compact" arrow="right">
+                Ghost Dark
+              </Button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <FilterChip href="#" active={true}>Active Chip</FilterChip>
+            <FilterChip href="#" active={false}>Inactive Chip</FilterChip>
+            <SelectField id="uikit-select" name="uikit_select" label="Sample Select" labelClass="sr-only" class="w-48">
+              <option value="all">All Categories</option>
+              <option value="modules">Amplifier Modules</option>
+            </SelectField>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
           <Badge variant="accent-solid">Featured OEM</Badge>
           <Badge variant="accent">Soft Green Callout</Badge>
@@ -382,6 +427,57 @@ const sampleImpacts = [
         cancelLabel="Cancel & Keep Document"
         severity="destructive"
       />
+    </section>
+
+    <!-- 7. Back-Office Admin Primitives -->
+    <section aria-labelledby="admin-primitives-heading" class="space-y-4">
+      <div>
+        <h2 id="admin-primitives-heading" class="text-2xl font-bold tracking-tight">
+          7. Back-Office Admin Primitives
+        </h2>
+        <p class="text-sm text-[var(--foreground-muted)]">
+          Shared building blocks used across all CMS list and editor screens (`AdminPageHeader`,
+          `AdminCard`, `FlashBanner`, `FormField`, `SlugField`, `LocaleTabs`, `Pagination`,
+          `EmptyState`).
+        </p>
+      </div>
+
+      <AdminCard class="space-y-6">
+        <AdminPageHeader
+          title="Sample Admin Page"
+          subtitle="Unified header layout with optional back link and right-aligned actions."
+          class="mb-0 border-b border-[var(--border)] pb-4"
+        >
+          <Button slot="actions" variant="primary" size="sm">+ New item</Button>
+        </AdminPageHeader>
+
+        <div class="grid gap-3 md:grid-cols-2">
+          <FlashBanner tone="success" message="Changes saved successfully." class="mb-0" />
+          <FlashBanner tone="error" message="Please review the highlighted fields." class="mb-0" />
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <FormField
+            id="uikit-sku"
+            name="skuCode"
+            label="SKU Code *"
+            placeholder="DMO-X2500-DSP"
+            mono
+          />
+          <SlugField
+            id="uikit-slug"
+            value="dmo-x2500-dsp"
+            slugifyFrom="uikit-sku"
+          />
+          <FormField as="select" id="uikit-status" name="status" label="Status">
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </FormField>
+        </div>
+
+        <EmptyState variant="dashed" message="Sample empty state for tables or repeater lists." />
+        <Pagination page={2} lastPage={5} basePath="/admin/ui-kit" class="mt-0" />
+      </AdminCard>
     </section>
   </div>
 

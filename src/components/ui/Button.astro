@@ -1,11 +1,33 @@
 ---
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'destructive'
+  | 'sage'
+  | 'mist'
+  | 'light'
+  | 'outline-sage'
+  | 'outline-dark'
+  | 'ghost-dark'
+  | 'nav';
+
+export type ButtonSize = 'xs' | 'sm' | 'compact' | 'md' | 'cta' | 'hero' | 'lg';
+export type ButtonShape = 'rounded' | 'pill';
+export type ButtonArrow = 'none' | 'chevron' | 'right' | 'down';
+
 export interface Props {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  shape?: ButtonShape;
+  arrow?: ButtonArrow;
   href?: string;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
   statusText?: string;
+  tabindex?: number;
+  title?: string;
   id?: string;
   name?: string;
   value?: string;
@@ -21,10 +43,14 @@ export interface Props {
 const {
   variant = 'primary',
   size = 'md',
+  shape = 'rounded',
+  arrow = 'none',
   href,
   type = 'button',
   disabled = false,
   statusText,
+  tabindex,
+  title,
   id,
   name,
   value,
@@ -38,28 +64,56 @@ const {
 } = Astro.props;
 
 const baseClasses =
-  'inline-flex items-center justify-center gap-2 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer';
+  'group inline-flex items-center justify-center gap-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer';
 
-const variantClasses: Record<NonNullable<Props['variant']>, string> = {
-  primary:
-    'btn-primary bg-[var(--brand-accent)] text-[#332F29] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold shadow-xs',
-  secondary:
-    'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-semibold',
-  outline:
-    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--brand-paper)] font-semibold',
-  ghost:
-    'bg-transparent text-[var(--foreground)] border border-transparent hover:bg-[var(--brand-paper)] font-semibold',
-  destructive:
-    'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-semibold',
+const shapeClasses: Record<ButtonShape, string> = {
+  rounded: 'rounded-lg',
+  pill: 'rounded-full',
 };
 
-const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+const variantClasses: Record<ButtonVariant, string> = {
+  primary:
+    'btn-primary bg-[var(--brand-accent)] text-[#332F29] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold shadow-xs focus-visible:outline-[var(--brand-accent)]',
+  secondary:
+    'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--brand-accent)]',
+  outline:
+    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--brand-paper)] font-semibold focus-visible:outline-[var(--brand-accent)]',
+  ghost:
+    'bg-transparent text-[var(--foreground-muted)] border border-transparent hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] font-semibold focus-visible:outline-[var(--brand-accent)]',
+  destructive:
+    'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--destructive)]',
+  sage:
+    'bg-[#6BC48E] text-[#0F241D] hover:bg-[#59B57D] border border-transparent font-semibold focus-visible:outline-[#6BC48E]',
+  mist:
+    'bg-[#CDE0D4] text-[#1F2D27] hover:bg-[#BCD3C4] border border-transparent font-semibold focus-visible:outline-white',
+  light:
+    'bg-white text-[#262B29] hover:bg-[#EBF0EE] border border-transparent font-semibold focus-visible:outline-white',
+  'outline-sage':
+    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[#6BC48E] hover:bg-[#6BC48E] hover:text-[#0F241D] font-medium focus-visible:outline-[#6BC48E]',
+  'outline-dark':
+    'bg-transparent text-white border border-white/25 hover:bg-white/10 font-semibold focus-visible:outline-white',
+  'ghost-dark':
+    'bg-transparent text-white/90 border border-transparent hover:text-white font-semibold focus-visible:outline-white',
+  nav:
+    'border border-[var(--nav-cta-border)] bg-[var(--nav-cta-bg)] text-[var(--nav-cta-fg)] hover:border-[var(--nav-cta-hover-border)] hover:bg-[var(--nav-cta-hover)] font-semibold focus-visible:outline-[var(--nav-cta-focus)]',
+};
+
+const sizeClasses: Record<ButtonSize, string> = {
+  xs: 'h-8 px-3.5 text-[11px]',
   sm: 'h-9 px-3.5 text-xs tracking-wide',
+  compact: 'h-10 px-5 text-xs',
   md: 'h-10.5 px-5 text-sm tracking-wide',
+  cta: 'h-11 px-6 text-sm',
+  hero: 'h-12 px-7 text-sm',
   lg: 'h-12 px-6 text-base tracking-wide',
 };
 
-const classes = [baseClasses, variantClasses[variant], sizeClasses[size], className]
+const labelClasses =
+  variant === 'ghost-dark'
+    ? 'underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-white/50'
+    : undefined;
+
+const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], sizeClasses[size], className]
   .filter(Boolean)
   .join(' ');
 ---
@@ -69,12 +123,52 @@ const classes = [baseClasses, variantClasses[variant], sizeClasses[size], classN
     <a
       href={href}
       id={id}
+      tabindex={tabindex}
+      title={title}
       aria-label={ariaLabel}
       aria-controls={ariaControls}
       data-action={dataAction}
       class={classes}
     >
-      <slot />
+      {labelClasses ? (
+        <span class={labelClasses}>
+          <slot />
+        </span>
+      ) : (
+        <slot />
+      )}
+      {arrow === 'chevron' && (
+        <svg
+          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      )}
+      {arrow === 'right' && (
+        <svg
+          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      )}
+      {arrow === 'down' && (
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:translate-y-0.5"
+        >
+          ↓
+        </span>
+      )}
       {statusText && (
         <span
           data-button-status="true"
@@ -91,6 +185,8 @@ const classes = [baseClasses, variantClasses[variant], sizeClasses[size], classN
       name={name}
       value={value}
       disabled={disabled}
+      tabindex={tabindex}
+      title={title}
       aria-label={ariaLabel}
       aria-controls={ariaControls}
       aria-haspopup={ariaHaspopup}
@@ -99,7 +195,45 @@ const classes = [baseClasses, variantClasses[variant], sizeClasses[size], classN
       data-action={dataAction}
       class={classes}
     >
-      <slot />
+      {labelClasses ? (
+        <span class={labelClasses}>
+          <slot />
+        </span>
+      ) : (
+        <slot />
+      )}
+      {arrow === 'chevron' && (
+        <svg
+          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      )}
+      {arrow === 'right' && (
+        <svg
+          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      )}
+      {arrow === 'down' && (
+        <span
+          aria-hidden="true"
+          class="inline-block transition-transform duration-200 group-hover:translate-y-0.5"
+        >
+          ↓
+        </span>
+      )}
       {statusText && (
         <span
           data-button-status="true"

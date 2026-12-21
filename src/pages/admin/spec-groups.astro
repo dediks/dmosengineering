@@ -1,6 +1,11 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/admin/AdminCard.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import FormField from '../../components/admin/FormField.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Button from '../../components/ui/Button.astro';
 import Table from '../../components/ui/Table.astro';
@@ -94,41 +99,23 @@ const headers = [
   { label: 'Specs Used', align: 'right' as const, mono: true },
   { label: 'Actions', align: 'right' as const },
 ];
-const inputClass =
-  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 ---
 
 <AdminLayout title="Specification Groups" sectionLabel="Catalog">
-  <header class="mb-8">
-    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Specification Groups</h1>
-    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-      Canonical technical groups ("Same facts, same order") shared across all product datasheets and comparison matrices.
-    </p>
-  </header>
+  <AdminPageHeader
+    title="Specification Groups"
+    subtitle={'Canonical technical groups ("Same facts, same order") shared across all product datasheets and comparison matrices.'}
+  />
 
-  {
-    flash && (
-      <p
-        role="status"
-        class:list={[
-          'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
-          flash.tone === 'error'
-            ? 'border-[var(--destructive)] text-[var(--destructive)]'
-            : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
-        ]}
-      >
-        {flash.text}
-      </p>
-    )
-  }
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
-  <section class="mb-10 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+  <AdminCard class="mb-10">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-lg font-black text-[var(--foreground)]">
+      <h2 class="text-lg font-bold text-[var(--foreground)]">
         {editing ? `Edit group: ${editing.code}` : 'Add specification group'}
       </h2>
       {editing && (
-        <a href="/admin/spec-groups" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">
+        <a href="/admin/spec-groups" class="text-xs font-semibold text-[var(--foreground-muted)] hover:underline">
           Cancel editing
         </a>
       )}
@@ -138,76 +125,62 @@ const inputClass =
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="id" value={editing?.id ?? ''} />
 
-      <div>
-        <label for="sg-code" class="block text-sm font-bold text-[var(--foreground)]">Code *</label>
-        <input
-          id="sg-code"
-          name="code"
-          type="text"
-          required
-          maxlength="100"
-          placeholder="power_performance"
-          value={editing?.code ?? ''}
-          class={`${inputClass} tabular-specs`}
-        />
-        {fieldErrors.code && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.code}</p>}
-      </div>
+      <FormField
+        id="sg-code"
+        name="code"
+        label="Code *"
+        required
+        maxlength="100"
+        placeholder="power_performance"
+        value={editing?.code ?? ''}
+        mono
+        error={fieldErrors.code}
+      />
 
-      <div>
-        <label for="sg-name-en" class="block text-sm font-bold text-[var(--foreground)]">Name (EN) *</label>
-        <input
-          id="sg-name-en"
-          name="nameEn"
-          type="text"
-          required
-          maxlength="160"
-          placeholder="Power & Performance"
-          value={editing?.nameEn ?? ''}
-          class={inputClass}
-        />
-        {fieldErrors.nameEn && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.nameEn}</p>}
-      </div>
+      <FormField
+        id="sg-name-en"
+        name="nameEn"
+        label="Name (EN) *"
+        required
+        maxlength="160"
+        placeholder="Power & Performance"
+        value={editing?.nameEn ?? ''}
+        error={fieldErrors.nameEn}
+      />
 
-      <div>
-        <label for="sg-name-id" class="block text-sm font-bold text-[var(--foreground)]">Name (ID)</label>
-        <input
-          id="sg-name-id"
-          name="nameId"
-          type="text"
-          maxlength="160"
-          placeholder="Daya & Performa"
-          value={editing?.nameId ?? ''}
-          class={inputClass}
-        />
-      </div>
+      <FormField
+        id="sg-name-id"
+        name="nameId"
+        label="Name (ID)"
+        maxlength="160"
+        placeholder="Daya & Performa"
+        value={editing?.nameId ?? ''}
+      />
 
-      <div>
-        <label for="sg-sort" class="block text-sm font-bold text-[var(--foreground)]">Sort order</label>
-        <div class="flex gap-2">
-          <input
-            id="sg-sort"
-            name="sortOrder"
-            type="number"
-            min="-1000"
-            max="100000"
-            value={String(editing?.sortOrder ?? 0)}
-            class={`${inputClass} tabular-specs`}
-          />
-          <Button type="submit" variant="primary" size="md" class="mt-1.5 shrink-0">
-            {editing ? 'Save' : 'Add'}
-          </Button>
-        </div>
+      <div class="flex items-start gap-2">
+        <FormField
+          id="sg-sort"
+          name="sortOrder"
+          type="number"
+          label="Sort order"
+          min="-1000"
+          max="100000"
+          value={String(editing?.sortOrder ?? 0)}
+          mono
+          class="min-w-0 flex-1"
+        />
+        <Button type="submit" variant="primary" size="md" class="mt-[1.625rem] shrink-0">
+          {editing ? 'Save' : 'Add'}
+        </Button>
       </div>
     </form>
-  </section>
+  </AdminCard>
 
   {
     loadFailed ? (
-      <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
-        Specification groups are temporarily unavailable.
-      </p>
+      <FlashBanner tone="info" message="Specification groups are temporarily unavailable." />
     ) : groups.length === 0 ? (
-      <p class="text-sm text-[var(--foreground-muted)]">No specification groups configured yet.</p>
+      <EmptyState variant="plain" message="No specification groups configured yet." />
     ) : (
       <Table caption="Specification groups" headers={headers} dense>
         {groups.map((group) => (

@@ -1,6 +1,9 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import Button from '../../../components/ui/Button.astro';
 import Table from '../../../components/ui/Table.astro';
@@ -57,38 +60,19 @@ const headers = [
 ---
 
 <AdminLayout title="Solutions & Partnership" sectionLabel="Content">
-  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Solutions & Partnership</h1>
-      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-        Industry applications (Residential, Commercial, Live) and OEM/Custom partnership pages with recommended products.
-      </p>
-    </div>
-    <Button href="/admin/solutions/new" variant="primary" size="md">+ New solution</Button>
-  </header>
+  <AdminPageHeader
+    title="Solutions & Partnership"
+    subtitle="Industry applications (Residential, Commercial, Live) and OEM/Custom partnership pages with recommended products."
+  >
+    <Button slot="actions" href="/admin/solutions/new" variant="primary" size="md">+ New solution</Button>
+  </AdminPageHeader>
 
-  {flash && (
-    <p
-      role="status"
-      class:list={[
-        'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
-        flash.tone === 'error'
-          ? 'border-[var(--destructive)] text-[var(--destructive)]'
-          : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
-      ]}
-    >
-      {flash.text}
-    </p>
-  )}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
   {loadFailed ? (
-    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
-      Solutions are temporarily unavailable.
-    </p>
+    <FlashBanner tone="info" message="Solutions are temporarily unavailable." />
   ) : items.length === 0 ? (
-    <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
-      No solutions created yet.
-    </p>
+    <EmptyState message="No solutions created yet." />
   ) : (
     <Table caption="Solutions and partnership models" headers={headers} dense>
       {items.map((item) => (

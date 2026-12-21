@@ -1,6 +1,12 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/admin/AdminCard.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import FormField from '../../components/admin/FormField.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
+import Pagination from '../../components/admin/Pagination.astro';
 import Badge from '../../components/ui/Badge.astro';
 import Button from '../../components/ui/Button.astro';
 import Table from '../../components/ui/Table.astro';
@@ -42,42 +48,53 @@ const headers = [
   { label: 'Metadata' },
   { label: 'IP', mono: true },
 ];
-const filterClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)]';
 ---
 
 <AdminLayout title="Audit Logs" sectionLabel="System">
-  <header class="mb-8">
-    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Audit Trail</h1>
-    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-      Immutable security and CMS mutation log. Credentials, session tokens, and unmasked PII are never stored.
-    </p>
-  </header>
+  <AdminPageHeader
+    title="Audit Trail"
+    subtitle="Immutable security and CMS mutation log. Credentials, session tokens, and unmasked PII are never stored."
+  />
 
-  <form method="GET" action="/admin/audit-logs" class="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-    <div>
-      <label for="al-action" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Action</label>
-      <input id="al-action" name="action" type="search" value={actionFilter} placeholder="auth.login / product." class={`mt-1 ${filterClass}`} />
-    </div>
-    <div>
-      <label for="al-entity" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Entity Type</label>
-      <input id="al-entity" name="entityType" type="search" value={entityType} placeholder="product / user / inquiry" class={`mt-1 ${filterClass}`} />
-    </div>
+  <AdminCard
+    as="form"
+    padding="sm"
+    method="GET"
+    action="/admin/audit-logs"
+    class="mb-6 flex flex-wrap items-end gap-3"
+  >
+    <FormField
+      id="al-action"
+      name="action"
+      type="search"
+      size="filter"
+      labelTone="uppercase"
+      label="Action"
+      value={actionFilter}
+      placeholder="auth.login / product."
+    />
+    <FormField
+      id="al-entity"
+      name="entityType"
+      type="search"
+      size="filter"
+      labelTone="uppercase"
+      label="Entity Type"
+      value={entityType}
+      placeholder="product / user / inquiry"
+    />
     <Button type="submit" variant="secondary" size="md">Filter</Button>
-  </form>
+  </AdminCard>
 
   <div class="mb-3 flex items-baseline justify-between">
-    <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Events</h2>
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">Events</h2>
     <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} entries</span>
   </div>
 
   {loadFailed ? (
-    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
-      Audit logs are temporarily unavailable.
-    </p>
+    <FlashBanner tone="info" message="Audit logs are temporarily unavailable." />
   ) : items.length === 0 ? (
-    <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
-      No audit events match the filter.
-    </p>
+    <EmptyState message="No audit events match the filter." />
   ) : (
     <Table caption="Audit logs" headers={headers} dense>
       {items.map((item) => (
@@ -106,11 +123,10 @@ const filterClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--bac
     </Table>
   )}
 
-  {lastPage > 1 && (
-    <nav aria-label="Pagination" class="mt-6 flex items-center justify-between text-sm font-semibold">
-      {page > 1 ? <a href={`/admin/audit-logs?page=${page - 1}&action=${encodeURIComponent(actionFilter)}&entityType=${encodeURIComponent(entityType)}`}>← Previous</a> : <span />}
-      <span class="text-[var(--foreground-muted)]">Page {page} of {lastPage}</span>
-      {page < lastPage ? <a href={`/admin/audit-logs?page=${page + 1}&action=${encodeURIComponent(actionFilter)}&entityType=${encodeURIComponent(entityType)}`}>Next →</a> : <span />}
-    </nav>
-  )}
+  <Pagination
+    page={page}
+    lastPage={lastPage}
+    basePath="/admin/audit-logs"
+    params={{ action: actionFilter, entityType }}
+  />
 </AdminLayout>

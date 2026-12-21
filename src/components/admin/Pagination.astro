@@ -1,0 +1,47 @@
+---
+export interface Props {
+  page: number;
+  lastPage: number;
+  basePath: string;
+  params?: Readonly<Record<string, string | undefined>>;
+  class?: string;
+}
+
+const { page, lastPage, basePath, params = {}, class: className = '' } = Astro.props;
+
+const buildHref = (targetPage: number): string => {
+  const sp = new URLSearchParams();
+  sp.set('page', String(targetPage));
+  for (const [key, val] of Object.entries(params)) {
+    if (val) sp.set(key, val);
+  }
+  return `${basePath}?${sp.toString()}`;
+};
+---
+
+{
+  lastPage > 1 && (
+    <nav
+      aria-label="Pagination"
+      class={`mt-6 flex items-center justify-between text-sm font-semibold ${className}`.trim()}
+    >
+      {page > 1 ? (
+        <a href={buildHref(page - 1)} class="text-[var(--foreground)] hover:underline">
+          ← Previous
+        </a>
+      ) : (
+        <span />
+      )}
+      <span class="tabular-specs text-[var(--foreground-muted)]">
+        Page {page} of {lastPage}
+      </span>
+      {page < lastPage ? (
+        <a href={buildHref(page + 1)} class="text-[var(--foreground)] hover:underline">
+          Next →
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}

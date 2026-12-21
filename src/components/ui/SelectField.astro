@@ -1,0 +1,53 @@
+---
+export interface Props {
+  id: string;
+  name: string;
+  label: string;
+  labelClass?: string;
+  variant?: 'boxed' | 'toolbar';
+  required?: boolean;
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  labelClass,
+  variant = 'boxed',
+  required = false,
+  disabled = false,
+  class: className = '',
+} = Astro.props;
+
+const isToolbar = variant === 'toolbar';
+const resolvedLabelClass =
+  labelClass ?? (isToolbar ? 'sr-only' : 'block text-sm font-medium');
+const wrapperClass = isToolbar ? 'relative shrink-0' : 'relative mt-1.5';
+const selectClass = isToolbar
+  ? 'h-10 w-full cursor-pointer appearance-none rounded-lg bg-transparent pl-3 pr-9 text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)] sm:w-auto'
+  : 'h-11 w-full cursor-pointer appearance-none rounded-lg border border-[var(--border)] bg-[var(--background)] pl-3.5 pr-10 text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
+const iconClass = isToolbar
+  ? 'pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--foreground-muted)]'
+  : 'pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground-muted)]';
+---
+
+<div class={className}>
+  <label for={id} class={resolvedLabelClass}>{label}</label>
+  <div class={wrapperClass}>
+    <select id={id} name={name} required={required} disabled={disabled} class={selectClass}>
+      <slot />
+    </select>
+    <svg
+      class={iconClass}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      aria-hidden="true"
+    >
+      <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+</div>

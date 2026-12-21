@@ -1,0 +1,43 @@
+---
+export interface Props {
+  eyebrow?: string;
+  heading: string;
+  description?: string;
+  variant?: 'charcoal' | 'paper';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  heading,
+  description,
+  variant = 'charcoal',
+  class: className = '',
+} = Astro.props;
+
+const isPaper = variant === 'paper';
+const surfaceClasses = isPaper
+  ? 'rounded-2xl border border-[var(--border)] bg-[var(--brand-paper)] text-[var(--foreground)]'
+  : 'rounded-2xl border border-white/10 bg-[#383E3C] text-[#F4F7F5]';
+const eyebrowClass = isPaper
+  ? 'text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]'
+  : 'text-[11px] font-medium uppercase tracking-[0.14em] text-white/60';
+const descriptionClass = isPaper
+  ? 'mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]'
+  : 'mt-2 text-sm leading-relaxed text-[#DCE3E1]';
+---
+
+<div
+  class={`${surfaceClasses} p-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12 ${className}`.trim()}
+>
+  <div class="max-w-2xl">
+    {eyebrow && <p class={eyebrowClass}>{eyebrow}</p>}
+    <h2 class="mt-2 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] sm:text-3xl">
+      {heading}
+    </h2>
+    {description && <p class={descriptionClass}>{description}</p>}
+  </div>
+  <div class="mt-6 flex shrink-0 flex-wrap gap-3 sm:mt-0">
+    <slot name="actions" />
+  </div>
+</div>

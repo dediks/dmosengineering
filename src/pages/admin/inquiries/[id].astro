@@ -1,6 +1,10 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import Button from '../../../components/ui/Button.astro';
 import ImpactModal from '../../../components/admin/ImpactModal.astro';
@@ -85,102 +89,95 @@ if (!loadError && detail && Astro.request.method === 'POST') {
   flash = { tone: 'success', text: 'Inquiry updated.' };
 }
 
-const inputClass =
-  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)]';
 ---
 
 <AdminLayout title={detail ? `Inquiry ${detail.referenceNo}` : 'Inquiry Detail'} sectionLabel="Sales">
-  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <a href="/admin/inquiries" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">← Back to inquiries</a>
-      <h1 class="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)]">
-        {detail ? detail.referenceNo : 'Inquiry'}
-      </h1>
-    </div>
+  <AdminPageHeader
+    title={detail ? detail.referenceNo : 'Inquiry'}
+    backHref="/admin/inquiries"
+    backLabel="Back to inquiries"
+  >
     {detail && (
-      <Button variant="destructive" size="sm" type="button" dataOpenImpactModal="delete-inquiry" ariaHaspopup="dialog" ariaControls="delete-inquiry">
+      <Button
+        slot="actions"
+        variant="destructive"
+        size="sm"
+        type="button"
+        dataOpenImpactModal="delete-inquiry"
+        ariaHaspopup="dialog"
+        ariaControls="delete-inquiry"
+      >
         Delete inquiry…
       </Button>
     )}
-  </header>
+  </AdminPageHeader>
 
-  {loadError && <p role="alert" class="rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]">{loadError}</p>}
+  {loadError && <FlashBanner tone="error" role="alert" message={loadError} />}
 
   {!loadError && detail && (
     <>
-      {flash && (
-        <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
-          {flash.text}
-        </p>
-      )}
+      {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
       <div class="grid gap-6 lg:grid-cols-3">
-        <section class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 lg:col-span-2">
+        <AdminCard class="space-y-4 lg:col-span-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-            <h2 class="text-lg font-black text-[var(--foreground)]">{detail.companyName}</h2>
+            <h2 class="text-lg font-bold text-[var(--foreground)]">{detail.companyName}</h2>
             <Badge variant={detail.emailNotifiedAt ? 'eucalyptus' : 'paper'}>
               {detail.emailNotifiedAt ? 'Email notified' : 'No SMTP alert sent'}
             </Badge>
           </div>
 
           <dl class="grid gap-4 text-sm sm:grid-cols-2">
-            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Contact Name</dt><dd class="mt-0.5 font-semibold">{detail.fullName}</dd></div>
-            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Work Email</dt><dd class="tabular-specs mt-0.5"><a href={`mailto:${detail.workEmail}`} class="underline">{detail.workEmail}</a></dd></div>
-            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Phone</dt><dd class="tabular-specs mt-0.5">{detail.phone || '—'}</dd></div>
-            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Country</dt><dd class="mt-0.5">{detail.country}</dd></div>
-            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Inquiry Type</dt><dd class="mt-0.5">{detail.inquiryType.replaceAll('_', ' ')}</dd></div>
-            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Estimated Quantity</dt><dd class="tabular-specs mt-0.5">{detail.estimatedQty || '—'}</dd></div>
-            {detail.productSku && <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Product</dt><dd class="tabular-specs mt-0.5 font-bold">{detail.productSku}</dd></div>}
-            {detail.solutionTitle && <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Solution</dt><dd class="mt-0.5 font-bold">{detail.solutionTitle}</dd></div>}
+            <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Contact Name</dt><dd class="mt-0.5 font-semibold">{detail.fullName}</dd></div>
+            <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Work Email</dt><dd class="tabular-specs mt-0.5"><a href={`mailto:${detail.workEmail}`} class="underline">{detail.workEmail}</a></dd></div>
+            <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Phone</dt><dd class="tabular-specs mt-0.5">{detail.phone || '—'}</dd></div>
+            <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Country</dt><dd class="mt-0.5">{detail.country}</dd></div>
+            <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Inquiry Type</dt><dd class="mt-0.5">{detail.inquiryType.replaceAll('_', ' ')}</dd></div>
+            <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Estimated Quantity</dt><dd class="tabular-specs mt-0.5">{detail.estimatedQty || '—'}</dd></div>
+            {detail.productSku && <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Product</dt><dd class="tabular-specs mt-0.5 font-bold">{detail.productSku}</dd></div>}
+            {detail.solutionTitle && <div><dt class="text-xs font-semibold uppercase text-[var(--foreground-muted)]">Solution</dt><dd class="mt-0.5 font-bold">{detail.solutionTitle}</dd></div>}
           </dl>
 
           <div class="border-t border-[var(--border)] pt-4">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Project Brief</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">Project Brief</h3>
             <p class="mt-2 whitespace-pre-wrap rounded-xl bg-[var(--brand-paper)] p-4 text-sm leading-relaxed text-[var(--foreground)]">{detail.message}</p>
           </div>
-        </section>
+        </AdminCard>
 
-        <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-          <h2 class="mb-4 text-lg font-black text-[var(--foreground)]">Sales Workflow</h2>
+        <AdminCard>
+          <h2 class="mb-4 text-lg font-bold text-[var(--foreground)]">Sales Workflow</h2>
           <form method="POST" action={`/admin/inquiries/${detail.id}`} class="space-y-4">
             <input type="hidden" name="csrf_token" value={csrfToken} />
 
-            <div>
-              <label for="inq-wf-status" class="block text-sm font-bold">Status</label>
-              <select id="inq-wf-status" name="status" class={inputClass}>
-                <option value="new" selected={detail.status === 'new'}>New</option>
-                <option value="in_progress" selected={detail.status === 'in_progress'}>In Progress</option>
-                <option value="replied" selected={detail.status === 'replied'}>Replied</option>
-                <option value="closed" selected={detail.status === 'closed'}>Closed</option>
-              </select>
-            </div>
+            <FormField as="select" id="inq-wf-status" name="status" label="Status">
+              <option value="new" selected={detail.status === 'new'}>New</option>
+              <option value="in_progress" selected={detail.status === 'in_progress'}>In Progress</option>
+              <option value="replied" selected={detail.status === 'replied'}>Replied</option>
+              <option value="closed" selected={detail.status === 'closed'}>Closed</option>
+            </FormField>
 
-            <div>
-              <label for="inq-wf-assignee" class="block text-sm font-bold">Assigned To</label>
-              <select id="inq-wf-assignee" name="assignedTo" class={inputClass}>
-                <option value="">— Unassigned —</option>
-                {assignees.map((person) => (
-                  <option value={person.id} selected={detail.assignedTo === person.id}>
-                    {person.fullName} ({person.role})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <FormField as="select" id="inq-wf-assignee" name="assignedTo" label="Assigned To">
+              <option value="">— Unassigned —</option>
+              {assignees.map((person) => (
+                <option value={person.id} selected={detail.assignedTo === person.id}>
+                  {person.fullName} ({person.role})
+                </option>
+              ))}
+            </FormField>
 
-            <div>
-              <label for="inq-wf-notes" class="block text-sm font-bold">Internal Notes</label>
-              <textarea
-                id="inq-wf-notes"
-                name="internalNotes"
-                rows="6"
-                maxlength="5000"
-                class="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm text-[var(--foreground)]"
-              >{detail.internalNotes}</textarea>
-            </div>
+            <FormField
+              as="textarea"
+              id="inq-wf-notes"
+              name="internalNotes"
+              label="Internal Notes"
+              rows={6}
+              maxlength="5000"
+              value={detail.internalNotes}
+            />
 
             <Button type="submit" variant="primary" size="md" class="w-full">Save workflow</Button>
           </form>
-        </section>
+        </AdminCard>
       </div>
 
       <ImpactModal

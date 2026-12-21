@@ -1,0 +1,170 @@
+---
+export interface Props {
+  id: string;
+  name: string;
+  label: string;
+  as?: 'input' | 'select' | 'textarea';
+  type?: 'text' | 'email' | 'password' | 'search' | 'number';
+  size?: 'sm' | 'md' | 'filter';
+  labelTone?: 'default' | 'muted' | 'uppercase' | 'sr-only';
+  value?: string;
+  placeholder?: string;
+  rows?: number;
+  required?: boolean;
+  disabled?: boolean;
+  min?: string;
+  max?: string;
+  minlength?: string;
+  maxlength?: string;
+  pattern?: string;
+  autocomplete?: string;
+  mono?: boolean;
+  error?: string;
+  hint?: string;
+  class?: string;
+  inputClass?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  as = 'input',
+  type = 'text',
+  size = 'md',
+  labelTone = 'default',
+  value,
+  placeholder,
+  rows = 3,
+  required = false,
+  disabled = false,
+  min,
+  max,
+  minlength,
+  maxlength,
+  pattern,
+  autocomplete,
+  mono = false,
+  error,
+  hint,
+  class: className = '',
+  inputClass = '',
+} = Astro.props;
+
+const labelClasses: Record<NonNullable<Props['labelTone']>, string> = {
+  default:
+    size === 'sm'
+      ? 'block text-xs font-semibold text-[var(--foreground)]'
+      : 'block text-sm font-semibold text-[var(--foreground)]',
+  muted:
+    size === 'sm'
+      ? 'block text-xs font-semibold text-[var(--foreground-muted)]'
+      : 'block text-sm font-semibold text-[var(--foreground-muted)]',
+  uppercase: 'block text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]',
+  'sr-only': 'sr-only',
+};
+
+const spacingTop = labelTone === 'sr-only' ? '' : size === 'md' ? 'mt-1.5' : 'mt-1';
+
+const heightClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: 'h-9.5',
+  md: 'h-10.5',
+  filter: 'h-10',
+};
+
+const baseControl =
+  'w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-60';
+
+const errorBorder = error ? 'border-[var(--destructive)]' : '';
+
+const inputClasses = [
+  as === 'textarea' ? spacingTop : '',
+  baseControl,
+  errorBorder,
+  as === 'textarea' ? 'p-3.5' : heightClasses[size],
+  as === 'select' ? 'cursor-pointer appearance-none pl-3.5 pr-9' : as === 'input' ? 'px-3.5' : '',
+  mono ? (as === 'textarea' ? 'font-mono text-xs' : 'tabular-specs') : '',
+  inputClass,
+]
+  .filter(Boolean)
+  .join(' ');
+
+const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+---
+
+<div class={className}>
+  <label for={id} class={labelClasses[labelTone]}>{label}</label>
+  {
+    as === 'select' ? (
+      <div class={`${spacingTop} relative`.trim()}>
+        <select
+          id={id}
+          name={name}
+          required={required}
+          disabled={disabled}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          class={inputClasses}
+        >
+          <slot />
+        </select>
+        <svg
+          class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground-muted)]"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    ) : as === 'textarea' ? (
+      <textarea
+        id={id}
+        name={name}
+        rows={rows}
+        required={required}
+        disabled={disabled}
+        maxlength={maxlength}
+        placeholder={placeholder}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        class={inputClasses}
+      >{value ?? ''}</textarea>
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        required={required}
+        disabled={disabled}
+        min={min}
+        max={max}
+        minlength={minlength}
+        maxlength={maxlength}
+        pattern={pattern}
+        autocomplete={autocomplete}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        class={`${spacingTop} ${inputClasses}`.trim()}
+      />
+    )
+  }
+  {
+    error && (
+      <p id={`${id}-error`} class="mt-1 text-xs font-semibold text-[var(--destructive)]">
+        {error}
+      </p>
+    )
+  }
+  {
+    !error && hint && (
+      <p id={`${id}-hint`} class="mt-1 text-xs text-[var(--foreground-muted)]">
+        {hint}
+      </p>
+    )
+  }
+</div>

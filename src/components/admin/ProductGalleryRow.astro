@@ -1,5 +1,7 @@
 ---
 import type { MediaOption, ProductGalleryItem } from '../../lib/catalog/products';
+import FormField from './FormField.astro';
+import RepeaterRowActions from './RepeaterRowActions.astro';
 
 /**
  * Single gallery / diagram slot row (also cloned from `<template>` with `index="__INDEX__"`).
@@ -13,65 +15,45 @@ export interface Props {
 const { index, mediaOptions, row = {} } = Astro.props;
 const prefix = `gallery.${index}`;
 const idPrefix = `gallery-row-${index}`;
-const fieldClass =
-  'mt-1 h-9.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 ---
 
 <div
   data-repeater-row="true"
   class="flex flex-wrap items-end gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-3.5"
 >
-  <div class="min-w-52 flex-1">
-    <label for={`${idPrefix}-media`} class="block text-xs font-bold text-[var(--foreground)]">
-      Media asset
-    </label>
-    <select id={`${idPrefix}-media`} name={`${prefix}.mediaId`} required class={fieldClass}>
-      <option value="">— Select image —</option>
-      {
-        mediaOptions.map((media) => (
-          <option value={media.id} selected={row.mediaId === media.id}>
-            {media.originalFilename}
-            {media.width && media.height ? ` (${media.width}×${media.height})` : ''}
-          </option>
-        ))
-      }
-    </select>
-  </div>
+  <FormField
+    as="select"
+    size="sm"
+    id={`${idPrefix}-media`}
+    name={`${prefix}.mediaId`}
+    label="Media asset"
+    required
+    class="min-w-52 flex-1"
+  >
+    <option value="">— Select image —</option>
+    {
+      mediaOptions.map((media) => (
+        <option value={media.id} selected={row.mediaId === media.id}>
+          {media.originalFilename}
+          {media.width && media.height ? ` (${media.width}×${media.height})` : ''}
+        </option>
+      ))
+    }
+  </FormField>
 
-  <div class="w-48">
-    <label for={`${idPrefix}-role`} class="block text-xs font-bold text-[var(--foreground)]">
-      Role
-    </label>
-    <select id={`${idPrefix}-role`} name={`${prefix}.role`} required class={fieldClass}>
-      <option value="gallery" selected={row.role === 'gallery' || !row.role}>Gallery photo</option>
-      <option value="dimension_diagram" selected={row.role === 'dimension_diagram'}>Dimension diagram</option>
-      <option value="block_diagram" selected={row.role === 'block_diagram'}>Block diagram</option>
-    </select>
-  </div>
+  <FormField
+    as="select"
+    size="sm"
+    id={`${idPrefix}-role`}
+    name={`${prefix}.role`}
+    label="Role"
+    required
+    class="w-48"
+  >
+    <option value="gallery" selected={row.role === 'gallery' || !row.role}>Gallery photo</option>
+    <option value="dimension_diagram" selected={row.role === 'dimension_diagram'}>Dimension diagram</option>
+    <option value="block_diagram" selected={row.role === 'block_diagram'}>Block diagram</option>
+  </FormField>
 
-  <div class="flex items-center gap-1.5 pb-0.5">
-    <button
-      type="button"
-      data-row-move="up"
-      class="cursor-pointer rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
-      aria-label="Move media item up"
-    >
-      ↑
-    </button>
-    <button
-      type="button"
-      data-row-move="down"
-      class="cursor-pointer rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
-      aria-label="Move media item down"
-    >
-      ↓
-    </button>
-    <button
-      type="button"
-      data-row-remove="true"
-      class="cursor-pointer rounded-md border border-[var(--destructive)]/40 bg-transparent px-2.5 py-1.5 text-xs font-bold text-[var(--destructive)] hover:bg-[var(--destructive)]/10"
-    >
-      Remove
-    </button>
-  </div>
+  <RepeaterRowActions entityLabel="media item" class="pb-0.5" />
 </div>

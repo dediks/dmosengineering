@@ -1,0 +1,30 @@
+---
+export interface Props {
+  message: string;
+  variant?: 'card' | 'plain' | 'dashed';
+  hidden?: boolean;
+  dataRepeaterEmpty?: string;
+  class?: string;
+}
+
+const {
+  message,
+  variant = 'card',
+  hidden,
+  dataRepeaterEmpty,
+  class: className = '',
+} = Astro.props;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  card: 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]',
+  plain: 'text-sm text-[var(--foreground-muted)]',
+  dashed:
+    'rounded-lg border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--foreground-muted)]',
+};
+
+const classes = [variantClasses[variant], className].filter(Boolean).join(' ');
+---
+
+<p hidden={hidden} data-repeater-empty={dataRepeaterEmpty} class={classes}>
+  {message}
+</p>

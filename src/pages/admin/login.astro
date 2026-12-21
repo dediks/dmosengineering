@@ -1,5 +1,8 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminCard from '../../components/admin/AdminCard.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import FormField from '../../components/admin/FormField.astro';
 import Button from '../../components/ui/Button.astro';
 import { authRuntime } from '../../lib/auth/runtime';
 import { loginFormSchema, resolvePostLoginTarget } from '../../lib/auth/schemas';
@@ -61,7 +64,7 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
 
 <AdminLayout title="Sign in" sectionLabel="Back-Office">
   <section class="mx-auto w-full max-w-md" aria-labelledby="login-heading">
-    <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 shadow-xs">
+    <AdminCard as="div" padding="lg" class="shadow-xs">
       <div class="mb-5 flex items-center gap-3">
         <img
           src="/images/dmo-logo-hd.webp"
@@ -82,13 +85,14 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
 
       {
         errorMessage && (
-          <p
+          <FlashBanner
+            tone="error"
             role="alert"
-            class="mt-5 rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]"
+            message={errorMessage}
+            class="mt-5 mb-0"
           >
-            {errorMessage}
             {retryAfterSeconds > 0 && ` Retry in about ${Math.ceil(retryAfterSeconds / 60)} min.`}
-          </p>
+          </FlashBanner>
         )
       }
 
@@ -96,40 +100,30 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <input type="hidden" name="next" value={safeNext} />
 
-        <div>
-          <label for="login-email" class="block text-sm font-bold text-[var(--foreground)]">
-            Email
-          </label>
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            required
-            maxlength="255"
-            autocomplete="username"
-            class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
-          />
-        </div>
+        <FormField
+          id="login-email"
+          name="email"
+          label="Email"
+          type="email"
+          required
+          maxlength="255"
+          autocomplete="username"
+        />
 
-        <div>
-          <label for="login-password" class="block text-sm font-bold text-[var(--foreground)]">
-            Password
-          </label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            required
-            maxlength="128"
-            autocomplete="current-password"
-            class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
-          />
-        </div>
+        <FormField
+          id="login-password"
+          name="password"
+          label="Password"
+          type="password"
+          required
+          maxlength="128"
+          autocomplete="current-password"
+        />
 
         <Button type="submit" variant="primary" size="lg" class="w-full" id="login-submit">
           Sign in
         </Button>
       </form>
-    </div>
+    </AdminCard>
   </section>
 </AdminLayout>

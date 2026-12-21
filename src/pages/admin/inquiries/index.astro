@@ -1,6 +1,12 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
+import Pagination from '../../../components/admin/Pagination.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import Button from '../../../components/ui/Button.astro';
 import Table from '../../../components/ui/Table.astro';
@@ -47,60 +53,49 @@ const headers = [
 ];
 const badgeFor = (status: MaskedInquiryListItem['status']) =>
   status === 'new' ? 'accent-solid' : status === 'replied' ? 'eucalyptus' : status === 'in_progress' ? 'jade' : 'paper';
-const filterClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)]';
 ---
 
 <AdminLayout title="B2B Inquiries" sectionLabel="Sales">
-  <header class="mb-8">
-    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">B2B Inquiries</h1>
-    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-      Email and phone numbers are masked in the overview table. Open a record to view full contact details and update sales status.
-    </p>
-  </header>
+  <AdminPageHeader
+    title="B2B Inquiries"
+    subtitle="Email and phone numbers are masked in the overview table. Open a record to view full contact details and update sales status."
+  />
 
-  {flashStatus === '1' && (
-    <p role="status" class="mb-6 rounded-lg border border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] px-4 py-3 text-sm font-semibold text-[var(--foreground)]">
-      Inquiry deleted.
-    </p>
-  )}
+  {flashStatus === '1' && <FlashBanner tone="success" message="Inquiry deleted." />}
 
-  <form method="GET" action="/admin/inquiries" class="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-    <div>
-      <label for="inq-status" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Status</label>
-      <select id="inq-status" name="status" class={`mt-1 ${filterClass}`}>
-        <option value="">All statuses</option>
-        <option value="new" selected={statusFilter === 'new'}>New</option>
-        <option value="in_progress" selected={statusFilter === 'in_progress'}>In progress</option>
-        <option value="replied" selected={statusFilter === 'replied'}>Replied</option>
-        <option value="closed" selected={statusFilter === 'closed'}>Closed</option>
-      </select>
-    </div>
-    <div>
-      <label for="inq-type" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Type</label>
-      <select id="inq-type" name="type" class={`mt-1 ${filterClass}`}>
-        <option value="">All types</option>
-        <option value="request_quote" selected={typeFilter === 'request_quote'}>Request Quote</option>
-        <option value="oem_custom_project" selected={typeFilter === 'oem_custom_project'}>OEM / Custom Project</option>
-        <option value="technical_question" selected={typeFilter === 'technical_question'}>Technical Question</option>
-        <option value="general" selected={typeFilter === 'general'}>General</option>
-      </select>
-    </div>
+  <AdminCard
+    as="form"
+    padding="sm"
+    method="GET"
+    action="/admin/inquiries"
+    class="mb-6 flex flex-wrap items-end gap-3"
+  >
+    <FormField as="select" id="inq-status" name="status" size="filter" labelTone="uppercase" label="Status">
+      <option value="">All statuses</option>
+      <option value="new" selected={statusFilter === 'new'}>New</option>
+      <option value="in_progress" selected={statusFilter === 'in_progress'}>In progress</option>
+      <option value="replied" selected={statusFilter === 'replied'}>Replied</option>
+      <option value="closed" selected={statusFilter === 'closed'}>Closed</option>
+    </FormField>
+    <FormField as="select" id="inq-type" name="type" size="filter" labelTone="uppercase" label="Type">
+      <option value="">All types</option>
+      <option value="request_quote" selected={typeFilter === 'request_quote'}>Request Quote</option>
+      <option value="oem_custom_project" selected={typeFilter === 'oem_custom_project'}>OEM / Custom Project</option>
+      <option value="technical_question" selected={typeFilter === 'technical_question'}>Technical Question</option>
+      <option value="general" selected={typeFilter === 'general'}>General</option>
+    </FormField>
     <Button type="submit" variant="secondary" size="md">Filter</Button>
-  </form>
+  </AdminCard>
 
   <div class="mb-3 flex items-baseline justify-between">
-    <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Inbox</h2>
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">Inbox</h2>
     <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} inquiries</span>
   </div>
 
   {loadFailed ? (
-    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
-      Inquiries are temporarily unavailable.
-    </p>
+    <FlashBanner tone="info" message="Inquiries are temporarily unavailable." />
   ) : items.length === 0 ? (
-    <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
-      No B2B inquiries found.
-    </p>
+    <EmptyState message="No B2B inquiries found." />
   ) : (
     <Table caption="Masked B2B inquiries overview" headers={headers} dense>
       {items.map((item) => (
@@ -122,11 +117,10 @@ const filterClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--bac
     </Table>
   )}
 
-  {lastPage > 1 && (
-    <nav aria-label="Pagination" class="mt-6 flex items-center justify-between text-sm font-semibold">
-      {page > 1 ? <a href={`/admin/inquiries?page=${page - 1}&status=${encodeURIComponent(statusFilter)}&type=${encodeURIComponent(typeFilter)}`}>← Previous</a> : <span />}
-      <span class="text-[var(--foreground-muted)]">Page {page} of {lastPage}</span>
-      {page < lastPage ? <a href={`/admin/inquiries?page=${page + 1}&status=${encodeURIComponent(statusFilter)}&type=${encodeURIComponent(typeFilter)}`}>Next →</a> : <span />}
-    </nav>
-  )}
+  <Pagination
+    page={page}
+    lastPage={lastPage}
+    basePath="/admin/inquiries"
+    params={{ status: statusFilter, type: typeFilter }}
+  />
 </AdminLayout>

@@ -1,7 +1,12 @@
 ---
 import { z } from 'astro/zod';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import Badge from '../../../components/ui/Badge.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import SlugField from '../../../components/admin/SlugField.astro';
+import LocaleTabs from '../../../components/admin/LocaleTabs.astro';
 import Button from '../../../components/ui/Button.astro';
 import SafeMarkdown from '../../../components/ui/SafeMarkdown.astro';
 import ImpactModal from '../../../components/admin/ImpactModal.astro';
@@ -113,148 +118,125 @@ if (!loadError && Astro.request.method === 'POST') {
   flash = { tone: 'success', text: redirects > 0 ? `Page saved. ${redirects} 301 redirect(s) recorded.` : 'Page saved.' };
 }
 
-const inputClass =
-  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
-const areaClass =
-  'mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 ---
 
 <AdminLayout title={isNew ? 'New Page' : `Edit ${existing?.en.title || 'Page'}`} sectionLabel="Content">
-  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <a href="/admin/pages" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">← Back to pages</a>
-      <h1 class="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)]">
-        {isNew ? 'New page' : `Edit: ${existing?.en.title || formValues.slug}`}
-      </h1>
-    </div>
+  <AdminPageHeader
+    title={isNew ? 'New page' : `Edit: ${existing?.en.title || formValues.slug}`}
+    backHref="/admin/pages"
+    backLabel="Back to pages"
+  >
     {existing && (
-      <Button variant="destructive" size="sm" type="button" dataOpenImpactModal="delete-current-page" ariaHaspopup="dialog" ariaControls="delete-current-page">
+      <Button
+        slot="actions"
+        variant="destructive"
+        size="sm"
+        type="button"
+        dataOpenImpactModal="delete-current-page"
+        ariaHaspopup="dialog"
+        ariaControls="delete-current-page"
+      >
         Delete page…
       </Button>
     )}
-  </header>
+  </AdminPageHeader>
 
-  {loadError && <p role="alert" class="rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]">{loadError}</p>}
+  {loadError && <FlashBanner tone="error" role="alert" message={loadError} />}
 
   {!loadError && (
     <>
-      {flash && (
-        <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
-          {flash.text}
-        </p>
-      )}
+      {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
       <form method="POST" action={`/admin/pages/${isNew ? 'new' : routeId}`} class="space-y-8">
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
-        <section class="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label for="pg-group" class="block text-sm font-bold">Page Group *</label>
-            <select id="pg-group" name="pageGroup" class={inputClass}>
-              <option value="company" selected={formValues.pageGroup === 'company'}>Company</option>
-              <option value="policy" selected={formValues.pageGroup === 'policy'}>Policy / Compliance</option>
-              <option value="esg" selected={formValues.pageGroup === 'esg'}>ESG / Sustainability</option>
-            </select>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="pg-slug" class="block text-sm font-bold">Slug *</label>
-            <div class="mt-1.5 flex gap-2">
-              <input id="pg-slug" name="slug" type="text" required maxlength="160" value={formValues.slug} class="tabular-specs h-10.5 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm" />
-              <button type="button" data-slugify-from="pg-en-title" data-slugify-target="pg-slug" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 text-xs font-semibold hover:bg-[var(--brand-paper)]">Generate</button>
-            </div>
-            {fieldErrors.slug && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.slug}</p>}
-          </div>
-          <div>
-            <label for="pg-sort" class="block text-sm font-bold">Sort order</label>
-            <input id="pg-sort" name="sortOrder" type="number" min="-1000" max="100000" value={formValues.sortOrder} class={`${inputClass} tabular-specs`} />
-          </div>
+        <AdminCard class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <FormField as="select" id="pg-group" name="pageGroup" label="Page Group *">
+            <option value="company" selected={formValues.pageGroup === 'company'}>Company</option>
+            <option value="policy" selected={formValues.pageGroup === 'policy'}>Policy / Compliance</option>
+            <option value="esg" selected={formValues.pageGroup === 'esg'}>ESG / Sustainability</option>
+          </FormField>
+
+          <SlugField
+            id="pg-slug"
+            value={formValues.slug}
+            slugifyFrom="pg-en-title"
+            error={fieldErrors.slug}
+            class="lg:col-span-2"
+          />
+
+          <FormField
+            id="pg-sort"
+            name="sortOrder"
+            type="number"
+            label="Sort order"
+            min="-1000"
+            max="100000"
+            value={formValues.sortOrder}
+            mono
+          />
+
           <div class="flex flex-wrap items-center gap-6 sm:col-span-2">
-            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
+            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <input type="checkbox" name="showInFooter" checked={formValues.showInFooter} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
               Show in footer
             </label>
-            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
+            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <input type="checkbox" name="isPublished" checked={formValues.isPublished} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
               Published
             </label>
           </div>
-        </section>
+        </AdminCard>
 
-        <section data-locale-tabs="true" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-          <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
-            <h2 class="text-lg font-black text-[var(--foreground)]">Markdown Content & SEO</h2>
-            <div role="tablist" aria-label="Page translation language" class="inline-flex gap-1.5">
-              <button type="button" role="tab" aria-selected="true" data-tab-target="en" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">English (EN) *</button>
-              <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab-target="id" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">Bahasa Indonesia (ID)</button>
+        <LocaleTabs title="Markdown Content & SEO" ariaLabel="Page translation language">
+          <Fragment slot="en">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <FormField
+                id="pg-en-title"
+                name="en.title"
+                label="Title (EN) *"
+                required
+                maxlength="220"
+                value={formValues.en.title}
+                error={fieldErrors['en.title']}
+              />
+              <FormField id="pg-en-sub" name="en.subtitle" label="Subtitle (EN)" maxlength="255" value={formValues.en.subtitle} />
             </div>
-          </div>
+            <FormField as="textarea" id="pg-en-body" name="en.bodyMarkdown" label="Body (Markdown, EN) *" rows={12} required value={formValues.en.bodyMarkdown} mono />
+            <div class="grid gap-4 sm:grid-cols-2">
+              <FormField id="pg-en-seo-t" name="en.seoTitle" label="SEO Title (EN)" maxlength="255" value={formValues.en.seoTitle} />
+              <FormField id="pg-en-seo-d" name="en.seoDescription" label="SEO Description (EN)" maxlength="320" value={formValues.en.seoDescription} />
+            </div>
+          </Fragment>
 
-          <div role="tabpanel" data-tab-panel="en" class="space-y-4">
+          <Fragment slot="id">
             <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="pg-en-title" class="block text-sm font-bold">Title (EN) *</label>
-                <input id="pg-en-title" name="en.title" type="text" required maxlength="220" value={formValues.en.title} class={inputClass} />
-                {fieldErrors['en.title'] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors['en.title']}</p>}
-              </div>
-              <div>
-                <label for="pg-en-sub" class="block text-sm font-bold">Subtitle (EN)</label>
-                <input id="pg-en-sub" name="en.subtitle" type="text" maxlength="255" value={formValues.en.subtitle} class={inputClass} />
-              </div>
+              <FormField
+                id="pg-id-title"
+                name="id.title"
+                label="Judul (ID)"
+                maxlength="220"
+                value={formValues.id_.title}
+                error={fieldErrors['id_.title']}
+              />
+              <FormField id="pg-id-sub" name="id.subtitle" label="Subjudul (ID)" maxlength="255" value={formValues.id_.subtitle} />
             </div>
-            <div>
-              <label for="pg-en-body" class="block text-sm font-bold">Body (Markdown, EN) *</label>
-              <textarea id="pg-en-body" name="en.bodyMarkdown" rows="12" required class={`${areaClass} font-mono text-xs`}>{formValues.en.bodyMarkdown}</textarea>
-            </div>
+            <FormField as="textarea" id="pg-id-body" name="id.bodyMarkdown" label="Isi Halaman (Markdown, ID)" rows={12} value={formValues.id_.bodyMarkdown} mono />
             <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="pg-en-seo-t" class="block text-sm font-bold">SEO Title (EN)</label>
-                <input id="pg-en-seo-t" name="en.seoTitle" type="text" maxlength="255" value={formValues.en.seoTitle} class={inputClass} />
-              </div>
-              <div>
-                <label for="pg-en-seo-d" class="block text-sm font-bold">SEO Description (EN)</label>
-                <input id="pg-en-seo-d" name="en.seoDescription" type="text" maxlength="320" value={formValues.en.seoDescription} class={inputClass} />
-              </div>
+              <FormField id="pg-id-seo-t" name="id.seoTitle" label="SEO Title (ID)" maxlength="255" value={formValues.id_.seoTitle} />
+              <FormField id="pg-id-seo-d" name="id.seoDescription" label="SEO Description (ID)" maxlength="320" value={formValues.id_.seoDescription} />
             </div>
-          </div>
-
-          <div role="tabpanel" data-tab-panel="id" hidden class="space-y-4">
-            <p class="text-xs text-[var(--foreground-muted)]">Optional. Empty ID falls back to EN on <Badge variant="paper">/id/...</Badge>.</p>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="pg-id-title" class="block text-sm font-bold">Judul (ID)</label>
-                <input id="pg-id-title" name="id.title" type="text" maxlength="220" value={formValues.id_.title} class={inputClass} />
-                {fieldErrors['id_.title'] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors['id_.title']}</p>}
-              </div>
-              <div>
-                <label for="pg-id-sub" class="block text-sm font-bold">Subjudul (ID)</label>
-                <input id="pg-id-sub" name="id.subtitle" type="text" maxlength="255" value={formValues.id_.subtitle} class={inputClass} />
-              </div>
-            </div>
-            <div>
-              <label for="pg-id-body" class="block text-sm font-bold">Isi Halaman (Markdown, ID)</label>
-              <textarea id="pg-id-body" name="id.bodyMarkdown" rows="12" class={`${areaClass} font-mono text-xs`}>{formValues.id_.bodyMarkdown}</textarea>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="pg-id-seo-t" class="block text-sm font-bold">SEO Title (ID)</label>
-                <input id="pg-id-seo-t" name="id.seoTitle" type="text" maxlength="255" value={formValues.id_.seoTitle} class={inputClass} />
-              </div>
-              <div>
-                <label for="pg-id-seo-d" class="block text-sm font-bold">SEO Description (ID)</label>
-                <input id="pg-id-seo-d" name="id.seoDescription" type="text" maxlength="320" value={formValues.id_.seoDescription} class={inputClass} />
-              </div>
-            </div>
-          </div>
-        </section>
+          </Fragment>
+        </LocaleTabs>
 
         {formValues.en.bodyMarkdown && (
-          <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
-            <h2 class="mb-3 text-sm font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          <AdminCard>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">
               Sanitized Server Preview (EN — DOMPurify)
             </h2>
             <SafeMarkdown markdown={formValues.en.bodyMarkdown} />
-          </section>
+          </AdminCard>
         )}
 
         <div class="flex justify-end gap-3">
