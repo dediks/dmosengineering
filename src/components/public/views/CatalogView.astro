@@ -66,7 +66,11 @@ const matrixHeaders = [
   { label: '', align: 'right' as const },
 ];
 const formAction = localePath(locale, canonicalBase);
-const hasActiveFilters = Boolean(queryFilter || appFilter || (!categorySlug && categoryParam));
+const drawerFilterCount = (appFilter ? 1 : 0) + (!categorySlug && categoryParam ? 1 : 0);
+const hasDrawerFilters = drawerFilterCount > 0;
+const hasActiveFilters = Boolean(queryFilter || hasDrawerFilters);
+const mobileLabelClass =
+  'mb-1 block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--foreground-muted)] sm:sr-only';
 ---
 
 <PublicLayout title={pageTitle} description={pageDesc} locale={locale} canonicalPath={localePath(locale, canonicalBase)} transparentAtTop={true}>
@@ -89,10 +93,13 @@ const hasActiveFilters = Boolean(queryFilter || appFilter || (!categorySlug && c
     }
   />
 
-  <div class="dmo-container py-12 lg:py-16">
-    <!-- Category quick chips (matches Downloads & Insights placement) -->
+  <div class="dmo-container py-8 sm:py-12 lg:py-16">
+    <!-- Category quick chips (single-row swipeable rail on mobile, wrapping grid on desktop) -->
     {catalog.categories.length > 0 && (
-      <div class="mb-6 flex flex-wrap gap-2">
+      <nav
+        aria-label={isId ? 'Filter kategori' : 'Category filter'}
+        class="dmo-no-scrollbar -mx-6 mb-4 flex gap-2 overflow-x-auto px-6 pb-1 sm:mx-0 sm:mb-6 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+      >
         <FilterChip href={localePath(locale, '/products')} active={!categorySlug} ariaCurrent="page">
           {copy.common.all}
         </FilterChip>
@@ -105,81 +112,129 @@ const hasActiveFilters = Boolean(queryFilter || appFilter || (!categorySlug && c
             {cat.name}
           </FilterChip>
         ))}
-      </div>
+      </nav>
     )}
 
-    <!-- Sleek Single-Row Search & Filter Bar -->
+    <!-- Adaptive Search & Filter Bar (compact search + collapsible tray on mobile; single-row toolbar on desktop) -->
     <form
       method="GET"
       action={formAction}
-      class="mb-10 flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 sm:flex-row sm:items-center sm:gap-1"
+      data-catalog-filter-form="true"
+      class="mb-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 sm:mb-10 sm:flex sm:flex-row sm:items-center sm:gap-1"
     >
-      <div class="relative flex min-w-0 flex-1 items-center">
-        <svg
-          class="pointer-events-none ml-3 h-4 w-4 shrink-0 text-[var(--foreground-muted)]"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
+      <div class="flex min-w-0 flex-1 items-center gap-1.5">
+        <div class="relative flex min-w-0 flex-1 items-center">
+          <button
+            type="submit"
+            aria-label={isId ? 'Cari produk' : 'Search products'}
+            class="ml-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)]"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <circle cx="8.75" cy="8.75" r="5.75" />
+              <path d="M13 13l4.25 4.25" stroke-linecap="round" />
+            </svg>
+          </button>
+          <label for="cat-q" class="sr-only">
+            {isId ? 'Cari Nama atau SKU' : 'Search Name or SKU'}
+          </label>
+          <input
+            id="cat-q"
+            name="q"
+            type="search"
+            value={queryFilter}
+            placeholder={isId ? 'Cari model atau SKU…' : 'Search model or SKU…'}
+            class="h-11 min-w-0 flex-1 bg-transparent px-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/75 focus:outline-none sm:h-10 sm:px-2.5"
+          />
+        </div>
+
+        <button
+          type="button"
+          data-catalog-filter-toggle="true"
+          aria-expanded={hasDrawerFilters ? 'true' : 'false'}
+          aria-controls="catalog-filter-panel"
+          class={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A403E] aria-expanded:border-transparent aria-expanded:bg-[#3A403E] aria-expanded:text-white sm:hidden ${
+            hasDrawerFilters
+              ? 'border-transparent bg-[#3A403E] text-white'
+              : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--brand-paper)]'
+          }`}
         >
-          <circle cx="8.75" cy="8.75" r="5.75" />
-          <path d="M13 13l4.25 4.25" stroke-linecap="round" />
-        </svg>
-        <label for="cat-q" class="sr-only">
-          {isId ? 'Cari Nama atau SKU' : 'Search Name or SKU'}
-        </label>
-        <input
-          id="cat-q"
-          name="q"
-          type="search"
-          value={queryFilter}
-          placeholder={isId ? 'Cari nama model atau SKU (mis. X2500, Dante)…' : 'Search model or SKU (e.g. X2500, Dante)…'}
-          class="h-10 min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/75 focus:outline-none"
-        />
+          <svg
+            class="h-3.5 w-3.5 shrink-0"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M2 4h12M4.5 8h7M7 12h2" stroke-linecap="round" />
+          </svg>
+          <span>{copy.common.filter}</span>
+          {drawerFilterCount > 0 && (
+            <span class="tabular-specs rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+              {drawerFilterCount}
+            </span>
+          )}
+        </button>
       </div>
 
-      {!categorySlug && (
-        <>
+      <div
+        id="catalog-filter-panel"
+        data-catalog-filter-panel="true"
+        class={`${hasDrawerFilters ? '' : 'hidden '}mt-2 border-t border-[var(--border)]/70 pt-3 sm:contents`}
+      >
+        <div class={`grid gap-3 sm:contents ${!categorySlug ? 'grid-cols-1 min-[420px]:grid-cols-2' : 'grid-cols-1'}`}>
+          {!categorySlug && (
+            <>
+              <span class="hidden h-6 w-px bg-[var(--border)] sm:block" aria-hidden="true"></span>
+              <SelectField
+                id="cat-sel"
+                name="category"
+                label={isId ? 'Kategori' : 'Category'}
+                labelClass={mobileLabelClass}
+                variant="toolbar"
+              >
+                <option value="">{isId ? 'Semua Kategori' : 'All Categories'}</option>
+                {catalog.categories.map((c) => (
+                  <option value={c.slug} selected={categoryParam === c.slug}>
+                    {c.parentSlug ? `— ${c.name}` : c.name}
+                  </option>
+                ))}
+              </SelectField>
+            </>
+          )}
+
           <span class="hidden h-6 w-px bg-[var(--border)] sm:block" aria-hidden="true"></span>
           <SelectField
-            id="cat-sel"
-            name="category"
-            label={isId ? 'Kategori' : 'Category'}
+            id="cat-app"
+            name="app"
+            label={isId ? 'Aplikasi' : 'Application'}
+            labelClass={mobileLabelClass}
             variant="toolbar"
           >
-            <option value="">{isId ? 'Semua Kategori' : 'All Categories'}</option>
-            {catalog.categories.map((c) => (
-              <option value={c.slug} selected={categoryParam === c.slug}>
-                {c.parentSlug ? `— ${c.name}` : c.name}
-              </option>
-            ))}
+            <option value="">{isId ? 'Semua Aplikasi' : 'All Applications'}</option>
+            <option value="residential" selected={appFilter === 'residential'}>{copy.common.appLabels.residential}</option>
+            <option value="commercial" selected={appFilter === 'commercial'}>{copy.common.appLabels.commercial}</option>
+            <option value="live" selected={appFilter === 'live'}>{copy.common.appLabels.live}</option>
           </SelectField>
-        </>
-      )}
+        </div>
 
-      <span class="hidden h-6 w-px bg-[var(--border)] sm:block" aria-hidden="true"></span>
-      <SelectField
-        id="cat-app"
-        name="app"
-        label={isId ? 'Aplikasi' : 'Application'}
-        variant="toolbar"
-      >
-        <option value="">{isId ? 'Semua Aplikasi' : 'All Applications'}</option>
-        <option value="residential" selected={appFilter === 'residential'}>{copy.common.appLabels.residential}</option>
-        <option value="commercial" selected={appFilter === 'commercial'}>{copy.common.appLabels.commercial}</option>
-        <option value="live" selected={appFilter === 'live'}>{copy.common.appLabels.live}</option>
-      </SelectField>
-
-      <div class="flex items-center gap-1.5 sm:pl-1.5">
-        {hasActiveFilters && (
-          <Button href={formAction} variant="ghost" shape="pill" size="compact" class="px-3.5">
-            {copy.common.reset}
+        <div class="mt-3 flex items-center gap-2 sm:mt-0 sm:gap-1.5 sm:pl-1.5">
+          {hasActiveFilters && (
+            <Button href={formAction} variant="ghost" shape="pill" size="compact" class="px-4 sm:px-3.5">
+              {copy.common.reset}
+            </Button>
+          )}
+          <Button type="submit" variant="charcoal" shape="pill" size="compact" class="flex-1 sm:flex-initial">
+            {isId ? 'Terapkan' : 'Apply'}
           </Button>
-        )}
-        <Button type="submit" variant="sage" shape="pill" size="compact" class="flex-1 sm:flex-initial">
-          {copy.common.filter}
-        </Button>
+        </div>
       </div>
     </form>
 
@@ -196,7 +251,7 @@ const hasActiveFilters = Boolean(queryFilter || appFilter || (!categorySlug && c
       </div>
     ) : (
       <>
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {catalog.products.map((prod) => <ProductCard product={prod} locale={locale} />)}
         </div>
 
@@ -239,4 +294,38 @@ const hasActiveFilters = Boolean(queryFilter || appFilter || (!categorySlug && c
       </>
     )}
   </div>
+
+  <script>
+    const forms = document.querySelectorAll<HTMLFormElement>('[data-catalog-filter-form]');
+    forms.forEach((form) => {
+      if (form.dataset.boundFilter === 'true') return;
+      form.dataset.boundFilter = 'true';
+
+      const toggle = form.querySelector<HTMLButtonElement>('[data-catalog-filter-toggle]');
+      const panel = form.querySelector<HTMLElement>('[data-catalog-filter-panel]');
+      if (!toggle || !panel) return;
+
+      const setOpen = (open: boolean, focusToggle = false): void => {
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.classList.toggle('hidden', !open);
+        if (open) {
+          const firstSelect = panel.querySelector<HTMLSelectElement>('select');
+          firstSelect?.focus();
+        } else if (focusToggle) {
+          toggle.focus();
+        }
+      };
+
+      toggle.addEventListener('click', () => {
+        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+        setOpen(!isOpen);
+      });
+
+      panel.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+          setOpen(false, true);
+        }
+      });
+    });
+  </script>
 </PublicLayout>

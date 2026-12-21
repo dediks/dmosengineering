@@ -11,6 +11,7 @@ export type ButtonVariant =
   | 'outline-sage'
   | 'outline-dark'
   | 'ghost-dark'
+  | 'charcoal'
   | 'nav';
 
 export type ButtonSize = 'xs' | 'sm' | 'compact' | 'md' | 'cta' | 'hero' | 'lg';
@@ -94,6 +95,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-transparent text-white border border-white/25 hover:bg-white/10 font-semibold focus-visible:outline-white',
   'ghost-dark':
     'bg-transparent text-white/90 border border-transparent hover:text-white font-semibold focus-visible:outline-white',
+  charcoal:
+    'bg-[#3A403E] text-white hover:bg-[#2F3533] border border-transparent font-semibold focus-visible:outline-[#3A403E]',
   nav:
     'border border-[var(--nav-cta-border)] bg-[var(--nav-cta-bg)] text-[var(--nav-cta-fg)] hover:border-[var(--nav-cta-hover-border)] hover:bg-[var(--nav-cta-hover)] font-semibold focus-visible:outline-[var(--nav-cta-focus)]',
 };

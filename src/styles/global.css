@@ -212,6 +212,16 @@
   }
 }
 
+/* Minimalist hidden-scrollbar helper for horizontal swipeable mobile chip rails */
+.dmo-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.dmo-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Linear Horizontal Activity Scanner (NEVER paired with a rotating spinner) */
 @keyframes dmo-linear-scan {
   0% {
@@ -549,7 +559,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
   background:
     radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 20 19 / 96%) 0%, rgb(24 32 29 / 0%) 100%),
     linear-gradient(135deg, rgb(22 27 25 / 95%) 0%, rgb(38 52 47 / 92%) 52%, rgb(44 68 59 / 90%) 100%);
-  border-bottom-color: rgb(255 255 255 / 14%);
+  border-bottom-color: transparent;
   box-shadow: 0 14px 32px rgb(20 24 23 / 20%);
 }
 
@@ -596,10 +606,8 @@ progress.dmo-progress-bar::-moz-progress-bar {
     background:
       radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 20 19 / 82%) 0%, rgb(24 32 29 / 0%) 100%),
       linear-gradient(135deg, rgb(22 27 25 / 80%) 0%, rgb(38 52 47 / 72%) 52%, rgb(44 68 59 / 72%) 100%);
-    border-bottom-color: rgb(255 255 255 / 16%);
-    box-shadow:
-      0 16px 38px rgb(20 24 23 / 20%),
-      inset 0 -1px 0 rgb(255 255 255 / 14%);
+    border-bottom-color: transparent;
+    box-shadow: 0 16px 38px rgb(20 24 23 / 20%);
     -webkit-backdrop-filter: blur(28px) saturate(190%);
     backdrop-filter: blur(28px) saturate(190%);
   }
@@ -631,6 +639,26 @@ progress.dmo-progress-bar::-moz-progress-bar {
     -webkit-backdrop-filter: blur(28px) saturate(155%);
     backdrop-filter: blur(28px) saturate(155%);
   }
+}
+
+/* Full-height mobile navigation drawer matching header charcoal-sage gradient */
+.dmo-site-header[data-mobile-open='true'] {
+  background: linear-gradient(
+    100deg,
+    rgb(38 45 43 / 98%) 0%,
+    rgb(44 54 51 / 98%) 55%,
+    rgb(38 45 43 / 98%) 100%
+  );
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+.dmo-mobile-drawer {
+  background:
+    radial-gradient(ellipse 90% 55% at 100% 0%, rgb(163 217 177 / 12%) 0%, transparent 60%),
+    linear-gradient(165deg, rgb(38 45 43 / 98%) 0%, rgb(46 56 53 / 98%) 55%, rgb(34 41 39 / 99%) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
 }
 
 /* Transparent header at top of page until scrolled or any menu opens */

@@ -162,6 +162,13 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
       slots: { default: 'Get in Touch' },
     });
     expect(navHtml).toContain('var(--nav-cta-bg)');
+
+    const charcoalHtml = await container.renderToString(Button, {
+      props: { variant: 'charcoal', shape: 'pill', size: 'compact', type: 'submit' },
+      slots: { default: 'Filter' },
+    });
+    expect(charcoalHtml).toContain('bg-[#3A403E]');
+    expect(charcoalHtml).toContain('text-white');
   });
 
   it('renders shared public primitives (FilterChip, SelectField, PageHero, CtaBand, SectionHeader)', async () => {

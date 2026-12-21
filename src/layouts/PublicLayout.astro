@@ -341,75 +341,109 @@ const currentYear = new Date().getUTCFullYear();
             </svg>
           </button>
 
-          <Button
-            href={localePath(locale, '/contact')}
-            variant="nav"
-            shape="pill"
-            size="compact"
-            arrow="chevron"
-            class="hidden whitespace-nowrap text-sm md:inline-flex"
-          >
-            {copy.nav.getInTouch}
-          </Button>
+          <span class="hidden lg:inline-flex">
+            <Button
+              href={localePath(locale, '/contact')}
+              variant="nav"
+              shape="pill"
+              size="compact"
+              arrow="chevron"
+              class="whitespace-nowrap text-sm"
+            >
+              {copy.nav.getInTouch}
+            </Button>
+          </span>
 
           <button
             type="button"
             data-mobile-nav-toggle="true"
             aria-expanded="false"
-            aria-label="Toggle navigation menu"
-            class="inline-flex h-10 cursor-pointer items-center rounded-full border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-4 text-xs font-semibold text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-control-hover)] lg:hidden"
+            aria-controls="mobile-nav-drawer"
+            aria-label={locale === 'id' ? 'Buka menu navigasi' : 'Toggle navigation menu'}
+            class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-3.5 text-xs font-semibold text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-control-hover)] lg:hidden"
           >
-            Menu
+            <svg
+              data-mobile-nav-icon="menu"
+              class="h-3.5 w-3.5 shrink-0"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M2 4h12M2 8h12M2 12h12" stroke-linecap="round" />
+            </svg>
+            <svg
+              data-mobile-nav-icon="close"
+              class="hidden h-3.5 w-3.5 shrink-0"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-linecap="round" />
+            </svg>
+            <span data-mobile-nav-label="true">Menu</span>
           </button>
         </div>
       </div>
 
-      <!-- Mobile Navigation Drawer (Dark Frosted Glass) -->
-      <div data-mobile-nav-drawer="true" hidden class="max-h-[calc(100svh-72px)] overflow-y-auto border-t border-white/10 bg-[#3A403E]/96 px-6 py-5 text-[#F4F7F5] backdrop-blur-2xl lg:hidden">
-        <nav aria-label="Mobile navigation" class="space-y-5 text-sm">
-          <div>
-            <p class="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{copy.nav.products}</p>
-            <div class="grid gap-1">
-              <a href={localePath(locale, '/products')} class="rounded-lg px-2.5 py-2 font-semibold text-white hover:bg-white/[0.07]">{copy.nav.viewAllProducts}</a>
-              {shell.categories.map((cat) => (
-                <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-lg px-2.5 py-1.5 text-[#DCE3E1] hover:bg-white/[0.07] hover:text-white">
-                  {cat.name}
-                </a>
-              ))}
+      <!-- Full-Height Mobile Navigation Drawer (Dark Charcoal-Sage Glass) -->
+      <div
+        id="mobile-nav-drawer"
+        data-mobile-nav-drawer="true"
+        hidden
+        class="dmo-mobile-drawer h-[calc(100dvh-72px)] overflow-y-auto border-t border-white/10 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6 text-[#F4F7F5] lg:hidden"
+      >
+        <nav aria-label="Mobile navigation" class="flex min-h-full flex-col justify-between gap-8 text-sm">
+          <div class="space-y-6">
+            <div>
+              <p class="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{copy.nav.products}</p>
+              <div class="grid gap-1">
+                <a href={localePath(locale, '/products')} class="rounded-lg px-2.5 py-2.5 font-semibold text-white hover:bg-white/[0.07]">{copy.nav.viewAllProducts}</a>
+                {shell.categories.map((cat) => (
+                  <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-lg px-2.5 py-2 text-[#DCE3E1] hover:bg-white/[0.07] hover:text-white">
+                    {cat.name}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-5">
+              <p class="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{copy.nav.partnering}</p>
+              <div class="grid gap-1 font-medium text-[#E4ECE8]">
+                <a href={localePath(locale, '/solutions')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.partnering}</a>
+                <a href={localePath(locale, '/downloads')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.downloadsCenter}</a>
+                <a href={localePath(locale, '/insights')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.insights}</a>
+                <a href={localePath(locale, '/about')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.about}</a>
+              </div>
             </div>
           </div>
 
-          <div class="border-t border-white/10 pt-4">
-            <p class="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{copy.nav.partnering}</p>
-            <div class="grid gap-1 font-medium text-[#E4ECE8]">
-              <a href={localePath(locale, '/solutions')} class="rounded-lg px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.partnering}</a>
-              <a href={localePath(locale, '/downloads')} class="rounded-lg px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.downloadsCenter}</a>
-              <a href={localePath(locale, '/insights')} class="rounded-lg px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.insights}</a>
-              <a href={localePath(locale, '/about')} class="rounded-lg px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.about}</a>
+          <div class="mt-auto space-y-4 border-t border-white/10 pt-5">
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <span class="text-[#D4DCD9]">{locale === 'id' ? 'Bahasa' : 'Language'}</span>
+              <a
+                href={switchTargetHref}
+                aria-label={switchAriaLabel}
+                class="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/[0.14]"
+              >
+                {locale === 'en' ? 'EN → ID' : 'ID → EN'} ({switchTargetLabel})
+              </a>
             </div>
-          </div>
 
-          <div class="flex items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs">
-            <span class="text-[#D4DCD9]">{locale === 'id' ? 'Bahasa' : 'Language'}</span>
-            <a
-              href={switchTargetHref}
-              aria-label={switchAriaLabel}
-              class="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 font-medium text-white transition-colors hover:bg-white/[0.14]"
+            <Button
+              href={localePath(locale, '/contact')}
+              variant="light"
+              shape="pill"
+              size="cta"
+              arrow="chevron"
+              class="w-full"
             >
-              {locale === 'en' ? 'EN → ID' : 'ID → EN'} ({switchTargetLabel})
-            </a>
+              {copy.nav.getInTouch}
+            </Button>
           </div>
-
-          <Button
-            href={localePath(locale, '/contact')}
-            variant="light"
-            shape="pill"
-            size="cta"
-            arrow="chevron"
-            class="w-full"
-          >
-            {copy.nav.getInTouch}
-          </Button>
         </nav>
       </div>
     </header>

@@ -83,19 +83,40 @@ function initMegaMenus(): void {
   const mobileDrawer = document.querySelector<HTMLElement>('[data-mobile-nav-drawer]');
   if (mobileToggle && mobileDrawer && mobileToggle.dataset.boundMobile !== 'true') {
     mobileToggle.dataset.boundMobile = 'true';
+    const isId = document.documentElement.lang === 'id';
+    const openLabel = isId ? 'Tutup' : 'Close';
+    const closedLabel = 'Menu';
+    const labelEl = mobileToggle.querySelector<HTMLElement>('[data-mobile-nav-label]');
+    const menuIcon = mobileToggle.querySelector<SVGElement>('[data-mobile-nav-icon="menu"]');
+    const closeIcon = mobileToggle.querySelector<SVGElement>('[data-mobile-nav-icon="close"]');
+    const syncToggle = (open: boolean): void => {
+      mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (labelEl) {
+        labelEl.textContent = open ? openLabel : closedLabel;
+      } else {
+        mobileToggle.textContent = open ? openLabel : closedLabel;
+      }
+      menuIcon?.classList.toggle('hidden', open);
+      closeIcon?.classList.toggle('hidden', !open);
+      document.body.classList.toggle('overflow-hidden', open);
+      if (header) header.dataset.mobileOpen = open ? 'true' : 'false';
+    };
     const closeMobile = (): void => {
       mobileDrawer.hidden = true;
-      mobileToggle.setAttribute('aria-expanded', 'false');
-      if (header) header.dataset.mobileOpen = 'false';
+      syncToggle(false);
     };
     mobileToggle.addEventListener('click', () => {
-      const opening = mobileDrawer.hidden;
+      const opening = Boolean(mobileDrawer.hidden);
       mobileDrawer.hidden = !opening;
-      mobileToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
-      if (header) header.dataset.mobileOpen = opening ? 'true' : 'false';
+      syncToggle(opening);
     });
     mobileDrawer.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', closeMobile);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024 && !mobileDrawer.hidden) {
+        closeMobile();
+      }
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !mobileDrawer.hidden) {
