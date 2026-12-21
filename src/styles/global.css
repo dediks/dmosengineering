@@ -55,9 +55,6 @@
 :root {
   color-scheme: light;
 
-  --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
   --brand-ink: #332F29;
   --foreground: #332F29;
   --foreground-muted: #5C564E;
@@ -129,8 +126,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
   --color-background-muted: var(--background-muted);

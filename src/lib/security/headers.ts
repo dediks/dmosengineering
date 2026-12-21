@@ -60,9 +60,16 @@ export function buildContentSecurityPolicy(options: CspBuildOptions): string {
     imgSources.push(r2Origin);
   }
 
+  // Per W3C CSP2/CSP3, adding a nonce to `style-src` makes browsers ignore `'unsafe-inline'`.
+  // In `astro dev`, Vite injects un-nonced `<style data-vite-dev-id="...">` tags for HMR,
+  // so dev omits the nonce from `style-src` while production enforces strict nonce-only styles.
   const styleSources = options.isDev
-    ? ["'self'", `'nonce-${options.nonce}'`, "'unsafe-inline'"]
+    ? ["'self'", "'unsafe-inline'"]
     : ["'self'", `'nonce-${options.nonce}'`];
+
+  const connectSources = options.isDev
+    ? ["'self'", 'ws://127.0.0.1:*', 'ws://localhost:*']
+    : ["'self'"];
 
   const directives = [
     "default-src 'self'",
@@ -70,7 +77,7 @@ export function buildContentSecurityPolicy(options: CspBuildOptions): string {
     `style-src ${styleSources.join(' ')}`,
     `img-src ${imgSources.join(' ')}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src ${connectSources.join(' ')}`,
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

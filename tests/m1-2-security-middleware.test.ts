@@ -141,6 +141,14 @@ describe('M1.2 — Nonce Content-Security-Policy & Hardened HTTP Headers', () =>
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).not.toContain('unsafe-inline');
     expect(csp).not.toContain('unsafe-eval');
+
+    // In `astro dev`, style-src must omit nonce so browsers honor `'unsafe-inline'` for Vite HMR
+    // style tags, while `script-src` remains strictly nonced without `'unsafe-inline'`.
+    const devCsp = buildContentSecurityPolicy({ nonce: nonceB, isDev: true });
+    expect(devCsp).toContain(`script-src 'self' 'nonce-${nonceB}'`);
+    expect(devCsp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(devCsp).not.toContain(`style-src 'self' 'nonce-${nonceB}'`);
+    expect(devCsp).toContain("connect-src 'self' ws://127.0.0.1:* ws://localhost:*");
   });
 
   it('rejects wildcard, credentialed, or non-HTTPS remote R2 origins in CSP img-src', () => {

@@ -7,6 +7,12 @@ export default defineConfig({
   adapter: node({
     mode: 'standalone',
   }),
+  devToolbar: {
+    enabled: false,
+  },
+  build: {
+    inlineStylesheets: 'never',
+  },
   server: {
     host: '127.0.0.1',
     port: 4321,
@@ -16,6 +22,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      assetsInlineLimit: 0,
+    },
     server: {
       host: '127.0.0.1',
     },
