@@ -1,0 +1,216 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import FileUploader from '../../components/admin/FileUploader.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import ImpactModal from '../../components/admin/ImpactModal.astro';
+import { adminRuntime } from '../../lib/admin/runtime';
+import { MEDIA_PAGE_SIZE, type MediaListItem } from '../../lib/admin/media';
+import { formatBytes } from '../../lib/format';
+import { UploadError } from '../../lib/uploads/errors';
+import { resolveUploadLimits } from '../../lib/uploads/limits';
+
+// Access control: super_admin + editor only (enforced by src/middleware.ts RBAC; re-checked here).
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const limits = resolveUploadLimits();
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+// POST = confirmed deletion from the Impact Confirmation Modal (`deleteId`).
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const parsed = z.object({ deleteId: z.uuid() }).safeParse({ deleteId: form.get('deleteId') });
+  if (!parsed.success) {
+    flash = { tone: 'error', text: 'Invalid delete request.' };
+    Astro.response.status = 400;
+  } else {
+    try {
+      await adminRuntime.deleteMedia({
+        id: parsed.data.deleteId,
+        actorUserId: user.id,
+        ipAddress: Astro.locals.clientIp ?? null,
+      });
+      return Astro.redirect('/admin/media?status=deleted', 303);
+    } catch (err) {
+      flash = {
+        tone: 'error',
+        text: err instanceof UploadError ? err.message : 'The asset could not be deleted.',
+      };
+      Astro.response.status = err instanceof UploadError ? err.status : 500;
+    }
+  }
+} else if (Astro.url.searchParams.get('status') === 'deleted') {
+  flash = { tone: 'success', text: 'Media asset deleted.' };
+}
+
+const pageParam = z.coerce.number().int().min(1).max(10_000).safeParse(Astro.url.searchParams.get('page') ?? '1');
+const page = pageParam.success ? pageParam.data : 1;
+
+let items: MediaListItem[] = [];
+let total = 0;
+let loadFailed = false;
+try {
+  const result = await adminRuntime.listMedia(page);
+  items = result.items;
+  total = result.total;
+} catch {
+  loadFailed = true;
+}
+const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
+---
+
+<AdminLayout title="Media Library" sectionLabel="Media">
+  <header class="mb-8">
+    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Media Library</h1>
+    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+      PNG, JPEG or WebP up to {Math.round(limits.maxImageBytes / (1024 * 1024))} MB. Images are converted to WebP
+      (max 1920 px wide) with metadata removed.
+    </p>
+  </header>
+
+  {
+    flash && (
+      <p
+        role="status"
+        class:list={[
+          'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+          flash.tone === 'error'
+            ? 'border-[var(--destructive)] text-[var(--destructive)]'
+            : 'border-[var(--brand-accent)] text-[var(--foreground)]',
+        ]}
+      >
+        {flash.text}
+      </p>
+    )
+  }
+
+  <FileUploader
+    id="media-upload-form"
+    kind="media"
+    accept="image/png,image/jpeg,image/webp"
+    csrfToken={csrfToken}
+    maxBytes={limits.maxImageBytes}
+    submitLabel="Upload image"
+    fileLabel="Image file"
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="media-alt-en" class="block text-sm font-bold text-[var(--foreground)]">Alt text (EN)</label>
+        <input
+          id="media-alt-en"
+          name="altEn"
+          type="text"
+          maxlength="255"
+          class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm"
+        />
+      </div>
+      <div>
+        <label for="media-alt-id" class="block text-sm font-bold text-[var(--foreground)]">Alt text (ID)</label>
+        <input
+          id="media-alt-id"
+          name="altId"
+          type="text"
+          maxlength="255"
+          class="mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm"
+        />
+      </div>
+    </div>
+  </FileUploader>
+
+  <section class="mt-10" aria-labelledby="media-grid-heading">
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 id="media-grid-heading" class="text-lg font-black text-[var(--foreground)]">Library</h2>
+      <span class="text-xs font-semibold text-[var(--foreground-muted)]">{total} assets</span>
+    </div>
+
+    {
+      loadFailed && (
+        <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+          The media library is temporarily unavailable.
+        </p>
+      )
+    }
+
+    {
+      !loadFailed && items.length === 0 && (
+        <p class="text-sm text-[var(--foreground-muted)]">No media uploaded yet.</p>
+      )
+    }
+
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        items.map((item) => (
+          <li class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+            <div class="flex aspect-video items-center justify-center bg-[var(--brand-paper)]">
+              <img
+                src={`/api/media/${item.id}`}
+                alt={item.altEn || item.originalFilename}
+                width={item.width ?? undefined}
+                height={item.height ?? undefined}
+                loading="lazy"
+                decoding="async"
+                class="max-h-full max-w-full object-contain"
+              />
+            </div>
+            <div class="space-y-2 p-4">
+              <p class="truncate text-sm font-bold text-[var(--foreground)]" title={item.originalFilename}>
+                {item.originalFilename}
+              </p>
+              <p class="tabular-specs text-xs text-[var(--foreground-muted)]">
+                {item.width ?? '?'} × {item.height ?? '?'} px · {formatBytes(item.sizeBytes)}
+              </p>
+              <div class="flex items-center justify-between gap-2">
+                <Badge variant={item.impacts.length > 0 ? 'accent' : 'paper'}>
+                  {item.impacts.length > 0 ? 'In use' : 'Unused'}
+                </Badge>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  type="button"
+                  dataOpenImpactModal={`delete-media-${item.id}`}
+                  ariaHaspopup="dialog"
+                  ariaControls={`delete-media-${item.id}`}
+                >
+                  Review & delete…
+                </Button>
+              </div>
+            </div>
+
+            <ImpactModal
+              id={`delete-media-${item.id}`}
+              title="Delete media asset?"
+              entityName={item.originalFilename}
+              description="The file is permanently removed from storage. Linked records below are updated automatically."
+              impacts={item.impacts.length > 0 ? item.impacts : [{ relation: 'No linked records', count: 0 }]}
+              confirmLabel="Delete permanently"
+              cancelLabel="Keep asset"
+              formAction="/admin/media"
+              csrfToken={csrfToken}
+              targetInputName="deleteId"
+              targetInputValue={item.id}
+            />
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      lastPage > 1 && (
+        <nav aria-label="Pagination" class="mt-6 flex items-center justify-between text-sm font-semibold">
+          {page > 1 ? <a href={`/admin/media?page=${page - 1}`}>← Previous</a> : <span />}
+          <span class="text-[var(--foreground-muted)]">Page {page} of {lastPage}</span>
+          {page < lastPage ? <a href={`/admin/media?page=${page + 1}`}>Next →</a> : <span />}
+        </nav>
+      )
+    }
+  </section>
+
+  <script>
+    import '../../scripts/uploader';
+  </script>
+</AdminLayout>

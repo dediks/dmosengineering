@@ -1,0 +1,71 @@
+---
+import Button from '../ui/Button.astro';
+import ProgressTrack from '../ui/ProgressTrack.astro';
+import LinearActivityBar from '../ui/LinearActivityBar.astro';
+
+/**
+ * Admin upload form driven by `src/scripts/uploader.ts` (XHR). Shows a deterministic `%` progress
+ * bar while bytes are transferred and a linear activity bar while the server processes the file —
+ * never both at once and never a spinner.
+ */
+export interface Props {
+  id: string;
+  kind: 'media' | 'document';
+  accept: string;
+  csrfToken: string;
+  maxBytes: number;
+  submitLabel: string;
+  fileLabel: string;
+}
+
+const { id, kind, accept, csrfToken, maxBytes, submitLabel, fileLabel } = Astro.props;
+---
+
+<form
+  id={id}
+  method="POST"
+  action="/api/admin/upload"
+  enctype="multipart/form-data"
+  data-upload-form="true"
+  data-upload-endpoint="/api/admin/upload"
+  data-max-bytes={String(maxBytes)}
+  class="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6"
+>
+  <input type="hidden" name="csrf_token" value={csrfToken} />
+  <input type="hidden" name="kind" value={kind} />
+
+  <div>
+    <label for={`${id}-file`} class="block text-sm font-bold text-[var(--foreground)]">
+      {fileLabel}
+    </label>
+    <input
+      id={`${id}-file`}
+      name="file"
+      type="file"
+      accept={accept}
+      required
+      class="mt-1.5 block w-full text-sm text-[var(--foreground)] file:mr-4 file:cursor-pointer file:rounded-lg file:border file:border-[var(--border)] file:bg-[var(--brand-paper)] file:px-4 file:py-2 file:text-sm file:font-semibold"
+    />
+    <p class="mt-1 text-xs text-[var(--foreground-muted)]">
+      Max {Math.round(maxBytes / (1024 * 1024))} MB. Content is verified server-side.
+    </p>
+  </div>
+
+  <slot />
+
+  <div data-upload-progress="true" hidden>
+    <ProgressTrack label="Upload progress" percent={0} state="idle" />
+  </div>
+  <div data-upload-processing="true" hidden>
+    <LinearActivityBar active label="Processing file on the server" />
+  </div>
+  <p
+    data-upload-status="true"
+    role="status"
+    aria-live="polite"
+    class="min-h-5 text-sm font-semibold text-[var(--foreground-muted)] data-[tone=error]:text-[var(--destructive)]"
+  >
+  </p>
+
+  <Button type="submit" variant="primary" size="md">{submitLabel}</Button>
+</form>

@@ -1,0 +1,275 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import FileUploader from '../../components/admin/FileUploader.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import Table from '../../components/ui/Table.astro';
+import ImpactModal from '../../components/admin/ImpactModal.astro';
+import { adminRuntime } from '../../lib/admin/runtime';
+import { DOCUMENT_PAGE_SIZE, type DocumentListItem } from '../../lib/admin/documents';
+import { formatBytes } from '../../lib/format';
+import { UploadError } from '../../lib/uploads/errors';
+import { resolveUploadLimits } from '../../lib/uploads/limits';
+
+// Access control: super_admin + editor only (enforced by src/middleware.ts RBAC; re-checked here).
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const limits = resolveUploadLimits();
+const CATEGORY_LABELS: Record<string, string> = {
+  datasheet: 'Datasheet',
+  user_manual: 'User manual',
+  certificate: 'Certificate',
+  cad_drawing: 'CAD drawing',
+  software: 'Software',
+};
+
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+const ipAddress = Astro.locals.clientIp ?? null;
+
+// POST handlers: `deleteId` (confirmed in the Impact Modal) or `publishId` + `publish` (explicit toggle).
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (name: string): string | undefined => {
+    const value = form.get(name);
+    return typeof value === 'string' ? value : undefined;
+  };
+  const deleteRequest = z.object({ deleteId: z.uuid() }).safeParse({ deleteId: field('deleteId') });
+  const publishRequest = z
+    .object({ publishId: z.uuid(), publish: z.enum(['true', 'false']) })
+    .safeParse({ publishId: field('publishId'), publish: field('publish') });
+
+  try {
+    if (deleteRequest.success) {
+      await adminRuntime.deleteDocument({ id: deleteRequest.data.deleteId, actorUserId: user.id, ipAddress });
+      return Astro.redirect('/admin/documents?status=deleted', 303);
+    }
+    if (publishRequest.success) {
+      await adminRuntime.setDocumentPublished({
+        id: publishRequest.data.publishId,
+        isPublished: publishRequest.data.publish === 'true',
+        actorUserId: user.id,
+        ipAddress,
+      });
+      return Astro.redirect('/admin/documents?status=updated', 303);
+    }
+    flash = { tone: 'error', text: 'Invalid request.' };
+    Astro.response.status = 400;
+  } catch (err) {
+    flash = {
+      tone: 'error',
+      text: err instanceof UploadError ? err.message : 'The change could not be saved.',
+    };
+    Astro.response.status = err instanceof UploadError ? err.status : 500;
+  }
+} else {
+  const status = Astro.url.searchParams.get('status');
+  if (status === 'deleted') flash = { tone: 'success', text: 'Document deleted.' };
+  if (status === 'updated') flash = { tone: 'success', text: 'Document visibility updated.' };
+}
+
+const pageParam = z.coerce.number().int().min(1).max(10_000).safeParse(Astro.url.searchParams.get('page') ?? '1');
+const page = pageParam.success ? pageParam.data : 1;
+
+let items: DocumentListItem[] = [];
+let total = 0;
+let productOptions: { id: string; skuCode: string }[] = [];
+let loadFailed = false;
+try {
+  const [list, products] = await Promise.all([
+    adminRuntime.listDocuments(page),
+    adminRuntime.listProductOptions(),
+  ]);
+  items = list.items;
+  total = list.total;
+  productOptions = products;
+} catch {
+  loadFailed = true;
+}
+const lastPage = Math.max(1, Math.ceil(total / DOCUMENT_PAGE_SIZE));
+
+const headers = [
+  { label: 'Document' },
+  { label: 'Category' },
+  { label: 'Version', mono: true },
+  { label: 'Size', align: 'right' as const, mono: true },
+  { label: 'Downloads', align: 'right' as const, mono: true },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Actions', align: 'right' as const },
+];
+const inputClass =
+  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm';
+---
+
+<AdminLayout title="Technical Documents" sectionLabel="Documents">
+  <header class="mb-8">
+    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Technical Documents</h1>
+    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+      PDF (datasheets, manuals, certificates) or ZIP (CAD / software) up to
+      {Math.round(limits.maxDocumentBytes / (1024 * 1024))} MB. Files are verified by content, not by name.
+    </p>
+  </header>
+
+  {
+    flash && (
+      <p
+        role="status"
+        class:list={[
+          'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+          flash.tone === 'error'
+            ? 'border-[var(--destructive)] text-[var(--destructive)]'
+            : 'border-[var(--brand-accent)] text-[var(--foreground)]',
+        ]}
+      >
+        {flash.text}
+      </p>
+    )
+  }
+
+  <FileUploader
+    id="document-upload-form"
+    kind="document"
+    accept="application/pdf,application/zip,.pdf,.zip"
+    csrfToken={csrfToken}
+    maxBytes={limits.maxDocumentBytes}
+    submitLabel="Upload document"
+    fileLabel="Document file"
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="doc-category" class="block text-sm font-bold text-[var(--foreground)]">Category</label>
+        <select id="doc-category" name="docCategory" required class={inputClass}>
+          {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="doc-version" class="block text-sm font-bold text-[var(--foreground)]">Version</label>
+        <input id="doc-version" name="versionLabel" type="text" value="1.0" maxlength="50" pattern="[A-Za-z0-9._\-]{1,50}" class={inputClass} />
+      </div>
+      <div>
+        <label for="doc-title-en" class="block text-sm font-bold text-[var(--foreground)]">Title (EN)</label>
+        <input id="doc-title-en" name="titleEn" type="text" maxlength="220" class={inputClass} />
+      </div>
+      <div>
+        <label for="doc-title-id" class="block text-sm font-bold text-[var(--foreground)]">Title (ID)</label>
+        <input id="doc-title-id" name="titleId" type="text" maxlength="220" class={inputClass} />
+      </div>
+      <div>
+        <label for="doc-product" class="block text-sm font-bold text-[var(--foreground)]">Linked product (optional)</label>
+        <select id="doc-product" name="productId" class={inputClass}>
+          <option value="">— None —</option>
+          {productOptions.map((option) => <option value={option.id}>{option.skuCode}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="doc-visibility" class="block text-sm font-bold text-[var(--foreground)]">Visibility</label>
+        <select id="doc-visibility" name="isPublished" class={inputClass}>
+          <option value="true">Published (public download)</option>
+          <option value="false">Hidden (admin only)</option>
+        </select>
+      </div>
+    </div>
+  </FileUploader>
+
+  <section class="mt-10" aria-labelledby="doc-list-heading">
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 id="doc-list-heading" class="text-lg font-black text-[var(--foreground)]">Library</h2>
+      <span class="text-xs font-semibold text-[var(--foreground-muted)]">{total} documents</span>
+    </div>
+
+    {
+      loadFailed && (
+        <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+          The document library is temporarily unavailable.
+        </p>
+      )
+    }
+
+    {
+      !loadFailed && items.length === 0 ? (
+        <p class="text-sm text-[var(--foreground-muted)]">No documents uploaded yet.</p>
+      ) : (
+        <Table caption="Technical documents" headers={headers} dense>
+          {items.map((item) => (
+            <tr>
+              <td class="px-3.5 py-2.5">
+                <p class="font-bold text-[var(--foreground)]">{item.title}</p>
+                <p class="text-xs text-[var(--foreground-muted)]">
+                  {item.originalFilename}{item.productSku ? ` · ${item.productSku}` : ''}
+                </p>
+              </td>
+              <td class="px-3.5 py-2.5">{CATEGORY_LABELS[item.docCategory] ?? item.docCategory}</td>
+              <td class="tabular-specs px-3.5 py-2.5">{item.versionLabel}</td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right">{formatBytes(item.fileSizeBytes)}</td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right">{item.downloadCount}</td>
+              <td class="px-3.5 py-2.5 text-center">
+                <Badge variant={item.isPublished ? 'eucalyptus' : 'paper'}>
+                  {item.isPublished ? 'Published' : 'Hidden'}
+                </Badge>
+              </td>
+              <td class="px-3.5 py-2.5">
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" href={`/api/downloads/${item.id}`}>Download</Button>
+                  <form method="POST" action="/admin/documents" class="inline-flex">
+                    <input type="hidden" name="csrf_token" value={csrfToken} />
+                    <input type="hidden" name="publishId" value={item.id} />
+                    <input type="hidden" name="publish" value={item.isPublished ? 'false' : 'true'} />
+                    <Button variant="outline" size="sm" type="submit">
+                      {item.isPublished ? 'Hide' : 'Publish'}
+                    </Button>
+                  </form>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    type="button"
+                    dataOpenImpactModal={`delete-doc-${item.id}`}
+                    ariaHaspopup="dialog"
+                    ariaControls={`delete-doc-${item.id}`}
+                  >
+                    Review & delete…
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )
+    }
+
+    {
+      items.map((item) => (
+        <ImpactModal
+          id={`delete-doc-${item.id}`}
+          title="Delete technical document?"
+          entityName={`${item.title} (${item.versionLabel})`}
+          description="The file is permanently removed from storage and can no longer be downloaded."
+          impacts={item.impacts.filter((impact) => impact.count > 0).length > 0 ? item.impacts.filter((impact) => impact.count > 0) : [{ relation: 'No linked records', count: 0 }]}
+          confirmLabel="Delete permanently"
+          cancelLabel="Keep document"
+          formAction="/admin/documents"
+          csrfToken={csrfToken}
+          targetInputName="deleteId"
+          targetInputValue={item.id}
+        />
+      ))
+    }
+
+    {
+      lastPage > 1 && (
+        <nav aria-label="Pagination" class="mt-6 flex items-center justify-between text-sm font-semibold">
+          {page > 1 ? <a href={`/admin/documents?page=${page - 1}`}>← Previous</a> : <span />}
+          <span class="text-[var(--foreground-muted)]">Page {page} of {lastPage}</span>
+          {page < lastPage ? <a href={`/admin/documents?page=${page + 1}`}>Next →</a> : <span />}
+        </nav>
+      )
+    }
+  </section>
+
+  <script>
+    import '../../scripts/uploader';
+  </script>
+</AdminLayout>

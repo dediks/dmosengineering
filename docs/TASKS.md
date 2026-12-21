@@ -26,7 +26,7 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
 ## Milestone 2 — Authentication, RBAC, Storage Pipeline & Core Catalog CMS
 - [x] **M2.1 — Admin Auth (Argon2id + Hardened Session Cookie) & RBAC + Audit Logs:**
   - Implementasi halaman `/admin/login`, hashing Argon2id, manajemen sesi PostgreSQL (`__Host-session` / localhost dev fallback, idle & absolute timeout, full logout invalidation), guard RBAC (`super_admin`, `editor`, `sales`), pencatatan `audit_logs`, dan Dashboard ringkasan `/admin`.
-- [ ] **M2.2 — Secure Upload Pipeline (`sharp` -> WebP + Magic-Bytes + Cloudflare R2 / Local Adapter):**
+- [x] **M2.2 — Secure Upload Pipeline (`sharp` -> WebP + Magic-Bytes + Cloudflare R2 / Local Adapter):**
   - Bangun adapter `StorageProvider` (`r2` & `local`), validasi *magic bytes* (`PDF`, `PNG`, `JPEG`, `WebP`, `ZIP` anti *Zip-Slip*), kompresi `sharp` ramah VPS (`concurrency(1)`, `cache(false)`, `limitInputPixels`), endpoint `/api/admin/upload` (mendukung progres `%` XHR), `/api/media/[id]`, dan `/api/downloads/[id]` (`attachment` + `nosniff` + `download_count`).
   - Bangun modul Pustaka Media (`/admin/media`) & Manajemen Dokumen Teknis (`/admin/documents`) dengan *deterministic `%` progress bar* dan *Impact Confirmation Modal*.
 - [ ] **M2.3 — CMS Kategori Bertingkat, Master Grup Spesifikasi & Produk (`Dynamic Spec Builder`):**
