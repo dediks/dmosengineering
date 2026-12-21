@@ -172,7 +172,7 @@ export async function seedDatabase(
   const mediaRows = [
     {
       id: SEED_IDS.media.ampModulesCover,
-      storedUuidName: 'media/20000000-0000-4000-8000-000000000001.webp',
+      storedUuidName: '20000000-0000-4000-8000-000000000001.webp',
       originalFilename: 'dmo-amplifier-modules-family.webp',
       mimeType: 'image/webp',
       sizeBytes: 184_320,
@@ -183,7 +183,7 @@ export async function seedDatabase(
     },
     {
       id: SEED_IDS.media.x2500Hero,
-      storedUuidName: 'media/20000000-0000-4000-8000-000000000002.webp',
+      storedUuidName: '20000000-0000-4000-8000-000000000002.webp',
       originalFilename: 'dmo-x2500-dsp-top-view.webp',
       mimeType: 'image/webp',
       sizeBytes: 212_480,
@@ -194,7 +194,7 @@ export async function seedDatabase(
     },
     {
       id: SEED_IDS.media.x2500Diagram,
-      storedUuidName: 'media/20000000-0000-4000-8000-000000000003.webp',
+      storedUuidName: '20000000-0000-4000-8000-000000000003.webp',
       originalFilename: 'dmo-x2500-dsp-mechanical-dimensions.webp',
       mimeType: 'image/webp',
       sizeBytes: 118_940,
@@ -205,7 +205,7 @@ export async function seedDatabase(
     },
     {
       id: SEED_IDS.media.r4800Hero,
-      storedUuidName: 'media/20000000-0000-4000-8000-000000000004.webp',
+      storedUuidName: '20000000-0000-4000-8000-000000000004.webp',
       originalFilename: 'dmo-r4800-dante-1u-front.webp',
       mimeType: 'image/webp',
       sizeBytes: 196_120,
@@ -216,7 +216,7 @@ export async function seedDatabase(
     },
     {
       id: SEED_IDS.media.customOemHero,
-      storedUuidName: 'media/20000000-0000-4000-8000-000000000005.webp',
+      storedUuidName: '20000000-0000-4000-8000-000000000005.webp',
       originalFilename: 'dmo-rd-emc-testing-chamber.webp',
       mimeType: 'image/webp',
       sizeBytes: 244_900,
@@ -935,7 +935,7 @@ export async function seedDatabase(
       productId: SEED_IDS.products.x2500Dsp,
       docCategory: 'datasheet' as const,
       versionLabel: 'v2.4',
-      storedUuidName: 'documents/60000000-0000-4000-8000-000000000001.pdf',
+      storedUuidName: '60000000-0000-4000-8000-000000000001.pdf',
       originalFilename: 'DMO-X2500-DSP_Datasheet_v2.4.pdf',
       mimeType: 'application/pdf',
       fileSizeBytes: 2_458_624,
@@ -948,7 +948,7 @@ export async function seedDatabase(
       productId: SEED_IDS.products.x2500Dsp,
       docCategory: 'user_manual' as const,
       versionLabel: 'v1.8',
-      storedUuidName: 'documents/60000000-0000-4000-8000-000000000002.pdf',
+      storedUuidName: '60000000-0000-4000-8000-000000000002.pdf',
       originalFilename: 'DMO-X2500-DSP_OEM_Integration_Guide_v1.8.pdf',
       mimeType: 'application/pdf',
       fileSizeBytes: 4_812_900,
@@ -961,7 +961,7 @@ export async function seedDatabase(
       productId: SEED_IDS.products.r4800Dante,
       docCategory: 'datasheet' as const,
       versionLabel: 'v1.2',
-      storedUuidName: 'documents/60000000-0000-4000-8000-000000000003.pdf',
+      storedUuidName: '60000000-0000-4000-8000-000000000003.pdf',
       originalFilename: 'DMO-R4800-DANTE_Datasheet_v1.2.pdf',
       mimeType: 'application/pdf',
       fileSizeBytes: 1_942_100,
