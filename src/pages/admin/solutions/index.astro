@@ -1,0 +1,153 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { contentRuntime } from '../../../lib/content/runtime';
+import { CatalogError } from '../../../lib/catalog/errors';
+import type { SolutionListItem } from '../../../lib/content/solutions';
+
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const parsed = z.object({ deleteId: z.uuid() }).safeParse({ deleteId: form.get('deleteId') });
+  if (!parsed.success) {
+    flash = { tone: 'error', text: 'Invalid delete request.' };
+    Astro.response.status = 400;
+  } else {
+    try {
+      await contentRuntime.deleteSolution({ id: parsed.data.deleteId, actorUserId: user.id, ipAddress });
+      return Astro.redirect('/admin/solutions?status=deleted', 303);
+    } catch (err) {
+      flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'The solution could not be deleted.' };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  }
+} else if (Astro.url.searchParams.get('status') === 'deleted') {
+  flash = { tone: 'success', text: 'Solution deleted.' };
+}
+
+let items: SolutionListItem[] = [];
+let loadFailed = false;
+try {
+  items = await contentRuntime.listSolutions();
+} catch {
+  loadFailed = true;
+}
+
+const headers = [
+  { label: 'Solution' },
+  { label: 'Kind' },
+  { label: 'Slug', mono: true },
+  { label: 'Products', align: 'right' as const, mono: true },
+  { label: 'Lang', align: 'center' as const },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Actions', align: 'right' as const },
+];
+---
+
+<AdminLayout title="Solutions & Partnership" sectionLabel="Content">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Solutions & Partnership</h1>
+      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+        Industry applications (Residential, Commercial, Live) and OEM/Custom partnership pages with recommended products.
+      </p>
+    </div>
+    <Button href="/admin/solutions/new" variant="primary" size="md">+ New solution</Button>
+  </header>
+
+  {flash && (
+    <p
+      role="status"
+      class:list={[
+        'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+        flash.tone === 'error'
+          ? 'border-[var(--destructive)] text-[var(--destructive)]'
+          : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+      ]}
+    >
+      {flash.text}
+    </p>
+  )}
+
+  {loadFailed ? (
+    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+      Solutions are temporarily unavailable.
+    </p>
+  ) : items.length === 0 ? (
+    <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
+      No solutions created yet.
+    </p>
+  ) : (
+    <Table caption="Solutions and partnership models" headers={headers} dense>
+      {items.map((item) => (
+        <tr>
+          <td class="px-3.5 py-2.5">
+            <a href={`/admin/solutions/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">
+              {item.titleEn}
+            </a>
+          </td>
+          <td class="px-3.5 py-2.5 text-xs">
+            <Badge variant={item.solutionKind === 'partnership_model' ? 'eucalyptus' : 'jade'}>
+              {item.solutionKind === 'partnership_model' ? 'Partnership' : 'Application'}
+            </Badge>
+          </td>
+          <td class="tabular-specs px-3.5 py-2.5 text-xs text-[var(--foreground-muted)]">{item.slug}</td>
+          <td class="tabular-specs px-3.5 py-2.5 text-right">{item.productCount}</td>
+          <td class="px-3.5 py-2.5 text-center">
+            <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>
+              {item.hasIdTranslation ? 'EN+ID' : 'EN'}
+            </Badge>
+          </td>
+          <td class="px-3.5 py-2.5 text-center">
+            <Badge variant={item.isPublished ? 'eucalyptus' : 'paper'}>
+              {item.isPublished ? 'Published' : 'Draft'}
+            </Badge>
+          </td>
+          <td class="px-3.5 py-2.5">
+            <div class="flex items-center justify-end gap-2">
+              <Button variant="outline" size="sm" href={`/admin/solutions/${item.id}`}>Edit</Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                type="button"
+                dataOpenImpactModal={`delete-solution-${item.id}`}
+                ariaHaspopup="dialog"
+                ariaControls={`delete-solution-${item.id}`}
+              >
+                Delete…
+              </Button>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </Table>
+  )}
+
+  {items.map((item) => (
+    <ImpactModal
+      id={`delete-solution-${item.id}`}
+      title="Delete solution page?"
+      entityName={`${item.titleEn} (/solutions/${item.slug})`}
+      description="The solution page and its translations are permanently deleted. Recommended products and B2B inquiries stay intact."
+      impacts={item.impacts.length > 0 ? item.impacts : [{ relation: 'No linked records', count: 0 }]}
+      confirmLabel="Delete permanently"
+      cancelLabel="Keep solution"
+      formAction="/admin/solutions"
+      csrfToken={csrfToken}
+      targetInputName="deleteId"
+      targetInputValue={item.id}
+    />
+  ))}
+</AdminLayout>

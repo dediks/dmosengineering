@@ -255,9 +255,14 @@ describe('M1.1 — Static Security & Localization Invariants Across Source Files
       for (const { pattern, reason } of forbiddenPatterns) {
         expect(executableCode, `${reason} detected in ${filePath}`).not.toMatch(pattern);
       }
-      // Also ensure set:html is never used unguarded in .astro templates in M1.1
+      // Also ensure set:html is never used unguarded in .astro templates
+      // (permitted exclusively inside DOMPurify-backed SafeMarkdown.astro).
       if (filePath.endsWith('.astro')) {
-        expect(rawSource, `Unguarded set:html in ${filePath}`).not.toContain('set:html');
+        if (filePath.endsWith(path.join('src', 'components', 'ui', 'SafeMarkdown.astro'))) {
+          expect(rawSource).toContain('renderSafeMarkdown');
+        } else {
+          expect(rawSource, `Unguarded set:html in ${filePath}`).not.toContain('set:html');
+        }
       }
     }
   });

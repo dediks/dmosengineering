@@ -246,3 +246,114 @@ progress.dmo-progress-bar::-moz-progress-bar {
 [data-progress-state='error'] progress.dmo-progress-bar::-moz-progress-bar {
   background-color: var(--destructive);
 }
+
+/* Server-sanitized Markdown typography (`SafeMarkdown.astro` -> DOMPurify output) */
+.dmo-prose {
+  color: var(--foreground);
+  line-height: 1.72;
+  font-size: 0.98rem;
+}
+.dmo-prose h1,
+.dmo-prose h2,
+.dmo-prose h3,
+.dmo-prose h4 {
+  color: var(--foreground);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 1.8em;
+  margin-bottom: 0.6em;
+  scroll-margin-top: 5.5rem;
+}
+.dmo-prose h2 {
+  font-size: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35rem;
+}
+.dmo-prose h3 {
+  font-size: 1.2rem;
+}
+.dmo-prose p,
+.dmo-prose ul,
+.dmo-prose ol,
+.dmo-prose blockquote,
+.dmo-prose pre,
+.dmo-prose table {
+  margin-top: 0.9em;
+  margin-bottom: 0.9em;
+}
+.dmo-prose ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.dmo-prose ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.dmo-prose li {
+  margin-top: 0.35rem;
+}
+.dmo-prose a {
+  color: var(--brand-eucalyptus);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.dark .dmo-prose a {
+  color: var(--brand-accent);
+}
+.dmo-prose blockquote {
+  border-left: 3px solid var(--brand-accent);
+  padding: 0.5rem 1rem;
+  background: var(--brand-paper);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--foreground-muted);
+}
+.dmo-prose code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.875em;
+  background: var(--brand-paper);
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--border);
+}
+.dmo-prose pre {
+  background: #141311;
+  color: #f4f4f4;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+}
+.dmo-prose pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+.dmo-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.dmo-prose th,
+.dmo-prose td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+.dmo-prose th {
+  background: var(--brand-paper);
+  font-weight: 700;
+}
+.dmo-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+}
+.dmo-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}

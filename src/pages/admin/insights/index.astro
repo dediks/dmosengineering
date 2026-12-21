@@ -1,0 +1,132 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { contentRuntime } from '../../../lib/content/runtime';
+import { CatalogError } from '../../../lib/catalog/errors';
+import type { ArticleListItem } from '../../../lib/content/articles';
+
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const parsed = z.object({ deleteId: z.uuid() }).safeParse({ deleteId: form.get('deleteId') });
+  if (!parsed.success) {
+    flash = { tone: 'error', text: 'Invalid delete request.' };
+    Astro.response.status = 400;
+  } else {
+    try {
+      await contentRuntime.deleteArticle({ id: parsed.data.deleteId, actorUserId: user.id, ipAddress });
+      return Astro.redirect('/admin/insights?status=deleted', 303);
+    } catch (err) {
+      flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'The article could not be deleted.' };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  }
+} else if (Astro.url.searchParams.get('status') === 'deleted') {
+  flash = { tone: 'success', text: 'Article deleted.' };
+}
+
+let items: ArticleListItem[] = [];
+let loadFailed = false;
+try {
+  items = await contentRuntime.listArticles();
+} catch {
+  loadFailed = true;
+}
+
+const headers = [
+  { label: 'Title' },
+  { label: 'Type' },
+  { label: 'Read', align: 'right' as const, mono: true },
+  { label: 'Lang', align: 'center' as const },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Actions', align: 'right' as const },
+];
+const typeLabels: Record<string, string> = {
+  engineering_insight: 'Engineering Insight',
+  whitepaper: 'Whitepaper',
+  company_news: 'Company News',
+};
+---
+
+<AdminLayout title="Knowledge & Insights" sectionLabel="Content">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Knowledge & Insights</h1>
+      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+        Technical articles, whitepapers, and news authored in Markdown with strict server-side DOMPurify sanitization.
+      </p>
+    </div>
+    <Button href="/admin/insights/new" variant="primary" size="md">+ New article</Button>
+  </header>
+
+  {flash && (
+    <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
+      {flash.text}
+    </p>
+  )}
+
+  {loadFailed ? (
+    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+      Articles are temporarily unavailable.
+    </p>
+  ) : items.length === 0 ? (
+    <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
+      No articles published yet.
+    </p>
+  ) : (
+    <Table caption="Knowledge and insights articles" headers={headers} dense>
+      {items.map((item) => (
+        <tr>
+          <td class="px-3.5 py-2.5">
+            <a href={`/admin/insights/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">{item.titleEn}</a>
+            <p class="tabular-specs text-xs text-[var(--foreground-muted)]">/insights/{item.slug}</p>
+          </td>
+          <td class="px-3.5 py-2.5 text-xs">{typeLabels[item.articleType] ?? item.articleType}</td>
+          <td class="tabular-specs px-3.5 py-2.5 text-right">{item.readingMinutes} min</td>
+          <td class="px-3.5 py-2.5 text-center">
+            <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>{item.hasIdTranslation ? 'EN+ID' : 'EN'}</Badge>
+          </td>
+          <td class="px-3.5 py-2.5 text-center">
+            <Badge variant={item.status === 'published' ? 'eucalyptus' : 'paper'}>{item.status}</Badge>
+          </td>
+          <td class="px-3.5 py-2.5">
+            <div class="flex items-center justify-end gap-2">
+              <Button variant="outline" size="sm" href={`/admin/insights/${item.id}`}>Edit</Button>
+              <Button variant="destructive" size="sm" type="button" dataOpenImpactModal={`delete-article-${item.id}`} ariaHaspopup="dialog" ariaControls={`delete-article-${item.id}`}>
+                Delete…
+              </Button>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </Table>
+  )}
+
+  {items.map((item) => (
+    <ImpactModal
+      id={`delete-article-${item.id}`}
+      title="Delete article?"
+      entityName={`${item.titleEn} (/insights/${item.slug})`}
+      description="The article and all localized versions will be permanently deleted."
+      impacts={[{ relation: 'Article translations', count: item.hasIdTranslation ? 2 : 1, detail: 'Permanently removed.' }]}
+      confirmLabel="Delete permanently"
+      cancelLabel="Keep article"
+      formAction="/admin/insights"
+      csrfToken={csrfToken}
+      targetInputName="deleteId"
+      targetInputValue={item.id}
+    />
+  ))}
+</AdminLayout>

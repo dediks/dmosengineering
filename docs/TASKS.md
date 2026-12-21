@@ -36,7 +36,7 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
 ---
 
 ## Milestone 3 — Extended CMS Modules & B2B Inquiry Engine
-- [ ] **M3.1 — CMS Solutions, Knowledge & Insights (Markdown + DOMPurify) & Policy Pages:**
+- [x] **M3.1 — CMS Solutions, Knowledge & Insights (Markdown + DOMPurify) & Policy Pages:**
   - CRUD `/admin/solutions` (beserta pemilih produk rekomendasi `solution_products`).
   - CRUD `/admin/insights` dan `/admin/pages` (*About, Warranty, RMA, ISO, Privacy*) menggunakan editor Markdown + sanitasi server-side `DOMPurify`.
 - [ ] **M3.2 — B2B Inquiry Backend, SMTP Mailer, Inbox Sales & System Settings:**

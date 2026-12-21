@@ -1,0 +1,133 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { contentRuntime } from '../../../lib/content/runtime';
+import { CatalogError } from '../../../lib/catalog/errors';
+import type { ContentPageListItem } from '../../../lib/content/pages';
+
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const parsed = z.object({ deleteId: z.uuid() }).safeParse({ deleteId: form.get('deleteId') });
+  if (!parsed.success) {
+    flash = { tone: 'error', text: 'Invalid delete request.' };
+    Astro.response.status = 400;
+  } else {
+    try {
+      await contentRuntime.deletePage({ id: parsed.data.deleteId, actorUserId: user.id, ipAddress });
+      return Astro.redirect('/admin/pages?status=deleted', 303);
+    } catch (err) {
+      flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'The page could not be deleted.' };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  }
+} else if (Astro.url.searchParams.get('status') === 'deleted') {
+  flash = { tone: 'success', text: 'Page deleted.' };
+}
+
+let items: ContentPageListItem[] = [];
+let loadFailed = false;
+try {
+  items = await contentRuntime.listPages();
+} catch {
+  loadFailed = true;
+}
+
+const headers = [
+  { label: 'Page' },
+  { label: 'Group' },
+  { label: 'URL Path', mono: true },
+  { label: 'Footer', align: 'center' as const },
+  { label: 'Lang', align: 'center' as const },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Actions', align: 'right' as const },
+];
+---
+
+<AdminLayout title="Policy & Company Pages" sectionLabel="Content">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Policy & Company Pages</h1>
+      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+        Manage About Us, OEM Warranty Policy, RMA Claim Procedure, ISO Quality Compliance, and Privacy Policy.
+      </p>
+    </div>
+    <Button href="/admin/pages/new" variant="primary" size="md">+ New page</Button>
+  </header>
+
+  {flash && (
+    <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
+      {flash.text}
+    </p>
+  )}
+
+  {loadFailed ? (
+    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+      Pages are temporarily unavailable.
+    </p>
+  ) : items.length === 0 ? (
+    <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
+      No pages created yet.
+    </p>
+  ) : (
+    <Table caption="Company and policy pages" headers={headers} dense>
+      {items.map((item) => {
+        const publicUrl = item.slug === 'about' ? '/about' : `/policies/${item.slug}`;
+        return (
+          <tr>
+            <td class="px-3.5 py-2.5">
+              <a href={`/admin/pages/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">{item.titleEn}</a>
+            </td>
+            <td class="px-3.5 py-2.5 text-xs uppercase font-bold text-[var(--foreground-muted)]">{item.pageGroup}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-xs text-[var(--foreground-muted)]">{publicUrl}</td>
+            <td class="px-3.5 py-2.5 text-center">
+              <Badge variant={item.showInFooter ? 'jade' : 'paper'}>{item.showInFooter ? 'Shown' : 'Hidden'}</Badge>
+            </td>
+            <td class="px-3.5 py-2.5 text-center">
+              <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>{item.hasIdTranslation ? 'EN+ID' : 'EN'}</Badge>
+            </td>
+            <td class="px-3.5 py-2.5 text-center">
+              <Badge variant={item.isPublished ? 'eucalyptus' : 'paper'}>{item.isPublished ? 'Published' : 'Draft'}</Badge>
+            </td>
+            <td class="px-3.5 py-2.5">
+              <div class="flex items-center justify-end gap-2">
+                <Button variant="outline" size="sm" href={`/admin/pages/${item.id}`}>Edit</Button>
+                <Button variant="destructive" size="sm" type="button" dataOpenImpactModal={`delete-page-${item.id}`} ariaHaspopup="dialog" ariaControls={`delete-page-${item.id}`}>
+                  Delete…
+                </Button>
+              </div>
+            </td>
+          </tr>
+        );
+      })}
+    </Table>
+  )}
+
+  {items.map((item) => (
+    <ImpactModal
+      id={`delete-page-${item.id}`}
+      title="Delete content page?"
+      entityName={`${item.titleEn} (${item.slug === 'about' ? '/about' : `/policies/${item.slug}`})`}
+      description="The page and its translations will be permanently deleted and removed from footer links."
+      impacts={[{ relation: 'Footer link slot', count: item.showInFooter ? 1 : 0, detail: 'Removed from site footer.' }]}
+      confirmLabel="Delete permanently"
+      cancelLabel="Keep page"
+      formAction="/admin/pages"
+      csrfToken={csrfToken}
+      targetInputName="deleteId"
+      targetInputValue={item.id}
+    />
+  ))}
+</AdminLayout>

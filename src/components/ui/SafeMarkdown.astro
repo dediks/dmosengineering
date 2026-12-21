@@ -1,0 +1,25 @@
+---
+import { renderSafeMarkdown } from '../../lib/security/markdown';
+
+/**
+ * Single centralized Astro component for rendering Markdown content.
+ * Guarantees 100% of `set:html` output passes through server-side `marked` + `DOMPurify`
+ * with a strict allow-list (`PRD §11.1`).
+ */
+export interface Props {
+  markdown: string | null | undefined;
+  class?: string;
+}
+
+const { markdown, class: className = '' } = Astro.props;
+const rendered = renderSafeMarkdown(markdown);
+---
+
+{
+  rendered.html && (
+    <div
+      class={`dmo-prose max-w-none ${className}`.trim()}
+      set:html={rendered.html}
+    />
+  )
+}
