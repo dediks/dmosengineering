@@ -1,0 +1,271 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import Table from '../../components/ui/Table.astro';
+import ImpactModal from '../../components/admin/ImpactModal.astro';
+import { catalogRuntime } from '../../lib/catalog/runtime';
+import { CatalogError } from '../../lib/catalog/errors';
+import { flattenZodErrors, formString, parseSpecGroupForm } from '../../lib/catalog/schemas';
+import type { SpecGroupListItem } from '../../lib/catalog/spec-groups';
+
+// Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+let fieldErrors: Readonly<Record<string, string>> = {};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const deleteId = formString(form, 'deleteId');
+  if (deleteId) {
+    const parsedDel = z.uuid().safeParse(deleteId);
+    if (!parsedDel.success) {
+      flash = { tone: 'error', text: 'Invalid delete request.' };
+      Astro.response.status = 400;
+    } else {
+      try {
+        await catalogRuntime.deleteSpecGroup({
+          id: parsedDel.data,
+          actorUserId: user.id,
+          ipAddress,
+        });
+        return Astro.redirect('/admin/spec-groups?status=deleted', 303);
+      } catch (err) {
+        flash = {
+          tone: 'error',
+          text: err instanceof CatalogError ? err.message : 'The specification group could not be deleted.',
+        };
+        Astro.response.status = err instanceof CatalogError ? err.status : 500;
+      }
+    }
+  } else {
+    const parsed = parseSpecGroupForm(form);
+    if (!parsed.success) {
+      fieldErrors = flattenZodErrors(parsed.error);
+      flash = { tone: 'error', text: 'Please check the specification group fields.' };
+      Astro.response.status = 422;
+    } else {
+      try {
+        await catalogRuntime.upsertSpecGroup(parsed.data, { userId: user.id, ipAddress });
+        return Astro.redirect('/admin/spec-groups?status=saved', 303);
+      } catch (err) {
+        if (err instanceof CatalogError) {
+          fieldErrors = err.fieldErrors;
+          flash = { tone: 'error', text: err.message };
+          Astro.response.status = err.status;
+        } else {
+          flash = { tone: 'error', text: 'The specification group could not be saved.' };
+          Astro.response.status = 500;
+        }
+      }
+    }
+  }
+} else {
+  const status = Astro.url.searchParams.get('status');
+  if (status === 'deleted') flash = { tone: 'success', text: 'Specification group deleted.' };
+  if (status === 'saved') flash = { tone: 'success', text: 'Specification group saved.' };
+}
+
+let groups: SpecGroupListItem[] = [];
+let loadFailed = false;
+try {
+  groups = await catalogRuntime.listSpecGroups();
+} catch {
+  loadFailed = true;
+}
+
+const editParam = Astro.url.searchParams.get('edit') ?? '';
+const editing = z.uuid().safeParse(editParam).success
+  ? groups.find((g) => g.id === editParam) ?? null
+  : null;
+
+const headers = [
+  { label: 'Code', mono: true },
+  { label: 'Name (EN)' },
+  { label: 'Name (ID)' },
+  { label: 'Order', align: 'right' as const, mono: true },
+  { label: 'Specs Used', align: 'right' as const, mono: true },
+  { label: 'Actions', align: 'right' as const },
+];
+const inputClass =
+  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
+---
+
+<AdminLayout title="Specification Groups" sectionLabel="Catalog">
+  <header class="mb-8">
+    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Specification Groups</h1>
+    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+      Canonical technical groups ("Same facts, same order") shared across all product datasheets and comparison matrices.
+    </p>
+  </header>
+
+  {
+    flash && (
+      <p
+        role="status"
+        class:list={[
+          'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+          flash.tone === 'error'
+            ? 'border-[var(--destructive)] text-[var(--destructive)]'
+            : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+        ]}
+      >
+        {flash.text}
+      </p>
+    )
+  }
+
+  <section class="mb-10 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-black text-[var(--foreground)]">
+        {editing ? `Edit group: ${editing.code}` : 'Add specification group'}
+      </h2>
+      {editing && (
+        <a href="/admin/spec-groups" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">
+          Cancel editing
+        </a>
+      )}
+    </div>
+
+    <form method="POST" action="/admin/spec-groups" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <input type="hidden" name="csrf_token" value={csrfToken} />
+      <input type="hidden" name="id" value={editing?.id ?? ''} />
+
+      <div>
+        <label for="sg-code" class="block text-sm font-bold text-[var(--foreground)]">Code *</label>
+        <input
+          id="sg-code"
+          name="code"
+          type="text"
+          required
+          maxlength="100"
+          placeholder="power_performance"
+          value={editing?.code ?? ''}
+          class={`${inputClass} tabular-specs`}
+        />
+        {fieldErrors.code && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.code}</p>}
+      </div>
+
+      <div>
+        <label for="sg-name-en" class="block text-sm font-bold text-[var(--foreground)]">Name (EN) *</label>
+        <input
+          id="sg-name-en"
+          name="nameEn"
+          type="text"
+          required
+          maxlength="160"
+          placeholder="Power & Performance"
+          value={editing?.nameEn ?? ''}
+          class={inputClass}
+        />
+        {fieldErrors.nameEn && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.nameEn}</p>}
+      </div>
+
+      <div>
+        <label for="sg-name-id" class="block text-sm font-bold text-[var(--foreground)]">Name (ID)</label>
+        <input
+          id="sg-name-id"
+          name="nameId"
+          type="text"
+          maxlength="160"
+          placeholder="Daya & Performa"
+          value={editing?.nameId ?? ''}
+          class={inputClass}
+        />
+      </div>
+
+      <div>
+        <label for="sg-sort" class="block text-sm font-bold text-[var(--foreground)]">Sort order</label>
+        <div class="flex gap-2">
+          <input
+            id="sg-sort"
+            name="sortOrder"
+            type="number"
+            min="-1000"
+            max="100000"
+            value={String(editing?.sortOrder ?? 0)}
+            class={`${inputClass} tabular-specs`}
+          />
+          <Button type="submit" variant="primary" size="md" class="mt-1.5 shrink-0">
+            {editing ? 'Save' : 'Add'}
+          </Button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  {
+    loadFailed ? (
+      <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+        Specification groups are temporarily unavailable.
+      </p>
+    ) : groups.length === 0 ? (
+      <p class="text-sm text-[var(--foreground-muted)]">No specification groups configured yet.</p>
+    ) : (
+      <Table caption="Specification groups" headers={headers} dense>
+        {groups.map((group) => (
+          <tr>
+            <td class="tabular-specs px-3.5 py-2.5 text-xs font-semibold text-[var(--foreground)]">
+              {group.code}
+            </td>
+            <td class="px-3.5 py-2.5 font-bold text-[var(--foreground)]">{group.nameEn}</td>
+            <td class="px-3.5 py-2.5 text-[var(--foreground-muted)]">
+              {group.nameId || <Badge variant="paper">EN fallback</Badge>}
+            </td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right">{group.sortOrder}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right">{group.usageCount}</td>
+            <td class="px-3.5 py-2.5">
+              <div class="flex items-center justify-end gap-2">
+                <Button variant="outline" size="sm" href={`/admin/spec-groups?edit=${group.id}`}>
+                  Edit
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  type="button"
+                  dataOpenImpactModal={`delete-sg-${group.id}`}
+                  ariaHaspopup="dialog"
+                  ariaControls={`delete-sg-${group.id}`}
+                >
+                  {group.blockedDelete ? 'In use…' : 'Delete…'}
+                </Button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </Table>
+    )
+  }
+
+  {
+    groups.map((group) => (
+      <ImpactModal
+        id={`delete-sg-${group.id}`}
+        title={group.blockedDelete ? 'Cannot delete specification group' : 'Delete specification group?'}
+        entityName={`${group.nameEn} (${group.code})`}
+        description={
+          group.blockedDelete
+            ? 'This group is still used by existing product specifications and cannot be deleted until reassigned or removed.'
+            : 'The specification group and its translations will be permanently deleted.'
+        }
+        impacts={
+          group.impacts.length > 0 ? group.impacts : [{ relation: 'No specifications linked', count: 0 }]
+        }
+        confirmLabel={group.blockedDelete ? 'Blocked' : 'Delete permanently'}
+        cancelLabel="Keep group"
+        severity={group.blockedDelete ? 'warning' : 'destructive'}
+        formAction={group.blockedDelete ? undefined : '/admin/spec-groups'}
+        csrfToken={csrfToken}
+        targetInputName="deleteId"
+        targetInputValue={group.id}
+      />
+    ))
+  }
+</AdminLayout>

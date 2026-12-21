@@ -176,9 +176,9 @@ export interface AdminNavItem {
 
 export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { label: 'Dashboard', href: '/admin', roles: ALL_ROLES, available: true },
-  { label: 'Categories', href: '/admin/categories', roles: CONTENT_ROLES, available: false },
-  { label: 'Products', href: '/admin/products', roles: CONTENT_ROLES, available: false },
-  { label: 'Spec Groups', href: '/admin/spec-groups', roles: CONTENT_ROLES, available: false },
+  { label: 'Categories', href: '/admin/categories', roles: CONTENT_ROLES, available: true },
+  { label: 'Products', href: '/admin/products', roles: CONTENT_ROLES, available: true },
+  { label: 'Spec Groups', href: '/admin/spec-groups', roles: CONTENT_ROLES, available: true },
   { label: 'Documents', href: '/admin/documents', roles: CONTENT_ROLES, available: true },
   { label: 'Media', href: '/admin/media', roles: CONTENT_ROLES, available: true },
   { label: 'Solutions', href: '/admin/solutions', roles: CONTENT_ROLES, available: false },

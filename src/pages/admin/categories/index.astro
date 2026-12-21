@@ -1,0 +1,196 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { catalogRuntime } from '../../../lib/catalog/runtime';
+import { CatalogError } from '../../../lib/catalog/errors';
+import type { CategoryListItem } from '../../../lib/catalog/categories';
+
+// Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const parsed = z.object({ deleteId: z.uuid() }).safeParse({ deleteId: form.get('deleteId') });
+  if (!parsed.success) {
+    flash = { tone: 'error', text: 'Invalid delete request.' };
+    Astro.response.status = 400;
+  } else {
+    try {
+      await catalogRuntime.deleteCategory({
+        id: parsed.data.deleteId,
+        actorUserId: user.id,
+        ipAddress,
+      });
+      return Astro.redirect('/admin/categories?status=deleted', 303);
+    } catch (err) {
+      flash = {
+        tone: 'error',
+        text: err instanceof CatalogError ? err.message : 'The category could not be deleted.',
+      };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  }
+} else {
+  const status = Astro.url.searchParams.get('status');
+  if (status === 'deleted') flash = { tone: 'success', text: 'Category deleted.' };
+  if (status === 'saved') flash = { tone: 'success', text: 'Category saved.' };
+}
+
+let items: CategoryListItem[] = [];
+let loadFailed = false;
+try {
+  items = await catalogRuntime.listCategories();
+} catch {
+  loadFailed = true;
+}
+
+const headers = [
+  { label: 'Category' },
+  { label: 'Slug', mono: true },
+  { label: 'Languages', align: 'center' as const },
+  { label: 'Order', align: 'right' as const, mono: true },
+  { label: 'Products', align: 'right' as const, mono: true },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Actions', align: 'right' as const },
+];
+---
+
+<AdminLayout title="Categories" sectionLabel="Catalog">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Categories</h1>
+      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+        Parent-child engineering product hierarchy with EN/ID localization and automatic 301 redirects when slugs change.
+      </p>
+    </div>
+    <Button href="/admin/categories/new" variant="primary" size="md">
+      + New category
+    </Button>
+  </header>
+
+  {
+    flash && (
+      <p
+        role="status"
+        class:list={[
+          'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+          flash.tone === 'error'
+            ? 'border-[var(--destructive)] text-[var(--destructive)]'
+            : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+        ]}
+      >
+        {flash.text}
+      </p>
+    )
+  }
+
+  {
+    loadFailed && (
+      <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+        Categories are temporarily unavailable.
+      </p>
+    )
+  }
+
+  {
+    !loadFailed && items.length === 0 ? (
+      <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
+        No categories yet. Create your first engineering category to start organizing products.
+      </p>
+    ) : (
+      !loadFailed && (
+        <Table caption="Hierarchical product categories" headers={headers} dense>
+          {items.map((item) => (
+            <tr>
+              <td class="px-3.5 py-2.5">
+                <a
+                  href={`/admin/categories/${item.id}`}
+                  class="font-bold text-[var(--foreground)] hover:underline"
+                >
+                  {item.depth > 0 ? `${'↳ '.repeat(item.depth)}` : ''}
+                  {item.nameEn}
+                </a>
+                {item.parentName && (
+                  <p class="text-xs text-[var(--foreground-muted)]">under {item.parentName}</p>
+                )}
+              </td>
+              <td class="tabular-specs px-3.5 py-2.5 text-xs text-[var(--foreground-muted)]">
+                {item.slug}
+              </td>
+              <td class="px-3.5 py-2.5 text-center">
+                <div class="inline-flex gap-1">
+                  <Badge variant="jade">EN</Badge>
+                  <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>
+                    {item.hasIdTranslation ? 'ID' : 'ID fallback'}
+                  </Badge>
+                </div>
+              </td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right">{item.sortOrder}</td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right">{item.productCount}</td>
+              <td class="px-3.5 py-2.5 text-center">
+                <Badge variant={item.isActive ? 'eucalyptus' : 'paper'}>
+                  {item.isActive ? 'Active' : 'Hidden'}
+                </Badge>
+              </td>
+              <td class="px-3.5 py-2.5">
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" href={`/admin/categories/${item.id}`}>
+                    Edit
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    type="button"
+                    dataOpenImpactModal={`delete-category-${item.id}`}
+                    ariaHaspopup="dialog"
+                    ariaControls={`delete-category-${item.id}`}
+                  >
+                    {item.blockedDelete ? 'In use…' : 'Delete…'}
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )
+    )
+  }
+
+  {
+    items.map((item) => (
+      <ImpactModal
+        id={`delete-category-${item.id}`}
+        title={item.blockedDelete ? 'Cannot delete category yet' : 'Delete category?'}
+        entityName={`${item.nameEn} (/${item.slug})`}
+        description={
+          item.blockedDelete
+            ? 'This category is still referenced by sub-categories or products. Move or remove those items before deleting it.'
+            : 'The category and its translations will be permanently deleted.'
+        }
+        impacts={
+          item.impacts.length > 0
+            ? item.impacts
+            : [{ relation: 'No sub-categories or products linked', count: 0 }]
+        }
+        confirmLabel={item.blockedDelete ? 'Attempt Delete (Blocked)' : 'Delete permanently'}
+        cancelLabel="Keep category"
+        severity={item.blockedDelete ? 'warning' : 'destructive'}
+        formAction={item.blockedDelete ? undefined : '/admin/categories'}
+        csrfToken={csrfToken}
+        targetInputName="deleteId"
+        targetInputValue={item.id}
+      />
+    ))
+  }
+</AdminLayout>

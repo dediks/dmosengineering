@@ -1,0 +1,630 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import ProductSpecRow from '../../../components/admin/ProductSpecRow.astro';
+import ProductGalleryRow from '../../../components/admin/ProductGalleryRow.astro';
+import { catalogRuntime } from '../../../lib/catalog/runtime';
+import { CatalogError } from '../../../lib/catalog/errors';
+import {
+  emptyProductTranslation,
+  type MediaOption,
+  type ProductDetail,
+  type ProductDocumentOption,
+  type ProductGalleryItem,
+  type ProductSpecItem,
+} from '../../../lib/catalog/products';
+import type { CategoryOption } from '../../../lib/catalog/categories';
+import type { SpecGroupListItem } from '../../../lib/catalog/spec-groups';
+import {
+  flattenZodErrors,
+  formString,
+  parseProductForm,
+  readIndexedRows,
+} from '../../../lib/catalog/schemas';
+
+// Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const routeId = Astro.params.id ?? '';
+const isNew = routeId === 'new';
+const validRouteUuid = !isNew && z.uuid().safeParse(routeId).success;
+if (!isNew && !validRouteUuid) {
+  Astro.response.status = 404;
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+
+let existing: ProductDetail | null = null;
+let categoryOptions: CategoryOption[] = [];
+let specGroups: SpecGroupListItem[] = [];
+let mediaOptions: MediaOption[] = [];
+let docOptions: ProductDocumentOption[] = [];
+let loadError: string | null = null;
+
+if (isNew || validRouteUuid) {
+  try {
+    const [detail, categories, groups, media, docs] = await Promise.all([
+      isNew ? Promise.resolve(null) : catalogRuntime.getProduct(routeId),
+      catalogRuntime.listCategoryOptions(),
+      catalogRuntime.listSpecGroups(),
+      catalogRuntime.listMediaOptions(),
+      isNew ? catalogRuntime.listAssignableDocuments(null) : Promise.resolve([]),
+    ]);
+    if (!isNew && !detail) {
+      Astro.response.status = 404;
+      loadError = 'Product not found.';
+    } else {
+      existing = detail;
+      categoryOptions = categories;
+      specGroups = groups;
+      mediaOptions = media;
+      docOptions = detail ? [...detail.documents] : docs;
+    }
+  } catch {
+    Astro.response.status = 500;
+    loadError = 'Product data is temporarily unavailable.';
+  }
+} else {
+  loadError = 'Product not found.';
+}
+
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+let fieldErrors: Readonly<Record<string, string>> = {};
+
+let formValues = {
+  skuCode: existing?.skuCode ?? '',
+  slug: existing?.slug ?? '',
+  categoryId: existing?.categoryId ?? categoryOptions[0]?.id ?? '',
+  heroMediaId: existing?.heroMediaId ?? '',
+  applicationTags: existing ? existing.applicationTags.join(', ') : '',
+  status: existing?.status ?? 'draft',
+  isFeatured: existing?.isFeatured ?? false,
+  sortOrder: String(existing?.sortOrder ?? 0),
+  en: existing
+    ? { ...existing.en, keyFeaturesText: existing.en.keyFeatures.join('\n') }
+    : { ...emptyProductTranslation(), keyFeaturesText: '' },
+  id_: existing
+    ? { ...existing.id_, keyFeaturesText: existing.id_.keyFeatures.join('\n') }
+    : { ...emptyProductTranslation(), keyFeaturesText: '' },
+  specs: existing ? [...existing.specs] : ([] as ProductSpecItem[]),
+  gallery: existing ? [...existing.gallery] : ([] as ProductGalleryItem[]),
+};
+
+if (!loadError && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const intent = formString(form, 'intent');
+
+  if (intent === 'delete' && existing) {
+    try {
+      await catalogRuntime.deleteProduct({ id: existing.id, actorUserId: user.id, ipAddress });
+      return Astro.redirect('/admin/products?status=deleted', 303);
+    } catch (err) {
+      flash = {
+        tone: 'error',
+        text: err instanceof CatalogError ? err.message : 'The product could not be deleted.',
+      };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  } else {
+    const readLocale = (loc: 'en' | 'id') => ({
+      name: formString(form, `${loc}.name`),
+      shortTagline: formString(form, `${loc}.shortTagline`),
+      summary: formString(form, `${loc}.summary`),
+      descriptionMarkdown: formString(form, `${loc}.descriptionMarkdown`),
+      keyFeatures: [] as string[],
+      keyFeaturesText: formString(form, `${loc}.keyFeatures`),
+      seoTitle: formString(form, `${loc}.seoTitle`),
+      seoDescription: formString(form, `${loc}.seoDescription`),
+    });
+
+    const submittedSpecs = readIndexedRows(form, 'spec', [
+      'specGroupId', 'specKey', 'unit', 'isHighlight', 'showInMatrix', 'labelEn', 'valueEn', 'labelId', 'valueId',
+    ]).map((r) => ({
+      specGroupId: r.specGroupId ?? '',
+      specKey: r.specKey ?? '',
+      unit: r.unit ?? '',
+      isHighlight: r.isHighlight === 'on' || r.isHighlight === 'true',
+      showInMatrix: r.showInMatrix === 'on' || r.showInMatrix === 'true',
+      labelEn: r.labelEn ?? '',
+      valueEn: r.valueEn ?? '',
+      labelId: r.labelId ?? '',
+      valueId: r.valueId ?? '',
+    }));
+    const submittedGallery = readIndexedRows(form, 'gallery', ['mediaId', 'role']).map((r) => ({
+      mediaId: r.mediaId ?? '',
+      role: (['gallery', 'dimension_diagram', 'block_diagram'].includes(r.role ?? '')
+        ? r.role
+        : 'gallery') as ProductGalleryItem['role'],
+    }));
+
+    formValues = {
+      skuCode: formString(form, 'skuCode'),
+      slug: formString(form, 'slug'),
+      categoryId: formString(form, 'categoryId'),
+      heroMediaId: formString(form, 'heroMediaId'),
+      applicationTags: formString(form, 'applicationTags'),
+      status: (['draft', 'published', 'archived'].includes(formString(form, 'status'))
+        ? formString(form, 'status')
+        : 'draft') as ProductDetail['status'],
+      isFeatured: formString(form, 'isFeatured') === 'on' || formString(form, 'isFeatured') === 'true',
+      sortOrder: formString(form, 'sortOrder') || '0',
+      en: readLocale('en'),
+      id_: readLocale('id'),
+      specs: submittedSpecs,
+      gallery: submittedGallery,
+    };
+
+    const parsed = parseProductForm(form);
+    if (!parsed.success) {
+      fieldErrors = flattenZodErrors(parsed.error);
+      flash = { tone: 'error', text: 'Please review the highlighted fields and specification rows.' };
+      Astro.response.status = 422;
+    } else {
+      try {
+        const saved = await catalogRuntime.upsertProduct(
+          { ...parsed.data, id: isNew ? null : routeId },
+          { userId: user.id, ipAddress },
+        );
+        const query = saved.redirectsRecorded > 0 ? `?status=saved&redirects=${saved.redirectsRecorded}` : '?status=saved';
+        return Astro.redirect(`/admin/products/${saved.id}${query}`, 303);
+      } catch (err) {
+        if (err instanceof CatalogError) {
+          fieldErrors = err.fieldErrors;
+          flash = { tone: 'error', text: err.message };
+          Astro.response.status = err.status;
+        } else {
+          flash = { tone: 'error', text: 'The product could not be saved.' };
+          Astro.response.status = 500;
+        }
+      }
+    }
+  }
+} else if (Astro.url.searchParams.get('status') === 'saved') {
+  const redirects = Number(Astro.url.searchParams.get('redirects') ?? '0');
+  flash = {
+    tone: 'success',
+    text:
+      redirects > 0
+        ? `Product saved. ${redirects} automatic 301 redirect(s) recorded.`
+        : 'Product saved.',
+  };
+}
+
+const inputClass =
+  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
+const areaClass =
+  'mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
+
+const errorEntries = Object.entries(fieldErrors);
+---
+
+<AdminLayout
+  title={isNew ? 'New Product' : `Edit ${existing?.skuCode || 'Product'}`}
+  sectionLabel="Catalog"
+>
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <a href="/admin/products" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">
+        ← Back to products
+      </a>
+      <h1 class="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)]">
+        {isNew ? 'New product' : `Edit: ${existing?.en.name || formValues.skuCode}`}
+      </h1>
+    </div>
+    {
+      existing && (
+        <Button
+          variant="destructive"
+          size="sm"
+          type="button"
+          dataOpenImpactModal="delete-current-product"
+          ariaHaspopup="dialog"
+          ariaControls="delete-current-product"
+        >
+          Delete product…
+        </Button>
+      )
+    }
+  </header>
+
+  {
+    loadError && (
+      <p role="alert" class="rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]">
+        {loadError}
+      </p>
+    )
+  }
+
+  {
+    !loadError && (
+      <>
+        {flash && (
+          <div
+            role="status"
+            class:list={[
+              'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+              flash.tone === 'error'
+                ? 'border-[var(--destructive)] text-[var(--destructive)]'
+                : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+            ]}
+          >
+            <p>{flash.text}</p>
+            {errorEntries.length > 0 && (
+              <ul class="mt-2 list-disc pl-5 text-xs font-normal">
+                {errorEntries.map(([path, message]) => (
+                  <li>
+                    <span class="font-mono font-bold">{path}</span>: {message}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        <form method="POST" action={`/admin/products/${isNew ? 'new' : routeId}`} class="space-y-8">
+          <input type="hidden" name="csrf_token" value={csrfToken} />
+          <input type="hidden" name="id" value={isNew ? '' : routeId} />
+
+          {/* Core Identity */}
+          <section class="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+            <h2 class="text-lg font-black text-[var(--foreground)]">Core Identity & Publication</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label for="prod-sku" class="block text-sm font-bold text-[var(--foreground)]">SKU Code *</label>
+                <input id="prod-sku" name="skuCode" type="text" required maxlength="100" value={formValues.skuCode} placeholder="DMO-X2500-DSP" class={`${inputClass} tabular-specs`} />
+                {fieldErrors.skuCode && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.skuCode}</p>}
+              </div>
+
+              <div class="lg:col-span-2">
+                <label for="prod-slug" class="block text-sm font-bold text-[var(--foreground)]">Slug *</label>
+                <div class="mt-1.5 flex gap-2">
+                  <input id="prod-slug" name="slug" type="text" required maxlength="160" value={formValues.slug} placeholder="dmo-x2500-dsp" class="tabular-specs h-10.5 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]" />
+                  <button
+                    type="button"
+                    data-slugify-from="prod-en-name"
+                    data-slugify-target="prod-slug"
+                    class="cursor-pointer rounded-lg border border-[var(--border)] bg-transparent px-3.5 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
+                  >
+                    Generate
+                  </button>
+                </div>
+                {fieldErrors.slug && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.slug}</p>}
+                {existing?.publishedAt && (
+                  <p class="mt-1 text-xs text-[var(--foreground-muted)]">
+                    Previously published — changing slug or category automatically adds a 301 redirect.
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label for="prod-category" class="block text-sm font-bold text-[var(--foreground)]">Category *</label>
+                <select id="prod-category" name="categoryId" required class={inputClass}>
+                  {categoryOptions.map((opt) => (
+                    <option value={opt.id} selected={formValues.categoryId === opt.id}>{opt.label}</option>
+                  ))}
+                </select>
+                {fieldErrors.categoryId && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.categoryId}</p>}
+              </div>
+
+              <div>
+                <label for="prod-status" class="block text-sm font-bold text-[var(--foreground)]">Status</label>
+                <select id="prod-status" name="status" class={inputClass}>
+                  <option value="draft" selected={formValues.status === 'draft'}>Draft</option>
+                  <option value="published" selected={formValues.status === 'published'}>Published</option>
+                  <option value="archived" selected={formValues.status === 'archived'}>Archived</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="prod-hero" class="block text-sm font-bold text-[var(--foreground)]">Hero image</label>
+                <select id="prod-hero" name="heroMediaId" class={inputClass}>
+                  <option value="">— None —</option>
+                  {mediaOptions.map((m) => (
+                    <option value={m.id} selected={formValues.heroMediaId === m.id}>{m.originalFilename}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="prod-tags" class="block text-sm font-bold text-[var(--foreground)]">
+                  Application tags (comma-separated)
+                </label>
+                <input id="prod-tags" name="applicationTags" type="text" value={formValues.applicationTags} placeholder="residential, commercial, live, touring" class={inputClass} />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="prod-sort" class="block text-sm font-bold text-[var(--foreground)]">Sort order</label>
+                  <input id="prod-sort" name="sortOrder" type="number" min="-1000" max="100000" value={formValues.sortOrder} class={`${inputClass} tabular-specs`} />
+                </div>
+                <div class="flex items-end pb-2.5">
+                  <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+                    <input type="checkbox" name="isFeatured" checked={formValues.isFeatured} class="h-4 w-4 rounded border-[var(--border)] accent-[var(--brand-eucalyptus)]" />
+                    Featured
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Bilingual Copy */}
+          <section data-locale-tabs="true" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+              <h2 class="text-lg font-black text-[var(--foreground)]">Localized Copy, Features & SEO</h2>
+              <div role="tablist" aria-label="Product translation language" class="inline-flex gap-1.5">
+                <button type="button" role="tab" aria-selected="true" data-tab-target="en" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">
+                  English (EN) *
+                </button>
+                <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab-target="id" class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]">
+                  Bahasa Indonesia (ID)
+                </button>
+              </div>
+            </div>
+
+            <div role="tabpanel" data-tab-panel="en" class="space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="prod-en-name" class="block text-sm font-bold text-[var(--foreground)]">Product Name (EN) *</label>
+                  <input id="prod-en-name" name="en.name" type="text" required maxlength="220" value={formValues.en.name} class={inputClass} />
+                </div>
+                <div>
+                  <label for="prod-en-tagline" class="block text-sm font-bold text-[var(--foreground)]">Short Tagline (EN)</label>
+                  <input id="prod-en-tagline" name="en.shortTagline" type="text" maxlength="255" value={formValues.en.shortTagline} class={inputClass} />
+                </div>
+              </div>
+              <div>
+                <label for="prod-en-summary" class="block text-sm font-bold text-[var(--foreground)]">Summary (EN)</label>
+                <textarea id="prod-en-summary" name="en.summary" rows="3" maxlength="5000" class={areaClass}>{formValues.en.summary}</textarea>
+              </div>
+              <div>
+                <label for="prod-en-md" class="block text-sm font-bold text-[var(--foreground)]">Technical Description (Markdown, EN)</label>
+                <textarea id="prod-en-md" name="en.descriptionMarkdown" rows="6" maxlength="50000" class={`${areaClass} font-mono text-xs`}>{formValues.en.descriptionMarkdown}</textarea>
+              </div>
+              <div>
+                <label for="prod-en-features" class="block text-sm font-bold text-[var(--foreground)]">Key Features (one per line, EN)</label>
+                <textarea id="prod-en-features" name="en.keyFeatures" rows="4" class={areaClass}>{formValues.en.keyFeaturesText}</textarea>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="prod-en-seo-title" class="block text-sm font-bold text-[var(--foreground)]">SEO Title (EN)</label>
+                  <input id="prod-en-seo-title" name="en.seoTitle" type="text" maxlength="255" value={formValues.en.seoTitle} class={inputClass} />
+                </div>
+                <div>
+                  <label for="prod-en-seo-desc" class="block text-sm font-bold text-[var(--foreground)]">SEO Description (EN)</label>
+                  <input id="prod-en-seo-desc" name="en.seoDescription" type="text" maxlength="320" value={formValues.en.seoDescription} class={inputClass} />
+                </div>
+              </div>
+            </div>
+
+            <div role="tabpanel" data-tab-panel="id" hidden class="space-y-4">
+              <p class="text-xs text-[var(--foreground-muted)]">
+                Optional. Leave empty to fall back automatically to English on <Badge variant="paper">/id/...</Badge> pages.
+              </p>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="prod-id-name" class="block text-sm font-bold text-[var(--foreground)]">Nama Produk (ID)</label>
+                  <input id="prod-id-name" name="id.name" type="text" maxlength="220" value={formValues.id_.name} class={inputClass} />
+                </div>
+                <div>
+                  <label for="prod-id-tagline" class="block text-sm font-bold text-[var(--foreground)]">Tagline Singkat (ID)</label>
+                  <input id="prod-id-tagline" name="id.shortTagline" type="text" maxlength="255" value={formValues.id_.shortTagline} class={inputClass} />
+                </div>
+              </div>
+              <div>
+                <label for="prod-id-summary" class="block text-sm font-bold text-[var(--foreground)]">Ringkasan (ID)</label>
+                <textarea id="prod-id-summary" name="id.summary" rows="3" maxlength="5000" class={areaClass}>{formValues.id_.summary}</textarea>
+              </div>
+              <div>
+                <label for="prod-id-md" class="block text-sm font-bold text-[var(--foreground)]">Deskripsi Teknis (Markdown, ID)</label>
+                <textarea id="prod-id-md" name="id.descriptionMarkdown" rows="6" maxlength="50000" class={`${areaClass} font-mono text-xs`}>{formValues.id_.descriptionMarkdown}</textarea>
+              </div>
+              <div>
+                <label for="prod-id-features" class="block text-sm font-bold text-[var(--foreground)]">Fitur Utama (satu per baris, ID)</label>
+                <textarea id="prod-id-features" name="id.keyFeatures" rows="4" class={areaClass}>{formValues.id_.keyFeaturesText}</textarea>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="prod-id-seo-title" class="block text-sm font-bold text-[var(--foreground)]">SEO Title (ID)</label>
+                  <input id="prod-id-seo-title" name="id.seoTitle" type="text" maxlength="255" value={formValues.id_.seoTitle} class={inputClass} />
+                </div>
+                <div>
+                  <label for="prod-id-seo-desc" class="block text-sm font-bold text-[var(--foreground)]">SEO Description (ID)</label>
+                  <input id="prod-id-seo-desc" name="id.seoDescription" type="text" maxlength="320" value={formValues.id_.seoDescription} class={inputClass} />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Dynamic Spec Builder */}
+          <section
+            data-repeater="spec"
+            data-next-index={String(formValues.specs.length)}
+            class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-black text-[var(--foreground)]">
+                  Dynamic Spec Builder <Badge variant="jade"><span data-repeater-count="true">{formValues.specs.length}</span></Badge>
+                </h2>
+                <p class="mt-1 text-xs text-[var(--foreground-muted)]">
+                  Align rows across a product series using the same <span class="font-mono font-bold">spec_key</span>. Mark <strong>Matrix</strong> to show in side-by-side comparison tables.
+                </p>
+              </div>
+              {specGroups.length > 0 ? (
+                <button
+                  type="button"
+                  data-repeater-add="true"
+                  class="cursor-pointer rounded-lg bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold text-[#332F29] hover:bg-[var(--brand-accent-hover)]"
+                >
+                  + Add specification
+                </button>
+              ) : (
+                <a href="/admin/spec-groups" class="text-xs font-bold text-[var(--destructive)] underline">
+                  Create a specification group first →
+                </a>
+              )}
+            </div>
+
+            <div data-repeater-list="true" class="space-y-3">
+              {formValues.specs.map((row, idx) => (
+                <ProductSpecRow index={String(idx)} specGroups={specGroups} row={row} />
+              ))}
+            </div>
+
+            <p data-repeater-empty="true" hidden={formValues.specs.length > 0} class="rounded-lg border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--foreground-muted)]">
+              No specifications added yet.
+            </p>
+
+            {specGroups.length > 0 && (
+              <template data-repeater-template="true">
+                <ProductSpecRow index="__INDEX__" specGroups={specGroups} />
+              </template>
+            )}
+          </section>
+
+          {/* Gallery & Diagrams */}
+          <section
+            data-repeater="gallery"
+            data-next-index={String(formValues.gallery.length)}
+            class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-black text-[var(--foreground)]">
+                  Gallery & Diagrams <Badge variant="jade"><span data-repeater-count="true">{formValues.gallery.length}</span></Badge>
+                </h2>
+                <p class="mt-1 text-xs text-[var(--foreground-muted)]">
+                  Upload images in <a href="/admin/media" class="underline">Media Library</a> first, then assign gallery photos, dimension drawings, or block diagrams.
+                </p>
+              </div>
+              {mediaOptions.length > 0 && (
+                <button
+                  type="button"
+                  data-repeater-add="true"
+                  class="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--brand-paper)] px-4 py-2 text-xs font-bold text-[var(--foreground)] hover:opacity-90"
+                >
+                  + Add image slot
+                </button>
+              )}
+            </div>
+
+            <div data-repeater-list="true" class="space-y-2.5">
+              {formValues.gallery.map((row, idx) => (
+                <ProductGalleryRow index={String(idx)} mediaOptions={mediaOptions} row={row} />
+              ))}
+            </div>
+
+            <p data-repeater-empty="true" hidden={formValues.gallery.length > 0} class="rounded-lg border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--foreground-muted)]">
+              No gallery or diagram images attached yet.
+            </p>
+
+            {mediaOptions.length > 0 && (
+              <template data-repeater-template="true">
+                <ProductGalleryRow index="__INDEX__" mediaOptions={mediaOptions} />
+              </template>
+            )}
+          </section>
+
+          {/* Technical Document Attachments */}
+          <section class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+            <div>
+              <h2 class="text-lg font-black text-[var(--foreground)]">Attached Technical Documents</h2>
+              <p class="mt-1 text-xs text-[var(--foreground-muted)]">
+                Link PDF datasheets, manuals, CAD packages, or certificates uploaded in <a href="/admin/documents" class="underline">Documents</a>.
+              </p>
+            </div>
+
+            {docOptions.length === 0 ? (
+              <p class="text-xs text-[var(--foreground-muted)]">No unassigned documents available.</p>
+            ) : (
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                    Currently attached (check to detach)
+                  </h3>
+                  <ul class="space-y-2">
+                    {docOptions.filter((d) => d.attached).length === 0 ? (
+                      <li class="text-xs text-[var(--foreground-muted)]">None attached yet.</li>
+                    ) : (
+                      docOptions
+                        .filter((d) => d.attached)
+                        .map((doc) => (
+                          <li class="flex items-start gap-2 rounded-lg border border-[var(--border)] p-2.5 text-xs">
+                            <input type="checkbox" name="detachDocIds" value={doc.id} class="mt-0.5 h-4 w-4 accent-[var(--destructive)]" />
+                            <div>
+                              <span class="font-bold text-[var(--foreground)]">{doc.title}</span>
+                              <span class="ml-1 text-[var(--foreground-muted)]">v{doc.versionLabel} · {doc.docCategory}</span>
+                            </div>
+                          </li>
+                        ))
+                    )}
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                    Available unassigned (check to attach)
+                  </h3>
+                  <ul class="space-y-2">
+                    {docOptions.filter((d) => !d.attached).length === 0 ? (
+                      <li class="text-xs text-[var(--foreground-muted)]">No unassigned documents.</li>
+                    ) : (
+                      docOptions
+                        .filter((d) => !d.attached)
+                        .map((doc) => (
+                          <li class="flex items-start gap-2 rounded-lg border border-[var(--border)] p-2.5 text-xs">
+                            <input type="checkbox" name="attachDocIds" value={doc.id} class="mt-0.5 h-4 w-4 accent-[var(--brand-eucalyptus)]" />
+                            <div>
+                              <span class="font-bold text-[var(--foreground)]">{doc.title}</span>
+                              <span class="ml-1 text-[var(--foreground-muted)]">v{doc.versionLabel} · {doc.docCategory}</span>
+                            </div>
+                          </li>
+                        ))
+                    )}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <Button href="/admin/products" variant="outline" size="md">Cancel</Button>
+            <Button type="submit" variant="primary" size="md">
+              {isNew ? 'Create product' : 'Save changes'}
+            </Button>
+          </div>
+        </form>
+
+        {existing && (
+          <ImpactModal
+            id="delete-current-product"
+            title="Delete product?"
+            entityName={`${existing.en.name} (${existing.skuCode})`}
+            description="Specifications, gallery links, and translations are deleted. Uploaded media files, PDF documents, and B2B inquiries stay intact."
+            impacts={
+              existing.impacts.length > 0 ? existing.impacts : [{ relation: 'No linked records', count: 0 }]
+            }
+            confirmLabel="Delete permanently"
+            cancelLabel="Keep product"
+            formAction={`/admin/products/${existing.id}`}
+            csrfToken={csrfToken}
+            targetInputName="intent"
+            targetInputValue="delete"
+          />
+        )}
+      </>
+    )
+  }
+
+  <script>
+    import '../../../scripts/catalog-admin';
+  </script>
+</AdminLayout>

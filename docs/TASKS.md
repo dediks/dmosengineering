@@ -29,7 +29,7 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
 - [x] **M2.2 — Secure Upload Pipeline (`sharp` -> WebP + Magic-Bytes + Cloudflare R2 / Local Adapter):**
   - Bangun adapter `StorageProvider` (`r2` & `local`), validasi *magic bytes* (`PDF`, `PNG`, `JPEG`, `WebP`, `ZIP` anti *Zip-Slip*), kompresi `sharp` ramah VPS (`concurrency(1)`, `cache(false)`, `limitInputPixels`), endpoint `/api/admin/upload` (mendukung progres `%` XHR), `/api/media/[id]`, dan `/api/downloads/[id]` (`attachment` + `nosniff` + `download_count`).
   - Bangun modul Pustaka Media (`/admin/media`) & Manajemen Dokumen Teknis (`/admin/documents`) dengan *deterministic `%` progress bar* dan *Impact Confirmation Modal*.
-- [ ] **M2.3 — CMS Kategori Bertingkat, Master Grup Spesifikasi & Produk (`Dynamic Spec Builder`):**
+- [x] **M2.3 — CMS Kategori Bertingkat, Master Grup Spesifikasi & Produk (`Dynamic Spec Builder`):**
   - CRUD `/admin/categories` (*parent-child* + tab `EN`/`ID` + *auto slug redirect*).
   - CRUD `/admin/spec-groups` & `/admin/products` lengkap dengan *Dynamic Spec Builder* (`spec_key`, `unit`, `is_highlight`, `show_in_matrix`), pengelola galeri produk, dan lampiran dokumen PDF *datasheet*.
 

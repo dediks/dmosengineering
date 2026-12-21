@@ -1,0 +1,258 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { catalogRuntime } from '../../../lib/catalog/runtime';
+import { CatalogError } from '../../../lib/catalog/errors';
+import { PRODUCT_PAGE_SIZE, type ProductListItem } from '../../../lib/catalog/products';
+import type { CategoryOption } from '../../../lib/catalog/categories';
+
+// Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const parsed = z.object({ deleteId: z.uuid() }).safeParse({ deleteId: form.get('deleteId') });
+  if (!parsed.success) {
+    flash = { tone: 'error', text: 'Invalid delete request.' };
+    Astro.response.status = 400;
+  } else {
+    try {
+      await catalogRuntime.deleteProduct({
+        id: parsed.data.deleteId,
+        actorUserId: user.id,
+        ipAddress,
+      });
+      return Astro.redirect('/admin/products?status=deleted', 303);
+    } catch (err) {
+      flash = {
+        tone: 'error',
+        text: err instanceof CatalogError ? err.message : 'The product could not be deleted.',
+      };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  }
+} else {
+  const status = Astro.url.searchParams.get('status');
+  if (status === 'deleted') flash = { tone: 'success', text: 'Product deleted.' };
+}
+
+const pageParam = z.coerce.number().int().min(1).max(10_000).safeParse(Astro.url.searchParams.get('page') ?? '1');
+const page = pageParam.success ? pageParam.data : 1;
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const statusFilter = (Astro.url.searchParams.get('statusFilter') ?? '').trim();
+const categoryParam = Astro.url.searchParams.get('categoryId') ?? '';
+const categoryId = z.uuid().safeParse(categoryParam).success ? categoryParam : '';
+
+let items: ProductListItem[] = [];
+let total = 0;
+let categoryOptions: CategoryOption[] = [];
+let loadFailed = false;
+try {
+  const [list, cats] = await Promise.all([
+    catalogRuntime.listProducts({
+      page,
+      query: query || undefined,
+      status: statusFilter || undefined,
+      categoryId: categoryId || undefined,
+    }),
+    catalogRuntime.listCategoryOptions(),
+  ]);
+  items = list.items;
+  total = list.total;
+  categoryOptions = cats;
+} catch {
+  loadFailed = true;
+}
+
+const lastPage = Math.max(1, Math.ceil(total / PRODUCT_PAGE_SIZE));
+const headers = [
+  { label: 'Product / SKU' },
+  { label: 'Category' },
+  { label: 'Specs', align: 'right' as const, mono: true },
+  { label: 'Docs', align: 'right' as const, mono: true },
+  { label: 'Lang', align: 'center' as const },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Actions', align: 'right' as const },
+];
+const statusBadge = (status: ProductListItem['status']) =>
+  status === 'published' ? 'eucalyptus' : status === 'archived' ? 'sage' : 'paper';
+const filterClass =
+  'h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)]';
+---
+
+<AdminLayout title="Products" sectionLabel="Catalog">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Products</h1>
+      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+        Manage B2B engineering products, OEM modules, Dynamic Spec Builder tables, galleries, and datasheets.
+      </p>
+    </div>
+    <Button href="/admin/products/new" variant="primary" size="md">
+      + New product
+    </Button>
+  </header>
+
+  {
+    flash && (
+      <p
+        role="status"
+        class:list={[
+          'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+          flash.tone === 'error'
+            ? 'border-[var(--destructive)] text-[var(--destructive)]'
+            : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+        ]}
+      >
+        {flash.text}
+      </p>
+    )
+  }
+
+  <form
+    method="GET"
+    action="/admin/products"
+    class="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+  >
+    <div class="min-w-48 flex-1">
+      <label for="filter-q" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+        Search SKU / Slug
+      </label>
+      <input id="filter-q" name="q" type="search" value={query} placeholder="DMO-X2500" class={`mt-1 w-full ${filterClass}`} />
+    </div>
+    <div>
+      <label for="filter-category" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+        Category
+      </label>
+      <select id="filter-category" name="categoryId" class={`mt-1 ${filterClass}`}>
+        <option value="">All categories</option>
+        {categoryOptions.map((opt) => (
+          <option value={opt.id} selected={categoryId === opt.id}>{opt.label}</option>
+        ))}
+      </select>
+    </div>
+    <div>
+      <label for="filter-status" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+        Status
+      </label>
+      <select id="filter-status" name="statusFilter" class={`mt-1 ${filterClass}`}>
+        <option value="">All statuses</option>
+        <option value="published" selected={statusFilter === 'published'}>Published</option>
+        <option value="draft" selected={statusFilter === 'draft'}>Draft</option>
+        <option value="archived" selected={statusFilter === 'archived'}>Archived</option>
+      </select>
+    </div>
+    <Button type="submit" variant="secondary" size="md">Filter</Button>
+  </form>
+
+  <div class="mb-3 flex items-baseline justify-between">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Catalog list</h2>
+    <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} products</span>
+  </div>
+
+  {
+    loadFailed ? (
+      <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+        Products are temporarily unavailable.
+      </p>
+    ) : items.length === 0 ? (
+      <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
+        No products match the current filter.
+      </p>
+    ) : (
+      <Table caption="Engineering products" headers={headers} dense>
+        {items.map((item) => (
+          <tr>
+            <td class="px-3.5 py-2.5">
+              <a href={`/admin/products/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">
+                {item.nameEn}
+              </a>
+              <p class="tabular-specs text-xs text-[var(--foreground-muted)]">
+                {item.skuCode} · /{item.slug}
+              </p>
+            </td>
+            <td class="px-3.5 py-2.5 text-sm text-[var(--foreground)]">{item.categoryName}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right">{item.specCount}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right">{item.docCount}</td>
+            <td class="px-3.5 py-2.5 text-center">
+              <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>
+                {item.hasIdTranslation ? 'EN+ID' : 'EN'}
+              </Badge>
+            </td>
+            <td class="px-3.5 py-2.5 text-center">
+              <Badge variant={statusBadge(item.status)}>{item.status}</Badge>
+            </td>
+            <td class="px-3.5 py-2.5">
+              <div class="flex items-center justify-end gap-2">
+                <Button variant="outline" size="sm" href={`/admin/products/${item.id}`}>Edit</Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  type="button"
+                  dataOpenImpactModal={`delete-prod-${item.id}`}
+                  ariaHaspopup="dialog"
+                  ariaControls={`delete-prod-${item.id}`}
+                >
+                  Delete…
+                </Button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </Table>
+    )
+  }
+
+  {
+    items.map((item) => (
+      <ImpactModal
+        id={`delete-prod-${item.id}`}
+        title="Delete product?"
+        entityName={`${item.nameEn} (${item.skuCode})`}
+        description="The product and its specifications/translations are permanently deleted. Attached media, PDF documents, and B2B inquiries stay intact (unlinked)."
+        impacts={
+          item.impacts.length > 0 ? item.impacts : [{ relation: 'No linked records', count: 0 }]
+        }
+        confirmLabel="Delete permanently"
+        cancelLabel="Keep product"
+        formAction="/admin/products"
+        csrfToken={csrfToken}
+        targetInputName="deleteId"
+        targetInputValue={item.id}
+      />
+    ))
+  }
+
+  {
+    lastPage > 1 && (
+      <nav aria-label="Pagination" class="mt-6 flex items-center justify-between text-sm font-semibold">
+        {page > 1 ? (
+          <a href={`/admin/products?page=${page - 1}&q=${encodeURIComponent(query)}&statusFilter=${encodeURIComponent(statusFilter)}&categoryId=${encodeURIComponent(categoryId)}`}>
+            ← Previous
+          </a>
+        ) : (
+          <span />
+        )}
+        <span class="text-[var(--foreground-muted)]">Page {page} of {lastPage}</span>
+        {page < lastPage ? (
+          <a href={`/admin/products?page=${page + 1}&q=${encodeURIComponent(query)}&statusFilter=${encodeURIComponent(statusFilter)}&categoryId=${encodeURIComponent(categoryId)}`}>
+            Next →
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )
+  }
+</AdminLayout>

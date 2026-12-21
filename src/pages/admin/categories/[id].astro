@@ -1,0 +1,428 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { catalogRuntime } from '../../../lib/catalog/runtime';
+import { CatalogError } from '../../../lib/catalog/errors';
+import { flattenZodErrors, formString, parseCategoryForm } from '../../../lib/catalog/schemas';
+import type { CategoryDetail, CategoryOption } from '../../../lib/catalog/categories';
+import type { MediaOption } from '../../../lib/catalog/products';
+
+// Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
+const user = Astro.locals.user;
+if (!user || user.role === 'sales') {
+  return Astro.redirect('/admin', 302);
+}
+
+const routeId = Astro.params.id ?? '';
+const isNew = routeId === 'new';
+const validRouteUuid = !isNew && z.uuid().safeParse(routeId).success;
+if (!isNew && !validRouteUuid) {
+  Astro.response.status = 404;
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+
+let existing: CategoryDetail | null = null;
+let parentOptions: CategoryOption[] = [];
+let mediaOptions: MediaOption[] = [];
+let loadError: string | null = null;
+
+if (isNew || validRouteUuid) {
+  try {
+    const [detail, parents, media] = await Promise.all([
+      isNew ? Promise.resolve(null) : catalogRuntime.getCategory(routeId),
+      catalogRuntime.listCategoryOptions(isNew ? undefined : routeId),
+      catalogRuntime.listMediaOptions(),
+    ]);
+    if (!isNew && !detail) {
+      Astro.response.status = 404;
+      loadError = 'Category not found.';
+    } else {
+      existing = detail;
+      parentOptions = parents;
+      mediaOptions = media;
+    }
+  } catch {
+    Astro.response.status = 500;
+    loadError = 'Category data is temporarily unavailable.';
+  }
+} else {
+  loadError = 'Category not found.';
+}
+
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+let fieldErrors: Readonly<Record<string, string>> = {};
+let formValues = {
+  slug: existing?.slug ?? '',
+  parentId: existing?.parentId ?? '',
+  coverMediaId: existing?.coverMediaId ?? '',
+  sortOrder: String(existing?.sortOrder ?? 0),
+  isActive: existing ? existing.isActive : true,
+  en: existing?.en ?? { name: '', tagline: '', description: '', seoTitle: '', seoDescription: '' },
+  id_: existing?.id_ ?? { name: '', tagline: '', description: '', seoTitle: '', seoDescription: '' },
+};
+
+if (!loadError && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const intent = formString(form, 'intent');
+
+  if (intent === 'delete' && existing) {
+    try {
+      await catalogRuntime.deleteCategory({ id: existing.id, actorUserId: user.id, ipAddress });
+      return Astro.redirect('/admin/categories?status=deleted', 303);
+    } catch (err) {
+      flash = {
+        tone: 'error',
+        text: err instanceof CatalogError ? err.message : 'The category could not be deleted.',
+      };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  } else {
+    const readLocale = (loc: 'en' | 'id') => ({
+      name: formString(form, `${loc}.name`),
+      tagline: formString(form, `${loc}.tagline`),
+      description: formString(form, `${loc}.description`),
+      seoTitle: formString(form, `${loc}.seoTitle`),
+      seoDescription: formString(form, `${loc}.seoDescription`),
+    });
+    formValues = {
+      slug: formString(form, 'slug'),
+      parentId: formString(form, 'parentId'),
+      coverMediaId: formString(form, 'coverMediaId'),
+      sortOrder: formString(form, 'sortOrder') || '0',
+      isActive: formString(form, 'isActive') === 'on' || formString(form, 'isActive') === 'true',
+      en: readLocale('en'),
+      id_: readLocale('id'),
+    };
+
+    const parsed = parseCategoryForm(form);
+    if (!parsed.success) {
+      fieldErrors = flattenZodErrors(parsed.error);
+      flash = { tone: 'error', text: 'Please review the highlighted fields below.' };
+      Astro.response.status = 422;
+    } else {
+      try {
+        const saved = await catalogRuntime.upsertCategory(
+          { ...parsed.data, id: isNew ? null : routeId },
+          { userId: user.id, ipAddress },
+        );
+        const query = saved.redirectsRecorded > 0 ? `?status=saved&redirects=${saved.redirectsRecorded}` : '?status=saved';
+        return Astro.redirect(`/admin/categories/${saved.id}${query}`, 303);
+      } catch (err) {
+        if (err instanceof CatalogError) {
+          fieldErrors = err.fieldErrors;
+          flash = { tone: 'error', text: err.message };
+          Astro.response.status = err.status;
+        } else {
+          flash = { tone: 'error', text: 'The category could not be saved.' };
+          Astro.response.status = 500;
+        }
+      }
+    }
+  }
+} else if (Astro.url.searchParams.get('status') === 'saved') {
+  const redirects = Number(Astro.url.searchParams.get('redirects') ?? '0');
+  flash = {
+    tone: 'success',
+    text:
+      redirects > 0
+        ? `Category saved. ${redirects} automatic 301 redirect(s) recorded.`
+        : 'Category saved.',
+  };
+}
+
+const inputClass =
+  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
+const areaClass =
+  'mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
+---
+
+<AdminLayout
+  title={isNew ? 'New Category' : `Edit ${existing?.en.name || 'Category'}`}
+  sectionLabel="Catalog"
+>
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <a href="/admin/categories" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">
+        ← Back to categories
+      </a>
+      <h1 class="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)]">
+        {isNew ? 'New category' : `Edit: ${existing?.en.name || formValues.slug}`}
+      </h1>
+    </div>
+    {
+      existing && (
+        <Button
+          variant="destructive"
+          size="sm"
+          type="button"
+          dataOpenImpactModal="delete-current-category"
+          ariaHaspopup="dialog"
+          ariaControls="delete-current-category"
+        >
+          {existing.blockedDelete ? 'In use…' : 'Delete category…'}
+        </Button>
+      )
+    }
+  </header>
+
+  {
+    loadError && (
+      <p role="alert" class="rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]">
+        {loadError}
+      </p>
+    )
+  }
+
+  {
+    !loadError && (
+      <>
+        {flash && (
+          <p
+            role="status"
+            class:list={[
+              'mb-6 rounded-lg border px-4 py-3 text-sm font-semibold',
+              flash.tone === 'error'
+                ? 'border-[var(--destructive)] text-[var(--destructive)]'
+                : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+            ]}
+          >
+            {flash.text}
+          </p>
+        )}
+
+        <form method="POST" action={`/admin/categories/${isNew ? 'new' : routeId}`} class="space-y-8">
+          <input type="hidden" name="csrf_token" value={csrfToken} />
+          <input type="hidden" name="id" value={isNew ? '' : routeId} />
+
+          <section class="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+            <h2 class="text-lg font-black text-[var(--foreground)]">Structure & URL</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="cat-slug" class="block text-sm font-bold text-[var(--foreground)]">
+                  Slug *
+                </label>
+                <div class="mt-1.5 flex gap-2">
+                  <input
+                    id="cat-slug"
+                    name="slug"
+                    type="text"
+                    required
+                    maxlength="160"
+                    value={formValues.slug}
+                    placeholder="oem-amplifier-modules"
+                    class="tabular-specs h-10.5 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                  />
+                  <button
+                    type="button"
+                    data-slugify-from="cat-en-name"
+                    data-slugify-target="cat-slug"
+                    class="cursor-pointer rounded-lg border border-[var(--border)] bg-transparent px-3.5 text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
+                  >
+                    Generate
+                  </button>
+                </div>
+                {fieldErrors.slug && (
+                  <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.slug}</p>
+                )}
+                {existing && existing.isActive && (
+                  <p class="mt-1 text-xs text-[var(--foreground-muted)]">
+                    Renaming an active category automatically registers 301 redirects for `/products/{existing.slug}` and its published products.
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label for="cat-parent" class="block text-sm font-bold text-[var(--foreground)]">
+                  Parent category
+                </label>
+                <select id="cat-parent" name="parentId" class={inputClass}>
+                  <option value="">— Top-level category —</option>
+                  {parentOptions.map((opt) => (
+                    <option value={opt.id} selected={formValues.parentId === opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.parentId && (
+                  <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.parentId}</p>
+                )}
+              </div>
+
+              <div>
+                <label for="cat-cover" class="block text-sm font-bold text-[var(--foreground)]">
+                  Cover image
+                </label>
+                <select id="cat-cover" name="coverMediaId" class={inputClass}>
+                  <option value="">— None —</option>
+                  {mediaOptions.map((m) => (
+                    <option value={m.id} selected={formValues.coverMediaId === m.id}>
+                      {m.originalFilename}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.coverMediaId && (
+                  <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.coverMediaId}</p>
+                )}
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label for="cat-sort" class="block text-sm font-bold text-[var(--foreground)]">
+                    Sort order
+                  </label>
+                  <input
+                    id="cat-sort"
+                    name="sortOrder"
+                    type="number"
+                    min="-1000"
+                    max="100000"
+                    value={formValues.sortOrder}
+                    class={`${inputClass} tabular-specs`}
+                  />
+                </div>
+                <div class="flex items-end pb-2.5">
+                  <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+                    <input
+                      type="checkbox"
+                      name="isActive"
+                      checked={formValues.isActive}
+                      class="h-4 w-4 rounded border-[var(--border)] accent-[var(--brand-eucalyptus)]"
+                    />
+                    Active
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section
+            data-locale-tabs="true"
+            class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6"
+          >
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+              <h2 class="text-lg font-black text-[var(--foreground)]">Localized Copy & SEO</h2>
+              <div role="tablist" aria-label="Category translation language" class="inline-flex gap-1.5">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-tab-target="en"
+                  class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]"
+                >
+                  English (EN) *
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-tab-target="id"
+                  class="cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]"
+                >
+                  Bahasa Indonesia (ID)
+                </button>
+              </div>
+            </div>
+
+            <div role="tabpanel" data-tab-panel="en" class="space-y-4">
+              <div>
+                <label for="cat-en-name" class="block text-sm font-bold text-[var(--foreground)]">Name (EN) *</label>
+                <input id="cat-en-name" name="en.name" type="text" required maxlength="200" value={formValues.en.name} class={inputClass} />
+                {fieldErrors['en.name'] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors['en.name']}</p>}
+              </div>
+              <div>
+                <label for="cat-en-tagline" class="block text-sm font-bold text-[var(--foreground)]">Tagline (EN)</label>
+                <input id="cat-en-tagline" name="en.tagline" type="text" maxlength="255" value={formValues.en.tagline} class={inputClass} />
+              </div>
+              <div>
+                <label for="cat-en-desc" class="block text-sm font-bold text-[var(--foreground)]">Description (EN)</label>
+                <textarea id="cat-en-desc" name="en.description" rows="4" maxlength="5000" class={areaClass}>{formValues.en.description}</textarea>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="cat-en-seo-title" class="block text-sm font-bold text-[var(--foreground)]">SEO Title (EN)</label>
+                  <input id="cat-en-seo-title" name="en.seoTitle" type="text" maxlength="255" value={formValues.en.seoTitle} class={inputClass} />
+                </div>
+                <div>
+                  <label for="cat-en-seo-desc" class="block text-sm font-bold text-[var(--foreground)]">SEO Description (EN)</label>
+                  <input id="cat-en-seo-desc" name="en.seoDescription" type="text" maxlength="320" value={formValues.en.seoDescription} class={inputClass} />
+                </div>
+              </div>
+            </div>
+
+            <div role="tabpanel" data-tab-panel="id" hidden class="space-y-4">
+              <p class="text-xs text-[var(--foreground-muted)]">
+                Optional. Empty Indonesian fields automatically fall back to English on <Badge variant="paper">/id/...</Badge> pages.
+              </p>
+              <div>
+                <label for="cat-id-name" class="block text-sm font-bold text-[var(--foreground)]">Nama (ID)</label>
+                <input id="cat-id-name" name="id.name" type="text" maxlength="200" value={formValues.id_.name} class={inputClass} />
+                {fieldErrors['id_.name'] && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors['id_.name']}</p>}
+              </div>
+              <div>
+                <label for="cat-id-tagline" class="block text-sm font-bold text-[var(--foreground)]">Tagline (ID)</label>
+                <input id="cat-id-tagline" name="id.tagline" type="text" maxlength="255" value={formValues.id_.tagline} class={inputClass} />
+              </div>
+              <div>
+                <label for="cat-id-desc" class="block text-sm font-bold text-[var(--foreground)]">Deskripsi (ID)</label>
+                <textarea id="cat-id-desc" name="id.description" rows="4" maxlength="5000" class={areaClass}>{formValues.id_.description}</textarea>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="cat-id-seo-title" class="block text-sm font-bold text-[var(--foreground)]">SEO Title (ID)</label>
+                  <input id="cat-id-seo-title" name="id.seoTitle" type="text" maxlength="255" value={formValues.id_.seoTitle} class={inputClass} />
+                </div>
+                <div>
+                  <label for="cat-id-seo-desc" class="block text-sm font-bold text-[var(--foreground)]">SEO Description (ID)</label>
+                  <input id="cat-id-seo-desc" name="id.seoDescription" type="text" maxlength="320" value={formValues.id_.seoDescription} class={inputClass} />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <Button href="/admin/categories" variant="outline" size="md">Cancel</Button>
+            <Button type="submit" variant="primary" size="md">
+              {isNew ? 'Create category' : 'Save changes'}
+            </Button>
+          </div>
+        </form>
+
+        {existing && (
+          <ImpactModal
+            id="delete-current-category"
+            title={existing.blockedDelete ? 'Cannot delete category yet' : 'Delete category?'}
+            entityName={`${existing.en.name} (/${existing.slug})`}
+            description={
+              existing.blockedDelete
+                ? 'Move or remove linked sub-categories and products before deleting this category.'
+                : 'This category and its translations will be permanently deleted.'
+            }
+            impacts={
+              existing.impacts.length > 0
+                ? existing.impacts
+                : [{ relation: 'No sub-categories or products linked', count: 0 }]
+            }
+            confirmLabel={existing.blockedDelete ? 'Blocked' : 'Delete permanently'}
+            cancelLabel="Keep category"
+            severity={existing.blockedDelete ? 'warning' : 'destructive'}
+            formAction={existing.blockedDelete ? undefined : `/admin/categories/${existing.id}`}
+            csrfToken={csrfToken}
+            targetInputName="intent"
+            targetInputValue="delete"
+          />
+        )}
+      </>
+    )
+  }
+
+  <script>
+    import '../../../scripts/catalog-admin';
+  </script>
+</AdminLayout>
