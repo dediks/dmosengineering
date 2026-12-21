@@ -1,0 +1,118 @@
+---
+import { z } from 'astro/zod';
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+import ArticleCard from '../ArticleCard.astro';
+import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { publicRuntime } from '../../../lib/public/runtime';
+import type { SupportedLocale } from '../../../i18n/config';
+
+export interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
+
+const typeFilter = (Astro.url.searchParams.get('type') ?? '').trim();
+const pageParsed = z.coerce.number().int().min(1).max(1000).safeParse(Astro.url.searchParams.get('page') ?? '1');
+const page = pageParsed.success ? pageParsed.data : 1;
+
+let data: Awaited<ReturnType<typeof publicRuntime.getArticles>> = {
+  total: 0,
+  page: 1,
+  lastPage: 1,
+  items: [],
+};
+let loadFailed = false;
+try {
+  data = await publicRuntime.getArticles(locale, { type: typeFilter || undefined, page });
+} catch {
+  loadFailed = true;
+}
+
+const tabs = [
+  { value: '', label: copy.common.all },
+  { value: 'engineering_insight', label: isId ? 'Wawasan Teknik' : 'Engineering Insights' },
+  { value: 'whitepaper', label: 'Whitepapers' },
+  { value: 'company_news', label: isId ? 'Berita Perusahaan' : 'Company News' },
+];
+---
+
+<PublicLayout
+  title={isId ? 'Pengetahuan & Riset — DMO Engineering' : 'Knowledge & Insights — DMO Engineering'}
+  description={isId ? 'Artikel teknik audio Class-D, whitepaper, dan berita DMO Engineering.' : 'Engineering insights, technical whitepapers, and company news from DMO Engineering.'}
+  locale={locale}
+  canonicalPath={localePath(locale, '/insights')}
+>
+  <section class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60">
+    <div class="mx-auto max-w-7xl px-6 py-12">
+      <h1 class="text-4xl font-black tracking-tight text-[var(--foreground)]">
+        {isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}
+      </h1>
+      <p class="mt-2 max-w-2xl text-base text-[var(--foreground-muted)]">
+        {isId
+          ? 'Artikel mendalam dari tim rekayasa kami mengenai efisiensi daya, manajemen termal, dan arsitektur audio jaringan.'
+          : 'In-depth articles from our engineering team covering power efficiency, thermal design, and networked audio architectures.'}
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mb-8 flex flex-wrap gap-2">
+      {tabs.map((tab) => (
+        <a
+          href={localePath(locale, tab.value ? `/insights?type=${encodeURIComponent(tab.value)}` : '/insights')}
+          class={`rounded-full border px-4 py-1.5 text-xs font-bold ${
+            typeFilter === tab.value
+              ? 'border-transparent bg-[var(--brand-accent)] text-[#332F29]'
+              : 'border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--brand-paper)]'
+          }`}
+        >
+          {tab.label}
+        </a>
+      ))}
+    </div>
+
+    {loadFailed ? (
+      <p role="status" class="rounded-xl border border-[var(--border)] p-6 text-sm text-[var(--foreground-muted)]">
+        {isId ? 'Artikel sementara tidak tersedia.' : 'Articles are temporarily unavailable.'}
+      </p>
+    ) : data.items.length === 0 ? (
+      <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-sm text-[var(--foreground-muted)]">
+        {copy.common.noResults}
+      </p>
+    ) : (
+      <div class="grid gap-6 md:grid-cols-3">
+        {data.items.map((art) => (
+          <ArticleCard
+            slug={art.slug}
+            articleType={art.articleType}
+            title={art.title}
+            excerpt={art.excerpt}
+            readingMinutes={art.readingMinutes}
+            coverMediaId={art.coverMediaId}
+            publishedAt={art.publishedAt}
+            locale={locale}
+          />
+        ))}
+      </div>
+    )}
+
+    {data.lastPage > 1 && (
+      <nav aria-label="Pagination" class="mt-10 flex items-center justify-between text-sm font-bold">
+        {data.page > 1 ? (
+          <a href={localePath(locale, `/insights?page=${data.page - 1}${typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : ''}`)}>
+            ← {isId ? 'Sebelumnya' : 'Previous'}
+          </a>
+        ) : <span />}
+        <span class="text-[var(--foreground-muted)]">{data.page} / {data.lastPage}</span>
+        {data.page < data.lastPage ? (
+          <a href={localePath(locale, `/insights?page=${data.page + 1}${typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : ''}`)}>
+            {isId ? 'Berikutnya' : 'Next'} →
+          </a>
+        ) : <span />}
+      </nav>
+    )}
+  </div>
+</PublicLayout>

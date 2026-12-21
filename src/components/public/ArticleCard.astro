@@ -1,0 +1,49 @@
+---
+import Badge from '../ui/Badge.astro';
+import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface Props {
+  slug: string;
+  articleType: string;
+  title: string;
+  excerpt: string;
+  readingMinutes: number;
+  coverMediaId?: string | null;
+  publishedAt?: Date | null;
+  locale: SupportedLocale;
+}
+
+const { slug, articleType, title, excerpt, readingMinutes, coverMediaId, publishedAt, locale } = Astro.props;
+const copy = PUBLIC_COPY[locale];
+const href = localePath(locale, `/insights/${slug}`);
+const dateFmt = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+---
+
+<article class="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition-colors hover:border-[var(--brand-accent)]">
+  {coverMediaId && (
+    <a href={href} class="block aspect-[16/9] overflow-hidden bg-[var(--brand-paper)]">
+      <img
+        src={`/api/media/${coverMediaId}`}
+        alt={title}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+    </a>
+  )}
+  <div class="flex flex-1 flex-col p-6">
+    <div class="mb-3 flex items-center justify-between gap-2 text-xs">
+      <Badge variant="paper">{articleType.replaceAll('_', ' ')}</Badge>
+      <span class="tabular-specs text-[var(--foreground-muted)]">{readingMinutes} {copy.common.minRead}</span>
+    </div>
+    <h3 class="text-lg font-black tracking-tight text-[var(--foreground)]">
+      <a href={href} class="hover:underline">{title}</a>
+    </h3>
+    {excerpt && <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">{excerpt}</p>}
+    <div class="mt-auto flex items-center justify-between pt-5 text-xs">
+      <a href={href} class="font-bold text-[var(--foreground)] underline underline-offset-4">{copy.common.readMore} →</a>
+      {publishedAt && <time datetime={publishedAt.toISOString()} class="text-[var(--foreground-muted)]">{dateFmt.format(publishedAt)}</time>}
+    </div>
+  </div>
+</article>

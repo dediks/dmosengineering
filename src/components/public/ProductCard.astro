@@ -1,0 +1,77 @@
+---
+import Badge from '../ui/Badge.astro';
+import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
+import type { PublicProductCard } from '../../lib/public/queries';
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface Props {
+  product: PublicProductCard;
+  locale: SupportedLocale;
+}
+
+const { product, locale } = Astro.props;
+const copy = PUBLIC_COPY[locale];
+const href = localePath(locale, `/products/${product.categorySlug}/${product.slug}`);
+---
+
+<article class="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition-colors hover:border-[var(--brand-accent)]">
+  <a href={href} class="flex aspect-[16/10] items-center justify-center overflow-hidden bg-[var(--brand-paper)]">
+    {product.heroMediaId ? (
+      <img
+        src={`/api/media/${product.heroMediaId}`}
+        alt={product.name}
+        width={product.heroWidth ?? undefined}
+        height={product.heroHeight ?? undefined}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+    ) : (
+      <span class="tabular-specs text-xs font-bold uppercase tracking-widest text-[var(--foreground-muted)]">
+        {product.skuCode}
+      </span>
+    )}
+  </a>
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <Badge variant="jade">{product.categoryName}</Badge>
+      <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{product.skuCode}</span>
+    </div>
+
+    <h3 class="text-lg font-black tracking-tight text-[var(--foreground)]">
+      <a href={href} class="hover:underline">{product.name}</a>
+    </h3>
+
+    {product.shortTagline && (
+      <p class="mt-1.5 text-sm leading-relaxed text-[var(--foreground-muted)]">{product.shortTagline}</p>
+    )}
+
+    {product.highlights.length > 0 && (
+      <dl class="mt-4 grid grid-cols-2 gap-2.5 border-t border-[var(--border)] pt-3.5 text-xs">
+        {product.highlights.map((spec) => (
+          <div>
+            <dt class="truncate text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+              {spec.label}
+            </dt>
+            <dd class="tabular-specs mt-0.5 font-bold text-[var(--foreground)]">
+              {spec.value}{spec.unit ? ` ${spec.unit}` : ''}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    <div class="mt-auto flex items-center justify-between gap-2 pt-5">
+      <a href={href} class="text-xs font-bold text-[var(--foreground)] underline underline-offset-4 hover:text-[var(--brand-eucalyptus)] dark:hover:text-[var(--brand-accent)]">
+        {copy.common.viewDetails} →
+      </a>
+      <a
+        href={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
+        class="rounded-lg bg-[var(--brand-accent)] px-3 py-1.5 text-xs font-bold text-[#332F29] hover:bg-[var(--brand-accent-hover)]"
+      >
+        {copy.common.requestQuote}
+      </a>
+    </div>
+  </div>
+</article>

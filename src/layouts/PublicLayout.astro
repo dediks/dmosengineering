@@ -1,12 +1,16 @@
 ---
 import '../styles/global.css';
 import ThemeToggle from '../components/ui/ThemeToggle.astro';
+import GlobalSearchModal from '../components/public/GlobalSearchModal.astro';
+import { PUBLIC_COPY, localePath, stripLocalePrefix } from '../lib/public/i18n';
+import { publicRuntime } from '../lib/public/runtime';
 
 export interface Props {
   title: string;
   description?: string;
   locale?: 'en' | 'id';
   canonicalPath?: string;
+  robots?: string;
 }
 
 const {
@@ -14,20 +18,25 @@ const {
   description = 'B2B Engineering Catalog, OEM Amplifier Modules & Custom Co-Development Solutions.',
   locale = 'en',
   canonicalPath = '/',
+  robots = 'index, follow',
 } = Astro.props;
 
-const siteOrigin = (import.meta.env.PUBLIC_SITE_URL || 'http://127.0.0.1:4321').replace(/\/$/, '');
-const normalizedBase =
-  canonicalPath === '/id'
-    ? '/'
-    : canonicalPath.startsWith('/id/')
-      ? canonicalPath.slice(3)
-      : canonicalPath;
+const siteOrigin = (
+  process.env.PUBLIC_SITE_URL ||
+  import.meta.env.PUBLIC_SITE_URL ||
+  'http://127.0.0.1:4321'
+).replace(/\/$/, '');
 
+const normalizedBase = stripLocalePrefix(canonicalPath);
 const enHref = `${siteOrigin}${normalizedBase}`;
 const idHref = `${siteOrigin}${normalizedBase === '/' ? '/id' : `/id${normalizedBase}`}`;
 const canonicalHref = locale === 'id' ? idHref : enHref;
 const cspNonce = Astro.locals?.cspNonce;
+const copy = PUBLIC_COPY[locale];
+
+const shell = await publicRuntime.getSiteShell(locale);
+const policyLinks = shell.footerPolicies.filter((p) => p.slug !== 'about');
+const currentYear = new Date().getUTCFullYear();
 ---
 
 <!doctype html>
@@ -36,11 +45,17 @@ const cspNonce = Astro.locals?.cspNonce;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalHref} />
     <link rel="alternate" hreflang="en" href={enHref} />
     <link rel="alternate" hreflang="id" href={idHref} />
     <link rel="alternate" hreflang="x-default" href={enHref} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalHref} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={shell.company.brandName} />
     <link
       rel="preload"
       href="/fonts/lato-latin-400-normal.woff2"
@@ -76,27 +91,215 @@ const cspNonce = Astro.locals?.cspNonce;
         }
       })();
     </script>
+    <slot name="head" />
   </head>
-  <body class="min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased">
-    <header class="border-b border-[var(--border)] bg-[var(--card)]">
-      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
-        <a
-          href={locale === 'id' ? '/id' : '/'}
-          class="inline-flex items-center gap-2.5 text-sm font-black tracking-tight text-[var(--foreground)]"
-        >
-          <span
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-black)] text-xs font-black text-[var(--brand-accent)]"
+  <body class="flex min-h-screen flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
+    <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-xs">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5">
+        <div class="flex items-center gap-6">
+          <a
+            href={localePath(locale, '/')}
+            class="inline-flex shrink-0 items-center gap-2.5 text-sm font-black tracking-tight text-[var(--foreground)]"
           >
-            DMO
-          </span>
-          <span>DMO ENGINEERING</span>
-        </a>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-black)] text-xs font-black text-[var(--brand-accent)]">
+              DMO
+            </span>
+            <span class="hidden sm:inline">DMO ENGINEERING</span>
+          </a>
 
-        <div class="flex items-center gap-3">
-          <nav aria-label="Language Switcher" class="inline-flex items-center gap-1 text-xs font-bold">
+          <!-- Desktop 3-Pillar Mega-Menu (pascal-audio.com Blueprint) -->
+          <nav aria-label="Main navigation" class="hidden items-center gap-1 lg:flex">
+            <!-- Pillar 1: Partnering -->
+            <div class="relative" data-mega-menu="partnering">
+              <button
+                type="button"
+                data-mega-trigger="true"
+                aria-expanded="false"
+                class="cursor-pointer rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
+              >
+                {copy.nav.partnering} ▾
+              </button>
+              <div
+                data-mega-panel="true"
+                hidden
+                class="absolute left-0 top-full mt-2 w-[36rem] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-panel)]"
+              >
+                <div class="grid grid-cols-2 gap-6">
+                  <div class="space-y-3">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                      {copy.nav.waysToWork}
+                    </p>
+                    <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-xl p-2.5 hover:bg-[var(--brand-paper)]">
+                      <span class="block text-sm font-bold text-[var(--foreground)]">{copy.nav.customSolutions}</span>
+                      <span class="mt-0.5 block text-xs text-[var(--foreground-muted)]">{copy.nav.customSolutionsDesc}</span>
+                    </a>
+                    <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-xl p-2.5 hover:bg-[var(--brand-paper)]">
+                      <span class="block text-sm font-bold text-[var(--foreground)]">{copy.nav.oem}</span>
+                      <span class="mt-0.5 block text-xs text-[var(--foreground-muted)]">{copy.nav.oemDesc}</span>
+                    </a>
+                  </div>
+                  <div class="space-y-3">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                      {copy.nav.howItWorks}
+                    </p>
+                    <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-lg px-2.5 py-2 text-sm font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]">
+                      {copy.nav.howWePartner}
+                    </a>
+                    <a href={localePath(locale, '/solutions')} class="block rounded-lg px-2.5 py-2 text-sm font-semibold text-[var(--foreground-muted)] hover:bg-[var(--brand-paper)]">
+                      {copy.nav.byApplication}
+                    </a>
+                    <div class="rounded-xl border border-[var(--brand-accent)]/40 bg-[var(--brand-accent-soft)] p-3.5">
+                      <p class="text-xs font-semibold text-[#332F29]">{copy.nav.promptText}</p>
+                      <a href={localePath(locale, '/contact?type=oem_custom_project')} class="mt-1.5 inline-block text-xs font-black text-[#332F29] underline">
+                        {copy.nav.getInTouch} →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pillar 2: Products -->
+            <div class="relative" data-mega-menu="products">
+              <button
+                type="button"
+                data-mega-trigger="true"
+                aria-expanded="false"
+                class="cursor-pointer rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
+              >
+                {copy.nav.products} ▾
+              </button>
+              <div
+                data-mega-panel="true"
+                hidden
+                class="absolute left-0 top-full mt-2 w-[42rem] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-panel)]"
+              >
+                <div class="grid grid-cols-3 gap-5">
+                  <div>
+                    <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                      {copy.nav.byType}
+                    </p>
+                    <ul class="space-y-1">
+                      {shell.categories.length > 0 ? (
+                        shell.categories.map((cat) => (
+                          <li>
+                            <a href={localePath(locale, `/products/${cat.slug}`)} class="block rounded-lg px-2 py-1.5 text-sm font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]">
+                              {cat.name}
+                            </a>
+                          </li>
+                        ))
+                      ) : (
+                        <li>
+                          <a href={localePath(locale, '/products')} class="block rounded-lg px-2 py-1.5 text-sm font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]">
+                            {copy.nav.viewAllProducts}
+                          </a>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                      {copy.nav.byApplication}
+                    </p>
+                    <ul class="space-y-1">
+                      {(shell.applications.length > 0
+                        ? shell.applications
+                        : [
+                            { slug: 'residential-audio', title: 'Residential Audio' },
+                            { slug: 'commercial-audio', title: 'Commercial Audio' },
+                            { slug: 'live-performance', title: 'Live Performance' },
+                          ]
+                      ).map((app) => (
+                        <li>
+                          <a href={localePath(locale, `/solutions/${app.slug}`)} class="block rounded-lg px-2 py-1.5 text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--brand-paper)]">
+                            {app.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--brand-paper)] p-4">
+                    <p class="text-xs leading-relaxed text-[var(--foreground-muted)]">{copy.nav.datasheetCallout}</p>
+                    <div class="mt-4 space-y-2">
+                      <a href={localePath(locale, '/downloads')} class="block text-xs font-black text-[var(--foreground)] underline">
+                        {copy.nav.downloadsCenter} →
+                      </a>
+                      <a href={localePath(locale, '/products')} class="block text-xs font-bold text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)] hover:underline">
+                        {copy.nav.viewAllProducts} →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pillar 3: Knowledge & Insights -->
+            <div class="relative" data-mega-menu="insights">
+              <button
+                type="button"
+                data-mega-trigger="true"
+                aria-expanded="false"
+                class="cursor-pointer rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
+              >
+                {copy.nav.insights} ▾
+              </button>
+              <div
+                data-mega-panel="true"
+                hidden
+                class="absolute left-0 top-full mt-2 w-[30rem] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-panel)]"
+              >
+                <div class="mb-3 flex items-center justify-between">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">{copy.nav.insights}</p>
+                  <a href={localePath(locale, '/insights')} class="text-xs font-bold text-[var(--foreground)] underline">{copy.nav.allInsights}</a>
+                </div>
+                <ul class="space-y-2">
+                  {shell.latestArticles.map((art) => (
+                    <li>
+                      <a href={localePath(locale, `/insights/${art.slug}`)} class="block rounded-lg p-2.5 hover:bg-[var(--brand-paper)]">
+                        <span class="block text-sm font-bold text-[var(--foreground)]">{art.title}</span>
+                        <span class="mt-0.5 block text-xs text-[var(--foreground-muted)]">{art.readingMinutes} {copy.common.minRead}</span>
+                      </a>
+                    </li>
+                  ))}
+                  {shell.latestArticles.length === 0 && (
+                    <li>
+                      <a href={localePath(locale, '/insights')} class="block rounded-lg p-2 text-sm font-semibold text-[var(--foreground)] hover:bg-[var(--brand-paper)]">
+                        {copy.nav.allInsights} →
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </div>
+
+            <a
+              href={localePath(locale, '/about')}
+              class="rounded-lg px-3 py-2 text-xs font-bold tracking-wide text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
+            >
+              {copy.nav.about}
+            </a>
+          </nav>
+        </div>
+
+        <!-- Utility Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            data-open-global-search="true"
+            aria-label={copy.search.title}
+            class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border)] bg-transparent px-3 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--brand-paper)]"
+          >
+            <span aria-hidden="true">⌕</span>
+            <span class="hidden sm:inline">{copy.nav.search}</span>
+            <kbd class="hidden rounded border border-[var(--border)] px-1 font-mono text-[10px] text-[var(--foreground-muted)] xl:inline">⌘K</kbd>
+          </button>
+
+          <nav aria-label="Language Switcher" class="inline-flex items-center gap-0.5 text-xs font-bold">
             <a
               href={normalizedBase}
-              class={`rounded-md px-2.5 py-1.5 ${
+              class={`rounded-md px-2 py-1.5 ${
                 locale === 'en'
                   ? 'bg-[var(--brand-accent)] text-[#332F29]'
                   : 'text-[var(--foreground-muted)] hover:bg-[var(--brand-paper)]'
@@ -106,7 +309,7 @@ const cspNonce = Astro.locals?.cspNonce;
             </a>
             <a
               href={normalizedBase === '/' ? '/id' : `/id${normalizedBase}`}
-              class={`rounded-md px-2.5 py-1.5 ${
+              class={`rounded-md px-2 py-1.5 ${
                 locale === 'id'
                   ? 'bg-[var(--brand-accent)] text-[#332F29]'
                   : 'text-[var(--foreground-muted)] hover:bg-[var(--brand-paper)]'
@@ -115,17 +318,119 @@ const cspNonce = Astro.locals?.cspNonce;
               ID
             </a>
           </nav>
+
           <ThemeToggle id="public-theme-toggle" />
+
+          <a
+            href={localePath(locale, '/contact')}
+            class="hidden h-9 items-center rounded-lg bg-[var(--brand-accent)] px-3.5 text-xs font-bold text-[#332F29] hover:bg-[var(--brand-accent-hover)] md:inline-flex"
+          >
+            {copy.nav.getInTouch}
+          </a>
+
+          <button
+            type="button"
+            data-mobile-nav-toggle="true"
+            aria-expanded="false"
+            aria-label="Toggle navigation menu"
+            class="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[var(--border)] px-2.5 text-xs font-bold lg:hidden"
+          >
+            Menu
+          </button>
         </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div data-mobile-nav-drawer="true" hidden class="border-t border-[var(--border)] bg-[var(--card)] px-6 py-4 lg:hidden">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-2 text-sm font-bold">
+          <a href={localePath(locale, '/products')} class="rounded-lg px-2 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.products}</a>
+          <a href={localePath(locale, '/solutions')} class="rounded-lg px-2 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.partnering}</a>
+          <a href={localePath(locale, '/downloads')} class="rounded-lg px-2 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.downloadsCenter}</a>
+          <a href={localePath(locale, '/insights')} class="rounded-lg px-2 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.insights}</a>
+          <a href={localePath(locale, '/about')} class="rounded-lg px-2 py-2 hover:bg-[var(--brand-paper)]">{copy.nav.about}</a>
+          <a href={localePath(locale, '/contact')} class="mt-2 inline-flex justify-center rounded-lg bg-[var(--brand-accent)] px-4 py-2.5 text-[#332F29]">{copy.nav.getInTouch}</a>
+        </nav>
       </div>
     </header>
 
-    <main>
+    <main class="flex-1">
       <slot />
     </main>
 
+    <footer class="mt-16 border-t border-[var(--border)] bg-[var(--brand-black)] text-[#F4F4F4]">
+      <div class="mx-auto max-w-7xl px-6 py-14">
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2.5 text-sm font-black tracking-tight">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand-accent)] text-xs font-black text-[#332F29]">
+                DMO
+              </span>
+              <span>{shell.company.brandName.toUpperCase()}</span>
+            </div>
+            <p class="text-xs leading-relaxed text-[#B8B3AC]">{copy.footer.tagline}</p>
+            <p class="text-xs text-[#B8B3AC]">{shell.company.headquarters}</p>
+          </div>
+
+          <div>
+            <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--brand-accent)]">{copy.footer.products}</h2>
+            <ul class="space-y-2 text-sm text-[#D9D5CE]">
+              <li><a href={localePath(locale, '/products')} class="hover:text-white hover:underline">{copy.nav.viewAllProducts}</a></li>
+              {shell.categories.slice(0, 4).map((cat) => (
+                <li><a href={localePath(locale, `/products/${cat.slug}`)} class="hover:text-white hover:underline">{cat.name}</a></li>
+              ))}
+              <li><a href={localePath(locale, '/downloads')} class="hover:text-white hover:underline">{copy.nav.downloadsCenter}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--brand-accent)]">{copy.footer.partnering}</h2>
+            <ul class="space-y-2 text-sm text-[#D9D5CE]">
+              <li><a href={localePath(locale, '/solutions/custom-solutions')} class="hover:text-white hover:underline">{copy.nav.customSolutions}</a></li>
+              <li><a href={localePath(locale, '/solutions/standard-oem')} class="hover:text-white hover:underline">{copy.nav.oem}</a></li>
+              <li><a href={localePath(locale, '/solutions/how-we-partner')} class="hover:text-white hover:underline">{copy.nav.howWePartner}</a></li>
+              <li><a href={localePath(locale, '/insights')} class="hover:text-white hover:underline">{copy.nav.insights}</a></li>
+              <li><a href={localePath(locale, '/about')} class="hover:text-white hover:underline">{copy.nav.about}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--brand-accent)]">{copy.footer.policies}</h2>
+            <ul class="space-y-2 text-sm text-[#D9D5CE]">
+              {policyLinks.length > 0 ? (
+                policyLinks.map((p) => (
+                  <li><a href={localePath(locale, p.href)} class="hover:text-white hover:underline">{p.title}</a></li>
+                ))
+              ) : (
+                <>
+                  <li><a href={localePath(locale, '/policies/oem-warranty-policy')} class="hover:text-white hover:underline">OEM Warranty Policy</a></li>
+                  <li><a href={localePath(locale, '/policies/rma-claim-procedure')} class="hover:text-white hover:underline">RMA Claim Procedure</a></li>
+                  <li><a href={localePath(locale, '/policies/iso-quality-compliance')} class="hover:text-white hover:underline">ISO Quality Compliance</a></li>
+                  <li><a href={localePath(locale, '/policies/privacy-policy')} class="hover:text-white hover:underline">Privacy Policy</a></li>
+                </>
+              )}
+              <li class="pt-2">
+                <a href={`mailto:${shell.company.salesEmail}`} class="tabular-specs text-xs text-[var(--brand-accent)] hover:underline">
+                  {shell.company.salesEmail}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#B8B3AC]">
+          <p>© {currentYear} {shell.company.legalName}. {copy.footer.rights}</p>
+          <a href={localePath(locale, '/contact')} class="font-bold text-[var(--brand-accent)] hover:underline">
+            {copy.nav.getInTouch} →
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <GlobalSearchModal locale={locale} />
+
     <script>
       import '../scripts/ui-controls';
+      import '../scripts/public-nav';
     </script>
   </body>
 </html>

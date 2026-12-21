@@ -46,13 +46,13 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
 ---
 
 ## Milestone 4 — Public B2B Showcase Frontend (`EN` Default & `ID`)
-- [ ] **M4.1 — Global Public Layout, Mega-Menu Header, Global Search & Enterprise Footer:**
+- [x] **M4.1 — Global Public Layout, Mega-Menu Header, Global Search & Enterprise Footer:**
   - Implementasi Mega-Menu 3 pilar bergaya `pascal-audio.com`, modal *Global Search* (`/api/search`), *Language Switcher* (`EN`/`ID` + `hreflang`), *Theme Toggle*, dan *Footer* B2B lengkap.
-- [ ] **M4.2 — Homepage & Solutions / OEM Partnership Pages:**
+- [x] **M4.2 — Homepage & Solutions / OEM Partnership Pages:**
   - Bangun Homepage 7 seksi sesuai blueprint `pascal-audio.com`, halaman ikhtisar & detail `/solutions/[slug]` (*Residential, Commercial, Live, Custom Solutions, OEM, How We Partner*), `/about`, dan `/policies/[slug]`.
-- [ ] **M4.3 — Product Catalog, Series Comparison Matrix, Product Detail & Technical Resource Center:**
+- [x] **M4.3 — Product Catalog, Series Comparison Matrix, Product Detail & Technical Resource Center:**
   - Bangun `/products` (filter kategori/aplikasi/kata kunci), `/products/[categorySlug]` lengkap dengan **Side-by-Side Series Comparison Matrix**, `/products/[categorySlug]/[productSlug]` (galeri, *Grouped Technical Specifications*, unduhan *Datasheet*, CTA kontekstual), dan `/downloads`.
-- [ ] **M4.4 — Knowledge & Insights Frontend + B2B Contact / Request a Quote Page:**
+- [x] **M4.4 — Knowledge & Insights Frontend + B2B Contact / Request a Quote Page:**
   - Bangun `/insights`, `/insights/[slug]` (dengan *table of contents* otomatis & produk terkait), serta `/contact` (mendukung *prefill* produk/solusi yang dipilih pengunjung).
 
 ---

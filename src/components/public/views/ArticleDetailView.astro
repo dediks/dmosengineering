@@ -1,0 +1,112 @@
+---
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+import Badge from '../../ui/Badge.astro';
+import Button from '../../ui/Button.astro';
+import SafeMarkdown from '../../ui/SafeMarkdown.astro';
+import ProductCard from '../ProductCard.astro';
+import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { publicRuntime } from '../../../lib/public/runtime';
+import { renderSafeMarkdown } from '../../../lib/security/markdown';
+import type { SupportedLocale } from '../../../i18n/config';
+
+export interface Props {
+  slug: string;
+  locale: SupportedLocale;
+}
+
+const { slug, locale } = Astro.props;
+const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
+
+const article = await publicRuntime.getArticle(slug, locale).catch(() => null);
+if (!article) {
+  Astro.response.status = 404;
+}
+
+const toc = article ? renderSafeMarkdown(article.bodyMarkdown).toc : [];
+const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<PublicLayout
+  title={article ? (article.seoTitle || `${article.title} — DMO Engineering`) : (isId ? 'Artikel Tidak Ditemukan' : 'Article Not Found')}
+  description={article?.seoDescription || article?.excerpt || undefined}
+  locale={locale}
+  canonicalPath={localePath(locale, `/insights/${slug}`)}
+  robots={article ? 'index, follow' : 'noindex, nofollow'}
+>
+  {!article ? (
+    <section class="mx-auto max-w-3xl px-6 py-24 text-center">
+      <h1 class="text-3xl font-black">{isId ? 'Artikel tidak ditemukan' : 'Article not found'}</h1>
+      <Button href={localePath(locale, '/insights')} variant="primary" size="md" class="mt-6">
+        {copy.common.backToInsights}
+      </Button>
+    </section>
+  ) : (
+    <>
+      <article class="mx-auto max-w-7xl px-6 py-12">
+        <nav aria-label="Breadcrumb" class="mb-6 text-xs font-semibold text-[var(--foreground-muted)]">
+          <a href={localePath(locale, '/')} class="hover:underline">{isId ? 'Beranda' : 'Home'}</a> /{' '}
+          <a href={localePath(locale, '/insights')} class="hover:underline">{isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}</a> /{' '}
+          <span class="text-[var(--foreground)]">{article.title}</span>
+        </nav>
+
+        <header class="mb-10 max-w-4xl border-b border-[var(--border)] pb-8">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <Badge variant="jade">{article.articleType.replaceAll('_', ' ')}</Badge>
+            <Badge variant="paper">{article.readingMinutes} {copy.common.minRead}</Badge>
+            {article.isFallbackUsed && <Badge variant="paper">{copy.common.fallbackNotice}</Badge>}
+          </div>
+          <h1 class="mt-4 text-4xl font-black leading-tight tracking-tight text-[var(--foreground)] sm:text-5xl">
+            {article.title}
+          </h1>
+          {article.excerpt && <p class="mt-4 text-lg leading-relaxed text-[var(--foreground-muted)]">{article.excerpt}</p>}
+          {article.publishedAt && (
+            <p class="mt-4 text-xs text-[var(--foreground-muted)]">
+              <time datetime={article.publishedAt.toISOString()}>{dateFmt.format(article.publishedAt)}</time>
+            </p>
+          )}
+        </header>
+
+        {article.coverMediaId && (
+          <div class="mb-10 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--brand-paper)]">
+            <img src={`/api/media/${article.coverMediaId}`} alt={article.title} class="max-h-[28rem] w-full object-cover" />
+          </div>
+        )}
+
+        <div class="grid gap-12 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <SafeMarkdown markdown={article.bodyMarkdown} />
+          </div>
+
+          {toc.length > 0 && (
+            <aside class="lg:col-span-4">
+              <nav aria-label={isId ? 'Daftar isi' : 'Table of contents'} class="sticky top-24 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
+                <h2 class="mb-3 text-xs font-black uppercase tracking-wider text-[var(--foreground-muted)]">
+                  {isId ? 'Daftar Isi' : 'On This Page'}
+                </h2>
+                <ul class="space-y-2 text-sm">
+                  {toc.map((heading) => (
+                    <li class={heading.level === 3 ? 'pl-4' : ''}>
+                      <a href={`#${heading.id}`} class="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </aside>
+          )}
+        </div>
+      </article>
+
+      {article.relatedProducts.length > 0 && (
+        <section class="mx-auto max-w-7xl border-t border-[var(--border)] px-6 py-12">
+          <h2 class="mb-6 text-2xl font-black">{isId ? 'Produk Terkait' : 'Related Platforms'}</h2>
+          <div class="grid gap-6 md:grid-cols-3">
+            {article.relatedProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
+          </div>
+        </section>
+      )}
+    </>
+  )}
+</PublicLayout>

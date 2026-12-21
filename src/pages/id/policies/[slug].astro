@@ -1,0 +1,5 @@
+---
+import ContentPageView from '../../../components/public/views/ContentPageView.astro';
+const slug = Astro.params.slug ?? '';
+---
+<ContentPageView locale="id" slug={slug} canonicalBasePath={`/policies/${slug}`} />

@@ -1,0 +1,134 @@
+---
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+import Badge from '../../ui/Badge.astro';
+import Button from '../../ui/Button.astro';
+import Table from '../../ui/Table.astro';
+import { formatBytes } from '../../../lib/format';
+import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { publicRuntime } from '../../../lib/public/runtime';
+import type { SupportedLocale } from '../../../i18n/config';
+
+export interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
+
+const category = (Astro.url.searchParams.get('category') ?? '').trim();
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+
+let docs: Awaited<ReturnType<typeof publicRuntime.getDownloads>> = [];
+let loadFailed = false;
+try {
+  docs = await publicRuntime.getDownloads(locale, {
+    category: category || undefined,
+    q: q || undefined,
+  });
+} catch {
+  loadFailed = true;
+}
+
+const categories = [
+  { value: '', label: copy.common.all },
+  { value: 'datasheet', label: 'Datasheet' },
+  { value: 'user_manual', label: isId ? 'Panduan' : 'User Manual' },
+  { value: 'certificate', label: isId ? 'Sertifikat' : 'Certificate' },
+  { value: 'cad_drawing', label: 'CAD Drawing' },
+  { value: 'software', label: 'Software' },
+];
+const headers = [
+  { label: isId ? 'Dokumen / Model' : 'Document / Model' },
+  { label: isId ? 'Tipe' : 'Type' },
+  { label: isId ? 'Versi' : 'Version', mono: true },
+  { label: isId ? 'Ukuran' : 'Size', align: 'right' as const, mono: true },
+  { label: 'SHA-256', mono: true },
+  { label: isId ? 'Unduhan' : 'Downloads', align: 'right' as const, mono: true },
+  { label: '', align: 'right' as const },
+];
+const formAction = localePath(locale, '/downloads');
+const inputClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)]';
+---
+
+<PublicLayout
+  title={isId ? 'Pusat Dokumen Teknis — DMO Engineering' : 'Technical Resource Center — DMO Engineering'}
+  description={isId ? 'Unduh datasheet PDF, panduan pengguna, gambar CAD, sertifikat, dan software resmi.' : 'Download verified PDF datasheets, user manuals, CAD drawings, compliance certificates, and software packages.'}
+  locale={locale}
+  canonicalPath={localePath(locale, '/downloads')}
+>
+  <section class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60">
+    <div class="mx-auto max-w-7xl px-6 py-12">
+      <h1 class="text-4xl font-black tracking-tight text-[var(--foreground)]">
+        {isId ? 'Pusat Dokumen Teknis' : 'Technical Resource Center'}
+      </h1>
+      <p class="mt-2 max-w-2xl text-base text-[var(--foreground-muted)]">
+        {isId
+          ? 'Seluruh dokumen disajikan sebagai lampiran aman lengkap dengan informasi versi dan checksum SHA-256.'
+          : 'All technical resources are delivered safely as verified attachments with version labels and SHA-256 checksums.'}
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-6 py-10">
+    <form method="GET" action={formAction} class="mb-8 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+      <div class="min-w-48 flex-1">
+        <label for="dl-q" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          {isId ? 'Cari Dokumen atau SKU' : 'Search Document or SKU'}
+        </label>
+        <input id="dl-q" name="q" type="search" value={q} placeholder="X2500, ISO, Dante…" class={`mt-1 w-full ${inputClass}`} />
+      </div>
+      <div>
+        <label for="dl-cat" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          {isId ? 'Kategori' : 'Category'}
+        </label>
+        <select id="dl-cat" name="category" class={`mt-1 ${inputClass}`}>
+          {categories.map((c) => <option value={c.value} selected={category === c.value}>{c.label}</option>)}
+        </select>
+      </div>
+      <Button type="submit" variant="primary" size="md">{copy.common.filter}</Button>
+      <Button href={formAction} variant="ghost" size="md">{copy.common.reset}</Button>
+    </form>
+
+    {loadFailed ? (
+      <p role="status" class="rounded-xl border border-[var(--border)] p-6 text-sm text-[var(--foreground-muted)]">
+        {isId ? 'Pusat unduhan sementara tidak tersedia.' : 'Downloads are temporarily unavailable.'}
+      </p>
+    ) : docs.length === 0 ? (
+      <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-sm text-[var(--foreground-muted)]">
+        {copy.common.noResults}
+      </p>
+    ) : (
+      <Table caption="Technical Downloads" headers={headers} dense>
+        {docs.map((doc) => (
+          <tr>
+            <td class="px-3.5 py-2.5">
+              <p class="font-bold text-[var(--foreground)]">{doc.title}</p>
+              <p class="text-xs text-[var(--foreground-muted)]">
+                {doc.originalFilename}
+                {doc.productSku && doc.productHref && (
+                  <>
+                    {' · '}
+                    <a href={localePath(locale, doc.productHref)} class="tabular-specs font-bold underline">
+                      {doc.productSku}
+                    </a>
+                  </>
+                )}
+              </p>
+            </td>
+            <td class="px-3.5 py-2.5"><Badge variant="paper">{doc.docCategory.replaceAll('_', ' ')}</Badge></td>
+            <td class="tabular-specs px-3.5 py-2.5 text-xs">v{doc.versionLabel}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right text-xs">{formatBytes(doc.fileSizeBytes)}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-[11px] text-[var(--foreground-muted)]" title={doc.sha256Hash}>
+              {doc.sha256Hash.slice(0, 12)}…
+            </td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right text-xs">{doc.downloadCount}</td>
+            <td class="px-3.5 py-2.5 text-right">
+              <Button href={`/api/downloads/${doc.id}`} variant="outline" size="sm">{copy.common.download}</Button>
+            </td>
+          </tr>
+        ))}
+      </Table>
+    )}
+  </div>
+</PublicLayout>

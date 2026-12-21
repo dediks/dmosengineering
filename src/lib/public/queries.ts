@@ -1,0 +1,802 @@
+import { and, asc, desc, eq, inArray, or, ilike } from 'drizzle-orm';
+import type { AppDatabase } from '../../db/index.ts';
+import {
+  articleTranslations,
+  articles,
+  contentPageTranslations,
+  contentPages,
+  mediaAssets,
+  productCategories,
+  productCategoryTranslations,
+  productDocumentTranslations,
+  productDocuments,
+  productMedia,
+  productSpecTranslations,
+  productSpecifications,
+  productTranslations,
+  products,
+  solutionProducts,
+  solutionTranslations,
+  solutions,
+  specGroupTranslations,
+  specGroups,
+} from '../../db/schema/index.ts';
+import { pickTranslation, type SupportedLocale } from '../../i18n/config.ts';
+function pickRow<T extends { readonly locale: SupportedLocale }>(rows: readonly T[], locale: SupportedLocale): T | undefined {
+  const { active, fallbackEn } = pickTranslation(rows, locale);
+  return active ?? fallbackEn;
+}
+
+import { DEFAULT_SITE_SETTINGS, getSiteSettings } from '../operations/settings.ts';
+import type { CompanyProfileSetting } from '../operations/schemas.ts';
+
+export interface NavCategoryItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly tagline: string;
+  readonly coverMediaId: string | null;
+  readonly children: readonly { readonly slug: string; readonly name: string }[];
+}
+
+export interface NavSolutionItem {
+  readonly slug: string;
+  readonly kind: 'application' | 'partnership_model';
+  readonly title: string;
+  readonly subtitle: string;
+  readonly heroMediaId: string | null;
+}
+
+export interface NavArticleItem {
+  readonly slug: string;
+  readonly articleType: string;
+  readonly title: string;
+  readonly excerpt: string;
+  readonly readingMinutes: number;
+  readonly coverMediaId: string | null;
+  readonly publishedAt: Date | null;
+}
+
+export interface FooterPolicyItem {
+  readonly slug: string;
+  readonly pageGroup: string;
+  readonly title: string;
+  readonly href: string;
+}
+
+export interface SiteShellData {
+  readonly categories: readonly NavCategoryItem[];
+  readonly applications: readonly NavSolutionItem[];
+  readonly partnerships: readonly NavSolutionItem[];
+  readonly latestArticles: readonly NavArticleItem[];
+  readonly footerPolicies: readonly FooterPolicyItem[];
+  readonly company: CompanyProfileSetting;
+}
+
+export function fallbackSiteShellData(): SiteShellData {
+  return {
+    categories: [],
+    applications: [],
+    partnerships: [],
+    latestArticles: [],
+    footerPolicies: [],
+    company: DEFAULT_SITE_SETTINGS.companyProfile,
+  };
+}
+
+export async function getSiteShellData(db: AppDatabase, locale: SupportedLocale): Promise<SiteShellData> {
+  const [cats, catTr, sols, solTr, arts, artTr, pgs, pgTr, settings] = await Promise.all([
+    db.select().from(productCategories).where(eq(productCategories.isActive, true)).orderBy(asc(productCategories.sortOrder)),
+    db.select().from(productCategoryTranslations),
+    db.select().from(solutions).where(eq(solutions.isPublished, true)).orderBy(asc(solutions.sortOrder)),
+    db.select().from(solutionTranslations),
+    db.select().from(articles).where(eq(articles.status, 'published')).orderBy(desc(articles.publishedAt), desc(articles.updatedAt)).limit(3),
+    db.select().from(articleTranslations),
+    db.select().from(contentPages).where(and(eq(contentPages.isPublished, true), eq(contentPages.showInFooter, true))).orderBy(asc(contentPages.sortOrder)),
+    db.select().from(contentPageTranslations),
+    getSiteSettings(db),
+  ]);
+
+  const catName = (id: string) => pickRow(catTr.filter((t) => t.categoryId === id), locale);
+  const topCats = cats.filter((c) => !c.parentId);
+  const categories: NavCategoryItem[] = topCats.map((c) => {
+    const tr = catName(c.id);
+    const children = cats
+      .filter((ch) => ch.parentId === c.id)
+      .map((ch) => ({ slug: ch.slug, name: catName(ch.id)?.name ?? ch.slug }));
+    return {
+      slug: c.slug,
+      name: tr?.name ?? c.slug,
+      tagline: tr?.tagline ?? '',
+      coverMediaId: c.coverMediaId,
+      children,
+    };
+  });
+
+  const mappedSolutions: NavSolutionItem[] = sols.map((s) => {
+    const tr = pickRow(solTr.filter((t) => t.solutionId === s.id), locale);
+    return {
+      slug: s.slug,
+      kind: s.solutionKind,
+      title: tr?.title ?? s.slug,
+      subtitle: tr?.subtitle ?? '',
+      heroMediaId: s.heroMediaId,
+    };
+  });
+
+  const latestArticles: NavArticleItem[] = arts.map((a) => {
+    const tr = pickRow(artTr.filter((t) => t.articleId === a.id), locale);
+    return {
+      slug: a.slug,
+      articleType: a.articleType,
+      title: tr?.title ?? a.slug,
+      excerpt: tr?.excerpt ?? '',
+      readingMinutes: tr?.readingMinutes ?? 3,
+      coverMediaId: a.coverMediaId,
+      publishedAt: a.publishedAt,
+    };
+  });
+
+  const footerPolicies: FooterPolicyItem[] = pgs.map((p) => {
+    const tr = pickRow(pgTr.filter((t) => t.pageId === p.id), locale);
+    return {
+      slug: p.slug,
+      pageGroup: p.pageGroup,
+      title: tr?.title ?? p.slug,
+      href: p.slug === 'about' ? '/about' : `/policies/${p.slug}`,
+    };
+  });
+
+  return {
+    categories,
+    applications: mappedSolutions.filter((s) => s.kind === 'application'),
+    partnerships: mappedSolutions.filter((s) => s.kind === 'partnership_model'),
+    latestArticles,
+    footerPolicies,
+    company: settings.companyProfile,
+  };
+}
+
+// ---------- Public Catalog Queries ----------
+export interface PublicProductCard {
+  readonly id: string;
+  readonly skuCode: string;
+  readonly slug: string;
+  readonly categorySlug: string;
+  readonly categoryName: string;
+  readonly name: string;
+  readonly shortTagline: string;
+  readonly heroMediaId: string | null;
+  readonly heroWidth: number | null;
+  readonly heroHeight: number | null;
+  readonly applicationTags: readonly string[];
+  readonly isFeatured: boolean;
+  readonly highlights: readonly { readonly key: string; readonly label: string; readonly value: string; readonly unit: string }[];
+  readonly matrixSpecs: readonly { readonly key: string; readonly label: string; readonly value: string; readonly unit: string }[];
+}
+
+async function hydrateProductCards(
+  db: AppDatabase,
+  prodIds: readonly string[],
+  locale: SupportedLocale,
+): Promise<PublicProductCard[]> {
+  if (prodIds.length === 0) return [];
+  const ids = [...prodIds];
+
+  const [rows, trRows, specRows, catTrRows] = await Promise.all([
+    db
+      .select({
+        id: products.id,
+        skuCode: products.skuCode,
+        slug: products.slug,
+        categoryId: products.categoryId,
+        categorySlug: productCategories.slug,
+        heroMediaId: products.heroMediaId,
+        heroWidth: mediaAssets.width,
+        heroHeight: mediaAssets.height,
+        applicationTags: products.applicationTags,
+        isFeatured: products.isFeatured,
+        sortOrder: products.sortOrder,
+      })
+      .from(products)
+      .innerJoin(productCategories, eq(productCategories.id, products.categoryId))
+      .leftJoin(mediaAssets, eq(mediaAssets.id, products.heroMediaId))
+      .where(inArray(products.id, ids))
+      .orderBy(asc(products.sortOrder), asc(products.skuCode)),
+    db.select().from(productTranslations).where(inArray(productTranslations.productId, ids)),
+    db
+      .select()
+      .from(productSpecifications)
+      .where(
+        and(
+          inArray(productSpecifications.productId, ids),
+          or(eq(productSpecifications.isHighlight, true), eq(productSpecifications.showInMatrix, true)),
+        ),
+      )
+      .orderBy(asc(productSpecifications.sortOrder)),
+    db.select().from(productCategoryTranslations),
+  ]);
+
+  const specIds = specRows.map((s) => s.id);
+  const specTrRows =
+    specIds.length === 0
+      ? []
+      : await db.select().from(productSpecTranslations).where(inArray(productSpecTranslations.specificationId, specIds));
+
+  return rows.map((p) => {
+    const tr = pickRow(trRows.filter((t) => t.productId === p.id), locale);
+    const cTr = pickRow(catTrRows.filter((t) => t.categoryId === p.categoryId), locale);
+    const pSpecs = specRows.filter((s) => s.productId === p.id);
+    const toSpec = (s: typeof pSpecs[number]) => {
+      const sTr = pickRow(specTrRows.filter((t) => t.specificationId === s.id), locale);
+      return {
+        key: s.specKey,
+        label: sTr?.label ?? s.specKey,
+        value: sTr?.value ?? '',
+        unit: s.unit ?? '',
+      };
+    };
+
+    return {
+      id: p.id,
+      skuCode: p.skuCode,
+      slug: p.slug,
+      categorySlug: p.categorySlug,
+      categoryName: cTr?.name ?? p.categorySlug,
+      name: tr?.name ?? p.skuCode,
+      shortTagline: tr?.shortTagline ?? '',
+      heroMediaId: p.heroMediaId,
+      heroWidth: p.heroWidth,
+      heroHeight: p.heroHeight,
+      applicationTags: p.applicationTags,
+      isFeatured: p.isFeatured,
+      highlights: pSpecs.filter((s) => s.isHighlight).slice(0, 4).map(toSpec),
+      matrixSpecs: pSpecs.filter((s) => s.showInMatrix).map(toSpec),
+    };
+  });
+}
+
+export async function getFeaturedProducts(db: AppDatabase, locale: SupportedLocale, limit = 4): Promise<PublicProductCard[]> {
+  const rows = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(and(eq(products.status, 'published'), eq(products.isFeatured, true)))
+    .orderBy(asc(products.sortOrder))
+    .limit(limit);
+  return hydrateProductCards(db, rows.map((r) => r.id), locale);
+}
+
+export async function getCatalogProducts(
+  db: AppDatabase,
+  locale: SupportedLocale,
+  filter: { readonly categorySlug?: string; readonly app?: string; readonly q?: string } = {},
+): Promise<{
+  readonly products: readonly PublicProductCard[];
+  readonly categories: readonly { readonly slug: string; readonly name: string; readonly parentSlug: string | null }[];
+  readonly activeCategory: {
+    readonly id: string;
+    readonly slug: string;
+    readonly name: string;
+    readonly tagline: string;
+    readonly description: string;
+    readonly seoTitle: string;
+    readonly seoDescription: string;
+  } | null;
+  readonly matrixColumns: readonly { readonly key: string; readonly label: string; readonly unit: string }[];
+}> {
+  const [allCats, catTr] = await Promise.all([
+    db.select().from(productCategories).where(eq(productCategories.isActive, true)).orderBy(asc(productCategories.sortOrder)),
+    db.select().from(productCategoryTranslations),
+  ]);
+  const catById = new Map(allCats.map((c) => [c.id, c]));
+
+  let activeCategory: {
+    id: string;
+    slug: string;
+    name: string;
+    tagline: string;
+    description: string;
+    seoTitle: string;
+    seoDescription: string;
+  } | null = null;
+  let targetCatIds: string[] | null = null;
+
+  if (filter.categorySlug) {
+    const matched = allCats.find((c) => c.slug === filter.categorySlug);
+    if (matched) {
+      const tr = pickRow(catTr.filter((t) => t.categoryId === matched.id), locale);
+      activeCategory = {
+        id: matched.id,
+        slug: matched.slug,
+        name: tr?.name ?? matched.slug,
+        tagline: tr?.tagline ?? '',
+        description: tr?.description ?? '',
+        seoTitle: tr?.seoTitle ?? '',
+        seoDescription: tr?.seoDescription ?? '',
+      };
+      // Include direct children when browsing a parent category
+      targetCatIds = [matched.id, ...allCats.filter((c) => c.parentId === matched.id).map((c) => c.id)];
+    } else {
+      targetCatIds = [];
+    }
+  }
+
+  let candidateIds: string[] = [];
+  if (targetCatIds !== null && targetCatIds.length === 0) {
+    candidateIds = [];
+  } else {
+    const conds = [eq(products.status, 'published')];
+    if (targetCatIds && targetCatIds.length > 0) {
+      conds.push(inArray(products.categoryId, targetCatIds));
+    }
+    const q = (filter.q ?? '').trim();
+    if (q) {
+      const pattern = `%${q.replace(/[%_\\]/g, '\\$&')}%`;
+      const matchedByText = await db
+        .selectDistinct({ id: products.id })
+        .from(products)
+        .leftJoin(productTranslations, eq(productTranslations.productId, products.id))
+        .where(
+          and(
+            eq(products.status, 'published'),
+            or(ilike(products.skuCode, pattern), ilike(productTranslations.name, pattern), ilike(productTranslations.shortTagline, pattern)),
+          ),
+        );
+      if (matchedByText.length === 0) {
+        candidateIds = [];
+      } else {
+        conds.push(inArray(products.id, matchedByText.map((r) => r.id)));
+        const rows = await db.select({ id: products.id, applicationTags: products.applicationTags }).from(products).where(and(...conds));
+        candidateIds = filter.app
+          ? rows.filter((r) => r.applicationTags.includes(filter.app!)).map((r) => r.id)
+          : rows.map((r) => r.id);
+      }
+    } else {
+      const rows = await db.select({ id: products.id, applicationTags: products.applicationTags }).from(products).where(and(...conds));
+      candidateIds = filter.app
+        ? rows.filter((r) => r.applicationTags.includes(filter.app!)).map((r) => r.id)
+        : rows.map((r) => r.id);
+    }
+  }
+
+  const hydrated = await hydrateProductCards(db, candidateIds, locale);
+
+  // Build ordered unique columns for the Side-by-Side Series Comparison Matrix
+  const colMap = new Map<string, { key: string; label: string; unit: string }>();
+  for (const prod of hydrated) {
+    for (const sp of prod.matrixSpecs) {
+      if (!colMap.has(sp.key)) {
+        colMap.set(sp.key, { key: sp.key, label: sp.label, unit: sp.unit });
+      }
+    }
+  }
+
+  return {
+    products: hydrated,
+    categories: allCats.map((c) => {
+      const tr = pickRow(catTr.filter((t) => t.categoryId === c.id), locale);
+      return {
+        slug: c.slug,
+        name: tr?.name ?? c.slug,
+        parentSlug: c.parentId ? (catById.get(c.parentId)?.slug ?? null) : null,
+      };
+    }),
+    activeCategory,
+    matrixColumns: [...colMap.values()],
+  };
+}
+
+export interface PublicProductDetail {
+  readonly id: string;
+  readonly skuCode: string;
+  readonly slug: string;
+  readonly categorySlug: string;
+  readonly categoryName: string;
+  readonly name: string;
+  readonly shortTagline: string;
+  readonly summary: string;
+  readonly descriptionMarkdown: string;
+  readonly keyFeatures: readonly string[];
+  readonly seoTitle: string;
+  readonly seoDescription: string;
+  readonly applicationTags: readonly string[];
+  readonly heroMediaId: string | null;
+  readonly heroWidth: number | null;
+  readonly heroHeight: number | null;
+  readonly gallery: readonly { readonly mediaId: string; readonly role: string; readonly alt: string; readonly width: number | null; readonly height: number | null }[];
+  readonly specGroups: readonly {
+    readonly code: string;
+    readonly name: string;
+    readonly specs: readonly { readonly key: string; readonly label: string; readonly value: string; readonly unit: string; readonly isHighlight: boolean }[];
+  }[];
+  readonly documents: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly docCategory: string;
+    readonly versionLabel: string;
+    readonly originalFilename: string;
+    readonly fileSizeBytes: number;
+    readonly sha256Hash: string;
+    readonly downloadCount: number;
+  }[];
+  readonly relatedSolutions: readonly { readonly slug: string; readonly title: string }[];
+  readonly isFallbackUsed: boolean;
+}
+
+export async function getPublicProductDetail(
+  db: AppDatabase,
+  categorySlug: string,
+  productSlug: string,
+  locale: SupportedLocale,
+): Promise<PublicProductDetail | null> {
+  const [prod] = await db
+    .select({
+      id: products.id,
+      skuCode: products.skuCode,
+      slug: products.slug,
+      categoryId: products.categoryId,
+      categorySlug: productCategories.slug,
+      heroMediaId: products.heroMediaId,
+      heroWidth: mediaAssets.width,
+      heroHeight: mediaAssets.height,
+      applicationTags: products.applicationTags,
+    })
+    .from(products)
+    .innerJoin(productCategories, eq(productCategories.id, products.categoryId))
+    .leftJoin(mediaAssets, eq(mediaAssets.id, products.heroMediaId))
+    .where(and(eq(products.slug, productSlug), eq(productCategories.slug, categorySlug), eq(products.status, 'published')))
+    .limit(1);
+  if (!prod) return null;
+
+  const [trRows, catTrRows, galRows, specRows, groupRows, groupTrRows, docRows, solLinks] = await Promise.all([
+    db.select().from(productTranslations).where(eq(productTranslations.productId, prod.id)),
+    db.select().from(productCategoryTranslations).where(eq(productCategoryTranslations.categoryId, prod.categoryId)),
+    db
+      .select({
+        mediaId: productMedia.mediaId,
+        role: productMedia.mediaRole,
+        altEn: mediaAssets.altEn,
+        altId: mediaAssets.altId,
+        width: mediaAssets.width,
+        height: mediaAssets.height,
+      })
+      .from(productMedia)
+      .innerJoin(mediaAssets, eq(mediaAssets.id, productMedia.mediaId))
+      .where(eq(productMedia.productId, prod.id))
+      .orderBy(asc(productMedia.sortOrder)),
+    db.select().from(productSpecifications).where(eq(productSpecifications.productId, prod.id)).orderBy(asc(productSpecifications.sortOrder)),
+    db.select().from(specGroups).orderBy(asc(specGroups.sortOrder)),
+    db.select().from(specGroupTranslations),
+    db
+      .select()
+      .from(productDocuments)
+      .where(and(eq(productDocuments.productId, prod.id), eq(productDocuments.isPublished, true)))
+      .orderBy(asc(productDocuments.docCategory), asc(productDocuments.originalFilename)),
+    db
+      .select({ solutionId: solutionProducts.solutionId, slug: solutions.slug })
+      .from(solutionProducts)
+      .innerJoin(solutions, eq(solutions.id, solutionProducts.solutionId))
+      .where(and(eq(solutionProducts.productId, prod.id), eq(solutions.isPublished, true))),
+  ]);
+
+  const specIds = specRows.map((s) => s.id);
+  const docIds = docRows.map((d) => d.id);
+  const solIds = solLinks.map((s) => s.solutionId);
+
+  const [specTrRows, docTrRows, solTrRows] = await Promise.all([
+    specIds.length === 0 ? [] : db.select().from(productSpecTranslations).where(inArray(productSpecTranslations.specificationId, specIds)),
+    docIds.length === 0 ? [] : db.select().from(productDocumentTranslations).where(inArray(productDocumentTranslations.documentId, docIds)),
+    solIds.length === 0 ? [] : db.select().from(solutionTranslations).where(inArray(solutionTranslations.solutionId, solIds)),
+  ]);
+
+  const tr = pickRow(trRows, locale);
+  const catTr = pickRow(catTrRows, locale);
+  const isFallbackUsed = locale === 'id' && !trRows.some((t) => t.locale === 'id');
+
+  const grouped = groupRows
+    .map((g) => {
+      const gSpecs = specRows.filter((s) => s.specGroupId === g.id);
+      if (gSpecs.length === 0) return null;
+      const gTr = pickRow(groupTrRows.filter((t) => t.specGroupId === g.id), locale);
+      return {
+        code: g.code,
+        name: gTr?.name ?? g.code,
+        specs: gSpecs.map((s) => {
+          const sTr = pickRow(specTrRows.filter((t) => t.specificationId === s.id), locale);
+          return {
+            key: s.specKey,
+            label: sTr?.label ?? s.specKey,
+            value: sTr?.value ?? '',
+            unit: s.unit ?? '',
+            isHighlight: s.isHighlight,
+          };
+        }),
+      };
+    })
+    .filter((g): g is NonNullable<typeof g> => g !== null);
+
+  return {
+    id: prod.id,
+    skuCode: prod.skuCode,
+    slug: prod.slug,
+    categorySlug: prod.categorySlug,
+    categoryName: catTr?.name ?? prod.categorySlug,
+    name: tr?.name ?? prod.skuCode,
+    shortTagline: tr?.shortTagline ?? '',
+    summary: tr?.summary ?? '',
+    descriptionMarkdown: tr?.descriptionMarkdown ?? '',
+    keyFeatures: Array.isArray(tr?.keyFeaturesJson) ? tr.keyFeaturesJson : [],
+    seoTitle: tr?.seoTitle ?? '',
+    seoDescription: tr?.seoDescription ?? '',
+    applicationTags: prod.applicationTags,
+    heroMediaId: prod.heroMediaId,
+    heroWidth: prod.heroWidth,
+    heroHeight: prod.heroHeight,
+    gallery: galRows.map((g) => ({
+      mediaId: g.mediaId,
+      role: g.role,
+      alt: (locale === 'id' && g.altId ? g.altId : g.altEn) || tr?.name || prod.skuCode,
+      width: g.width,
+      height: g.height,
+    })),
+    specGroups: grouped,
+    documents: docRows.map((d) => {
+      const dTr = pickRow(docTrRows.filter((t) => t.documentId === d.id), locale);
+      return {
+        id: d.id,
+        title: dTr?.title ?? d.originalFilename,
+        docCategory: d.docCategory,
+        versionLabel: d.versionLabel,
+        originalFilename: d.originalFilename,
+        fileSizeBytes: d.fileSizeBytes,
+        sha256Hash: d.sha256Hash,
+        downloadCount: d.downloadCount,
+      };
+    }),
+    relatedSolutions: solLinks.map((s) => {
+      const sTr = pickRow(solTrRows.filter((t) => t.solutionId === s.solutionId), locale);
+      return { slug: s.slug, title: sTr?.title ?? s.slug };
+    }),
+    isFallbackUsed,
+  };
+}
+
+// ---------- Solutions, Articles, Pages, Downloads ----------
+export async function getPublicSolutionBySlug(db: AppDatabase, slug: string, locale: SupportedLocale) {
+  const [row] = await db.select().from(solutions).where(and(eq(solutions.slug, slug), eq(solutions.isPublished, true))).limit(1);
+  if (!row) return null;
+
+  const [trRows, prodLinks] = await Promise.all([
+    db.select().from(solutionTranslations).where(eq(solutionTranslations.solutionId, row.id)),
+    db.select({ productId: solutionProducts.productId }).from(solutionProducts).where(eq(solutionProducts.solutionId, row.id)).orderBy(asc(solutionProducts.sortOrder)),
+  ]);
+  const tr = pickRow(trRows, locale);
+  const recommendedProducts = await hydrateProductCards(db, prodLinks.map((p) => p.productId), locale);
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    solutionKind: row.solutionKind,
+    heroMediaId: row.heroMediaId,
+    title: tr?.title ?? row.slug,
+    subtitle: tr?.subtitle ?? '',
+    challengeMarkdown: tr?.challengeMarkdown ?? '',
+    approachMarkdown: tr?.approachMarkdown ?? '',
+    highlights: Array.isArray(tr?.highlightsJson) ? tr.highlightsJson : [],
+    seoTitle: tr?.seoTitle ?? '',
+    seoDescription: tr?.seoDescription ?? '',
+    recommendedProducts,
+    isFallbackUsed: locale === 'id' && !trRows.some((t) => t.locale === 'id'),
+  };
+}
+
+export async function getPublicSolutionsList(db: AppDatabase, locale: SupportedLocale) {
+  const [rows, trRows] = await Promise.all([
+    db.select().from(solutions).where(eq(solutions.isPublished, true)).orderBy(asc(solutions.sortOrder)),
+    db.select().from(solutionTranslations),
+  ]);
+  return rows.map((row) => {
+    const tr = pickRow(trRows.filter((t) => t.solutionId === row.id), locale);
+    return {
+      id: row.id,
+      slug: row.slug,
+      solutionKind: row.solutionKind,
+      heroMediaId: row.heroMediaId,
+      title: tr?.title ?? row.slug,
+      subtitle: tr?.subtitle ?? '',
+      highlights: Array.isArray(tr?.highlightsJson) ? tr.highlightsJson.slice(0, 3) : [],
+    };
+  });
+}
+
+export async function getPublicArticlesList(
+  db: AppDatabase,
+  locale: SupportedLocale,
+  filter: { readonly type?: string; readonly page?: number } = {},
+) {
+  const pageSize = 9;
+  const page = Math.max(1, Math.floor(filter.page ?? 1));
+  const conds = [eq(articles.status, 'published')];
+  if (filter.type && ['engineering_insight', 'whitepaper', 'company_news'].includes(filter.type)) {
+    conds.push(eq(articles.articleType, filter.type as 'engineering_insight' | 'whitepaper' | 'company_news'));
+  }
+
+  const [rows, trRows] = await Promise.all([
+    db.select().from(articles).where(and(...conds)).orderBy(desc(articles.publishedAt), desc(articles.updatedAt)),
+    db.select().from(articleTranslations),
+  ]);
+
+  const total = rows.length;
+  const slice = rows.slice((page - 1) * pageSize, page * pageSize);
+
+  return {
+    total,
+    page,
+    lastPage: Math.max(1, Math.ceil(total / pageSize)),
+    items: slice.map((a) => {
+      const tr = pickRow(trRows.filter((t) => t.articleId === a.id), locale);
+      return {
+        id: a.id,
+        slug: a.slug,
+        articleType: a.articleType,
+        coverMediaId: a.coverMediaId,
+        publishedAt: a.publishedAt,
+        title: tr?.title ?? a.slug,
+        excerpt: tr?.excerpt ?? '',
+        readingMinutes: tr?.readingMinutes ?? 3,
+      };
+    }),
+  };
+}
+
+export async function getPublicArticleBySlug(db: AppDatabase, slug: string, locale: SupportedLocale) {
+  const [row] = await db.select().from(articles).where(and(eq(articles.slug, slug), eq(articles.status, 'published'))).limit(1);
+  if (!row) return null;
+  const trRows = await db.select().from(articleTranslations).where(eq(articleTranslations.articleId, row.id));
+  const tr = pickRow(trRows, locale);
+  const featuredProducts = await getFeaturedProducts(db, locale, 3);
+  return {
+    id: row.id,
+    slug: row.slug,
+    articleType: row.articleType,
+    coverMediaId: row.coverMediaId,
+    publishedAt: row.publishedAt,
+    updatedAt: row.updatedAt,
+    title: tr?.title ?? row.slug,
+    excerpt: tr?.excerpt ?? '',
+    bodyMarkdown: tr?.bodyMarkdown ?? '',
+    readingMinutes: tr?.readingMinutes ?? 3,
+    seoTitle: tr?.seoTitle ?? '',
+    seoDescription: tr?.seoDescription ?? '',
+    isFallbackUsed: locale === 'id' && !trRows.some((t) => t.locale === 'id'),
+    relatedProducts: featuredProducts,
+  };
+}
+
+export async function getPublicPageBySlug(db: AppDatabase, slug: string, locale: SupportedLocale) {
+  const [row] = await db.select().from(contentPages).where(and(eq(contentPages.slug, slug), eq(contentPages.isPublished, true))).limit(1);
+  if (!row) return null;
+  const trRows = await db.select().from(contentPageTranslations).where(eq(contentPageTranslations.pageId, row.id));
+  const tr = pickRow(trRows, locale);
+  return {
+    id: row.id,
+    slug: row.slug,
+    pageGroup: row.pageGroup,
+    title: tr?.title ?? row.slug,
+    subtitle: tr?.subtitle ?? '',
+    bodyMarkdown: tr?.bodyMarkdown ?? '',
+    seoTitle: tr?.seoTitle ?? '',
+    seoDescription: tr?.seoDescription ?? '',
+    updatedAt: row.updatedAt,
+    isFallbackUsed: locale === 'id' && !trRows.some((t) => t.locale === 'id'),
+  };
+}
+
+export async function getPublicDownloadsCenter(
+  db: AppDatabase,
+  locale: SupportedLocale,
+  filter: { readonly category?: string; readonly q?: string } = {},
+) {
+  const conds = [eq(productDocuments.isPublished, true)];
+  if (filter.category && ['datasheet', 'user_manual', 'certificate', 'cad_drawing', 'software'].includes(filter.category)) {
+    conds.push(eq(productDocuments.docCategory, filter.category as 'datasheet' | 'user_manual' | 'certificate' | 'cad_drawing' | 'software'));
+  }
+
+  const [docs, docTr, prodRows] = await Promise.all([
+    db
+      .select()
+      .from(productDocuments)
+      .where(and(...conds))
+      .orderBy(asc(productDocuments.docCategory), asc(productDocuments.originalFilename)),
+    db.select().from(productDocumentTranslations),
+    db
+      .select({ id: products.id, skuCode: products.skuCode, slug: products.slug, categorySlug: productCategories.slug })
+      .from(products)
+      .innerJoin(productCategories, eq(productCategories.id, products.categoryId))
+      .where(eq(products.status, 'published')),
+  ]);
+
+  const prodMap = new Map(prodRows.map((p) => [p.id, p]));
+  const q = (filter.q ?? '').trim().toLowerCase();
+
+  return docs
+    .map((d) => {
+      const tr = pickRow(docTr.filter((t) => t.documentId === d.id), locale);
+      const prod = d.productId ? prodMap.get(d.productId) : undefined;
+      return {
+        id: d.id,
+        title: tr?.title ?? d.originalFilename,
+        notes: tr?.notes ?? '',
+        docCategory: d.docCategory,
+        versionLabel: d.versionLabel,
+        originalFilename: d.originalFilename,
+        fileSizeBytes: d.fileSizeBytes,
+        sha256Hash: d.sha256Hash,
+        downloadCount: d.downloadCount,
+        productSku: prod?.skuCode ?? null,
+        productHref: prod ? `/products/${prod.categorySlug}/${prod.slug}` : null,
+      };
+    })
+    .filter((item) => {
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.originalFilename.toLowerCase().includes(q) ||
+        (item.productSku ?? '').toLowerCase().includes(q)
+      );
+    });
+}
+
+export async function getContactPrefillOptions(db: AppDatabase, locale: SupportedLocale) {
+  const [prods, sols, solTr] = await Promise.all([
+    db
+      .select({ id: products.id, skuCode: products.skuCode, slug: products.slug })
+      .from(products)
+      .where(eq(products.status, 'published'))
+      .orderBy(asc(products.skuCode)),
+    db.select({ id: solutions.id, slug: solutions.slug }).from(solutions).where(eq(solutions.isPublished, true)).orderBy(asc(solutions.sortOrder)),
+    db.select().from(solutionTranslations),
+  ]);
+  return {
+    products: prods,
+    solutions: sols.map((s) => ({
+      id: s.id,
+      slug: s.slug,
+      title: pickRow(solTr.filter((t) => t.solutionId === s.id), locale)?.title ?? s.slug,
+    })),
+  };
+}
+
+export async function getSitemapEntries(db: AppDatabase) {
+  const [cats, prods, sols, arts, pgs] = await Promise.all([
+    db.select({ slug: productCategories.slug, updatedAt: productCategories.updatedAt }).from(productCategories).where(eq(productCategories.isActive, true)),
+    db
+      .select({ slug: products.slug, categorySlug: productCategories.slug, updatedAt: products.updatedAt })
+      .from(products)
+      .innerJoin(productCategories, eq(productCategories.id, products.categoryId))
+      .where(eq(products.status, 'published')),
+    db.select({ slug: solutions.slug, updatedAt: solutions.updatedAt }).from(solutions).where(eq(solutions.isPublished, true)),
+    db.select({ slug: articles.slug, updatedAt: articles.updatedAt }).from(articles).where(eq(articles.status, 'published')),
+    db.select({ slug: contentPages.slug, updatedAt: contentPages.updatedAt }).from(contentPages).where(eq(contentPages.isPublished, true)),
+  ]);
+
+  const entries: { path: string; lastmod?: string }[] = [
+    { path: '/' },
+    { path: '/products' },
+    { path: '/solutions' },
+    { path: '/downloads' },
+    { path: '/insights' },
+    { path: '/contact' },
+  ];
+
+  for (const c of cats) entries.push({ path: `/products/${c.slug}`, lastmod: c.updatedAt.toISOString() });
+  for (const p of prods) entries.push({ path: `/products/${p.categorySlug}/${p.slug}`, lastmod: p.updatedAt.toISOString() });
+  for (const s of sols) entries.push({ path: `/solutions/${s.slug}`, lastmod: s.updatedAt.toISOString() });
+  for (const a of arts) entries.push({ path: `/insights/${a.slug}`, lastmod: a.updatedAt.toISOString() });
+  for (const pg of pgs) {
+    entries.push({
+      path: pg.slug === 'about' ? '/about' : `/policies/${pg.slug}`,
+      lastmod: pg.updatedAt.toISOString(),
+    });
+  }
+  return entries;
+}

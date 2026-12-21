@@ -1,0 +1,59 @@
+---
+import Badge from '../ui/Badge.astro';
+import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface Props {
+  slug: string;
+  kind: 'application' | 'partnership_model';
+  title: string;
+  subtitle: string;
+  heroMediaId?: string | null;
+  highlights?: readonly string[];
+  locale: SupportedLocale;
+}
+
+const { slug, kind, title, subtitle, heroMediaId, highlights = [], locale } = Astro.props;
+const copy = PUBLIC_COPY[locale];
+const href = localePath(locale, `/solutions/${slug}`);
+---
+
+<article class="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition-colors hover:border-[var(--brand-accent)]">
+  {heroMediaId && (
+    <a href={href} class="block aspect-[16/9] overflow-hidden bg-[var(--brand-paper)]">
+      <img
+        src={`/api/media/${heroMediaId}`}
+        alt={title}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+    </a>
+  )}
+  <div class="flex flex-1 flex-col p-6">
+    <div class="mb-3">
+      <Badge variant={kind === 'partnership_model' ? 'eucalyptus' : 'jade'}>
+        {kind === 'partnership_model' ? (locale === 'id' ? 'Model Kemitraan' : 'Partnership') : (locale === 'id' ? 'Aplikasi' : 'Application')}
+      </Badge>
+    </div>
+    <h3 class="text-xl font-black tracking-tight text-[var(--foreground)]">
+      <a href={href} class="hover:underline">{title}</a>
+    </h3>
+    {subtitle && <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">{subtitle}</p>}
+    {highlights.length > 0 && (
+      <ul class="mt-4 space-y-1.5 text-xs text-[var(--foreground)]">
+        {highlights.map((h) => (
+          <li class="flex items-start gap-2">
+            <span class="mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+            <span>{h}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class="mt-auto pt-5">
+      <a href={href} class="text-xs font-bold text-[var(--foreground)] underline underline-offset-4">
+        {copy.common.viewDetails} →
+      </a>
+    </div>
+  </div>
+</article>
