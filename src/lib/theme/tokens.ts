@@ -1,5 +1,6 @@
 export interface ColorTokenSpec {
   readonly cssVar: string;
+  readonly swatchBgClass: string;
   readonly name: string;
   readonly lightValue: string;
   readonly darkValue: string;
@@ -11,6 +12,7 @@ export interface ColorTokenSpec {
 export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   {
     cssVar: '--brand-accent',
+    swatchBgClass: 'bg-[var(--brand-accent)]',
     name: 'Soft Green Primary',
     lightValue: '#A3D9B1',
     darkValue: '#A3D9B1',
@@ -20,6 +22,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-accent-hover',
+    swatchBgClass: 'bg-[var(--brand-accent-hover)]',
     name: 'Soft Green Hover',
     lightValue: '#8EC99D',
     darkValue: '#B5E3C1',
@@ -29,6 +32,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-accent-soft',
+    swatchBgClass: 'bg-[var(--brand-accent-soft)]',
     name: 'Soft Green Tint',
     lightValue: '#EAF5ED',
     darkValue: '#1E2D23',
@@ -38,6 +42,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-ink',
+    swatchBgClass: 'bg-[var(--brand-ink)]',
     name: 'Warm Ink Foreground',
     lightValue: '#332F29',
     darkValue: '#F4F4F4',
@@ -47,6 +52,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-paper',
+    swatchBgClass: 'bg-[var(--brand-paper)]',
     name: 'Architectural Paper',
     lightValue: '#F4F4F4',
     darkValue: '#171614',
@@ -56,6 +62,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--background',
+    swatchBgClass: 'bg-[var(--background)]',
     name: 'Clean Surface',
     lightValue: '#FFFFFF',
     darkValue: '#0D0D0C',
@@ -65,6 +72,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--card',
+    swatchBgClass: 'bg-[var(--card)]',
     name: 'Elevated Card Surface',
     lightValue: '#FFFFFF',
     darkValue: '#141311',
@@ -74,6 +82,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-black',
+    swatchBgClass: 'bg-[var(--brand-black)]',
     name: 'Deep Spotlight Black',
     lightValue: '#000000',
     darkValue: '#000000',
@@ -83,6 +92,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-jade',
+    swatchBgClass: 'bg-[var(--brand-jade)]',
     name: 'Nordic Jade Secondary',
     lightValue: '#B8C0A9',
     darkValue: '#2A2F28',
@@ -92,6 +102,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-sage',
+    swatchBgClass: 'bg-[var(--brand-sage)]',
     name: 'Deep Sage',
     lightValue: '#70796B',
     darkValue: '#70796B',
@@ -101,6 +112,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--brand-eucalyptus',
+    swatchBgClass: 'bg-[var(--brand-eucalyptus)]',
     name: 'Deep Eucalyptus',
     lightValue: '#4A6353',
     darkValue: '#35493C',
@@ -110,6 +122,7 @@ export const PASCAL_SOFT_GREEN_TOKENS: readonly ColorTokenSpec[] = [
   },
   {
     cssVar: '--destructive',
+    swatchBgClass: 'bg-[var(--destructive)]',
     name: 'Controlled Destructive',
     lightValue: '#C93B2B',
     darkValue: '#E05243',

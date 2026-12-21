@@ -1,8 +1,10 @@
 ---
 /**
  * Deterministic `%` Progress Bar (`ProgressTrack`).
- * UX Invariant: Used strictly when byte/item total is known (e.g., XHR uploads).
- * NEVER combine, embed, or attach a rotating spinner alongside this progress track.
+ * UX & Security Invariant:
+ * - Used strictly when byte/item total is known (e.g., XHR uploads).
+ * - Uses native `<progress>` without inline `style` attributes for strict Nonce CSP compliance.
+ * - NEVER combine, embed, or attach a rotating spinner alongside this progress track.
  */
 export interface Props {
   id?: string;
@@ -23,13 +25,6 @@ const {
 } = Astro.props;
 
 const clampedPercent = Math.min(100, Math.max(0, Math.round(percent)));
-
-const fillStateClass: Record<NonNullable<Props['state']>, string> = {
-  idle: 'bg-[var(--brand-jade)]',
-  uploading: 'bg-[var(--brand-accent)]',
-  complete: 'bg-[var(--brand-eucalyptus)] dark:bg-[var(--brand-accent)]',
-  error: 'bg-[var(--destructive)]',
-};
 ---
 
 <div
@@ -50,22 +45,19 @@ const fillStateClass: Record<NonNullable<Props['state']>, string> = {
     </span>
   </div>
 
-  <div
+  <progress
     role="progressbar"
     aria-label={label}
     aria-valuemin="0"
     aria-valuemax="100"
     aria-valuenow={String(clampedPercent)}
+    max="100"
+    value={String(clampedPercent)}
     data-progress-bar="true"
-    class="h-2.5 w-full overflow-hidden rounded-full bg-[var(--brand-paper)] border border-[var(--border)]/70"
+    class="dmo-progress-bar block h-2.5 w-full border border-[var(--border)]/70"
   >
-    <div
-      data-progress-fill="true"
-      class={`h-full rounded-full transition-[width] duration-200 ease-out ${fillStateClass[state]}`}
-      style={`width: ${clampedPercent}%;`}
-    >
-    </div>
-  </div>
+    {`${clampedPercent}%`}
+  </progress>
 
   {
     detailText && (

@@ -1,12 +1,27 @@
 /// <reference path="../.astro/types.d.ts" />
 
 declare namespace App {
+  type AdminRole = 'super_admin' | 'editor' | 'sales';
+
+  interface AuthenticatedUser {
+    readonly id: string;
+    readonly email: string;
+    readonly fullName: string;
+    readonly role: AdminRole;
+  }
+
+  interface ActiveSession {
+    readonly id: string;
+    readonly csrfSecret: string;
+    readonly expiresAt: Date;
+  }
+
   interface Locals {
-    /**
-     * Per-request CSP cryptographic nonce injected by src/middleware.ts (M1.2).
-     * Optional during M1.1 standalone previews before M1.2 middleware lands.
-     */
     cspNonce?: string;
+    csrfToken?: string;
     locale?: 'en' | 'id';
+    clientIp?: string;
+    user?: AuthenticatedUser | null;
+    session?: ActiveSession | null;
   }
 }

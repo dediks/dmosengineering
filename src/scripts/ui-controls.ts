@@ -26,7 +26,6 @@ function syncThemeButtons(theme: 'light' | 'dark'): void {
 
 function setTheme(nextTheme: 'light' | 'dark'): void {
   document.documentElement.classList.toggle('dark', nextTheme === 'dark');
-  document.documentElement.style.colorScheme = nextTheme;
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
   } catch {

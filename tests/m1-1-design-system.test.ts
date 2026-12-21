@@ -135,11 +135,13 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
 
     expect(html).toContain('role="progressbar"');
     expect(html).toContain('aria-valuenow="78"');
-    expect(html).toContain('width: 78%;');
+    expect(html).toContain('max="100"');
+    expect(html).toContain('value="78"');
     expect(html).toContain('78%');
     expect(html).toContain('19.6 MB / 25.0 MB');
     expect(html).not.toContain('animate-spin');
     expect(html).not.toContain('<svg');
+    expect(html).not.toContain('style=');
   });
 
   it('renders LinearActivityBar as a pure horizontal scanner bar with zero rotating spinners', async () => {
