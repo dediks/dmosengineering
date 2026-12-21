@@ -262,7 +262,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
 
           <div class="dmo-container relative z-10 pb-20 pt-[calc(4rem+72px)] lg:pb-24 lg:pt-[calc(5rem+72px)]">
             <div class="max-w-2xl">
-              <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3D9B1]">
+              <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">
                 {slide.eyebrow}
               </p>
 
@@ -286,7 +286,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
                 <a
                   href={slide.primaryHref}
                   tabindex={idx === 0 ? undefined : -1}
-                  class="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#A3D9B1] px-7 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  class="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#CDE0D4] px-7 text-sm font-semibold text-[#1F2D27] transition-colors hover:bg-[#BCD3C4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <span>{slide.primaryLabel}</span>
                   <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -296,10 +296,10 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
                 <a
                   href={slide.secondaryHref}
                   tabindex={idx === 0 ? undefined : -1}
-                  class="inline-flex h-12 items-center gap-2.5 rounded-full border border-white/25 bg-white/12 px-7 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                  class="group inline-flex h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <span>{slide.secondaryLabel}</span>
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <span class="underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-white/50">{slide.secondaryLabel}</span>
+                  <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </a>
@@ -340,7 +340,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
     <div class="dmo-container py-16 lg:py-24">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
         <div class="lg:col-span-7">
-          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
+          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
             {t.introEyebrow}
           </p>
           <h2
@@ -370,7 +370,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
             </a>
             <a
               href={localePath(locale, '/solutions/how-we-partner')}
-              class="text-sm font-semibold text-[var(--foreground)] underline decoration-[var(--brand-accent)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] dark:hover:text-[var(--brand-accent)]"
+              class="text-sm font-semibold text-[var(--foreground)] underline decoration-[var(--border)] decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--foreground)]"
             >
               {t.introSecondary} →
             </a>
@@ -384,7 +384,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
   <section class="dmo-container py-16 lg:py-24">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]">
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
           {isId ? 'Berdasarkan Aplikasi' : 'By Application'}
         </p>
         <h2 class="mt-3 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">{t.solHeading}</h2>
@@ -418,7 +418,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
     <div class="dmo-container py-16 lg:py-24">
       <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]">
+          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
             {isId ? 'Katalog Perangkat' : 'Product Lineup'}
           </p>
           <h2 class="mt-3 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">{t.prodHeading}</h2>
@@ -426,7 +426,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
         </div>
         <a
           href={localePath(locale, '/products')}
-          class="inline-flex h-10 items-center gap-2 rounded-full bg-[#A3D9B1] px-5 text-xs font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          class="inline-flex h-10 items-center gap-2 rounded-full bg-[#6BC48E] px-5 text-xs font-semibold text-[#0F241D] transition-colors hover:bg-[#59B57D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6BC48E]"
         >
           <span>{t.ctaPrimary}</span>
           <span aria-hidden="true">›</span>
@@ -463,10 +463,10 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
                     ? `${cat.children.length} ${copy.common.seriesWord}`
                     : copy.common.categoryWord}
                 </span>
-                <h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-eucalyptus)] dark:group-hover:text-[var(--brand-accent)]">{cat.name}</h3>
+                <h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] transition-colors group-hover:text-[var(--foreground)]/75">{cat.name}</h3>
                 {cat.tagline && <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
                 <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-[var(--foreground)]">
-                  <span class="underline decoration-[var(--border)] underline-offset-4 transition-colors group-hover:decoration-[var(--brand-accent)]">
+                  <span class="underline decoration-[var(--border)] underline-offset-4 transition-colors group-hover:decoration-[var(--foreground)]">
                     {isId ? 'Lihat Seri' : 'Explore series'}
                   </span>
                   <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -516,7 +516,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
     <section class="dmo-container pb-16 lg:pb-24">
       <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]">
+          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
             {isId ? 'Catatan Teknis' : 'Engineering Journal'}
           </p>
           <h2 class="mt-3 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">{t.insHeading}</h2>
@@ -549,9 +549,9 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
 
   <!-- 7. Engineering Partnership CTA Band -->
   <section class="dmo-container pt-4">
-    <div class="rounded-2xl border border-white/10 bg-[#0F2620] p-8 text-[#F4F4F4] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12">
+    <div class="rounded-2xl border border-white/10 bg-[#383E3C] p-8 text-[#F4F4F4] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12">
       <div class="max-w-2xl">
-        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3D9B1]">
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">
           {isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
         </p>
         <h2 class="mt-2 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] sm:text-3xl">{t.finalHeading}</h2>
@@ -560,7 +560,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
       <div class="mt-6 flex shrink-0 flex-wrap gap-3 sm:mt-0">
         <a
           href={localePath(locale, '/contact?type=oem_custom_project')}
-          class="inline-flex h-11 items-center gap-2 rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          class="inline-flex h-11 items-center gap-2 rounded-full bg-[#6BC48E] px-6 text-sm font-semibold text-[#0F241D] transition-colors hover:bg-[#59B57D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <span>{copy.nav.getInTouch}</span>
           <span aria-hidden="true">›</span>

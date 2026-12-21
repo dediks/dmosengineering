@@ -77,6 +77,7 @@ describe('M1.1 — Pascal Audio + Soft Green Design Tokens & Self-Hosted Fonts',
   it('serves genuine self-hosted WOFF2 binaries from public/fonts without external font CDNs', () => {
     const expectedFonts = [
       'manrope-latin-wght-normal.woff2',
+      'space-grotesk-latin-wght-normal.woff2',
       'jetbrains-mono-latin-400-normal.woff2',
       'jetbrains-mono-latin-600-normal.woff2',
     ];

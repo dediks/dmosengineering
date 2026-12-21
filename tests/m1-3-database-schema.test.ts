@@ -77,7 +77,8 @@ describe('M1.3 — Native Node 26 Argon2id Password Hashing', () => {
 
     expect(await verifyPassword(password, hash)).toBe(true);
     expect(await verifyPassword('Wrong-Password#2026!', hash)).toBe(false);
-    expect(await verifyPassword(password, `${hash.slice(0, -1)}A`)).toBe(false);
+    const tamperedHash = `${hash.slice(0, -1)}${hash.endsWith('A') ? 'B' : 'A'}`;
+    expect(await verifyPassword(password, tamperedHash)).toBe(false);
     expect(await verifyPassword(password, 'not-a-valid-phc-string')).toBe(false);
   });
 });

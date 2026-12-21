@@ -213,7 +213,8 @@ describe('M1.2 — CSRF Token, Hardened Cookie Naming & Strict Origin Check', ()
     const token = createCsrfToken(seed, key);
 
     expect(verifyCsrfToken(token, seed, key)).toBe(true);
-    expect(verifyCsrfToken(`${token.slice(0, -1)}0`, seed, key)).toBe(false);
+    const tamperedToken = `${token.slice(0, -1)}${token.endsWith('0') ? '1' : '0'}`;
+    expect(verifyCsrfToken(tamperedToken, seed, key)).toBe(false);
     expect(verifyCsrfToken(token, generateCsrfSeed(), key)).toBe(false);
     expect(verifyCsrfToken('malformed-token', seed, key)).toBe(false);
 

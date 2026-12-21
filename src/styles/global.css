@@ -2,13 +2,21 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Self-Hosted Typography — Manrope Variable (200–800) & JetBrains Mono (400, 600) */
+/* Self-Hosted Typography — Manrope Variable (200–800), Space Grotesk Variable (300–700 wordmark) & JetBrains Mono (400, 600) */
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
   src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
 }
 
 @font-face {
@@ -103,6 +111,7 @@
 
 @theme inline {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
@@ -227,28 +236,28 @@
 }
 
 dialog.dmo-impact-dialog::backdrop {
-  background-color: var(--backdrop-scrim);
+  background-color: rgb(30 34 33 / 44%);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
-/* Crisp frosted light glass utility for command-palette search modal */
+/* Crisp frosted light glass utility for command-palette Global Search (Ctrl+K) */
 .dmo-glass-light {
-  background-color: rgb(255 255 255 / 96%);
+  background-color: rgb(255 255 255 / 97%);
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .dmo-glass-light {
     background: linear-gradient(
       180deg,
-      rgb(255 255 255 / 76%) 0%,
-      rgb(255 255 255 / 66%) 100%
+      rgb(255 255 255 / 94%) 0%,
+      rgb(248 250 249 / 90%) 100%
     );
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    backdrop-filter: blur(28px) saturate(165%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 85%),
-      0 24px 64px rgb(15 38 32 / 26%);
+      inset 0 1px 0 rgb(255 255 255 / 92%),
+      0 24px 56px rgb(20 24 23 / 22%);
   }
 }
 
@@ -344,13 +353,19 @@ progress.dmo-progress-bar::-moz-progress-bar {
   margin-top: 0.35rem;
 }
 .dmo-prose a {
-  color: var(--brand-eucalyptus);
+  color: var(--foreground);
   text-decoration: underline;
+  text-decoration-color: var(--border);
   text-underline-offset: 3px;
   font-weight: 500;
+  transition: text-decoration-color 150ms ease;
+}
+.dmo-prose a:hover {
+  text-decoration-color: var(--foreground);
 }
 .dark .dmo-prose a {
-  color: var(--brand-accent);
+  color: var(--foreground);
+  text-decoration-color: var(--border);
 }
 .dmo-prose blockquote {
   border-left: 3px solid var(--brand-accent);
@@ -394,7 +409,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
 }
 .dmo-prose th {
   background: var(--brand-paper);
-  font-weight: 700;
+  font-weight: 600;
 }
 .dmo-prose img {
   max-width: 100%;
@@ -422,14 +437,17 @@ progress.dmo-progress-bar::-moz-progress-bar {
     linear-gradient(to bottom, rgb(244 244 244 / 4%) 1px, transparent 1px);
 }
 
-/* Open-canvas sub-page editorial header: soft ambient mint/teal wash + fading engineering grid */
+/* Soft Charcoal-Sage Editorial Sub-Page Hero: silky diagonal gradient + subtle ambient glow + masked micro-grid */
 .dmo-page-hero {
   position: relative;
   overflow: hidden;
-  background-color: var(--background);
+  background-color: #38423f;
   background-image:
-    radial-gradient(ellipse 68% 95% at 88% -15%, rgb(163 217 177 / 28%) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 80% at 14% -20%, rgb(0 108 84 / 10%) 0%, transparent 58%);
+    radial-gradient(ellipse 60% 95% at 88% -8%, rgb(163 217 177 / 18%) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 85% at 8% 108%, rgb(74 128 106 / 22%) 0%, transparent 58%),
+    linear-gradient(125deg, #262d2b 0%, #38423f 52%, #495853 100%);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 12%);
+  color: #f4f7f5;
 }
 
 .dmo-page-hero::before {
@@ -438,11 +456,11 @@ progress.dmo-progress-bar::-moz-progress-bar {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgb(15 38 32 / 4.5%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(15 38 32 / 4.5%) 1px, transparent 1px);
+    linear-gradient(to right, rgb(255 255 255 / 4.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 4.5%) 1px, transparent 1px);
   background-size: 40px 40px;
-  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 85%) 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 85%) 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 92% at 50% 0%, rgb(0 0 0 / 88%) 0%, transparent 80%);
+  mask-image: radial-gradient(ellipse 84% 92% at 50% 0%, rgb(0 0 0 / 88%) 0%, transparent 80%);
 }
 
 .dmo-page-hero > * {
@@ -495,92 +513,123 @@ progress.dmo-progress-bar::-moz-progress-bar {
   }
 }
 
-/* Signature DMOS Engineering adaptive frosted-glass header:
- * - Always light frosted glassmorphism (#162924 ink) when scrolled or mega-menu opens
- * - Transparent at y=0 over both Home hero (nav-tone="dark" -> white ink) and
- *   sub-page .dmo-page-hero mint wash (nav-tone="light" -> #162924 ink)
+/* Signature DMOS Engineering Unified Soft Charcoal-Sage Frosted-Glass Header:
+ * - Transparent at y=0 over both the Home hero carousel and sub-page .dmo-page-hero
+ * - Transitions smoothly into soft neutral charcoal-sage frosted glass (#383E3C–#434A48) when scrolled or mega-menu opens
+ * - Zero color-inversion flash when opening mega-menu at the top of any page
  */
 .dmo-site-header {
-  --nav-fg: #162924;
-  --nav-fg-muted: #4a5a55;
-  --nav-hover-bg: rgb(15 38 32 / 6%);
-  --nav-active-bg: rgb(15 38 32 / 9%);
-  --nav-control-bg: rgb(255 255 255 / 62%);
-  --nav-control-border: rgb(15 38 32 / 14%);
-  --nav-control-hover: rgb(255 255 255 / 92%);
-  --nav-cta-bg: #0f2620;
-  --nav-cta-fg: #ffffff;
-  --nav-cta-hover: #006c54;
-  --nav-cta-focus: #006c54;
+  --nav-fg: #f4f7f5;
+  --nav-fg-muted: rgb(236 242 239 / 76%);
+  --nav-hover-bg: rgb(255 255 255 / 10%);
+  --nav-active-bg: rgb(255 255 255 / 15%);
+  --nav-control-bg: rgb(255 255 255 / 10%);
+  --nav-control-border: rgb(255 255 255 / 20%);
+  --nav-control-hover: rgb(255 255 255 / 18%);
+  --nav-cta-bg: #ffffff;
+  --nav-cta-fg: #262b29;
+  --nav-cta-border: transparent;
+  --nav-cta-hover: #ebf0ee;
+  --nav-cta-hover-border: transparent;
+  --nav-cta-focus: #ffffff;
 
-  background-color: rgb(255 255 255 / 96%);
-  border-bottom: 1px solid rgb(15 38 32 / 8%);
-  box-shadow: none;
+  background: linear-gradient(
+    100deg,
+    rgb(38 45 43 / 95%) 0%,
+    rgb(56 66 63 / 95%) 52%,
+    rgb(68 83 78 / 95%) 100%
+  );
+  border-bottom: 1px solid rgb(255 255 255 / 11%);
+  box-shadow: 0 12px 28px rgb(20 24 23 / 16%);
   color: var(--nav-fg);
-  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, color 220ms ease;
 }
 
 .dmo-site-header[data-scrolled='true'] {
-  background-color: rgb(255 255 255 / 95%);
-  border-bottom-color: rgb(15 38 32 / 10%);
-  box-shadow: 0 10px 28px rgb(15 38 32 / 8%);
+  background:
+    radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 20 19 / 96%) 0%, rgb(24 32 29 / 0%) 100%),
+    linear-gradient(135deg, rgb(22 27 25 / 95%) 0%, rgb(38 52 47 / 92%) 52%, rgb(44 68 59 / 90%) 100%);
+  border-bottom-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 14px 32px rgb(20 24 23 / 20%);
 }
 
-/* Unified fused light frosted mega-menu surface (subtle translucent white -> mint mist) */
+/* Unified fused soft charcoal-sage diagonal gradient mega-menu surface */
 .dmo-mega-surface {
   background: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 96%) 0%,
-    rgb(246 250 247 / 98%) 55%,
-    rgb(238 245 240 / 99%) 100%
+    125deg,
+    rgb(38 45 43 / 96%) 0%,
+    rgb(54 64 61 / 97%) 54%,
+    rgb(68 82 77 / 98%) 100%
   );
-  border-bottom: 1px solid rgb(15 38 32 / 12%);
-  box-shadow: 0 24px 48px rgb(15 38 32 / 12%);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 24px 52px rgb(20 24 23 / 24%);
 }
 
 .dmo-site-header[data-mega-open='true'] {
-  background-color: rgb(255 255 255 / 96%);
+  background: linear-gradient(
+    100deg,
+    rgb(38 45 43 / 96%) 0%,
+    rgb(54 64 61 / 96%) 54%,
+    rgb(68 82 77 / 96%) 100%
+  );
   border-bottom-color: transparent;
   box-shadow: none;
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .dmo-site-header[data-scrolled='true'] {
+  .dmo-site-header {
     background: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 72%) 0%,
-      rgb(246 251 248 / 64%) 100%
+      100deg,
+      rgb(38 45 43 / 88%) 0%,
+      rgb(56 66 63 / 86%) 52%,
+      rgb(68 83 78 / 86%) 100%
     );
-    border-bottom-color: rgb(15 38 32 / 10%);
+    border-bottom-color: rgb(255 255 255 / 14%);
     box-shadow:
-      0 12px 32px rgb(15 38 32 / 9%),
-      inset 0 1px 0 rgb(255 255 255 / 88%),
-      inset 0 -1px 0 rgb(255 255 255 / 55%);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    backdrop-filter: blur(24px) saturate(190%);
+      0 12px 32px rgb(20 24 23 / 18%),
+      inset 0 -1px 0 rgb(255 255 255 / 10%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+  }
+
+  .dmo-site-header[data-scrolled='true'] {
+    background:
+      radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 20 19 / 82%) 0%, rgb(24 32 29 / 0%) 100%),
+      linear-gradient(135deg, rgb(22 27 25 / 80%) 0%, rgb(38 52 47 / 72%) 52%, rgb(44 68 59 / 72%) 100%);
+    border-bottom-color: rgb(255 255 255 / 16%);
+    box-shadow:
+      0 16px 38px rgb(20 24 23 / 20%),
+      inset 0 -1px 0 rgb(255 255 255 / 14%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    backdrop-filter: blur(28px) saturate(190%);
   }
 
   .dmo-mega-surface {
     background: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 92%) 0%,
-      rgb(246 250 247 / 95%) 52%,
-      rgb(236 244 239 / 98%) 100%
+      125deg,
+      rgb(38 45 43 / 94%) 0%,
+      rgb(54 64 61 / 95%) 54%,
+      rgb(68 82 77 / 96%) 100%
     );
-    border-bottom-color: rgb(15 38 32 / 12%);
+    border-bottom-color: rgb(255 255 255 / 12%);
     box-shadow:
-      0 26px 52px rgb(15 38 32 / 14%),
-      inset 0 -1px 0 rgb(255 255 255 / 75%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    backdrop-filter: blur(28px) saturate(180%);
+      0 24px 52px rgb(20 24 23 / 24%),
+      inset 0 -1px 0 rgb(255 255 255 / 9%);
+    -webkit-backdrop-filter: blur(28px) saturate(155%);
+    backdrop-filter: blur(28px) saturate(155%);
   }
 
   .dmo-site-header[data-mega-open='true'] {
-    background: rgb(255 255 255 / 92%);
+    background: linear-gradient(
+      100deg,
+      rgb(38 45 43 / 94%) 0%,
+      rgb(54 64 61 / 94%) 54%,
+      rgb(68 82 77 / 94%) 100%
+    );
     border-bottom-color: transparent;
     box-shadow: none;
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(155%);
+    backdrop-filter: blur(28px) saturate(155%);
   }
 }
 
@@ -592,21 +641,6 @@ progress.dmo-progress-bar::-moz-progress-bar {
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-
-/* White ink only while sitting transparently over the dark Home hero */
-.dmo-site-header[data-transparent-top='true'][data-nav-tone='dark'][data-scrolled='false'][data-mega-open='false'][data-mobile-open='false'] {
-  --nav-fg: #ffffff;
-  --nav-fg-muted: rgb(255 255 255 / 72%);
-  --nav-hover-bg: rgb(255 255 255 / 12%);
-  --nav-active-bg: rgb(255 255 255 / 16%);
-  --nav-control-bg: rgb(255 255 255 / 14%);
-  --nav-control-border: rgb(255 255 255 / 24%);
-  --nav-control-hover: rgb(255 255 255 / 24%);
-  --nav-cta-bg: #a3d9b1;
-  --nav-cta-fg: #0f2620;
-  --nav-cta-hover: #8ec99d;
-  --nav-cta-focus: #ffffff;
 }
 
 /* Full-bleed editorial Hero Carousel (CSP-safe: zero inline style attributes) */

@@ -28,8 +28,7 @@ if (!solution) {
   description={solution?.seoDescription || solution?.subtitle || undefined}
   locale={locale}
   canonicalPath={localePath(locale, `/solutions/${slug}`)}
-  transparentAtTop={true}
-  navTone="light"
+  transparentAtTop={Boolean(solution)}
   robots={solution ? 'index, follow' : 'noindex, nofollow'}
 >
   {!solution ? (
@@ -40,7 +39,7 @@ if (!solution) {
       </p>
       <a
         href={localePath(locale, '/solutions')}
-        class="mt-6 inline-flex h-11 items-center rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D]"
+        class="mt-6 inline-flex h-11 items-center rounded-full bg-[#6BC48E] px-6 text-sm font-semibold text-[#0F241D] transition-colors hover:bg-[#59B57D]"
       >
         {isId ? 'Kembali ke Solusi' : 'Back to Solutions'}
       </a>
@@ -48,46 +47,50 @@ if (!solution) {
   ) : (
     <>
       <section class="dmo-page-hero">
-        <div class="dmo-container pt-[calc(1.5rem+72px)] pb-4 lg:pt-[calc(2rem+72px)] lg:pb-6">
-          <Breadcrumb
-            locale={locale}
-            class="mb-6"
-            items={[
-              { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
-              { label: isId ? 'Solusi' : 'Solutions', href: localePath(locale, '/solutions') },
-              { label: solution.title },
-            ]}
-          />
-
+        <div class="dmo-container pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16">
           {solution.isFallbackUsed && (
             <div class="mb-3">
-              <Badge variant="paper">{copy.common.fallbackNotice}</Badge>
+              <Badge variant="dark-glass">{copy.common.fallbackNotice}</Badge>
             </div>
           )}
 
-          <h1 class="max-w-4xl text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-[#162924] sm:text-4xl">
+          <h1 class="max-w-4xl text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.5rem]">
             {solution.title}
           </h1>
           {solution.subtitle && (
-            <p class="mt-3 max-w-2xl text-base leading-relaxed text-[#4A5A55]">{solution.subtitle}</p>
+            <p class="mt-3.5 max-w-2xl text-base leading-relaxed text-[#DCE3E1]">{solution.subtitle}</p>
           )}
           <div class="mt-7 flex flex-wrap gap-3">
             <a
               href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
-              class="inline-flex h-11 items-center gap-2 rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#0F2620] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2620]"
+              class="inline-flex h-11 items-center gap-2 rounded-full bg-[#CDE0D4] px-6 text-sm font-semibold text-[#1F2D27] transition-colors hover:bg-[#BCD3C4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <span>{copy.common.requestQuote}</span>
               <span aria-hidden="true">›</span>
             </a>
             <a
               href={localePath(locale, '/products')}
-              class="inline-flex h-11 items-center rounded-full border border-[#162924]/20 px-6 text-sm font-semibold text-[#162924] transition-colors hover:bg-[#162924]/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2620]"
+              class="group inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              {copy.common.backToCatalog}
+              <span class="underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-white/50">{copy.common.backToCatalog}</span>
+              <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
             </a>
           </div>
         </div>
       </section>
+
+      <div class="border-b border-[var(--border)]/70 bg-[var(--background)]">
+        <div class="dmo-container py-2.5">
+          <Breadcrumb
+            locale={locale}
+            items={[
+              { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+              { label: isId ? 'Solusi' : 'Solutions', href: localePath(locale, '/solutions') },
+              { label: solution.title },
+            ]}
+          />
+        </div>
+      </div>
 
       <div class="dmo-container space-y-14 py-12 lg:py-16">
         {solution.heroMediaId && (

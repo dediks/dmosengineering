@@ -47,8 +47,7 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
   description={product?.seoDescription || product?.shortTagline || product?.summary || undefined}
   locale={locale}
   canonicalPath={prodPath}
-  transparentAtTop={true}
-  navTone="light"
+  transparentAtTop={Boolean(product)}
   robots={product ? 'index, follow' : 'noindex, nofollow'}
 >
   {product && (
@@ -77,31 +76,20 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
       <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Produk tidak ditemukan' : 'Product not found'}</h1>
       <a
         href={localePath(locale, '/products')}
-        class="mt-6 inline-flex h-11 items-center rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D]"
+        class="mt-6 inline-flex h-11 items-center rounded-full bg-[#6BC48E] px-6 text-sm font-semibold text-[#0F241D] transition-colors hover:bg-[#59B57D]"
       >
         {copy.common.backToCatalog}
       </a>
     </section>
   ) : (
     <>
-      <!-- Seamless open-canvas ambient wash header dissolving into gallery -->
-      <section class="dmo-page-hero border-b border-[var(--border)]/60">
-        <div class="dmo-container pt-[calc(1.5rem+72px)] pb-10 lg:pt-[calc(2rem+72px)] lg:pb-14">
-          <Breadcrumb
-            locale={locale}
-            class="mb-8"
-            items={[
-              { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
-              { label: isId ? 'Produk' : 'Products', href: localePath(locale, '/products') },
-              { label: product.categoryName, href: localePath(locale, `/products/${product.categorySlug}`) },
-              { label: product.skuCode, mono: true },
-            ]}
-          />
-
+      <!-- Dark Studio Hardware Showcase Hero -->
+      <section class="dmo-page-hero">
+        <div class="dmo-container pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16">
           <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
             <div class="space-y-4 lg:col-span-6" data-product-gallery="true">
-              <figure class="overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--card)]">
-                <div class="dmo-media-placeholder flex aspect-[16/10] items-center justify-center overflow-hidden">
+              <figure class="overflow-hidden rounded-xl border border-white/14 bg-[#4A524F] shadow-[0_20px_48px_rgb(10_20_17/28%)]">
+                <div class="flex aspect-[16/10] items-center justify-center overflow-hidden bg-[#323836]">
                   {product.heroMediaId ? (
                     <img
                       data-gallery-main-img="true"
@@ -112,13 +100,13 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
                       class="h-full w-full object-cover"
                     />
                   ) : (
-                    <span class="tabular-specs text-sm font-semibold uppercase tracking-widest text-[var(--foreground-muted)]">{product.skuCode}</span>
+                    <span class="tabular-specs text-sm font-semibold uppercase tracking-widest text-[#D4DCD9]">{product.skuCode}</span>
                   )}
                 </div>
                 {product.heroMediaId && (
                   <figcaption
                     data-gallery-main-caption="true"
-                    class="border-t border-[var(--border)] px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-[var(--foreground-muted)]"
+                    class="border-t border-white/10 bg-black/15 px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-[#D4DCD9]"
                   >
                     {isId ? 'Tampilan Utama' : 'Primary View'}
                   </figcaption>
@@ -160,11 +148,7 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
                         data-gallery-width={item.width ?? ''}
                         data-gallery-height={item.height ?? ''}
                         aria-pressed={idx === 0 ? 'true' : 'false'}
-                        class={`cursor-pointer overflow-hidden rounded-xl border bg-[var(--card)] text-left transition-colors hover:border-[var(--brand-accent)] ${
-                          idx === 0
-                            ? 'border-[var(--brand-accent)] ring-2 ring-[var(--brand-accent)]/40'
-                            : 'border-[var(--border)]'
-                        }`}
+                        class="cursor-pointer overflow-hidden rounded-xl border border-white/14 bg-[#4A524F] text-left transition-colors hover:border-white/40 aria-pressed:border-white/85 aria-pressed:ring-2 aria-pressed:ring-white/25"
                       >
                         <img
                           src={`/api/media/${item.mediaId}`}
@@ -174,7 +158,7 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
                           loading="lazy"
                           class="aspect-[16/10] w-full object-cover"
                         />
-                        <span class="block truncate px-2 py-1 text-[10px] font-medium uppercase text-[var(--foreground-muted)]">
+                        <span class="block truncate px-2 py-1 text-[10px] font-medium uppercase text-[#DCE3E1]">
                           {item.role}
                         </span>
                       </button>
@@ -186,18 +170,18 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
 
             <div class="space-y-5 lg:col-span-6">
               <div class="flex flex-wrap items-center gap-3">
-                <span class="tabular-specs text-xs uppercase tracking-[0.12em] text-[var(--foreground-muted)]">{product.skuCode}</span>
-                {product.isFallbackUsed && <Badge variant="paper">{copy.common.fallbackNotice}</Badge>}
+                <span class="tabular-specs text-xs font-medium uppercase tracking-[0.14em] text-white/65">{product.skuCode}</span>
+                {product.isFallbackUsed && <Badge variant="dark-glass">{copy.common.fallbackNotice}</Badge>}
               </div>
 
-              <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">{product.name}</h1>
-              {product.shortTagline && <p class="text-lg text-[var(--foreground-muted)]">{product.shortTagline}</p>}
-              {product.summary && <p class="text-sm leading-relaxed text-[var(--foreground)]">{product.summary}</p>}
+              <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.5rem]">{product.name}</h1>
+              {product.shortTagline && <p class="text-lg text-[#E4EAE8]">{product.shortTagline}</p>}
+              {product.summary && <p class="text-sm leading-relaxed text-[#E3E8E6]">{product.summary}</p>}
 
               <div class="flex flex-wrap gap-3 pt-2">
                 <a
                   href={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
-                  class="inline-flex h-11 items-center gap-2 rounded-full bg-[#A3D9B1] px-6 text-sm font-semibold text-[#332F29] transition-colors hover:bg-[#8EC99D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                  class="inline-flex h-11 items-center gap-2 rounded-full bg-[#CDE0D4] px-6 text-sm font-semibold text-[#1F2D27] transition-colors hover:bg-[#BCD3C4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <span>{copy.common.requestQuote}</span>
                   <span aria-hidden="true">›</span>
@@ -205,22 +189,23 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
                 {product.documents.length > 0 && (
                   <a
                     href="#technical-downloads"
-                    class="inline-flex h-11 items-center rounded-full border border-[var(--border)] px-6 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/30 hover:bg-[var(--card)]"
+                    class="group inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    {copy.common.jumpToDownloads} ↓
+                    <span class="underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-white/50">{copy.common.jumpToDownloads}</span>
+                    <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-y-0.5">↓</span>
                   </a>
                 )}
               </div>
 
               {product.keyFeatures.length > 0 && (
-                <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-6">
-                  <h2 class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+                <div class="rounded-xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xs">
+                  <h2 class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/60">
                     {isId ? 'Fitur Utama' : 'Key Features'}
                   </h2>
-                  <ul class="space-y-2.5 text-sm">
+                  <ul class="space-y-2.5 text-sm text-[#E4ECE8]">
                     {product.keyFeatures.map((feat) => (
                       <li class="flex items-start gap-2.5">
-                        <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                        <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-white/45" aria-hidden="true"></span>
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -230,13 +215,27 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
 
               {product.applicationTags.length > 0 && (
                 <div class="flex flex-wrap gap-2">
-                  {product.applicationTags.map((tag) => <Badge variant="paper">{tag}</Badge>)}
+                  {product.applicationTags.map((tag) => <Badge variant="dark-glass">{tag}</Badge>)}
                 </div>
               )}
             </div>
           </div>
         </div>
       </section>
+
+      <div class="border-b border-[var(--border)]/70 bg-[var(--background)]">
+        <div class="dmo-container py-2.5">
+          <Breadcrumb
+            locale={locale}
+            items={[
+              { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+              { label: isId ? 'Produk' : 'Products', href: localePath(locale, '/products') },
+              { label: product.categoryName, href: localePath(locale, `/products/${product.categorySlug}`) },
+              { label: product.skuCode, mono: true },
+            ]}
+          />
+        </div>
+      </div>
 
       <div class="dmo-container space-y-16 py-12 lg:py-16">
         {product.descriptionMarkdown && (
@@ -295,7 +294,7 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
                   <td class="px-3.5 py-2.5 text-right">
                     <a
                       href={`/api/downloads/${doc.id}`}
-                      class="inline-flex h-8 items-center rounded-full border border-[var(--border)] px-3.5 text-[11px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[#332F29]"
+                      class="inline-flex h-8 items-center rounded-full border border-[var(--border)] px-3.5 text-[11px] font-medium text-[var(--foreground)] transition-colors hover:border-[#6BC48E] hover:bg-[#6BC48E] hover:text-[#0F241D]"
                     >
                       {copy.common.download}
                     </a>

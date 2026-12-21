@@ -85,7 +85,7 @@ Berdasarkan ekstraksi langsung dari `pascal-identity.css` milik `pascal-audio.co
 * **Bayangan Panel Mega-Menu:** `0 14px 24px rgb(51 47 41 / 6%)` dengan *backdrop* `rgb(51 47 41 / 40%)` (persis spesifikasi `pascal-identity.css`).
 
 ### 3.2 Tipografi
-* **Heading & Body Utama (`--font-sans`):** **`Lato`** (atau **`Plus Jakarta Sans` / `Montserrat`** *self-hosted* `.woff2`) — mengikuti kontras berat tipografi `pascal-identity.css` (Heading tegas `700/900` dengan sub-baris ringan `300/400` yang sangat bersih untuk industri *hardware engineering*).
+* **Heading & Body Utama (`--font-sans`):** **`Manrope`** (*self-hosted variable* `.woff2`, rentang bobot `200–800`) — menghadirkan hierarki bobot yang halus (`400` body, `500` label/nav/eyebrow, `600` heading/CTA) dan sangat bersih untuk industri *hardware engineering*.
 * **Angka Spesifikasi & SKU (`--font-mono`):** Font Monospace dengan `font-variant-numeric: tabular-nums` agar nilai watt, impedansi, desibel, dimensi, nomor versi, dan kode SKU sejajar presisi.
 
 ### 3.3 Aturan Interaksi & UX Wajib
@@ -246,7 +246,7 @@ dmoengineering/
 │   ├── PRD.md                      # Dokumen PRD & Spesifikasi Arsitektur ini
 │   └── TASKS.md                    # Backlog terukur berbasis Vertical Slices (M0 - M5)
 ├── public/
-│   ├── fonts/                      # Self-hosted Lato & Monospace (.woff2)
+│   ├── fonts/                      # Self-hosted Manrope Variable & JetBrains Mono (.woff2)
 │   └── favicon.svg
 ├── deploy/
 │   ├── nginx/
@@ -481,7 +481,7 @@ INQUIRY_DEFAULT_RECIPIENT=sales@dmoengineering.com
 ## 14. Tahapan Pengerjaan (Milestones) & Checklist Verifikasi QA
 
 ### 14.1 Milestone Implementasi
-1. **M1 — Foundation, Security Core & Database:** Inisialisasi Astro SSR + Tailwind CSS (palet `pascal-audio` + Soft Green `#A3D9B1` & font `Lato`), middleware keamanan (CSP nonce, headers, rate-limit, CSRF), skema 23 tabel Drizzle PostgreSQL, migrasi, & *seeder* data realistis (`EN` & `ID`).
+1. **M1 — Foundation, Security Core & Database:** Inisialisasi Astro SSR + Tailwind CSS (palet `pascal-audio` + Soft Green `#A3D9B1` & font `Manrope`), middleware keamanan (CSP nonce, headers, rate-limit, CSRF), skema 23 tabel Drizzle PostgreSQL, migrasi, & *seeder* data realistis (`EN` & `ID`).
 2. **M2 — Auth, RBAC & Core Catalog CMS:** Login/Logout Argon2id + sesi aman, Dashboard `/admin`, CRUD Kategori Bertingkat, CRUD Produk + *Dynamic Spec Builder*, Pustaka Media, & Upload Dokumen PDF privat dengan *progress bar `%`* deterministik + *impact confirmation modal*.
 3. **M3 — Extended CMS & B2B Inquiry Engine:** CRUD *Solutions*, *Knowledge & Insights* (Markdown + DOMPurify), Halaman Kebijakan (*Warranty/RMA/Privacy*), *Site Settings*, Manajemen User & *Audit Logs*, serta *Inquiry Inbox* (dengan PII masking) + modul email SMTP.
 4. **M4 — Public B2B Showcase Frontend:** Mega-Menu, *Global Search*, *Theme & Language Switcher*, Homepage, Katalog + *Side-by-Side Comparison Matrix*, Halaman Detail Produk + Unduhan Datasheet, Halaman *Solutions/OEM*, *Insights*, *About*, *Policies*, & Form *Request a Quote*.

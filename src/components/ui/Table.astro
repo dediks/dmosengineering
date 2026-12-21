@@ -29,7 +29,7 @@ const cellPadding = dense ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
   <table class="w-full border-collapse text-sm">
     {
       caption && (
-        <caption class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+        <caption class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">
           {caption}
         </caption>
       )
@@ -42,7 +42,7 @@ const cellPadding = dense ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
               scope="col"
               class={`${cellPadding} ${alignClass(header.align)} ${
                 header.mono ? 'tabular-specs' : ''
-              } text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]`}
+              } text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]`}
             >
               {header.label}
             </th>

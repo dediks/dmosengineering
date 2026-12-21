@@ -36,12 +36,12 @@ const quickLinks = isId
   data-msg-empty={copy.empty}
   data-msg-min={copy.minChars}
   data-msg-error={copy.error}
-  class="dmo-impact-dialog dmo-glass-light mx-auto mt-[10vh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-white/75 p-0 text-[var(--foreground)]"
+  class="dmo-impact-dialog dmo-glass-light mx-auto mt-[10vh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-[#3A403E]/12 p-0 text-[var(--foreground)]"
 >
   <div data-search-panel="true" class="flex flex-col">
     <h2 id="dmo-search-title" class="sr-only">{copy.title}</h2>
 
-    <!-- Unified Command-Palette Search Header -->
+    <!-- Unified Light Command-Palette Search Header -->
     <div class="relative flex items-center gap-3 border-b border-[var(--border)]/80 px-5 py-3.5">
       <svg
         class="h-5 w-5 shrink-0 text-[var(--foreground-muted)]"
@@ -70,7 +70,7 @@ const quickLinks = isId
         type="button"
         data-close-global-search="true"
         aria-label={isId ? 'Tutup pencarian' : 'Close search'}
-        class="tabular-specs shrink-0 cursor-pointer rounded-md border border-[var(--border)] bg-[var(--brand-paper)] px-2 py-1 text-[11px] font-semibold text-[var(--foreground-muted)] transition-colors hover:border-[var(--foreground)]/25 hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+        class="tabular-specs shrink-0 cursor-pointer rounded-md border border-[var(--border)] bg-[var(--brand-paper)] px-2 py-1 text-[11px] font-semibold text-[var(--foreground-muted)] transition-colors hover:border-[#3A403E]/30 hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A403E]"
       >
         ESC
       </button>
@@ -99,10 +99,10 @@ const quickLinks = isId
             <li>
               <a
                 href={localePath(locale, item.href)}
-                class="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                class="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#3A403E]/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A403E]"
               >
                 <span class="min-w-0">
-                  <span class="block text-sm font-semibold text-[var(--foreground)] group-hover:text-[var(--brand-eucalyptus)]">
+                  <span class="block text-sm font-semibold text-[var(--foreground)]">
                     {item.label}
                   </span>
                   <span class="block truncate text-xs text-[var(--foreground-muted)]">
@@ -127,12 +127,12 @@ const quickLinks = isId
     </div>
 
     <!-- Quiet Footer Shortcut Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/60 bg-[var(--brand-paper)]/45 px-5 py-2.5 text-[11px] text-[var(--foreground-muted)]">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/65 bg-[var(--brand-paper)]/55 px-5 py-2.5 text-[11px] text-[var(--foreground-muted)]">
       <span>{copy.hint}</span>
       <span class="hidden items-center gap-1.5 sm:inline-flex">
-        <kbd class="tabular-specs rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 font-semibold text-[var(--foreground)]">Ctrl</kbd>
+        <kbd class="tabular-specs rounded border border-[var(--border)] bg-white px-1.5 py-0.5 font-semibold text-[var(--foreground)]">Ctrl</kbd>
         <span>+</span>
-        <kbd class="tabular-specs rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 font-semibold text-[var(--foreground)]">K</kbd>
+        <kbd class="tabular-specs rounded border border-[var(--border)] bg-white px-1.5 py-0.5 font-semibold text-[var(--foreground)]">K</kbd>
       </span>
     </div>
   </div>

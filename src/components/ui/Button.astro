@@ -42,15 +42,15 @@ const baseClasses =
 
 const variantClasses: Record<NonNullable<Props['variant']>, string> = {
   primary:
-    'btn-primary bg-[var(--brand-accent)] text-[#332F29] hover:bg-[var(--brand-accent-hover)] border border-transparent font-bold shadow-xs',
+    'btn-primary bg-[var(--brand-accent)] text-[#332F29] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold shadow-xs',
   secondary:
-    'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-bold',
+    'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-semibold',
   outline:
     'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--brand-paper)] font-semibold',
   ghost:
     'bg-transparent text-[var(--foreground)] border border-transparent hover:bg-[var(--brand-paper)] font-semibold',
   destructive:
-    'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-bold',
+    'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-semibold',
 };
 
 const sizeClasses: Record<NonNullable<Props['size']>, string> = {
