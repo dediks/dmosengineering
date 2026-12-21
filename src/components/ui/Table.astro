@@ -1,0 +1,57 @@
+---
+export interface TableHeaderItem {
+  readonly label: string;
+  readonly align?: 'left' | 'right' | 'center';
+  readonly mono?: boolean;
+}
+
+export interface Props {
+  caption?: string;
+  headers: readonly TableHeaderItem[];
+  dense?: boolean;
+  class?: string;
+}
+
+const { caption, headers, dense = false, class: className = '' } = Astro.props;
+
+const alignClass = (align: TableHeaderItem['align'] = 'left'): string => {
+  if (align === 'right') return 'text-right';
+  if (align === 'center') return 'text-center';
+  return 'text-left';
+};
+
+const cellPadding = dense ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
+---
+
+<div
+  class={`overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--card)] ${className}`.trim()}
+>
+  <table class="w-full border-collapse text-sm">
+    {
+      caption && (
+        <caption class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60 px-4 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          {caption}
+        </caption>
+      )
+    }
+    <thead>
+      <tr class="border-b border-[var(--border)] bg-[var(--brand-paper)]">
+        {
+          headers.map((header) => (
+            <th
+              scope="col"
+              class={`${cellPadding} ${alignClass(header.align)} ${
+                header.mono ? 'tabular-specs' : ''
+              } text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]`}
+            >
+              {header.label}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-[var(--border)]">
+      <slot />
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,113 @@
+---
+export interface Props {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
+  size?: 'sm' | 'md' | 'lg';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  statusText?: string;
+  id?: string;
+  name?: string;
+  value?: string;
+  ariaLabel?: string;
+  ariaControls?: string;
+  ariaHaspopup?: 'dialog' | 'menu' | 'listbox' | 'true' | 'false';
+  dataOpenImpactModal?: string;
+  dataCloseImpactModal?: string;
+  dataAction?: string;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled = false,
+  statusText,
+  id,
+  name,
+  value,
+  ariaLabel,
+  ariaControls,
+  ariaHaspopup,
+  dataOpenImpactModal,
+  dataCloseImpactModal,
+  dataAction,
+  class: className = '',
+} = Astro.props;
+
+const baseClasses =
+  'inline-flex items-center justify-center gap-2 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer';
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  primary:
+    'btn-primary bg-[var(--brand-accent)] text-[#332F29] hover:bg-[var(--brand-accent-hover)] border border-transparent font-bold shadow-xs',
+  secondary:
+    'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-bold',
+  outline:
+    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--brand-paper)] font-semibold',
+  ghost:
+    'bg-transparent text-[var(--foreground)] border border-transparent hover:bg-[var(--brand-paper)] font-semibold',
+  destructive:
+    'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-bold',
+};
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  sm: 'h-9 px-3.5 text-xs tracking-wide',
+  md: 'h-10.5 px-5 text-sm tracking-wide',
+  lg: 'h-12 px-6 text-base tracking-wide',
+};
+
+const classes = [baseClasses, variantClasses[variant], sizeClasses[size], className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      id={id}
+      aria-label={ariaLabel}
+      aria-controls={ariaControls}
+      data-action={dataAction}
+      class={classes}
+    >
+      <slot />
+      {statusText && (
+        <span
+          data-button-status="true"
+          class="tabular-specs rounded bg-black/10 px-1.5 py-0.5 text-[11px] font-semibold leading-none dark:bg-white/15"
+        >
+          {statusText}
+        </span>
+      )}
+    </a>
+  ) : (
+    <button
+      type={type}
+      id={id}
+      name={name}
+      value={value}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      aria-controls={ariaControls}
+      aria-haspopup={ariaHaspopup}
+      data-open-impact-modal={dataOpenImpactModal}
+      data-close-impact-modal={dataCloseImpactModal}
+      data-action={dataAction}
+      class={classes}
+    >
+      <slot />
+      {statusText && (
+        <span
+          data-button-status="true"
+          class="tabular-specs rounded bg-black/10 px-1.5 py-0.5 text-[11px] font-semibold leading-none dark:bg-white/15"
+        >
+          {statusText}
+        </span>
+      )}
+    </button>
+  )
+}

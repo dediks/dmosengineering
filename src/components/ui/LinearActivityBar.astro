@@ -1,0 +1,41 @@
+---
+/**
+ * Indeterminate Linear Horizontal Activity Bar (`LinearActivityBar`).
+ * UX Invariant: Used for async catalog filtering, search, or panel transitions
+ * where byte length is indeterminate. NEVER pair with a rotating spinner.
+ */
+export interface Props {
+  id?: string;
+  label?: string;
+  active?: boolean;
+  docked?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  label = 'Loading technical data',
+  active = false,
+  docked = false,
+  class: className = '',
+} = Astro.props;
+
+const containerPosition = docked
+  ? ' inset-x-0 top-0 rounded-none'
+  : 'w-full rounded-full border border-[var(--border)]/60';
+---
+
+<div
+  id={id}
+  role="status"
+  aria-live="polite"
+  aria-busy={active ? 'true' : 'false'}
+  data-linear-activity="true"
+  data-active={active ? 'true' : 'false'}
+  class={`relative h-1.5 overflow-hidden bg-[var(--brand-paper)] transition-opacity duration-150 ${containerPosition} ${
+    active ? 'opacity-100' : 'opacity-0 pointer-events-none'
+  } ${className}`.trim()}
+>
+  <span class="sr-only" data-linear-activity-label="true">{label}</span>
+  <div class="dmo-linear-scanner-bar h-full rounded-full bg-[var(--brand-accent)]"></div>
+</div>

@@ -1,0 +1,34 @@
+{
+  "name": "dmoengineering",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "B2B Engineering Catalog & Custom Solutions Platform — DMO Engineering",
+  "scripts": {
+    "sync": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp astro sync",
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1 --port 4321",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1 --port 4321",
+    "start": "HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs",
+    "check": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp astro check",
+    "test": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp vitest run",
+    "test:watch": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp vitest"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.1",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/lato": "^5.2.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}

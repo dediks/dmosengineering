@@ -1,0 +1,33 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+import Button from '../components/ui/Button.astro';
+import Badge from '../components/ui/Badge.astro';
+---
+
+<PublicLayout
+  title="DMO Engineering — B2B Power Electronics, OEM Modules & Custom Solutions"
+  locale="en"
+  canonicalPath="/"
+>
+  <section class="bg-[var(--brand-black)] text-[#FFFFFF]">
+    <div class="mx-auto max-w-7xl px-6 py-20">
+      <Badge variant="accent-solid">Milestone M1.1 Foundation Ready</Badge>
+      <h1 class="mt-6 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">
+        Precision Hardware Engineering for Standard OEM &amp; Co-Developed Platforms.
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg font-light leading-relaxed text-[#F4F4F4]/80">
+        Scandinavian Industrial design foundation inspired by Pascal Audio with accessible Soft
+        Green accents, self-hosted Lato &amp; tabular monospace typography, and zero-flash Light /
+        Dark surfaces.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <Button href="/admin/ui-kit" variant="primary" size="lg">
+          Open Living UI Kit (/admin/ui-kit)
+        </Button>
+        <Button href="/id" variant="secondary" size="lg">
+          Pratinjau Bahasa Indonesia (/id)
+        </Button>
+      </div>
+    </div>
+  </section>
+</PublicLayout>

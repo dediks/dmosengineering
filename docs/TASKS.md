@@ -12,7 +12,7 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
 ---
 
 ## Milestone 1 — Project Scaffold, Design System, Security Core & Database
-- [ ] **M1.1 — Astro SSR + Tailwind CSS + Design System & Living UI Kit:**
+- [x] **M1.1 — Astro SSR + Tailwind CSS + Design System & Living UI Kit:**
   - Inisialisasi Astro (`@astrojs/node` standalone, `host: '127.0.0.1'`) + Tailwind CSS + `Vitest`.
   - Terapkan token tema `pascal-audio` + Soft Green (`#A3D9B1`), font *self-hosted* `Lato` + Monospace, *Light/Dark Mode* tanpa *flash*, komponen UI dasar (Button Primary/Jade, Table, Deterministic `%` Progress Bar, Linear Activity Bar, Custom Impact Modal), dan halaman pratinjau komponen UI.
 - [ ] **M1.2 — Security Middleware & Core Utilities:**

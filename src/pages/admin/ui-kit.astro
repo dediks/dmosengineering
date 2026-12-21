@@ -1,0 +1,456 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Button from '../../components/ui/Button.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Table from '../../components/ui/Table.astro';
+import ProgressTrack from '../../components/ui/ProgressTrack.astro';
+import LinearActivityBar from '../../components/ui/LinearActivityBar.astro';
+import ImpactModal from '../../components/admin/ImpactModal.astro';
+import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../../lib/theme/tokens';
+
+// TODO(security): Enforce authenticated RBAC guard (`super_admin` | `editor` | `sales`) on `/admin/ui-kit` when M2.1 auth middleware lands.
+
+const softGreenInkContrast = calculateContrastRatio('#332F29', '#A3D9B1');
+const lightBodyContrast = calculateContrastRatio('#332F29', '#FFFFFF');
+const darkBodyContrast = calculateContrastRatio('#F4F4F4', '#0D0D0C');
+
+const sampleSpecHeaders = [
+  { label: 'Model / SKU', align: 'left' as const, mono: true },
+  { label: 'Configuration', align: 'left' as const },
+  { label: 'Max Power @ 4Ω', align: 'right' as const, mono: true },
+  { label: 'THD+N (20Hz-20kHz)', align: 'right' as const, mono: true },
+  { label: 'Dimensions (mm)', align: 'right' as const, mono: true },
+  { label: 'Status', align: 'center' as const },
+];
+
+const sampleSpecs = [
+  {
+    sku: 'DMO-X2500-DSP',
+    config: '2-Channel Class-D OEM Module + PFC',
+    power: '2 x 1250 W',
+    thd: '< 0.03 %',
+    dimensions: '220 x 136 x 46',
+    status: 'Published',
+  },
+  {
+    sku: 'DMO-X4800-NET',
+    config: '4-Channel Dante / AES67 Rack Amplifier',
+    power: '4 x 1200 W',
+    thd: '< 0.02 %',
+    dimensions: '482 x 360 x 44',
+    status: 'Published',
+  },
+  {
+    sku: 'DMO-M800-COMP',
+    config: 'Compact Dual/Bridge Subwoofer Module',
+    power: '1 x 800 W',
+    thd: '< 0.04 %',
+    dimensions: '165 x 102 x 38',
+    status: 'Draft',
+  },
+] as const;
+
+const sampleImpacts = [
+  {
+    relation: 'Published Products in Category',
+    count: 4,
+    detail: 'DMO-X2500-DSP, DMO-X4800-NET, and 2 sibling OEM models reference this datasheet.',
+  },
+  {
+    relation: 'Solutions & Partnership Pages',
+    count: 2,
+    detail: 'Featured in Commercial Audio & Standard OEM Partnership technical resources.',
+  },
+  {
+    relation: 'Historical B2B Quote Inquiries',
+    count: 7,
+    detail: 'Existing lead records will retain metadata with nullable document reference.',
+  },
+] as const;
+---
+
+<AdminLayout title="Living Design System & UI Kit" sectionLabel="M1.1 Living UI Kit">
+  <div class="space-y-12">
+    <!-- Hero Intro -->
+    <section
+      class="rounded-2xl border border-[var(--border)] bg-[var(--brand-paper)] p-8 shadow-[var(--shadow-panel)]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <Badge variant="accent-solid">Pascal-Inspired + Soft Green</Badge>
+            <Badge variant="mono">{`CTA Contrast ${softGreenInkContrast}:1 (WCAG AAA)`}</Badge>
+            <Badge variant="mono">{`Light ${lightBodyContrast}:1 / Dark ${darkBodyContrast}:1`}</Badge>
+          </div>
+          <h1 class="mt-4 text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">
+            DMO Engineering — Living UI Kit
+          </h1>
+          <p class="mt-2 max-w-3xl text-base leading-relaxed text-[var(--foreground-muted)]">
+            Canonical reference for color tokens, self-hosted Lato &amp; tabular monospace
+            typography, contextual loading bars (strictly zero spinner + progress bar combinations),
+            and deliberate two-step Impact Confirmation Modals.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Official Color Palette Tokens -->
+    <section aria-labelledby="palette-heading" class="space-y-4">
+      <div class="flex items-baseline justify-between gap-4">
+        <div>
+          <h2 id="palette-heading" class="text-2xl font-black tracking-tight">
+            1. Color System Tokens (Light &amp; Dark Surfaces)
+          </h2>
+          <p class="text-sm text-[var(--foreground-muted)]">
+            Extracted from Pascal Audio Scandinavian Industrial surfaces with yellow replaced by
+            Soft Green (#A3D9B1) and Deep Eucalyptus (#4A6353).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          PASCAL_SOFT_GREEN_TOKENS.map((token) => (
+            <article class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
+              <div
+                class="flex h-24 items-end justify-between p-4 border-b border-[var(--border)]"
+                style={`background-color: var(${token.cssVar});`}
+              >
+                <span
+                  class="tabular-specs rounded bg-black/75 px-2 py-0.5 text-xs font-semibold text-white"
+                >
+                  {token.cssVar}
+                </span>
+              </div>
+              <div class="p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold text-[var(--foreground)]">{token.name}</h3>
+                  <span class="tabular-specs text-xs text-[var(--foreground-muted)]">
+                    {`${token.lightValue} / ${token.darkValue}`}
+                  </span>
+                </div>
+                <p class="text-xs leading-relaxed text-[var(--foreground-muted)]">{token.usage}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 2. Typography Scale (Lato + Tabular Monospace) -->
+    <section aria-labelledby="typography-heading" class="space-y-4">
+      <div>
+        <h2 id="typography-heading" class="text-2xl font-black tracking-tight">
+          2. Typography — Self-Hosted Lato &amp; Tabular Monospace
+        </h2>
+        <p class="text-sm text-[var(--foreground-muted)]">
+          Served locally from /fonts/*.woff2 with font-display: swap and tabular-nums alignment for
+          wattage, impedance, decibels, and SKU codes.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
+          <Badge variant="paper">--font-sans: Lato (300 / 400 / 700 / 900)</Badge>
+          <p class="text-3xl font-black tracking-tight">
+            H1/Display (900): High-Density OEM Power Electronics
+          </p>
+          <p class="text-xl font-bold tracking-tight">
+            H2/Section (700): Same facts, same order, every time.
+          </p>
+          <p class="text-base font-normal leading-relaxed text-[var(--foreground)]">
+            Body Regular (400): Engineered for continuous thermal reliability in mission-critical
+            commercial installations, touring loudspeaker systems, and bespoke co-developed OEM
+            platforms.
+          </p>
+          <p class="text-base font-light leading-relaxed text-[var(--foreground-muted)]">
+            Subtitle Light (300): Clean Scandinavian typographic contrast between bold technical
+            headers and calm supporting prose.
+          </p>
+        </div>
+
+        <div class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
+          <Badge variant="mono">--font-mono: JetBrains Mono (tabular-nums)</Badge>
+          <div class="space-y-2 rounded-lg bg-[var(--brand-paper)] p-4 text-sm">
+            <div class="flex justify-between border-b border-[var(--border)] pb-2">
+              <span class="text-[var(--foreground-muted)]">SKU Identifier</span>
+              <span class="tabular-specs font-semibold">DMO-X2500-DSP-REV2</span>
+            </div>
+            <div class="flex justify-between border-b border-[var(--border)] pb-2">
+              <span class="text-[var(--foreground-muted)]">Output Power (4Ω / 8Ω)</span>
+              <span class="tabular-specs font-semibold">1250.0 W / 650.0 W</span>
+            </div>
+            <div class="flex justify-between border-b border-[var(--border)] pb-2">
+              <span class="text-[var(--foreground-muted)]">Signal-to-Noise Ratio</span>
+              <span class="tabular-specs font-semibold">119.5 dBA</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--foreground-muted)]">Datasheet SHA-256</span>
+              <span class="tabular-specs font-semibold">9f86d081...a4b2e19c</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Buttons & Badges -->
+    <section aria-labelledby="buttons-heading" class="space-y-4">
+      <div>
+        <h2 id="buttons-heading" class="text-2xl font-black tracking-tight">
+          3. Action Buttons &amp; Status Badges
+        </h2>
+        <p class="text-sm text-[var(--foreground-muted)]">
+          Primary Soft Green CTA (#A3D9B1), Nordic Jade Secondary (#B8C0A9), Outline, Ghost,
+          Destructive, and compact numeric button status slots.
+        </p>
+      </div>
+
+      <div class="space-y-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <Button variant="primary">Request a Quote (Primary)</Button>
+          <Button variant="secondary">Compare Series (Nordic Jade)</Button>
+          <Button variant="outline">Download Datasheet PDF</Button>
+          <Button variant="ghost">Reset Filters</Button>
+          <Button variant="destructive" dataOpenImpactModal="demo-impact-modal">
+            Delete Document...
+          </Button>
+          <Button variant="secondary" size="sm" statusText="3 / 8">
+            Batch Queue Counter
+          </Button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
+          <Badge variant="accent-solid">Featured OEM</Badge>
+          <Badge variant="accent">Soft Green Callout</Badge>
+          <Badge variant="jade">Nordic Jade Tag</Badge>
+          <Badge variant="eucalyptus">Deep Eucalyptus</Badge>
+          <Badge variant="sage">Deep Sage</Badge>
+          <Badge variant="paper">Draft Entity</Badge>
+          <Badge variant="destructive">Archived</Badge>
+          <Badge variant="mono">v2.4.0 • 4.8 MB PDF</Badge>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Contextual Loading Indicators (NEVER Combine Spinner + Progress Bar) -->
+    <section aria-labelledby="loading-heading" class="space-y-4">
+      <div>
+        <h2 id="loading-heading" class="text-2xl font-black tracking-tight">
+          4. Contextual Loading Indicators (Zero Spinner-on-Bar)
+        </h2>
+        <p class="text-sm text-[var(--foreground-muted)]">
+          Deterministic % bar is used strictly when byte progress is measurable (XHR file upload).
+          Linear horizontal activity scanner is used for indeterminate async filtering/search.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Deterministic % Upload Progress Demo -->
+        <div class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold">Deterministic Byte Upload (`ProgressTrack`)</h3>
+            <Button
+              id="simulate-upload-btn"
+              variant="secondary"
+              size="sm"
+              type="button"
+              dataAction="simulate-xhr-upload"
+            >
+              Simulate Byte Upload
+            </Button>
+          </div>
+
+          <ProgressTrack
+            id="demo-upload-progress"
+            label="DMO-X2500-DSP_Datasheet_v2.4.pdf"
+            percent={64}
+            detailText="16.0 MB / 25.0 MB • SHA-256 verification queued"
+            state="uploading"
+          />
+        </div>
+
+        <!-- Indeterminate Linear Activity Scanner Demo -->
+        <div
+          class="relative overflow-hidden space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6"
+        >
+          <LinearActivityBar
+            id="demo-linear-scanner"
+            label="Filtering technical specifications matrix"
+            active={true}
+            docked={true}
+          />
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <h3 class="text-base font-bold">Indeterminate Async Scanner (`LinearActivityBar`)</h3>
+            <Button
+              id="toggle-scanner-btn"
+              variant="outline"
+              size="sm"
+              type="button"
+              dataAction="toggle-linear-scanner"
+            >
+              Toggle Activity Bar
+            </Button>
+          </div>
+          <p class="text-sm text-[var(--foreground-muted)]">
+            Docked along the top container edge during async catalog filtering, Global Search
+            queries, or tab switches when total response bytes are indeterminate.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Engineering Specifications & CMS Data Table -->
+    <section aria-labelledby="table-heading" class="space-y-4">
+      <div>
+        <h2 id="table-heading" class="text-2xl font-black tracking-tight">
+          5. Engineering Specification &amp; CMS Data Table
+        </h2>
+        <p class="text-sm text-[var(--foreground-muted)]">
+          1px Pascal warm-border grid with right-aligned tabular-nums engineering values.
+        </p>
+      </div>
+
+      <Table caption="Amplifier Series Comparison Matrix Preview" headers={sampleSpecHeaders}>
+        {
+          sampleSpecs.map((row) => (
+            <tr class="transition-colors hover:bg-[var(--brand-paper)]/50">
+              <td class="tabular-specs px-4 py-3.5 font-semibold text-[var(--foreground)]">
+                {row.sku}
+              </td>
+              <td class="px-4 py-3.5 text-[var(--foreground)]">{row.config}</td>
+              <td class="tabular-specs px-4 py-3.5 text-right font-semibold">{row.power}</td>
+              <td class="tabular-specs px-4 py-3.5 text-right">{row.thd}</td>
+              <td class="tabular-specs px-4 py-3.5 text-right text-[var(--foreground-muted)]">
+                {row.dimensions}
+              </td>
+              <td class="px-4 py-3.5 text-center">
+                <Badge variant={row.status === 'Published' ? 'accent' : 'paper'}>
+                  {row.status}
+                </Badge>
+              </td>
+            </tr>
+          ))
+        }
+      </Table>
+    </section>
+
+    <!-- 6. Deliberate Action & Impact Confirmation Modal -->
+    <section aria-labelledby="modal-heading" class="space-y-4">
+      <div>
+        <h2 id="modal-heading" class="text-2xl font-black tracking-tight">
+          6. Deliberate User-Controlled Actions (`ImpactModal`)
+        </h2>
+        <p class="text-sm text-[var(--foreground-muted)]">
+          Destructive deletes, unpublishing, and external triggers never execute implicitly from an
+          ambiguous click and never use browser alert() or confirm().
+        </p>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6"
+      >
+        <div class="space-y-1">
+          <div class="text-sm font-bold text-[var(--foreground)]">
+            Selected Technical Document: <span class="tabular-specs">DMO-X2500-DSP_Datasheet_v2.4.pdf</span>
+          </div>
+          <p
+            id="impact-demo-status"
+            class="text-xs text-[var(--foreground-muted)]"
+            aria-live="polite"
+          >
+            Status: Active &amp; linked to 4 products and 2 solution pages. No action taken.
+          </p>
+        </div>
+
+        <Button
+          variant="destructive"
+          type="button"
+          ariaHaspopup="dialog"
+          ariaControls="demo-impact-modal"
+          dataOpenImpactModal="demo-impact-modal"
+        >
+          Review Delete Impact...
+        </Button>
+      </div>
+
+      <ImpactModal
+        id="demo-impact-modal"
+        title="Delete Technical Datasheet?"
+        entityName="DMO-X2500-DSP_Datasheet_v2.4.pdf (v2.4 • 25.0 MB)"
+        description="Removing this document detaches it from public product download tables and deletes the underlying UUID object from storage after database commit."
+        impacts={sampleImpacts}
+        confirmLabel="Confirm & Remove Document"
+        cancelLabel="Cancel & Keep Document"
+        severity="destructive"
+      />
+    </section>
+  </div>
+
+  <script>
+    const uploadBtn = document.getElementById('simulate-upload-btn');
+    const progressRoot = document.getElementById('demo-upload-progress');
+    let timerId: number | null = null;
+
+    if (uploadBtn && progressRoot) {
+      const bar = progressRoot.querySelector<HTMLElement>('[data-progress-bar="true"]');
+      const fill = progressRoot.querySelector<HTMLElement>('[data-progress-fill="true"]');
+      const pctText = progressRoot.querySelector<HTMLElement>('[data-progress-percent="true"]');
+      const detailText = progressRoot.querySelector<HTMLElement>('[data-progress-detail="true"]');
+
+      uploadBtn.addEventListener('click', () => {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+        }
+        let current = 0;
+        const totalMb = 25.0;
+
+        const renderStep = (pct: number) => {
+          const clamped = Math.min(100, Math.max(0, pct));
+          if (bar) bar.setAttribute('aria-valuenow', String(clamped));
+          if (fill) fill.style.width = `${clamped}%`;
+          if (pctText) pctText.textContent = `${clamped}%`;
+          if (detailText) {
+            const uploaded = ((clamped / 100) * totalMb).toFixed(1);
+            detailText.textContent =
+              clamped < 100
+                ? `${uploaded} MB / ${totalMb.toFixed(1)} MB • Streaming multipart chunks...`
+                : `${totalMb.toFixed(1)} MB / ${totalMb.toFixed(1)} MB • Upload complete (SHA-256 verified)`;
+          }
+        };
+
+        renderStep(0);
+        timerId = window.setInterval(() => {
+          current += 20;
+          renderStep(current);
+          if (current >= 100 && timerId !== null) {
+            window.clearInterval(timerId);
+            timerId = null;
+          }
+        }, 260);
+      });
+    }
+
+    const toggleScannerBtn = document.getElementById('toggle-scanner-btn');
+    const linearScanner = document.getElementById('demo-linear-scanner');
+    if (toggleScannerBtn && linearScanner) {
+      toggleScannerBtn.addEventListener('click', () => {
+        const isActive = linearScanner.getAttribute('data-active') === 'true';
+        const nextActive = !isActive;
+        linearScanner.setAttribute('data-active', nextActive ? 'true' : 'false');
+        linearScanner.setAttribute('aria-busy', nextActive ? 'true' : 'false');
+        linearScanner.classList.toggle('opacity-100', nextActive);
+        linearScanner.classList.toggle('opacity-0', !nextActive);
+        linearScanner.classList.toggle('pointer-events-none', !nextActive);
+      });
+    }
+
+    const impactModal = document.getElementById('demo-impact-modal');
+    const impactStatus = document.getElementById('impact-demo-status');
+    if (impactModal && impactStatus) {
+      impactModal.addEventListener('dmo:impact-confirmed', () => {
+        impactStatus.textContent =
+          'Status: Explicit impact confirmation received (demo mode — no persistent state mutated).';
+      });
+    }
+  </script>
+</AdminLayout>

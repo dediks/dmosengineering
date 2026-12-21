@@ -1,0 +1,173 @@
+/**
+ * Safe Client UI Controls (`ThemeToggle` & `ImpactModal`).
+ * Security Invariants:
+ * - Zero `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `document.write`.
+ * - Zero `alert()`, `confirm()`, or `prompt()`.
+ * - Only non-sensitive UI theme flag (`dmo-theme` = 'light' | 'dark') is read/written;
+ *   never store session IDs, CSRF tokens, or user PII in Web Storage.
+ */
+
+const THEME_STORAGE_KEY = 'dmo-theme';
+
+function getActiveTheme(): 'light' | 'dark' {
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+}
+
+function syncThemeButtons(theme: 'light' | 'dark'): void {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle="true"]');
+  buttons.forEach((btn) => {
+    btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    const label = btn.querySelector<HTMLElement>('[data-theme-toggle-label="true"]');
+    if (label) {
+      label.textContent = theme === 'dark' ? 'Dark Mode' : 'Light Mode';
+    }
+  });
+}
+
+function setTheme(nextTheme: 'light' | 'dark'): void {
+  document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+  document.documentElement.style.colorScheme = nextTheme;
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // Ignore storage write restrictions in strict privacy contexts.
+  }
+  syncThemeButtons(nextTheme);
+}
+
+export function initThemeToggles(): void {
+  syncThemeButtons(getActiveTheme());
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle="true"]');
+  buttons.forEach((btn) => {
+    if (btn.dataset.boundTheme === 'true') return;
+    btn.dataset.boundTheme = 'true';
+    btn.addEventListener('click', () => {
+      const next = getActiveTheme() === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+    });
+  });
+}
+
+export interface DynamicImpactItem {
+  readonly relation: string;
+  readonly count: number;
+  readonly detail?: string;
+}
+
+export function updateImpactModalContent(
+  modalId: string,
+  payload: {
+    readonly entityName: string;
+    readonly impacts: readonly DynamicImpactItem[];
+  },
+): void {
+  const dialog = document.getElementById(modalId);
+  if (!(dialog instanceof HTMLDialogElement)) return;
+
+  const entityNode = dialog.querySelector<HTMLElement>('[data-impact-entity-name="true"]');
+  if (entityNode) {
+    entityNode.textContent = payload.entityName;
+  }
+
+  const totalCount = payload.impacts.reduce((sum, item) => sum + item.count, 0);
+  const totalNode = dialog.querySelector<HTMLElement>('[data-impact-total="true"]');
+  if (totalNode) {
+    totalNode.textContent = `${totalCount} linked records`;
+  }
+
+  const listNode = dialog.querySelector<HTMLUListElement>('[data-impact-list="true"]');
+  if (listNode) {
+    const items = payload.impacts.map((item) => {
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0';
+
+      const textWrap = document.createElement('div');
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'font-semibold text-[var(--foreground)]';
+      titleSpan.textContent = item.relation;
+      textWrap.appendChild(titleSpan);
+
+      if (item.detail) {
+        const detailP = document.createElement('p');
+        detailP.className = 'text-xs text-[var(--foreground-muted)]';
+        detailP.textContent = item.detail;
+        textWrap.appendChild(detailP);
+      }
+
+      const countBadge = document.createElement('span');
+      countBadge.className =
+        'tabular-specs rounded-md bg-[var(--brand-paper)] px-2 py-0.5 text-xs font-bold text-[var(--foreground)]';
+      countBadge.textContent = String(item.count);
+
+      li.appendChild(textWrap);
+      li.appendChild(countBadge);
+      return li;
+    });
+
+    listNode.replaceChildren(...items);
+  }
+}
+
+export function initImpactModals(): void {
+  const openTriggers = document.querySelectorAll<HTMLElement>('[data-open-impact-modal]');
+  openTriggers.forEach((trigger) => {
+    if (trigger.dataset.boundModalOpen === 'true') return;
+    trigger.dataset.boundModalOpen = 'true';
+    trigger.addEventListener('click', () => {
+      const modalId = trigger.getAttribute('data-open-impact-modal');
+      if (!modalId) return;
+      const dialog = document.getElementById(modalId);
+      if (dialog instanceof HTMLDialogElement && !dialog.open) {
+        dialog.showModal();
+      }
+    });
+  });
+
+  const closeTriggers = document.querySelectorAll<HTMLElement>('[data-close-impact-modal]');
+  closeTriggers.forEach((trigger) => {
+    if (trigger.dataset.boundModalClose === 'true') return;
+    trigger.dataset.boundModalClose = 'true';
+    trigger.addEventListener('click', () => {
+      const modalId = trigger.getAttribute('data-close-impact-modal');
+      if (!modalId) return;
+      const dialog = document.getElementById(modalId);
+      if (dialog instanceof HTMLDialogElement && dialog.open) {
+        dialog.close('cancel');
+      }
+    });
+  });
+
+  const dialogs = document.querySelectorAll<HTMLDialogElement>('dialog[data-impact-modal="true"]');
+  dialogs.forEach((dialog) => {
+    if (dialog.dataset.boundDialogEvents === 'true') return;
+    dialog.dataset.boundDialogEvents = 'true';
+
+    dialog.addEventListener('click', (event) => {
+      const panel = dialog.querySelector<HTMLElement>('[data-impact-modal-panel="true"]');
+      if (panel && event.target instanceof Node && !panel.contains(event.target)) {
+        dialog.close('backdrop');
+      }
+    });
+
+    const confirmBtn = dialog.querySelector<HTMLButtonElement>(
+      `[data-action="confirm-impact:${dialog.id}"]`,
+    );
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        dialog.dispatchEvent(
+          new CustomEvent('dmo:impact-confirmed', {
+            bubbles: true,
+            detail: { modalId: dialog.id },
+          }),
+        );
+        dialog.close('confirmed');
+      });
+    }
+  });
+}
+
+if (typeof document !== 'undefined') {
+  initThemeToggles();
+  initImpactModals();
+}

@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Self-Hosted Typography — Lato (300, 400, 700, 900) & JetBrains Mono (400, 600) */
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/lato-latin-300-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/lato-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/lato-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lato';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/lato-latin-900-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+}
+
+/* Official Design Tokens — Pascal Audio Scandinavian Industrial + Soft Green (#A3D9B1) */
+:root {
+  color-scheme: light;
+
+  --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --brand-ink: #332F29;
+  --foreground: #332F29;
+  --foreground-muted: #5C564E;
+
+  --brand-paper: #F4F4F4;
+  --background-muted: #F4F4F4;
+  --background: #FFFFFF;
+  --card: #FFFFFF;
+
+  --brand-black: #000000;
+  --brand-black-foreground: #FFFFFF;
+
+  --brand-accent: #A3D9B1;
+  --primary: #A3D9B1;
+  --primary-foreground: #332F29;
+  --brand-accent-hover: #8EC99D;
+  --brand-accent-soft: #EAF5ED;
+
+  --brand-jade: #B8C0A9;
+  --secondary: #B8C0A9;
+  --brand-jade-foreground: #332F29;
+
+  --brand-sage: #70796B;
+  --brand-eucalyptus: #4A6353;
+
+  --border: #DAD9D7;
+  --destructive: #C93B2B;
+  --destructive-foreground: #FFFFFF;
+
+  --radius: 0.75rem;
+  --shadow-panel: 0 14px 24px rgb(51 47 41 / 6%);
+  --backdrop-scrim: rgb(51 47 41 / 40%);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --brand-ink: #F4F4F4;
+  --foreground: #F4F4F4;
+  --foreground-muted: #B8B3AC;
+
+  --brand-paper: #171614;
+  --background-muted: #171614;
+  --background: #0D0D0C;
+  --card: #141311;
+
+  --brand-black: #000000;
+  --brand-black-foreground: #FFFFFF;
+
+  --brand-accent: #A3D9B1;
+  --primary: #A3D9B1;
+  --primary-foreground: #332F29;
+  --brand-accent-hover: #B5E3C1;
+  --brand-accent-soft: #1E2D23;
+
+  --brand-jade: #2A2F28;
+  --secondary: #2A2F28;
+  --brand-jade-foreground: #E7ECE0;
+
+  --brand-sage: #70796B;
+  --brand-eucalyptus: #35493C;
+
+  --border: rgba(244, 244, 244, 0.14);
+  --destructive: #E05243;
+  --destructive-foreground: #0D0D0C;
+
+  --shadow-panel: 0 16px 32px rgb(0 0 0 / 45%);
+  --backdrop-scrim: rgb(0 0 0 / 68%);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-background: var(--background);
+  --color-background-muted: var(--background-muted);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-card: var(--card);
+  --color-border: var(--border);
+
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-paper: var(--brand-paper);
+  --color-brand-black: var(--brand-black);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-brand-jade: var(--brand-jade);
+  --color-brand-jade-foreground: var(--brand-jade-foreground);
+  --color-brand-sage: var(--brand-sage);
+  --color-brand-eucalyptus: var(--brand-eucalyptus);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  code,
+  pre,
+  kbd,
+  .tabular-specs {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Linear Horizontal Activity Scanner (NEVER paired with a rotating spinner) */
+@keyframes dmo-linear-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+.dmo-linear-scanner-bar {
+  width: 38%;
+  animation: dmo-linear-scan 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmo-linear-scanner-bar {
+    width: 100%;
+    animation: none;
+    opacity: 0.75;
+  }
+}
+
+dialog.dmo-impact-dialog::backdrop {
+  background-color: var(--backdrop-scrim);
+  backdrop-filter: blur(2px);
+}

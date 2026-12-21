@@ -1,0 +1,163 @@
+---
+import Button from './Button.astro';
+
+/**
+ * Custom Impact Confirmation Modal (`ImpactModal`).
+ * UX & Security Invariant:
+ * - Never trigger destructive deletes, unpublishing, or external mutations implicitly.
+ * - Always display affected entity relations explicitly before user confirms.
+ * - Strictly zero browser `alert()`, `confirm()`, `prompt()`, or `innerHTML`.
+ */
+export interface ImpactRelationItem {
+  readonly relation: string;
+  readonly count: number;
+  readonly detail?: string;
+}
+
+export interface Props {
+  id: string;
+  title: string;
+  entityName: string;
+  description: string;
+  impacts: readonly ImpactRelationItem[];
+  confirmLabel?: string;
+  cancelLabel?: string;
+  severity?: 'destructive' | 'warning';
+  formAction?: string;
+  csrfToken?: string;
+  targetInputName?: string;
+  targetInputValue?: string;
+}
+
+const {
+  id,
+  title,
+  entityName,
+  description,
+  impacts,
+  confirmLabel = 'Confirm Permanent Removal',
+  cancelLabel = 'Keep Item',
+  severity = 'destructive',
+  formAction,
+  csrfToken,
+  targetInputName = 'entityId',
+  targetInputValue = '',
+} = Astro.props;
+
+const titleId = `${id}-title`;
+const descId = `${id}-description`;
+const totalImpacted = impacts.reduce((acc, item) => acc + item.count, 0);
+---
+
+<dialog
+  id={id}
+  aria-labelledby={titleId}
+  aria-describedby={descId}
+  data-impact-modal="true"
+  class="dmo-impact-dialog m-auto w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--card)] p-0 text-[var(--foreground)] shadow-[var(--shadow-panel)]"
+>
+  <div class="p-6" data-impact-modal-panel="true">
+    <div class="mb-4 flex items-start justify-between gap-4">
+      <div>
+        <span
+          class={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
+            severity === 'destructive'
+              ? 'bg-[var(--destructive)]/12 text-[var(--destructive)]'
+              : 'bg-[var(--brand-accent-soft)] text-[var(--foreground)]'
+          }`}
+        >
+          {severity === 'destructive' ? 'Impact Review Required' : 'State Change Preview'}
+        </span>
+        <h2 id={titleId} class="mt-2 text-xl font-black tracking-tight text-[var(--foreground)]">
+          {title}
+        </h2>
+      </div>
+      <button
+        type="button"
+        aria-label="Close confirmation dialog"
+        data-close-impact-modal={id}
+        class="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-bold text-[var(--foreground-muted)] hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] cursor-pointer"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div class="mb-4 rounded-xl border border-[var(--border)] bg-[var(--brand-paper)] px-4 py-3">
+      <div class="text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+        Selected Target
+      </div>
+      <div
+        data-impact-entity-name="true"
+        class="tabular-specs mt-0.5 text-sm font-bold text-[var(--foreground)]"
+      >
+        {entityName}
+      </div>
+    </div>
+
+    <p id={descId} class="mb-4 text-sm leading-relaxed text-[var(--foreground-muted)]">
+      {description}
+    </p>
+
+    <div class="mb-6 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4">
+      <div class="mb-2.5 flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          Affected Relations Preview
+        </span>
+        <span
+          data-impact-total="true"
+          class="tabular-specs rounded-full bg-[var(--brand-paper)] px-2.5 py-0.5 text-xs font-bold text-[var(--foreground)] border border-[var(--border)]"
+        >
+          {`${totalImpacted} linked records`}
+        </span>
+      </div>
+
+      <ul data-impact-list="true" class="divide-y divide-[var(--border)] text-sm">
+        {
+          impacts.map((item) => (
+            <li class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+              <div>
+                <span class="font-semibold text-[var(--foreground)]">{item.relation}</span>
+                {item.detail && (
+                  <p class="text-xs text-[var(--foreground-muted)]">{item.detail}</p>
+                )}
+              </div>
+              <span class="tabular-specs rounded-md bg-[var(--brand-paper)] px-2 py-0.5 text-xs font-bold text-[var(--foreground)]">
+                {String(item.count)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border)] pt-4">
+      <Button variant="outline" type="button" dataCloseImpactModal={id}>
+        {cancelLabel}
+      </Button>
+
+      {
+        formAction ? (
+          <form method="POST" action={formAction} class="inline-flex">
+            {csrfToken && <input type="hidden" name="csrf_token" value={csrfToken} />}
+            <input type="hidden" name={targetInputName} value={targetInputValue} />
+            <Button
+              variant={severity === 'destructive' ? 'destructive' : 'primary'}
+              type="submit"
+              dataAction="confirm-impact-submit"
+            >
+              {confirmLabel}
+            </Button>
+          </form>
+        ) : (
+          <Button
+            variant={severity === 'destructive' ? 'destructive' : 'primary'}
+            type="button"
+            dataAction={`confirm-impact:${id}`}
+          >
+            {confirmLabel}
+          </Button>
+        )
+      }
+    </div>
+  </div>
+</dialog>

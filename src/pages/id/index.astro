@@ -1,0 +1,34 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import Button from '../../components/ui/Button.astro';
+import Badge from '../../components/ui/Badge.astro';
+---
+
+<PublicLayout
+  title="DMO Engineering — Katalog B2B Elektronika Daya, Modul OEM & Solusi Kustom"
+  description="Katalog teknik B2B, modul penguat daya OEM standar, dan kemitraan co-development rekayasa perangkat keras."
+  locale="id"
+  canonicalPath="/id"
+>
+  <section class="bg-[var(--brand-black)] text-[#FFFFFF]">
+    <div class="mx-auto max-w-7xl px-6 py-20">
+      <Badge variant="accent-solid">Fondasi Milestone M1.1 Aktif</Badge>
+      <h1 class="mt-6 max-w-3xl text-4xl font-black tracking-tight sm:text-5xl">
+        Rekayasa Perangkat Keras Presisi untuk Modul OEM &amp; Platform Co-Development.
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg font-light leading-relaxed text-[#F4F4F4]/80">
+        Fondasi sistem desain Scandinavian Industrial beraksen Soft Green (#A3D9B1), tipografi
+        Lato &amp; angka spesifikasi tabular monospace, serta dukungan Light / Dark Mode tanpa
+        kedipan tema.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <Button href="/admin/ui-kit" variant="primary" size="lg">
+          Buka Living UI Kit (/admin/ui-kit)
+        </Button>
+        <Button href="/" variant="secondary" size="lg">
+          Switch to English (/)
+        </Button>
+      </div>
+    </div>
+  </section>
+</PublicLayout>

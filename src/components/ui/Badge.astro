@@ -1,0 +1,41 @@
+---
+export interface Props {
+  variant?:
+    | 'accent'
+    | 'accent-solid'
+    | 'jade'
+    | 'eucalyptus'
+    | 'sage'
+    | 'paper'
+    | 'destructive'
+    | 'mono';
+  class?: string;
+}
+
+const { variant = 'accent', class: className = '' } = Astro.props;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  accent:
+    'bg-[var(--brand-accent-soft)] text-[var(--foreground)] border border-[var(--brand-accent)]/45',
+  'accent-solid': 'bg-[var(--brand-accent)] text-[#332F29] border border-transparent font-bold',
+  jade: 'bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] border border-transparent',
+  eucalyptus: 'bg-[var(--brand-eucalyptus)] text-[#FFFFFF] border border-transparent',
+  sage: 'bg-[var(--brand-sage)] text-[#FFFFFF] border border-transparent',
+  paper: 'bg-[var(--brand-paper)] text-[var(--foreground)] border border-[var(--border)]',
+  destructive:
+    'bg-[var(--destructive)]/12 text-[var(--destructive)] border border-[var(--destructive)]/35',
+  mono: 'tabular-specs bg-[var(--brand-paper)] text-[var(--foreground)] border border-[var(--border)] tracking-tight',
+};
+
+const classes = [
+  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5',
+  variantClasses[variant],
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<span class={classes}>
+  <slot />
+</span>
