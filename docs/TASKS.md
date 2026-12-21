@@ -58,7 +58,7 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
 ---
 
 ## Milestone 5 — SEO, Deployment Configs (VPS Nginx + R2) & Final Security Audit
-- [ ] **M5.1 — Technical SEO & Production Deployment Package:**
+- [x] **M5.1 — Technical SEO & Production Deployment Package:**
   - Endpoint `/sitemap.xml` multi-bahasa, `/robots.txt`, JSON-LD Schema.org (`Organization`, `Product`, `TechArticle`, `BreadcrumbList`), dan halaman error kustom (`404`, `403`, `429`, `500`).
   - Siapkan paket `deploy/nginx/dmoengineering.conf`, `deploy/systemd/dmoengineering.service`, dan `deploy/scripts/backup-db-to-r2.sh` beserta panduan deploy langkah demi langkah.
 - [ ] **M5.2 — End-to-End QA, Automated Security Scan & Audit Report:**

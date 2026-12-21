@@ -1,0 +1,16 @@
+---
+import { serializeJsonLd } from '../../lib/public/jsonld';
+
+/**
+ * Single centralized Schema.org JSON-LD emitter.
+ * Escapes `<`, `>`, `&`, U+2028, and U+2029 inside `serializeJsonLd()` so breakout XSS is impossible.
+ */
+export interface Props {
+  data: Record<string, unknown>;
+}
+
+const { data } = Astro.props;
+const safeJson = serializeJsonLd(data);
+---
+
+<script type="application/ld+json" set:html={safeJson} />

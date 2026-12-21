@@ -1,4 +1,6 @@
 ---
+import JsonLd from '../../ui/JsonLd.astro';
+import { buildOrganizationJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
@@ -90,9 +92,16 @@ const t = isId
       insHeading: 'Latest Knowledge & Insights',
       insSub: 'Engineering articles on PFC thermal design, redundant audio networking, and OEM reliability.',
     };
+const siteOrigin = (
+  process.env.PUBLIC_SITE_URL ||
+  import.meta.env.PUBLIC_SITE_URL ||
+  'http://127.0.0.1:4321'
+).replace(/\/$/, '');
+const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
 ---
 
 <PublicLayout title={t.title} description={t.desc} locale={locale} canonicalPath={localePath(locale, '/')}>
+  <JsonLd slot="head" data={orgJsonLd} />
   <!-- 1. Multi-Spotlight Hero -->
   <section class="border-b border-[var(--border)] bg-[var(--background)]">
     <div class="mx-auto max-w-7xl px-6 py-16 lg:py-24">

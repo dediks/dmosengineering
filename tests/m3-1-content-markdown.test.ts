@@ -79,7 +79,7 @@ describe('M3.1 — Server-Side Markdown + DOMPurify XSS Security', () => {
     const astroFiles = walk(path.join(ROOT_DIR, 'src'));
     for (const file of astroFiles) {
       const rel = path.relative(ROOT_DIR, file).replace(/\\/g, '/');
-      if (rel === 'src/components/ui/SafeMarkdown.astro') continue;
+      if (rel === 'src/components/ui/SafeMarkdown.astro' || rel === 'src/components/ui/JsonLd.astro') continue;
       const code = fs.readFileSync(file, 'utf8');
       expect(code, rel).not.toContain('set:html');
     }

@@ -1,4 +1,6 @@
 ---
+import JsonLd from '../../ui/JsonLd.astro';
+import { buildBreadcrumbJsonLd, buildTechArticleJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
@@ -25,15 +27,41 @@ if (!article) {
 
 const toc = article ? renderSafeMarkdown(article.bodyMarkdown).toc : [];
 const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const siteOrigin = (
+  process.env.PUBLIC_SITE_URL ||
+  import.meta.env.PUBLIC_SITE_URL ||
+  'http://127.0.0.1:4321'
+).replace(/\/$/, '');
+const artPath = localePath(locale, `/insights/${slug}`);
 ---
 
 <PublicLayout
   title={article ? (article.seoTitle || `${article.title} — DMO Engineering`) : (isId ? 'Artikel Tidak Ditemukan' : 'Article Not Found')}
   description={article?.seoDescription || article?.excerpt || undefined}
   locale={locale}
-  canonicalPath={localePath(locale, `/insights/${slug}`)}
+  canonicalPath={artPath}
   robots={article ? 'index, follow' : 'noindex, nofollow'}
 >
+  {article && (
+    <Fragment slot="head">
+      <JsonLd
+        data={buildTechArticleJsonLd(siteOrigin, artPath, locale, {
+          title: article.title,
+          description: article.seoDescription || article.excerpt || article.title,
+          coverMediaId: article.coverMediaId,
+          publishedAt: article.publishedAt,
+          updatedAt: article.updatedAt,
+        })}
+      />
+      <JsonLd
+        data={buildBreadcrumbJsonLd(siteOrigin, [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights', path: localePath(locale, '/insights') },
+          { name: article.title, path: artPath },
+        ])}
+      />
+    </Fragment>
+  )}
   {!article ? (
     <section class="mx-auto max-w-3xl px-6 py-24 text-center">
       <h1 class="text-3xl font-black">{isId ? 'Artikel tidak ditemukan' : 'Article not found'}</h1>

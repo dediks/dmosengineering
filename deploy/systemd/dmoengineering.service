@@ -1,0 +1,36 @@
+[Unit]
+Description=DMO Engineering Full-Stack Astro SSR Service
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dmoapp
+Group=dmoapp
+WorkingDirectory=/var/www/dmoengineering
+EnvironmentFile=/etc/dmoengineering/.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=4321
+Environment=ASTRO_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node /var/www/dmoengineering/dist/server/entry.mjs
+Restart=on-failure
+RestartSec=5s
+
+# Process Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0027
+
+# Optional read/write path if temporary scratch files are needed
+ReadWritePaths=/var/lib/dmoengineering/storage
+
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,6 @@
 ---
+import JsonLd from '../../ui/JsonLd.astro';
+import { buildBreadcrumbJsonLd, buildProductJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
@@ -32,15 +34,42 @@ const docHeaders = [
   { label: 'SHA-256', mono: true },
   { label: '', align: 'right' as const },
 ];
+const siteOrigin = (
+  process.env.PUBLIC_SITE_URL ||
+  import.meta.env.PUBLIC_SITE_URL ||
+  'http://127.0.0.1:4321'
+).replace(/\/$/, '');
+const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
 ---
 
 <PublicLayout
   title={product ? (product.seoTitle || `${product.name} (${product.skuCode}) — DMO Engineering`) : (isId ? 'Produk Tidak Ditemukan' : 'Product Not Found')}
   description={product?.seoDescription || product?.shortTagline || product?.summary || undefined}
   locale={locale}
-  canonicalPath={localePath(locale, `/products/${categorySlug}/${productSlug}`)}
+  canonicalPath={prodPath}
   robots={product ? 'index, follow' : 'noindex, nofollow'}
 >
+  {product && (
+    <Fragment slot="head">
+      <JsonLd
+        data={buildProductJsonLd(siteOrigin, prodPath, {
+          name: product.name,
+          skuCode: product.skuCode,
+          description: product.shortTagline || product.summary || product.name,
+          heroMediaId: product.heroMediaId,
+          categoryName: product.categoryName,
+        })}
+      />
+      <JsonLd
+        data={buildBreadcrumbJsonLd(siteOrigin, [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: isId ? 'Produk' : 'Products', path: localePath(locale, '/products') },
+          { name: product.categoryName, path: localePath(locale, `/products/${product.categorySlug}`) },
+          { name: product.name, path: prodPath },
+        ])}
+      />
+    </Fragment>
+  )}
   {!product ? (
     <section class="mx-auto max-w-3xl px-6 py-24 text-center">
       <h1 class="text-3xl font-black">{isId ? 'Produk tidak ditemukan' : 'Product not found'}</h1>

@@ -256,10 +256,12 @@ describe('M1.1 — Static Security & Localization Invariants Across Source Files
         expect(executableCode, `${reason} detected in ${filePath}`).not.toMatch(pattern);
       }
       // Also ensure set:html is never used unguarded in .astro templates
-      // (permitted exclusively inside DOMPurify-backed SafeMarkdown.astro).
+      // (permitted exclusively inside DOMPurify-backed SafeMarkdown.astro and escaped JsonLd.astro).
       if (filePath.endsWith('.astro')) {
         if (filePath.endsWith(path.join('src', 'components', 'ui', 'SafeMarkdown.astro'))) {
           expect(rawSource).toContain('renderSafeMarkdown');
+        } else if (filePath.endsWith(path.join('src', 'components', 'ui', 'JsonLd.astro'))) {
+          expect(rawSource).toContain('serializeJsonLd');
         } else {
           expect(rawSource, `Unguarded set:html in ${filePath}`).not.toContain('set:html');
         }
