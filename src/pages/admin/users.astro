@@ -1,0 +1,242 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import Table from '../../components/ui/Table.astro';
+import ImpactModal from '../../components/admin/ImpactModal.astro';
+import { operationsRuntime } from '../../lib/operations/runtime';
+import { createUserSchema } from '../../lib/operations/schemas';
+import { flattenZodErrors, formString } from '../../lib/catalog/schemas';
+import { CatalogError } from '../../lib/catalog/errors';
+import type { MaskedUserListItem } from '../../lib/operations/users';
+
+// Access control: super_admin only (middleware enforces; re-checked defensively).
+const user = Astro.locals.user;
+if (!user || user.role !== 'super_admin') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+let fieldErrors: Readonly<Record<string, string>> = {};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const intent = formString(form, 'intent');
+
+  try {
+    if (intent === 'create') {
+      const parsed = createUserSchema.safeParse({
+        email: formString(form, 'email'),
+        fullName: formString(form, 'fullName'),
+        role: formString(form, 'role'),
+        password: formString(form, 'password'),
+      });
+      if (!parsed.success) {
+        fieldErrors = flattenZodErrors(parsed.error);
+        flash = { tone: 'error', text: 'Please check the account fields below.' };
+        Astro.response.status = 422;
+      } else {
+        await operationsRuntime.createUser(parsed.data, { userId: user.id, ipAddress });
+        return Astro.redirect('/admin/users?status=created', 303);
+      }
+    } else if (intent === 'toggleActive' || formString(form, 'deactivateUserId')) {
+      const deactivateId = formString(form, 'deactivateUserId');
+      const parsed = z
+        .object({ targetUserId: z.uuid(), nextActive: z.enum(['true', 'false']) })
+        .safeParse({
+          targetUserId: deactivateId || formString(form, 'targetUserId'),
+          nextActive: deactivateId ? 'false' : formString(form, 'nextActive'),
+        });
+      if (!parsed.success) {
+        flash = { tone: 'error', text: 'Invalid account request.' };
+        Astro.response.status = 400;
+      } else {
+        await operationsRuntime.toggleUserActive({
+          targetUserId: parsed.data.targetUserId,
+          isActive: parsed.data.nextActive === 'true',
+          actorUserId: user.id,
+          ipAddress,
+        });
+        return Astro.redirect('/admin/users?status=updated', 303);
+      }
+    } else if (intent === 'changeRole') {
+      const parsed = z
+        .object({ targetUserId: z.uuid(), role: z.enum(['super_admin', 'editor', 'sales']) })
+        .safeParse({
+          targetUserId: formString(form, 'targetUserId'),
+          role: formString(form, 'role'),
+        });
+      if (!parsed.success) {
+        flash = { tone: 'error', text: 'Invalid role request.' };
+        Astro.response.status = 400;
+      } else {
+        await operationsRuntime.changeUserRole({
+          targetUserId: parsed.data.targetUserId,
+          role: parsed.data.role,
+          actorUserId: user.id,
+          ipAddress,
+        });
+        return Astro.redirect('/admin/users?status=updated', 303);
+      }
+    }
+  } catch (err) {
+    if (err instanceof CatalogError) {
+      fieldErrors = err.fieldErrors;
+      flash = { tone: 'error', text: err.message };
+      Astro.response.status = err.status;
+    } else {
+      flash = { tone: 'error', text: 'The account action could not be completed.' };
+      Astro.response.status = 500;
+    }
+  }
+} else {
+  const s = Astro.url.searchParams.get('status');
+  if (s === 'created') flash = { tone: 'success', text: 'Admin account created.' };
+  if (s === 'updated') flash = { tone: 'success', text: 'Admin account updated.' };
+}
+
+let usersList: MaskedUserListItem[] = [];
+let loadFailed = false;
+try {
+  usersList = await operationsRuntime.listUsers();
+} catch {
+  loadFailed = true;
+}
+
+const headers = [
+  { label: 'Name' },
+  { label: 'Email (Masked)', mono: true },
+  { label: 'Role' },
+  { label: 'Sessions', align: 'right' as const, mono: true },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Actions', align: 'right' as const },
+];
+const inputClass =
+  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)]';
+---
+
+<AdminLayout title="Admin Users" sectionLabel="System">
+  <header class="mb-8">
+    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">Admin Users & Roles</h1>
+    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+      Email addresses are masked in the overview table. Deactivating an account immediately revokes all active server sessions.
+    </p>
+  </header>
+
+  {flash && (
+    <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
+      {flash.text}
+    </p>
+  )}
+
+  <section class="mb-10 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+    <h2 class="mb-4 text-lg font-black text-[var(--foreground)]">Create Admin Account</h2>
+    <form method="POST" action="/admin/users" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <input type="hidden" name="csrf_token" value={csrfToken} />
+      <input type="hidden" name="intent" value="create" />
+
+      <div>
+        <label for="usr-name" class="block text-sm font-bold">Full Name *</label>
+        <input id="usr-name" name="fullName" type="text" required maxlength="255" class={inputClass} />
+        {fieldErrors.fullName && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.fullName}</p>}
+      </div>
+      <div>
+        <label for="usr-email" class="block text-sm font-bold">Email *</label>
+        <input id="usr-email" name="email" type="email" required maxlength="255" class={inputClass} />
+        {fieldErrors.email && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.email}</p>}
+      </div>
+      <div>
+        <label for="usr-role" class="block text-sm font-bold">Role *</label>
+        <select id="usr-role" name="role" class={inputClass}>
+          <option value="editor">Editor (Catalog & CMS)</option>
+          <option value="sales">Sales (B2B Inquiries)</option>
+          <option value="super_admin">Super Admin (Full)</option>
+        </select>
+      </div>
+      <div>
+        <label for="usr-pass" class="block text-sm font-bold">Password (12+ recommended) *</label>
+        <input id="usr-pass" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" class={inputClass} />
+        {fieldErrors.password && <p class="mt-1 text-xs font-semibold text-[var(--destructive)]">{fieldErrors.password}</p>}
+      </div>
+      <div class="flex justify-end sm:col-span-2 lg:col-span-4">
+        <Button type="submit" variant="primary" size="md">Create Account</Button>
+      </div>
+    </form>
+  </section>
+
+  {loadFailed ? (
+    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+      Users are temporarily unavailable.
+    </p>
+  ) : (
+    <Table caption="Admin user accounts" headers={headers} dense>
+      {usersList.map((u) => (
+        <tr>
+          <td class="px-3.5 py-2.5 font-bold text-[var(--foreground)]">{u.fullName}</td>
+          <td class="tabular-specs px-3.5 py-2.5 text-xs">{u.emailMasked}</td>
+          <td class="px-3.5 py-2.5">
+            <form method="POST" action="/admin/users" class="inline-flex items-center gap-1.5">
+              <input type="hidden" name="csrf_token" value={csrfToken} />
+              <input type="hidden" name="intent" value="changeRole" />
+              <input type="hidden" name="targetUserId" value={u.id} />
+              <select name="role" aria-label={`Role for ${u.fullName}`} class="h-8 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 text-xs font-semibold">
+                <option value="super_admin" selected={u.role === 'super_admin'}>super_admin</option>
+                <option value="editor" selected={u.role === 'editor'}>editor</option>
+                <option value="sales" selected={u.role === 'sales'}>sales</option>
+              </select>
+              <Button type="submit" variant="outline" size="sm">Update</Button>
+            </form>
+          </td>
+          <td class="tabular-specs px-3.5 py-2.5 text-right">{u.activeSessionCount}</td>
+          <td class="px-3.5 py-2.5 text-center">
+            <Badge variant={u.isActive ? 'eucalyptus' : 'destructive'}>
+              {u.isActive ? 'Active' : 'Inactive'}
+            </Badge>
+          </td>
+          <td class="px-3.5 py-2.5 text-right">
+            {u.isActive ? (
+              <Button
+                variant="destructive"
+                size="sm"
+                type="button"
+                dataOpenImpactModal={`toggle-user-${u.id}`}
+                ariaHaspopup="dialog"
+                ariaControls={`toggle-user-${u.id}`}
+              >
+                Deactivate…
+              </Button>
+            ) : (
+              <form method="POST" action="/admin/users" class="inline-flex">
+                <input type="hidden" name="csrf_token" value={csrfToken} />
+                <input type="hidden" name="intent" value="toggleActive" />
+                <input type="hidden" name="targetUserId" value={u.id} />
+                <input type="hidden" name="nextActive" value="true" />
+                <Button type="submit" variant="secondary" size="sm">Activate</Button>
+              </form>
+            )}
+          </td>
+        </tr>
+      ))}
+    </Table>
+  )}
+
+  {usersList.filter((u) => u.isActive).map((u) => (
+    <ImpactModal
+      id={`toggle-user-${u.id}`}
+      title="Deactivate admin account?"
+      entityName={`${u.fullName} (${u.emailMasked})`}
+      description="All active server sessions for this account will be revoked immediately and login will be disabled."
+      impacts={[{ relation: 'Active sessions to revoke', count: u.activeSessionCount, detail: 'Immediately terminated.' }]}
+      confirmLabel="Deactivate & revoke sessions"
+      cancelLabel="Keep active"
+      severity="warning"
+      formAction="/admin/users"
+      csrfToken={csrfToken}
+      targetInputName="deactivateUserId"
+      targetInputValue={u.id}
+    />
+  ))}
+</AdminLayout>

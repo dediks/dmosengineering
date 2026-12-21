@@ -1,0 +1,201 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { operationsRuntime } from '../../../lib/operations/runtime';
+import { inquiryUpdateSchema } from '../../../lib/operations/schemas';
+import { formString } from '../../../lib/catalog/schemas';
+import { CatalogError } from '../../../lib/catalog/errors';
+import type { InquiryDetail } from '../../../lib/operations/inquiries';
+
+const user = Astro.locals.user;
+if (!user || user.role === 'editor') {
+  return Astro.redirect('/admin', 302);
+}
+
+const routeId = Astro.params.id ?? '';
+const validUuid = z.uuid().safeParse(routeId).success;
+if (!validUuid) {
+  Astro.response.status = 404;
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+
+let detail: InquiryDetail | null = null;
+let assignees: { readonly id: string; readonly fullName: string; readonly role: string }[] = [];
+let loadError: string | null = null;
+
+if (validUuid) {
+  try {
+    const [inq, usersList] = await Promise.all([
+      operationsRuntime.getInquiry(routeId),
+      operationsRuntime.listAssignableUsers(),
+    ]);
+    if (!inq) {
+      Astro.response.status = 404;
+      loadError = 'Inquiry not found.';
+    } else {
+      detail = inq;
+      assignees = usersList;
+    }
+  } catch {
+    Astro.response.status = 500;
+    loadError = 'Inquiry data is temporarily unavailable.';
+  }
+} else {
+  loadError = 'Inquiry not found.';
+}
+
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (!loadError && detail && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (formString(form, 'intent') === 'delete') {
+    try {
+      await operationsRuntime.deleteInquiry({ id: detail.id, actorUserId: user.id, ipAddress });
+      return Astro.redirect('/admin/inquiries?deleted=1', 303);
+    } catch (err) {
+      flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'Unable to delete inquiry.' };
+      Astro.response.status = err instanceof CatalogError ? err.status : 500;
+    }
+  } else {
+    const parsed = inquiryUpdateSchema.safeParse({
+      id: detail.id,
+      status: formString(form, 'status'),
+      assignedTo: formString(form, 'assignedTo'),
+      internalNotes: formString(form, 'internalNotes'),
+    });
+    if (!parsed.success) {
+      flash = { tone: 'error', text: 'Please check the status and notes fields.' };
+      Astro.response.status = 422;
+    } else {
+      try {
+        await operationsRuntime.updateInquiry(parsed.data, { userId: user.id, ipAddress });
+        return Astro.redirect(`/admin/inquiries/${detail.id}?status=saved`, 303);
+      } catch (err) {
+        flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'Unable to save changes.' };
+        Astro.response.status = err instanceof CatalogError ? err.status : 500;
+      }
+    }
+  }
+} else if (Astro.url.searchParams.get('status') === 'saved') {
+  flash = { tone: 'success', text: 'Inquiry updated.' };
+}
+
+const inputClass =
+  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)]';
+---
+
+<AdminLayout title={detail ? `Inquiry ${detail.referenceNo}` : 'Inquiry Detail'} sectionLabel="Sales">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <a href="/admin/inquiries" class="text-xs font-bold text-[var(--foreground-muted)] hover:underline">← Back to inquiries</a>
+      <h1 class="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)]">
+        {detail ? detail.referenceNo : 'Inquiry'}
+      </h1>
+    </div>
+    {detail && (
+      <Button variant="destructive" size="sm" type="button" dataOpenImpactModal="delete-inquiry" ariaHaspopup="dialog" ariaControls="delete-inquiry">
+        Delete inquiry…
+      </Button>
+    )}
+  </header>
+
+  {loadError && <p role="alert" class="rounded-lg border border-[var(--destructive)] px-4 py-3 text-sm font-semibold text-[var(--destructive)]">{loadError}</p>}
+
+  {!loadError && detail && (
+    <>
+      {flash && (
+        <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
+          {flash.text}
+        </p>
+      )}
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <section class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <h2 class="text-lg font-black text-[var(--foreground)]">{detail.companyName}</h2>
+            <Badge variant={detail.emailNotifiedAt ? 'eucalyptus' : 'paper'}>
+              {detail.emailNotifiedAt ? 'Email notified' : 'No SMTP alert sent'}
+            </Badge>
+          </div>
+
+          <dl class="grid gap-4 text-sm sm:grid-cols-2">
+            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Contact Name</dt><dd class="mt-0.5 font-semibold">{detail.fullName}</dd></div>
+            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Work Email</dt><dd class="tabular-specs mt-0.5"><a href={`mailto:${detail.workEmail}`} class="underline">{detail.workEmail}</a></dd></div>
+            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Phone</dt><dd class="tabular-specs mt-0.5">{detail.phone || '—'}</dd></div>
+            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Country</dt><dd class="mt-0.5">{detail.country}</dd></div>
+            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Inquiry Type</dt><dd class="mt-0.5">{detail.inquiryType.replaceAll('_', ' ')}</dd></div>
+            <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Estimated Quantity</dt><dd class="tabular-specs mt-0.5">{detail.estimatedQty || '—'}</dd></div>
+            {detail.productSku && <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Product</dt><dd class="tabular-specs mt-0.5 font-bold">{detail.productSku}</dd></div>}
+            {detail.solutionTitle && <div><dt class="text-xs font-bold uppercase text-[var(--foreground-muted)]">Solution</dt><dd class="mt-0.5 font-bold">{detail.solutionTitle}</dd></div>}
+          </dl>
+
+          <div class="border-t border-[var(--border)] pt-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Project Brief</h3>
+            <p class="mt-2 whitespace-pre-wrap rounded-xl bg-[var(--brand-paper)] p-4 text-sm leading-relaxed text-[var(--foreground)]">{detail.message}</p>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+          <h2 class="mb-4 text-lg font-black text-[var(--foreground)]">Sales Workflow</h2>
+          <form method="POST" action={`/admin/inquiries/${detail.id}`} class="space-y-4">
+            <input type="hidden" name="csrf_token" value={csrfToken} />
+
+            <div>
+              <label for="inq-wf-status" class="block text-sm font-bold">Status</label>
+              <select id="inq-wf-status" name="status" class={inputClass}>
+                <option value="new" selected={detail.status === 'new'}>New</option>
+                <option value="in_progress" selected={detail.status === 'in_progress'}>In Progress</option>
+                <option value="replied" selected={detail.status === 'replied'}>Replied</option>
+                <option value="closed" selected={detail.status === 'closed'}>Closed</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="inq-wf-assignee" class="block text-sm font-bold">Assigned To</label>
+              <select id="inq-wf-assignee" name="assignedTo" class={inputClass}>
+                <option value="">— Unassigned —</option>
+                {assignees.map((person) => (
+                  <option value={person.id} selected={detail.assignedTo === person.id}>
+                    {person.fullName} ({person.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label for="inq-wf-notes" class="block text-sm font-bold">Internal Notes</label>
+              <textarea
+                id="inq-wf-notes"
+                name="internalNotes"
+                rows="6"
+                maxlength="5000"
+                class="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm text-[var(--foreground)]"
+              >{detail.internalNotes}</textarea>
+            </div>
+
+            <Button type="submit" variant="primary" size="md" class="w-full">Save workflow</Button>
+          </form>
+        </section>
+      </div>
+
+      <ImpactModal
+        id="delete-inquiry"
+        title="Delete B2B inquiry?"
+        entityName={`${detail.referenceNo} — ${detail.companyName}`}
+        description="This lead record and internal sales notes will be permanently deleted."
+        impacts={[{ relation: 'Lead record', count: 1, detail: 'Cannot be recovered after deletion.' }]}
+        confirmLabel="Delete permanently"
+        cancelLabel="Keep inquiry"
+        formAction={`/admin/inquiries/${detail.id}`}
+        csrfToken={csrfToken}
+        targetInputName="intent"
+        targetInputValue="delete"
+      />
+    </>
+  )}
+</AdminLayout>

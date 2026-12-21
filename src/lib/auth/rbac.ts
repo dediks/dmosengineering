@@ -184,10 +184,10 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { label: 'Solutions', href: '/admin/solutions', roles: CONTENT_ROLES, available: true },
   { label: 'Insights', href: '/admin/insights', roles: CONTENT_ROLES, available: true },
   { label: 'Pages', href: '/admin/pages', roles: CONTENT_ROLES, available: true },
-  { label: 'Inquiries', href: '/admin/inquiries', roles: LEAD_ROLES, available: false },
-  { label: 'Users', href: '/admin/users', roles: SUPER_ONLY, available: false },
-  { label: 'Settings', href: '/admin/settings', roles: SUPER_ONLY, available: false },
-  { label: 'Audit Logs', href: '/admin/audit-logs', roles: SUPER_ONLY, available: false },
+  { label: 'Inquiries', href: '/admin/inquiries', roles: LEAD_ROLES, available: true },
+  { label: 'Users', href: '/admin/users', roles: SUPER_ONLY, available: true },
+  { label: 'Settings', href: '/admin/settings', roles: SUPER_ONLY, available: true },
+  { label: 'Audit Logs', href: '/admin/audit-logs', roles: SUPER_ONLY, available: true },
   { label: 'UI Kit', href: '/admin/ui-kit', roles: ALL_ROLES, available: true },
 ];
 

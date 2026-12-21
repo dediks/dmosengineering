@@ -1,0 +1,163 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Button from '../../components/ui/Button.astro';
+import { operationsRuntime } from '../../lib/operations/runtime';
+import { DEFAULT_SITE_SETTINGS } from '../../lib/operations/settings';
+import {
+  companyProfileSettingSchema,
+  inquiryRoutingSettingSchema,
+  seoDefaultsSettingSchema,
+  type AllSiteSettings,
+} from '../../lib/operations/schemas';
+import { formString } from '../../lib/catalog/schemas';
+
+const user = Astro.locals.user;
+if (!user || user.role !== 'super_admin') {
+  return Astro.redirect('/admin', 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const ipAddress = Astro.locals.clientIp ?? null;
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const section = formString(form, 'section');
+
+  try {
+    if (section === 'company') {
+      const parsed = companyProfileSettingSchema.safeParse({
+        brandName: formString(form, 'brandName'),
+        legalName: formString(form, 'legalName'),
+        headquarters: formString(form, 'headquarters'),
+        supportEmail: formString(form, 'supportEmail'),
+        salesEmail: formString(form, 'salesEmail'),
+        phone: formString(form, 'phone'),
+      });
+      if (!parsed.success) {
+        flash = { tone: 'error', text: 'Check company profile fields.' };
+        Astro.response.status = 422;
+      } else {
+        await operationsRuntime.updateSettings({ companyProfile: parsed.data }, { userId: user.id, ipAddress });
+        return Astro.redirect('/admin/settings?status=saved', 303);
+      }
+    } else if (section === 'seo') {
+      const parsed = seoDefaultsSettingSchema.safeParse({
+        defaultLocale: formString(form, 'defaultLocale'),
+        titleTemplateEn: formString(form, 'titleTemplateEn'),
+        titleTemplateId: formString(form, 'titleTemplateId'),
+        defaultDescriptionEn: formString(form, 'defaultDescriptionEn'),
+        defaultDescriptionId: formString(form, 'defaultDescriptionId'),
+      });
+      if (!parsed.success) {
+        flash = { tone: 'error', text: 'Check SEO default fields.' };
+        Astro.response.status = 422;
+      } else {
+        await operationsRuntime.updateSettings({ seoDefaults: parsed.data }, { userId: user.id, ipAddress });
+        return Astro.redirect('/admin/settings?status=saved', 303);
+      }
+    } else if (section === 'routing') {
+      const parsed = inquiryRoutingSettingSchema.safeParse({
+        referencePrefix: formString(form, 'referencePrefix'),
+        notifyOnNewInquiry: formString(form, 'notifyOnNewInquiry'),
+        recipientEmail: formString(form, 'recipientEmail'),
+        autoAcknowledgeSender: formString(form, 'autoAcknowledgeSender'),
+      });
+      if (!parsed.success) {
+        flash = { tone: 'error', text: 'Check inquiry routing fields.' };
+        Astro.response.status = 422;
+      } else {
+        await operationsRuntime.updateSettings({ inquiryRouting: parsed.data }, { userId: user.id, ipAddress });
+        return Astro.redirect('/admin/settings?status=saved', 303);
+      }
+    }
+  } catch {
+    flash = { tone: 'error', text: 'Unable to save settings right now.' };
+    Astro.response.status = 500;
+  }
+} else if (Astro.url.searchParams.get('status') === 'saved') {
+  flash = { tone: 'success', text: 'Settings saved.' };
+}
+
+let settings: AllSiteSettings = DEFAULT_SITE_SETTINGS;
+try {
+  settings = await operationsRuntime.getSettings();
+} catch {
+  flash ??= { tone: 'error', text: 'Unable to load current settings; showing defaults.' };
+}
+
+const inputClass =
+  'mt-1.5 h-10.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)]';
+---
+
+<AdminLayout title="Site Settings" sectionLabel="System">
+  <header class="mb-8">
+    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">System & Site Settings</h1>
+    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+      Global company profile, SEO defaults, and B2B inquiry notification routing. SMTP credentials remain strictly in server environment variables.
+    </p>
+  </header>
+
+  {flash && (
+    <p role="status" class:list={['mb-6 rounded-lg border px-4 py-3 text-sm font-semibold', flash.tone === 'error' ? 'border-[var(--destructive)] text-[var(--destructive)]' : 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]']}>
+      {flash.text}
+    </p>
+  )}
+
+  <div class="space-y-8">
+    <form method="POST" action="/admin/settings" class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+      <input type="hidden" name="csrf_token" value={csrfToken} />
+      <input type="hidden" name="section" value="company" />
+      <h2 class="text-lg font-black">Company Profile</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label for="cp-brand" class="block text-sm font-bold">Brand Name</label><input id="cp-brand" name="brandName" type="text" required value={settings.companyProfile.brandName} class={inputClass} /></div>
+        <div><label for="cp-legal" class="block text-sm font-bold">Legal Name</label><input id="cp-legal" name="legalName" type="text" required value={settings.companyProfile.legalName} class={inputClass} /></div>
+        <div><label for="cp-hq" class="block text-sm font-bold">Headquarters</label><input id="cp-hq" name="headquarters" type="text" value={settings.companyProfile.headquarters} class={inputClass} /></div>
+        <div><label for="cp-phone" class="block text-sm font-bold">Phone</label><input id="cp-phone" name="phone" type="text" value={settings.companyProfile.phone} class={inputClass} /></div>
+        <div><label for="cp-support" class="block text-sm font-bold">Engineering / Support Email</label><input id="cp-support" name="supportEmail" type="email" required value={settings.companyProfile.supportEmail} class={inputClass} /></div>
+        <div><label for="cp-sales" class="block text-sm font-bold">Sales Email</label><input id="cp-sales" name="salesEmail" type="email" required value={settings.companyProfile.salesEmail} class={inputClass} /></div>
+      </div>
+      <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Company Profile</Button></div>
+    </form>
+
+    <form method="POST" action="/admin/settings" class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+      <input type="hidden" name="csrf_token" value={csrfToken} />
+      <input type="hidden" name="section" value="seo" />
+      <h2 class="text-lg font-black">SEO Defaults</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="seo-loc" class="block text-sm font-bold">Default Locale</label>
+          <select id="seo-loc" name="defaultLocale" class={inputClass}>
+            <option value="en" selected={settings.seoDefaults.defaultLocale === 'en'}>English (EN)</option>
+            <option value="id" selected={settings.seoDefaults.defaultLocale === 'id'}>Indonesian (ID)</option>
+          </select>
+        </div>
+        <div />
+        <div><label for="seo-t-en" class="block text-sm font-bold">Title Template (EN)</label><input id="seo-t-en" name="titleTemplateEn" type="text" required value={settings.seoDefaults.titleTemplateEn} class={inputClass} /></div>
+        <div><label for="seo-t-id" class="block text-sm font-bold">Title Template (ID)</label><input id="seo-t-id" name="titleTemplateId" type="text" required value={settings.seoDefaults.titleTemplateId} class={inputClass} /></div>
+        <div><label for="seo-d-en" class="block text-sm font-bold">Default Meta Description (EN)</label><textarea id="seo-d-en" name="defaultDescriptionEn" rows="2" class="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm">{settings.seoDefaults.defaultDescriptionEn}</textarea></div>
+        <div><label for="seo-d-id" class="block text-sm font-bold">Default Meta Description (ID)</label><textarea id="seo-d-id" name="defaultDescriptionId" rows="2" class="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-sm">{settings.seoDefaults.defaultDescriptionId}</textarea></div>
+      </div>
+      <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save SEO Defaults</Button></div>
+    </form>
+
+    <form method="POST" action="/admin/settings" class="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+      <input type="hidden" name="csrf_token" value={csrfToken} />
+      <input type="hidden" name="section" value="routing" />
+      <h2 class="text-lg font-black">Inquiry Routing</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label for="rt-prefix" class="block text-sm font-bold">Reference Prefix</label><input id="rt-prefix" name="referencePrefix" type="text" required maxlength="8" value={settings.inquiryRouting.referencePrefix} class={`${inputClass} tabular-specs uppercase`} /></div>
+        <div><label for="rt-recip" class="block text-sm font-bold">Override Sales Recipient Email (optional)</label><input id="rt-recip" name="recipientEmail" type="email" value={settings.inquiryRouting.recipientEmail} class={inputClass} /></div>
+        <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
+          <input type="checkbox" name="notifyOnNewInquiry" checked={settings.inquiryRouting.notifyOnNewInquiry} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
+          Send SMTP alert on new inquiry
+        </label>
+        <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-bold">
+          <input type="checkbox" name="autoAcknowledgeSender" checked={settings.inquiryRouting.autoAcknowledgeSender} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
+          Auto-acknowledge sender (reserved)
+        </label>
+      </div>
+      <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Routing</Button></div>
+    </form>
+  </div>
+</AdminLayout>

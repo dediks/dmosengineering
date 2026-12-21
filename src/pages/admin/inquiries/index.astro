@@ -1,0 +1,132 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import { operationsRuntime } from '../../../lib/operations/runtime';
+import { INQUIRY_PAGE_SIZE, type MaskedInquiryListItem } from '../../../lib/operations/inquiries';
+
+// Access control: super_admin + sales only (middleware enforces; re-checked defensively).
+const user = Astro.locals.user;
+if (!user || user.role === 'editor') {
+  return Astro.redirect('/admin', 302);
+}
+
+const pageParam = z.coerce.number().int().min(1).max(10_000).safeParse(Astro.url.searchParams.get('page') ?? '1');
+const page = pageParam.success ? pageParam.data : 1;
+const statusFilter = (Astro.url.searchParams.get('status') ?? '').trim();
+const typeFilter = (Astro.url.searchParams.get('type') ?? '').trim();
+
+let items: MaskedInquiryListItem[] = [];
+let total = 0;
+let loadFailed = false;
+try {
+  const result = await operationsRuntime.listInquiries({
+    page,
+    status: statusFilter || undefined,
+    type: typeFilter || undefined,
+  });
+  items = result.items;
+  total = result.total;
+} catch {
+  loadFailed = true;
+}
+
+const flashStatus = Astro.url.searchParams.get('deleted');
+const lastPage = Math.max(1, Math.ceil(total / INQUIRY_PAGE_SIZE));
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const headers = [
+  { label: 'Ref', mono: true },
+  { label: 'Company / Contact' },
+  { label: 'Email (Masked)', mono: true },
+  { label: 'Phone (Masked)', mono: true },
+  { label: 'Country' },
+  { label: 'Status', align: 'center' as const },
+  { label: 'Received', align: 'right' as const },
+];
+const badgeFor = (status: MaskedInquiryListItem['status']) =>
+  status === 'new' ? 'accent-solid' : status === 'replied' ? 'eucalyptus' : status === 'in_progress' ? 'jade' : 'paper';
+const filterClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)]';
+---
+
+<AdminLayout title="B2B Inquiries" sectionLabel="Sales">
+  <header class="mb-8">
+    <h1 class="text-3xl font-black tracking-tight text-[var(--foreground)]">B2B Inquiries</h1>
+    <p class="mt-2 text-sm text-[var(--foreground-muted)]">
+      Email and phone numbers are masked in the overview table. Open a record to view full contact details and update sales status.
+    </p>
+  </header>
+
+  {flashStatus === '1' && (
+    <p role="status" class="mb-6 rounded-lg border border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] px-4 py-3 text-sm font-semibold text-[var(--foreground)]">
+      Inquiry deleted.
+    </p>
+  )}
+
+  <form method="GET" action="/admin/inquiries" class="mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+    <div>
+      <label for="inq-status" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Status</label>
+      <select id="inq-status" name="status" class={`mt-1 ${filterClass}`}>
+        <option value="">All statuses</option>
+        <option value="new" selected={statusFilter === 'new'}>New</option>
+        <option value="in_progress" selected={statusFilter === 'in_progress'}>In progress</option>
+        <option value="replied" selected={statusFilter === 'replied'}>Replied</option>
+        <option value="closed" selected={statusFilter === 'closed'}>Closed</option>
+      </select>
+    </div>
+    <div>
+      <label for="inq-type" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Type</label>
+      <select id="inq-type" name="type" class={`mt-1 ${filterClass}`}>
+        <option value="">All types</option>
+        <option value="request_quote" selected={typeFilter === 'request_quote'}>Request Quote</option>
+        <option value="oem_custom_project" selected={typeFilter === 'oem_custom_project'}>OEM / Custom Project</option>
+        <option value="technical_question" selected={typeFilter === 'technical_question'}>Technical Question</option>
+        <option value="general" selected={typeFilter === 'general'}>General</option>
+      </select>
+    </div>
+    <Button type="submit" variant="secondary" size="md">Filter</Button>
+  </form>
+
+  <div class="mb-3 flex items-baseline justify-between">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-[var(--foreground-muted)]">Inbox</h2>
+    <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} inquiries</span>
+  </div>
+
+  {loadFailed ? (
+    <p role="status" class="rounded-lg border border-[var(--border)] px-4 py-3 text-sm text-[var(--foreground-muted)]">
+      Inquiries are temporarily unavailable.
+    </p>
+  ) : items.length === 0 ? (
+    <p class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-sm text-[var(--foreground-muted)]">
+      No B2B inquiries found.
+    </p>
+  ) : (
+    <Table caption="Masked B2B inquiries overview" headers={headers} dense>
+      {items.map((item) => (
+        <tr>
+          <td class="tabular-specs px-3.5 py-2.5 text-xs font-bold">
+            <a href={`/admin/inquiries/${item.id}`} class="text-[var(--foreground)] hover:underline">{item.referenceNo}</a>
+          </td>
+          <td class="px-3.5 py-2.5">
+            <a href={`/admin/inquiries/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">{item.companyName}</a>
+            <p class="text-xs text-[var(--foreground-muted)]">{item.fullName} · {item.inquiryType.replaceAll('_', ' ')}</p>
+          </td>
+          <td class="tabular-specs px-3.5 py-2.5 text-xs">{item.workEmailMasked}</td>
+          <td class="tabular-specs px-3.5 py-2.5 text-xs">{item.phoneMasked}</td>
+          <td class="px-3.5 py-2.5 text-xs">{item.country}</td>
+          <td class="px-3.5 py-2.5 text-center"><Badge variant={badgeFor(item.status)}>{item.status.replace('_', ' ')}</Badge></td>
+          <td class="tabular-specs px-3.5 py-2.5 text-right text-xs text-[var(--foreground-muted)]">{dateFormat.format(item.createdAt)}</td>
+        </tr>
+      ))}
+    </Table>
+  )}
+
+  {lastPage > 1 && (
+    <nav aria-label="Pagination" class="mt-6 flex items-center justify-between text-sm font-semibold">
+      {page > 1 ? <a href={`/admin/inquiries?page=${page - 1}&status=${encodeURIComponent(statusFilter)}&type=${encodeURIComponent(typeFilter)}`}>← Previous</a> : <span />}
+      <span class="text-[var(--foreground-muted)]">Page {page} of {lastPage}</span>
+      {page < lastPage ? <a href={`/admin/inquiries?page=${page + 1}&status=${encodeURIComponent(statusFilter)}&type=${encodeURIComponent(typeFilter)}`}>Next →</a> : <span />}
+    </nav>
+  )}
+</AdminLayout>
