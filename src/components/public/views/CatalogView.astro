@@ -121,9 +121,9 @@ const inputClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--back
         </label>
         <select id="cat-app" name="app" class={`mt-1 ${inputClass}`}>
           <option value="">{copy.common.all}</option>
-          <option value="residential" selected={appFilter === 'residential'}>Residential</option>
-          <option value="commercial" selected={appFilter === 'commercial'}>Commercial</option>
-          <option value="live" selected={appFilter === 'live'}>Live Performance</option>
+          <option value="residential" selected={appFilter === 'residential'}>{copy.common.appLabels.residential}</option>
+          <option value="commercial" selected={appFilter === 'commercial'}>{copy.common.appLabels.commercial}</option>
+          <option value="live" selected={appFilter === 'live'}>{copy.common.appLabels.live}</option>
         </select>
       </div>
 
@@ -183,7 +183,7 @@ const inputClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--back
               <h2 id="series-matrix-heading" class="text-2xl font-black tracking-tight text-[var(--foreground)]">
                 {copy.common.comparisonMatrix}
               </h2>
-              <Badge variant="jade">{catalog.products.length} models</Badge>
+              <Badge variant="jade">{catalog.products.length} {copy.common.modelsWord}</Badge>
             </div>
             <Table caption={copy.common.comparisonMatrix} headers={matrixHeaders} dense>
               {catalog.products.map((prod) => {

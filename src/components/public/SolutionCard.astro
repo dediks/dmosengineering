@@ -16,27 +16,45 @@ export interface Props {
 const { slug, kind, title, subtitle, heroMediaId, highlights = [], locale } = Astro.props;
 const copy = PUBLIC_COPY[locale];
 const href = localePath(locale, `/solutions/${slug}`);
+const kindLabel =
+  kind === 'partnership_model'
+    ? locale === 'id'
+      ? 'Model Kemitraan'
+      : 'Partnership'
+    : locale === 'id'
+      ? 'Aplikasi'
+      : 'Application';
 ---
 
-<article class="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition-colors hover:border-[var(--brand-accent)]">
-  {heroMediaId && (
-    <a href={href} class="block aspect-[16/9] overflow-hidden bg-[var(--brand-paper)]">
+<article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-accent)] hover:shadow-[var(--shadow-panel)]">
+  <a href={href} class="dmo-media-placeholder relative flex aspect-[16/10] items-end overflow-hidden border-b border-[var(--border)]">
+    {heroMediaId ? (
       <img
         src={`/api/media/${heroMediaId}`}
         alt={title}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover"
+        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
       />
-    </a>
-  )}
+    ) : (
+      <div class="flex h-full w-full flex-col justify-between p-5">
+        <span class="tabular-specs self-end rounded border border-[var(--border)] bg-[var(--card)]/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[var(--foreground-muted)]">
+          DMO // {kind === 'partnership_model' ? 'OEM' : 'APP'}
+        </span>
+        <span class="text-xs font-black uppercase tracking-widest text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
+          {kindLabel}
+        </span>
+      </div>
+    )}
+  </a>
+
   <div class="flex flex-1 flex-col p-6">
     <div class="mb-3">
       <Badge variant={kind === 'partnership_model' ? 'eucalyptus' : 'jade'}>
-        {kind === 'partnership_model' ? (locale === 'id' ? 'Model Kemitraan' : 'Partnership') : (locale === 'id' ? 'Aplikasi' : 'Application')}
+        {kindLabel}
       </Badge>
     </div>
-    <h3 class="text-xl font-black tracking-tight text-[var(--foreground)]">
+    <h3 class="text-xl font-black leading-snug tracking-tight text-[var(--foreground)]">
       <a href={href} class="hover:underline">{title}</a>
     </h3>
     {subtitle && <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">{subtitle}</p>}
@@ -44,14 +62,14 @@ const href = localePath(locale, `/solutions/${slug}`);
       <ul class="mt-4 space-y-1.5 text-xs text-[var(--foreground)]">
         {highlights.map((h) => (
           <li class="flex items-start gap-2">
-            <span class="mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+            <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
             <span>{h}</span>
           </li>
         ))}
       </ul>
     )}
     <div class="mt-auto pt-5">
-      <a href={href} class="text-xs font-bold text-[var(--foreground)] underline underline-offset-4">
+      <a href={href} class="text-xs font-bold text-[var(--foreground)] underline underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] dark:hover:text-[var(--brand-accent)]">
         {copy.common.viewDetails} →
       </a>
     </div>

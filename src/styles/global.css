@@ -357,3 +357,42 @@ progress.dmo-progress-bar::-moz-progress-bar {
   border-top: 1px solid var(--border);
   margin: 2rem 0;
 }
+
+/* Subtle architectural engineering grid backdrop (CSP-safe, zero inline styles) */
+.dmo-hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(51 47 41 / 5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(51 47 41 / 5%) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark .dmo-hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(244 244 244 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(244 244 244 / 4%) 1px, transparent 1px);
+}
+
+/* Smooth Mega-Menu chevron rotation tied to ARIA state */
+.dmo-mega-chevron {
+  transition: transform 180ms ease;
+}
+
+[aria-expanded='true'] .dmo-mega-chevron {
+  transform: rotate(180deg);
+}
+
+/* Subtle industrial media placeholder grid for cards without cover images */
+.dmo-media-placeholder {
+  background-color: var(--brand-paper);
+  background-image:
+    linear-gradient(to right, rgb(74 99 83 / 7%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(74 99 83 / 7%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .dmo-media-placeholder {
+  background-color: #171614;
+  background-image:
+    linear-gradient(to right, rgb(163 217 177 / 6%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(163 217 177 / 6%) 1px, transparent 1px);
+}

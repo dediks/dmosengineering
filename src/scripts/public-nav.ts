@@ -71,12 +71,63 @@ function initMegaMenus(): void {
   const mobileDrawer = document.querySelector<HTMLElement>('[data-mobile-nav-drawer]');
   if (mobileToggle && mobileDrawer && mobileToggle.dataset.boundMobile !== 'true') {
     mobileToggle.dataset.boundMobile = 'true';
+    const closeMobile = (): void => {
+      mobileDrawer.hidden = true;
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    };
     mobileToggle.addEventListener('click', () => {
       const opening = mobileDrawer.hidden;
       mobileDrawer.hidden = !opening;
       mobileToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
     });
+    mobileDrawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMobile);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !mobileDrawer.hidden) {
+        closeMobile();
+      }
+    });
   }
+}
+
+function initProductGallery(): void {
+  const root = document.querySelector<HTMLElement>('[data-product-gallery]');
+  if (!root || root.dataset.boundGallery === 'true') return;
+  root.dataset.boundGallery = 'true';
+
+  const mainImg = root.querySelector<HTMLImageElement>('[data-gallery-main-img]');
+  const mainCaption = root.querySelector<HTMLElement>('[data-gallery-main-caption]');
+  const thumbs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
+  if (!mainImg || thumbs.length === 0) return;
+
+  thumbs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.gallerySrc ?? '';
+      if (!isSafeRelativeHref(src)) return;
+      const alt = btn.dataset.galleryAlt ?? '';
+      const roleLabel = btn.dataset.galleryCaption ?? '';
+      const width = Number(btn.dataset.galleryWidth ?? '');
+      const height = Number(btn.dataset.galleryHeight ?? '');
+
+      mainImg.src = src;
+      mainImg.alt = alt;
+      if (Number.isFinite(width) && width > 0) mainImg.width = width;
+      if (Number.isFinite(height) && height > 0) mainImg.height = height;
+      if (mainCaption) {
+        mainCaption.textContent = roleLabel;
+      }
+
+      thumbs.forEach((t) => {
+        const active = t === btn;
+        t.setAttribute('aria-pressed', active ? 'true' : 'false');
+        t.classList.toggle('border-[var(--brand-accent)]', active);
+        t.classList.toggle('ring-2', active);
+        t.classList.toggle('ring-[var(--brand-accent)]/40', active);
+        t.classList.toggle('border-[var(--border)]', !active);
+      });
+    });
+  });
 }
 
 function initGlobalSearch(): void {
@@ -168,6 +219,7 @@ function initGlobalSearch(): void {
       sub.textContent = item.subtitle;
 
       link.append(name, sub);
+      link.addEventListener('click', () => dialog.close('navigate'));
       li.appendChild(link);
       list.appendChild(li);
     });
@@ -238,4 +290,5 @@ function initGlobalSearch(): void {
 if (typeof document !== 'undefined') {
   initMegaMenus();
   initGlobalSearch();
+  initProductGallery();
 }

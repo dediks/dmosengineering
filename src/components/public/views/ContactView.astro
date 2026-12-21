@@ -3,7 +3,7 @@ import { actions, isInputError } from 'astro:actions';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
-import { localePath } from '../../../lib/public/i18n';
+import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -13,7 +13,9 @@ export interface Props {
 
 const { locale } = Astro.props;
 const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
 const csrfToken = Astro.locals.csrfToken ?? '';
+const shell = await publicRuntime.getSiteShell(locale);
 
 const result = Astro.getActionResult(actions.public.submitInquiry);
 const fieldErrors = result?.error && isInputError(result.error) ? result.error.fields : {};
@@ -49,6 +51,7 @@ const inputClass =
   description={isId ? 'Ajukan penawaran harga B2B, konsultasi OEM, atau pertanyaan teknis kepada tim engineering DMO.' : 'Submit a B2B quote request, OEM/custom platform inquiry, or engineering question to DMO Engineering.'}
   locale={locale}
   canonicalPath={localePath(locale, '/contact')}
+  shell={shell}
 >
   <section class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60">
     <div class="mx-auto max-w-7xl px-6 py-12">
@@ -64,7 +67,8 @@ const inputClass =
     </div>
   </section>
 
-  <div class="mx-auto max-w-4xl px-6 py-12">
+  <div class="mx-auto grid max-w-7xl gap-8 px-6 py-12 lg:grid-cols-12 lg:items-start">
+    <div class="lg:col-span-8">
     {result?.data && (
       <div
         role="status"
@@ -204,5 +208,71 @@ const inputClass =
         </Button>
       </div>
     </form>
+    </div>
+
+    <aside class="space-y-5 lg:col-span-4">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+        <p class="text-[11px] font-bold uppercase tracking-widest text-[var(--brand-eucalyptus)] dark:text-[var(--brand-accent)]">
+          {shell.company.brandName}
+        </p>
+        <h2 class="mt-1.5 text-xl font-black tracking-tight text-[var(--foreground)]">
+          {copy.contact.directTitle}
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+          {copy.contact.directSubtitle}
+        </p>
+
+        <dl class="mt-6 space-y-4 border-t border-[var(--border)] pt-5 text-sm">
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+              {copy.contact.emailLabel}
+            </dt>
+            <dd class="mt-1">
+              <a
+                href={`mailto:${shell.company.salesEmail}`}
+                class="tabular-specs font-bold text-[var(--brand-eucalyptus)] underline underline-offset-4 dark:text-[var(--brand-accent)]"
+              >
+                {shell.company.salesEmail}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+              {copy.contact.hqLabel}
+            </dt>
+            <dd class="mt-1 text-[var(--foreground)]">{shell.company.headquarters}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+              {copy.contact.responseLabel}
+            </dt>
+            <dd class="mt-1 font-semibold text-[var(--foreground)]">{copy.contact.responseValue}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--brand-paper)] p-6">
+        <h3 class="text-xs font-black uppercase tracking-wider text-[var(--foreground-muted)]">
+          {copy.contact.resourcesLabel}
+        </h3>
+        <ul class="mt-3 space-y-2 text-sm font-bold">
+          <li>
+            <a href={localePath(locale, '/downloads')} class="hover:underline">
+              {copy.nav.downloadsCenter} →
+            </a>
+          </li>
+          <li>
+            <a href={localePath(locale, '/solutions/how-we-partner')} class="hover:underline">
+              {copy.nav.howWePartner} →
+            </a>
+          </li>
+          <li>
+            <a href={localePath(locale, '/policies/oem-warranty-policy')} class="hover:underline">
+              {copy.nav.warrantyAndRma} →
+            </a>
+          </li>
+        </ul>
+      </div>
+    </aside>
   </div>
 </PublicLayout>

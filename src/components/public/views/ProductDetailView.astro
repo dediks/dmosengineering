@@ -6,7 +6,7 @@ import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
 import Table from '../../ui/Table.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
-import { formatBytes } from '../../../lib/format';
+import { formatBytes, formatVersionLabel } from '../../../lib/format';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -89,40 +89,89 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
           </nav>
 
           <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div class="space-y-4 lg:col-span-6">
-              <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-                {product.heroMediaId ? (
-                  <img
-                    src={`/api/media/${product.heroMediaId}`}
-                    alt={product.name}
-                    width={product.heroWidth ?? undefined}
-                    height={product.heroHeight ?? undefined}
-                    class="h-full w-full object-contain p-4"
-                  />
-                ) : (
-                  <span class="tabular-specs text-sm font-black uppercase tracking-widest text-[var(--foreground-muted)]">{product.skuCode}</span>
-                )}
-              </div>
-
-              {product.gallery.length > 0 && (
-                <div class="grid grid-cols-3 gap-3">
-                  {product.gallery.map((g) => (
-                    <figure class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
-                      <img
-                        src={`/api/media/${g.mediaId}`}
-                        alt={g.alt}
-                        width={g.width ?? undefined}
-                        height={g.height ?? undefined}
-                        loading="lazy"
-                        class="aspect-[4/3] w-full object-cover"
-                      />
-                      <figcaption class="truncate px-2 py-1 text-[10px] font-bold uppercase text-[var(--foreground-muted)]">
-                        {g.role.replaceAll('_', ' ')}
-                      </figcaption>
-                    </figure>
-                  ))}
+            <div class="space-y-4 lg:col-span-6" data-product-gallery="true">
+              <figure class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+                <div class="dmo-media-placeholder flex aspect-[16/10] items-center justify-center overflow-hidden">
+                  {product.heroMediaId ? (
+                    <img
+                      data-gallery-main-img="true"
+                      src={`/api/media/${product.heroMediaId}`}
+                      alt={product.name}
+                      width={product.heroWidth ?? undefined}
+                      height={product.heroHeight ?? undefined}
+                      class="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span class="tabular-specs text-sm font-black uppercase tracking-widest text-[var(--foreground-muted)]">{product.skuCode}</span>
+                  )}
                 </div>
-              )}
+                {product.heroMediaId && (
+                  <figcaption
+                    data-gallery-main-caption="true"
+                    class="border-t border-[var(--border)] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]"
+                  >
+                    {isId ? 'Tampilan Utama' : 'Primary View'}
+                  </figcaption>
+                )}
+              </figure>
+
+              {(() => {
+                const thumbItems = [
+                  ...(product.heroMediaId
+                    ? [
+                        {
+                          mediaId: product.heroMediaId,
+                          role: isId ? 'Tampilan Utama' : 'Primary View',
+                          alt: product.name,
+                          width: product.heroWidth,
+                          height: product.heroHeight,
+                        },
+                      ]
+                    : []),
+                  ...product.gallery
+                    .filter((g) => g.mediaId !== product.heroMediaId)
+                    .map((g) => ({
+                      mediaId: g.mediaId,
+                      role: g.role.replaceAll('_', ' '),
+                      alt: g.alt,
+                      width: g.width,
+                      height: g.height,
+                    })),
+                ];
+                return thumbItems.length > 1 ? (
+                  <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                    {thumbItems.map((item, idx) => (
+                      <button
+                        type="button"
+                        data-gallery-thumb="true"
+                        data-gallery-src={`/api/media/${item.mediaId}`}
+                        data-gallery-alt={item.alt}
+                        data-gallery-caption={item.role}
+                        data-gallery-width={item.width ?? ''}
+                        data-gallery-height={item.height ?? ''}
+                        aria-pressed={idx === 0 ? 'true' : 'false'}
+                        class={`cursor-pointer overflow-hidden rounded-xl border bg-[var(--card)] text-left transition-colors hover:border-[var(--brand-accent)] ${
+                          idx === 0
+                            ? 'border-[var(--brand-accent)] ring-2 ring-[var(--brand-accent)]/40'
+                            : 'border-[var(--border)]'
+                        }`}
+                      >
+                        <img
+                          src={`/api/media/${item.mediaId}`}
+                          alt={item.alt}
+                          width={item.width ?? undefined}
+                          height={item.height ?? undefined}
+                          loading="lazy"
+                          class="aspect-[16/10] w-full object-cover"
+                        />
+                        <span class="block truncate px-2 py-1 text-[10px] font-bold uppercase text-[var(--foreground-muted)]">
+                          {item.role}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null;
+              })()}
             </div>
 
             <div class="space-y-5 lg:col-span-6">
@@ -222,7 +271,7 @@ const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
                 <tr>
                   <td class="px-3.5 py-2.5 font-bold">{doc.title}</td>
                   <td class="px-3.5 py-2.5 text-xs uppercase text-[var(--foreground-muted)]">{doc.docCategory.replaceAll('_', ' ')}</td>
-                  <td class="tabular-specs px-3.5 py-2.5 text-xs">v{doc.versionLabel}</td>
+                  <td class="tabular-specs px-3.5 py-2.5 text-xs">{formatVersionLabel(doc.versionLabel)}</td>
                   <td class="tabular-specs px-3.5 py-2.5 text-right text-xs">{formatBytes(doc.fileSizeBytes)}</td>
                   <td class="tabular-specs px-3.5 py-2.5 text-[11px] text-[var(--foreground-muted)]" title={doc.sha256Hash}>
                     {doc.sha256Hash.slice(0, 12)}…

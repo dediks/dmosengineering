@@ -3,7 +3,7 @@ import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
 import Table from '../../ui/Table.astro';
-import { formatBytes } from '../../../lib/format';
+import { formatBytes, formatVersionLabel } from '../../../lib/format';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -71,6 +71,21 @@ const inputClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--back
   </section>
 
   <div class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mb-6 flex flex-wrap gap-2">
+      {categories.map((c) => (
+        <a
+          href={localePath(locale, c.value ? `/downloads?category=${encodeURIComponent(c.value)}` : '/downloads')}
+          class={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+            category === c.value
+              ? 'border-transparent bg-[var(--brand-accent)] text-[#332F29]'
+              : 'border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--brand-paper)]'
+          }`}
+        >
+          {c.label}
+        </a>
+      ))}
+    </div>
+
     <form method="GET" action={formAction} class="mb-8 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
       <div class="min-w-48 flex-1">
         <label for="dl-q" class="block text-xs font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
@@ -117,7 +132,7 @@ const inputClass = 'h-10 rounded-lg border border-[var(--border)] bg-[var(--back
               </p>
             </td>
             <td class="px-3.5 py-2.5"><Badge variant="paper">{doc.docCategory.replaceAll('_', ' ')}</Badge></td>
-            <td class="tabular-specs px-3.5 py-2.5 text-xs">v{doc.versionLabel}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-xs">{formatVersionLabel(doc.versionLabel)}</td>
             <td class="tabular-specs px-3.5 py-2.5 text-right text-xs">{formatBytes(doc.fileSizeBytes)}</td>
             <td class="tabular-specs px-3.5 py-2.5 text-[11px] text-[var(--foreground-muted)]" title={doc.sha256Hash}>
               {doc.sha256Hash.slice(0, 12)}…

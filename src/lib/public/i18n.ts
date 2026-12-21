@@ -75,7 +75,35 @@ export interface PublicUiStrings {
     readonly filter: string;
     readonly reset: string;
     readonly noResults: string;
+    readonly seriesWord: string;
+    readonly categoryWord: string;
+    readonly modelsWord: string;
+    readonly appLabels: {
+      readonly residential: string;
+      readonly commercial: string;
+      readonly live: string;
+    };
   };
+  readonly contact: {
+    readonly directTitle: string;
+    readonly directSubtitle: string;
+    readonly hqLabel: string;
+    readonly emailLabel: string;
+    readonly responseLabel: string;
+    readonly responseValue: string;
+    readonly resourcesLabel: string;
+  };
+  readonly fallbackApps: readonly {
+    readonly slug: string;
+    readonly kind: 'application';
+    readonly title: string;
+    readonly subtitle: string;
+    readonly heroMediaId: null;
+  }[];
+  readonly fallbackPolicies: readonly {
+    readonly href: string;
+    readonly title: string;
+  }[];
 }
 
 export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
@@ -83,7 +111,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
     nav: {
       partnering: 'Partnering',
       products: 'Products',
-      insights: 'Knowledge & Insights',
+      insights: 'Insights',
       about: 'About',
       search: 'Search',
       getInTouch: 'Get in Touch',
@@ -142,13 +170,59 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       filter: 'Filter',
       reset: 'Reset',
       noResults: 'No items match your selection.',
+      seriesWord: 'series',
+      categoryWord: 'Category',
+      modelsWord: 'models',
+      appLabels: {
+        residential: 'Residential Audio',
+        commercial: 'Commercial Audio',
+        live: 'Live Performance',
+      },
     },
+    contact: {
+      directTitle: 'Direct Engineering Desk',
+      directSubtitle: 'Talk directly with our application and OEM sales engineers.',
+      hqLabel: 'Headquarters',
+      emailLabel: 'Sales Engineering Email',
+      responseLabel: 'Typical Response',
+      responseValue: '1–2 business days',
+      resourcesLabel: 'Helpful Resources',
+    },
+    fallbackApps: [
+      {
+        slug: 'residential-audio',
+        kind: 'application',
+        title: 'Residential Audio',
+        subtitle: 'Low-noise, compact modules for architectural & home theater systems.',
+        heroMediaId: null,
+      },
+      {
+        slug: 'commercial-audio',
+        kind: 'application',
+        title: 'Commercial Audio',
+        subtitle: 'Networked multi-zone amplification for venues, hospitality, and PA.',
+        heroMediaId: null,
+      },
+      {
+        slug: 'live-performance',
+        kind: 'application',
+        title: 'Live Performance',
+        subtitle: 'High-headroom Class-D power engineered for touring & line arrays.',
+        heroMediaId: null,
+      },
+    ],
+    fallbackPolicies: [
+      { href: '/policies/oem-warranty-policy', title: 'OEM Warranty Policy' },
+      { href: '/policies/rma-claim-procedure', title: 'RMA Claim Procedure' },
+      { href: '/policies/iso-quality-compliance', title: 'ISO Quality Compliance' },
+      { href: '/policies/privacy-policy', title: 'Privacy Policy' },
+    ],
   },
   id: {
     nav: {
       partnering: 'Kemitraan',
       products: 'Produk',
-      insights: 'Pengetahuan & Riset',
+      insights: 'Riset & Artikel',
       about: 'Tentang Kami',
       search: 'Cari',
       getInTouch: 'Hubungi Kami',
@@ -207,6 +281,52 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       filter: 'Filter',
       reset: 'Atur Ulang',
       noResults: 'Tidak ada item yang sesuai dengan pilihan Anda.',
+      seriesWord: 'seri',
+      categoryWord: 'Kategori',
+      modelsWord: 'model',
+      appLabels: {
+        residential: 'Audio Residensial',
+        commercial: 'Audio Komersial',
+        live: 'Pertunjukan Langsung',
+      },
     },
+    contact: {
+      directTitle: 'Meja Rekayasa Langsung',
+      directSubtitle: 'Diskusi langsung bersama tim engineering aplikasi dan penjualan OEM kami.',
+      hqLabel: 'Kantor Pusat',
+      emailLabel: 'Email Sales Engineering',
+      responseLabel: 'Estimasi Balasan',
+      responseValue: '1–2 hari kerja',
+      resourcesLabel: 'Dokumen & Referensi',
+    },
+    fallbackApps: [
+      {
+        slug: 'residential-audio',
+        kind: 'application',
+        title: 'Audio Residensial',
+        subtitle: 'Modul ringkas berderau rendah untuk sistem arsitektural & home theater.',
+        heroMediaId: null,
+      },
+      {
+        slug: 'commercial-audio',
+        kind: 'application',
+        title: 'Audio Komersial',
+        subtitle: 'Amplifikasi multi-zona berjaringan untuk gedung, perhotelan, dan PA.',
+        heroMediaId: null,
+      },
+      {
+        slug: 'live-performance',
+        kind: 'application',
+        title: 'Pertunjukan Langsung',
+        subtitle: 'Daya Class-D ber-headroom tinggi untuk tur konser & line array.',
+        heroMediaId: null,
+      },
+    ],
+    fallbackPolicies: [
+      { href: '/policies/oem-warranty-policy', title: 'Kebijakan Garansi OEM' },
+      { href: '/policies/rma-claim-procedure', title: 'Prosedur Klaim RMA' },
+      { href: '/policies/iso-quality-compliance', title: 'Kepatuhan Kualitas ISO' },
+      { href: '/policies/privacy-policy', title: 'Kebijakan Privasi' },
+    ],
   },
 };
