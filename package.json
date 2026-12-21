@@ -12,23 +12,33 @@
     "start": "HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs",
     "check": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp astro check",
     "test": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp vitest run",
-    "test:watch": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp vitest"
+    "test:watch": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node src/db/migrate.ts",
+    "db:seed": "node src/db/seed.ts",
+    "db:seed:verify": "node src/db/seed.ts --verify-pglite"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.1",
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@electric-sql/pglite": "^0.6.3",
     "@fontsource/jetbrains-mono": "^5.2.8",
     "@fontsource/lato": "^5.2.8",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0",
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "esbuild": "^0.28.2"
   }
 }

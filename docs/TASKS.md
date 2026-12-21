@@ -18,7 +18,7 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
 - [x] **M1.2 — Security Middleware & Core Utilities:**
   - Bangun `src/middleware.ts` (HTTP method allow-list, Nonce CSP, `X-Frame-Options: DENY`, `nosniff`, `Permissions-Policy`, `no-store` di `/admin`, serta *301 Slug Redirect* handler).
   - Bangun modul CSRF token, *in-memory/sliding-window rate limiter*, PII masker (`d***@company.com`), dan *unit tests* `Vitest`.
-- [ ] **M1.3 — Drizzle ORM PostgreSQL Schema (24 Tabel) & Seeder (`EN` + `ID`):**
+- [x] **M1.3 — Drizzle ORM PostgreSQL Schema (24 Tabel) & Seeder (`EN` + `ID`):**
   - Definisikan seluruh 24 tabel & relasi Drizzle ORM sesuai Bab 9 `docs/PRD.md`, konfigurasi migrasi `drizzle-kit`, template `.env.example`, dan *seeder* data awal realistis (kategori modul amplifier, rack, controller, software, grup spesifikasi, solusi OEM/Custom, kebijakan garansi/RMA, artikel, & akun admin awal).
 
 ---

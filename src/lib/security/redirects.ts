@@ -15,6 +15,10 @@ export function resetSlugRedirectLookup(): void {
   activeSlugRedirectLookup = null;
 }
 
+export function hasSlugRedirectLookup(): boolean {
+  return activeSlugRedirectLookup !== null;
+}
+
 /**
  * Validates that a redirect destination is strictly an internal relative path.
  * Blocks protocol-relative `//evil.com`, backslash-prefixed `/\evil.com`, CRLF, and external origins.

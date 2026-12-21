@@ -26,6 +26,7 @@ import {
 } from './lib/security/rate-limiter';
 import { resolveCanonicalEnRedirect, resolveSlugRedirect } from './lib/security/redirects';
 import { resolveSecret } from './lib/security/secrets';
+import { registerDefaultDbSlugRedirects } from './db/slug-redirects';
 
 export interface SecurityMiddlewareRuntimeConfig {
   readonly rateLimiter?: SlidingWindowRateLimiter;
@@ -181,6 +182,7 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
         return withOutgoingHeaders(redirectRes, securityHeaderOptions);
       }
 
+      registerDefaultDbSlugRedirects(envSource);
       const slugRedirectTarget = await resolveSlugRedirect(pathname, requestUrl.search);
       if (slugRedirectTarget) {
         const redirectRes = new Response(null, {
