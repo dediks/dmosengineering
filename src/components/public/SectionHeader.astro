@@ -5,6 +5,7 @@ export interface Props {
   description?: string;
   headingId?: string;
   align?: 'split' | 'stack';
+  tone?: 'light' | 'dark';
   class?: string;
 }
 
@@ -14,31 +15,39 @@ const {
   description,
   headingId,
   align = 'split',
+  tone = 'light',
   class: className = '',
 } = Astro.props;
 
 const hasAction = Astro.slots.has('action');
 const wrapperClass =
   align === 'split'
-    ? `mb-10 flex flex-wrap items-end justify-between gap-4 ${className}`.trim()
-    : `max-w-2xl ${className}`.trim();
+    ? `mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-14 ${className}`.trim()
+    : `max-w-3xl ${className}`.trim();
+const isDark = tone === 'dark';
+const eyebrowClass = isDark
+  ? 'dmo-eyebrow text-[var(--brand-accent)]/90'
+  : 'dmo-eyebrow text-[var(--brand-eucalyptus)]';
+const headingClass = `${eyebrow ? 'mt-2.5 ' : ''}dmo-display-2 max-w-3xl text-balance ${
+  isDark ? 'text-white' : 'text-[var(--foreground)]'
+}`.trim();
+const descClass = `mt-4 max-w-2xl text-base leading-relaxed sm:mt-5 sm:text-[17px] ${
+  isDark ? 'text-white/88' : 'text-[var(--foreground-muted)]'
+}`;
 ---
 
 <div class={wrapperClass}>
   <div>
     {eyebrow && (
-      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+      <p class={eyebrowClass}>
         {eyebrow}
       </p>
     )}
-    <h2
-      id={headingId}
-      class={`${eyebrow ? 'mt-3' : ''} text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl`.trim()}
-    >
+    <h2 id={headingId} class={headingClass}>
       {heading}
     </h2>
     {description && (
-      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--foreground-muted)]">
+      <p class={descClass}>
         {description}
       </p>
     )}

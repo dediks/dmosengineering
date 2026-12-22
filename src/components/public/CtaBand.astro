@@ -17,27 +17,27 @@ const {
 
 const isPaper = variant === 'paper';
 const surfaceClasses = isPaper
-  ? 'rounded-2xl border border-[var(--border)] bg-[var(--brand-paper)] text-[var(--foreground)]'
-  : 'rounded-2xl border border-white/10 bg-[#383E3C] text-[#F4F7F5]';
+  ? 'rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] text-[var(--foreground)] shadow-[var(--shadow-card)]'
+  : 'rounded-2xl border border-white/8 bg-[var(--surface-charcoal)] text-[var(--on-dark)]';
 const eyebrowClass = isPaper
-  ? 'text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]'
-  : 'text-[11px] font-medium uppercase tracking-[0.14em] text-white/60';
+  ? 'dmo-eyebrow text-[var(--brand-eucalyptus)]'
+  : 'dmo-eyebrow text-[var(--brand-accent)]/90';
 const descriptionClass = isPaper
-  ? 'mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]'
-  : 'mt-2 text-sm leading-relaxed text-[#DCE3E1]';
+  ? 'mt-4 text-base leading-relaxed text-[var(--foreground-muted)] sm:text-[17px]'
+  : 'mt-4 text-base leading-relaxed text-[var(--on-dark-muted)] sm:text-[17px]';
 ---
 
 <div
-  class={`${surfaceClasses} p-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-12 ${className}`.trim()}
+  class={`${surfaceClasses} p-9 sm:flex sm:items-center sm:justify-between sm:gap-10 sm:p-14 lg:p-16 ${className}`.trim()}
 >
   <div class="max-w-2xl">
     {eyebrow && <p class={eyebrowClass}>{eyebrow}</p>}
-    <h2 class="mt-2 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] sm:text-3xl">
+    <h2 class="mt-2.5 dmo-display-2 text-balance">
       {heading}
     </h2>
     {description && <p class={descriptionClass}>{description}</p>}
   </div>
-  <div class="mt-6 flex shrink-0 flex-wrap gap-3 sm:mt-0">
+  <div class="mt-7 flex shrink-0 flex-wrap gap-3 sm:mt-0">
     <slot name="actions" />
   </div>
 </div>

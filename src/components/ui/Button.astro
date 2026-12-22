@@ -83,20 +83,22 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-transparent text-[var(--foreground-muted)] border border-transparent hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   destructive:
     'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--destructive)]',
+  // `sage` and `mist` are kept as aliases so existing call sites keep working, but both now resolve
+  // to the single official brand accent (#A3D9B1) instead of off-palette greens.
   sage:
-    'bg-[#6BC48E] text-[#0F241D] hover:bg-[#59B57D] border border-transparent font-semibold focus-visible:outline-[#6BC48E]',
+    'bg-[var(--brand-accent)] text-[var(--primary-foreground)] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold focus-visible:outline-[var(--brand-accent)]',
   mist:
-    'bg-[#CDE0D4] text-[#1F2D27] hover:bg-[#BCD3C4] border border-transparent font-semibold focus-visible:outline-white',
+    'bg-[var(--brand-accent)] text-[var(--primary-foreground)] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold focus-visible:outline-white',
   light:
     'bg-white text-[#262B29] hover:bg-[#EBF0EE] border border-transparent font-semibold focus-visible:outline-white',
   'outline-sage':
-    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[#6BC48E] hover:bg-[#6BC48E] hover:text-[#0F241D] font-medium focus-visible:outline-[#6BC48E]',
+    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[var(--primary-foreground)] font-medium focus-visible:outline-[var(--brand-accent)]',
   'outline-dark':
     'bg-transparent text-white border border-white/25 hover:bg-white/10 font-semibold focus-visible:outline-white',
   'ghost-dark':
     'bg-transparent text-white/90 border border-transparent hover:text-white font-semibold focus-visible:outline-white',
   charcoal:
-    'bg-[#3A403E] text-white hover:bg-[#2F3533] border border-transparent font-semibold focus-visible:outline-[#3A403E]',
+    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-transparent font-semibold focus-visible:outline-[var(--surface-charcoal)]',
   nav:
     'border border-[var(--nav-cta-border)] bg-[var(--nav-cta-bg)] text-[var(--nav-cta-fg)] hover:border-[var(--nav-cta-hover-border)] hover:bg-[var(--nav-cta-hover)] font-semibold focus-visible:outline-[var(--nav-cta-focus)]',
 };

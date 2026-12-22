@@ -15,6 +15,7 @@ export interface Props {
   shell?: SiteShellData;
   transparentAtTop?: boolean;
   navTone?: 'dark' | 'light';
+  footerTopSpacing?: boolean;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   shell: providedShell,
   transparentAtTop = false,
   navTone = 'dark',
+  footerTopSpacing = true,
 } = Astro.props;
 
 const siteOrigin = (
@@ -452,7 +454,7 @@ const currentYear = new Date().getUTCFullYear();
       <slot />
     </main>
 
-    <footer class="mt-16 border-t border-white/10 bg-[#383E3C] text-[#F4F7F5]">
+    <footer class={`${footerTopSpacing ? 'mt-16 ' : ''}border-t border-white/8 bg-[var(--surface-charcoal)] text-[var(--on-dark)]`}>
       <div class="dmo-container py-16">
         <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div class="space-y-4">
@@ -473,7 +475,7 @@ const currentYear = new Date().getUTCFullYear();
           </div>
 
           <div>
-            <h2 class="mb-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{copy.footer.products}</h2>
+            <h2 class="mb-3.5 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.footer.products}</h2>
             <ul class="space-y-2.5 text-sm text-[#D9D5CE]">
               <li><a href={localePath(locale, '/products')} class="transition-colors hover:text-white hover:underline">{copy.nav.viewAllProducts}</a></li>
               {shell.categories.slice(0, 4).map((cat) => (
@@ -484,7 +486,7 @@ const currentYear = new Date().getUTCFullYear();
           </div>
 
           <div>
-            <h2 class="mb-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{copy.footer.partnering}</h2>
+            <h2 class="mb-3.5 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.footer.partnering}</h2>
             <ul class="space-y-2.5 text-sm text-[#D9D5CE]">
               <li><a href={localePath(locale, '/solutions/custom-solutions')} class="transition-colors hover:text-white hover:underline">{copy.nav.customSolutions}</a></li>
               <li><a href={localePath(locale, '/solutions/standard-oem')} class="transition-colors hover:text-white hover:underline">{copy.nav.oem}</a></li>
@@ -495,7 +497,7 @@ const currentYear = new Date().getUTCFullYear();
           </div>
 
           <div>
-            <h2 class="mb-3.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">{copy.footer.policies}</h2>
+            <h2 class="mb-3.5 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.footer.policies}</h2>
             <ul class="space-y-2.5 text-sm text-[#D9D5CE]">
               {policyLinks.length > 0
                 ? policyLinks.map((p) => (

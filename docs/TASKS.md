@@ -63,3 +63,25 @@ Pekerjaan dipecah menjadi **Vertical Slices** kecil agar setiap tahap dapat dija
   - Siapkan paket `deploy/nginx/dmoengineering.conf`, `deploy/systemd/dmoengineering.service`, dan `deploy/scripts/backup-db-to-r2.sh` beserta panduan deploy langkah demi langkah.
 - [x] **M5.2 — End-to-End QA, Automated Security Scan & Audit Report:**
   - Jalankan seluruh suite `astro check` + `Vitest`, pindai seluruh file kode dengan *Security Scanner*, selesaikan semua temuan, dan hasilkan laporan akhir *Security Audit*.
+
+---
+
+## Milestone 6 — Public Homepage Premium UI/UX Polish
+> **Keputusan produk:** Nama brand resmi **DMOS Engineering**. **Dark Mode** untuk public view sementara dinonaktifkan. Konten testimoni mitra belum tersedia.
+
+- [x] **M6.1 (Slice A) — Fluid Typography Scale & Unified Palette Tokens:**
+  - Tambah token `--surface-charcoal`, `--surface-charcoal-deep`, `--on-dark`, `--on-dark-muted` serta utility `@utility dmo-display-1`, `dmo-display-2`, `dmo-lead`, dan `dmo-eyebrow` di `src/styles/global.css`.
+  - Satukan varian tombol `sage` / `mist` ke `--brand-accent` (`#A3D9B1` + `#332F29`), `charcoal` ke `--surface-charcoal`, naikkan floor ukuran teks mikro `10.5px/11px` -> `12px` (`text-xs`), dan rapikan spacing section homepage (`py-20 lg:py-28`).
+- [x] **M6.2 (Slice B) — Hero Carousel Accessibility, Scrim & Motion Sync:**
+  - Scrim vertikal (`0deg`) pada mobile/tablet & horizontal (`90deg`) pada desktop (`>=1024px`) dengan copy diposisikan bawah di mobile.
+  - Perbaiki document outline (hanya slide 1 memakai `<h1>`, slide 2–4 memakai `<p>`), pasangkan `role="tablist"`/`aria-controls`/`role="tabpanel"`, tampilkan label tab di desktop, tambahkan tombol jeda/putar, dan sinkronkan auto-advance ke event `animationend` CSS + `IntersectionObserver`.
+- [x] **M6.3 (Slice C) — Empty-State & Placeholder Cleanup:**
+  - Ganti grid wireframe `.dmo-media-placeholder` dengan gradien mineral-sage + ikon garis SVG di `SolutionCard`, `ProductCard`, `ArticleCard`, dan kartu kategori; hapus `DMOS // HARDWARE`, `DMOS // APP`, `DMOS // OEM`, `TECH NOTE`, serta badge `APP`/`OEM` redundan; naikkan meta `ArticleCard` ke `text-xs`; dan ganti kotak `emptyCatalogNote` dengan showcase statis 3 platform andalan berbasis aset lokal + tombol `Button`.
+- [x] **M6.4 (Slice D) — Section Visual Rhythm & Layout Variety:**
+  - Tambah strip kredibilitas 4 metrik teknis (`92%+`, `85–265 VAC`, `96 kHz`, `CE · FCC · UL`) tepat di bawah hero, arahkan tautan sekunder intro ke `/downloads`, ubah Solutions menjadi kartu potret full-bleed `aspect-[4/5]`, ubah kategori produk menjadi bento asimetris 12-kolom (`7/5` + `5/7` split horizontal), ubah Partnership menjadi stepper horizontal progresif `OEM` → `ODM+` → `JDM`, serta ubah Insights menjadi layout editorial asimetris (`7/5`) yang seimbang untuk 2 maupun 3+ artikel.
+- [x] **M6.5 (Slice E) — Trust Proof & Closing Stack Polish:**
+  - Ganti blok testimoni anonim (karena konten mitra belum tersedia) dengan seksi protokol **Quality & Validation** gelap bernuansa charcoal-sage, ubah CTA penutup ke varian `paper` terang dengan tombol `primary` + `outline`, standarisasi tombol `Explore Our Products` ke `variant="primary"`, serta tambahkan prop `footerTopSpacing` (default `true`) di `PublicLayout.astro` agar footer flush tanpa `mt-16` khusus homepage.
+- [x] **M6.6 (Slice F) — Color Depth, De-wireframing, Typography Weight & Rhythm Polish:**
+  - Perdalam `--surface-charcoal` (`#383E3C` -> `#1B1E1C`) & `.dmo-page-hero` tanpa grid `40×40px`, selaraskan gradien header/mega-menu/hero ke temperatur hangat, tambah token `--surface-stone` (`#F5F3EE`), `--surface-stone-deep`, `--surface-hairline`, dan shadow kartu lembut di `src/styles/global.css`.
+  - Perkuat kontras tebal-tipis tipografi (`dmo-display-1` & `dmo-display-2` `font-weight: 700`, `dmo-eyebrow` `font-weight: 500`, angka metrik `font-bold`, label `font-normal`) dan perbaikan proximity `SectionHeader.astro` (`mt-2.5` + aksen `#4A6353`).
+  - Hilangkan border wireframe berlebihan pada kartu kategori, produk, solusi, kemitraan, wawasan, dan CTA (ganti dengan elevasi permukaan + shadow lembut & tombol panah stone borderless); selaraskan ritme vertikal (`Intro` `py-16 lg:py-24`, `Solutions`/`Quality` `py-24 lg:py-32`, rapatkan jarak `Insights` -> `CtaBand`); dan naikkan judul kolom footer `PublicLayout.astro` ke `text-xs`.

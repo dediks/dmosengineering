@@ -339,32 +339,38 @@ function initHeroCarousel(): void {
 
   const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-hero-slide]'));
   const segments = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-hero-segment]'));
+  const toggle = carousel.querySelector<HTMLButtonElement>('[data-hero-toggle]');
   if (slides.length <= 1 || segments.length !== slides.length) return;
 
-  const prefersReduced =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DURATION_MS = 7000;
+  // Auto-advance is driven by the CSS progress animation itself (`animationend`), so the visual
+  // progress fill and the slide change can never drift apart when the carousel is paused/resumed.
+  // Under prefers-reduced-motion the animation is disabled in CSS, so autoplay stops naturally.
+  const PROGRESS_ANIMATION = 'dmo-hero-progress';
   let current = 0;
-  let timer: number | null = null;
-  let paused = false;
+  const pauseReasons = new Set<'hover' | 'focus' | 'offscreen' | 'user'>();
 
-  const stopTimer = (): void => {
-    if (timer !== null) {
-      window.clearInterval(timer);
-      timer = null;
+  const syncPaused = (): void => {
+    carousel.dataset.heroPaused = pauseReasons.size > 0 ? 'true' : 'false';
+    if (toggle) {
+      const userPaused = pauseReasons.has('user');
+      const label = (userPaused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? '';
+      toggle.dataset.state = userPaused ? 'paused' : 'playing';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
     }
   };
 
-  const startTimer = (): void => {
-    stopTimer();
-    if (prefersReduced || paused) return;
-    timer = window.setInterval(() => {
-      goTo((current + 1) % slides.length, false);
-    }, DURATION_MS);
+  const pause = (reason: 'hover' | 'focus' | 'offscreen' | 'user'): void => {
+    pauseReasons.add(reason);
+    syncPaused();
   };
 
-  const goTo = (index: number, restartProgress: boolean): void => {
+  const resume = (reason: 'hover' | 'focus' | 'offscreen' | 'user'): void => {
+    pauseReasons.delete(reason);
+    syncPaused();
+  };
+
+  const goTo = (index: number): void => {
     current = (index + slides.length) % slides.length;
     slides.forEach((slide, idx) => {
       const active = idx === current;
@@ -381,58 +387,76 @@ function initHeroCarousel(): void {
 
     segments.forEach((seg, idx) => {
       const active = idx === current;
-      if (active && restartProgress) {
+      if (active) {
+        // Force reflow so the pure CSS progress animation always restarts cleanly from 0.
         seg.setAttribute('aria-selected', 'false');
-        // Force reflow so the pure CSS progress animation restarts cleanly from 0.
         void seg.offsetWidth;
       }
       seg.setAttribute('aria-selected', active ? 'true' : 'false');
+      seg.tabIndex = active ? 0 : -1;
     });
-
-    if (restartProgress) startTimer();
   };
 
+  carousel.addEventListener('animationend', (event) => {
+    if (event.animationName !== PROGRESS_ANIMATION) return;
+    const target = event.target instanceof Element ? event.target.closest('[data-hero-segment]') : null;
+    if (!target || target.getAttribute('aria-selected') !== 'true') return;
+    goTo(current + 1);
+  });
+
   segments.forEach((seg, idx) => {
-    seg.addEventListener('click', () => goTo(idx, true));
+    seg.addEventListener('click', () => goTo(idx));
   });
 
-  carousel.addEventListener('mouseenter', () => {
-    paused = true;
-    carousel.dataset.heroPaused = 'true';
-    stopTimer();
-  });
-
-  carousel.addEventListener('mouseleave', () => {
-    paused = false;
-    carousel.dataset.heroPaused = 'false';
-    startTimer();
-  });
-
-  carousel.addEventListener('focusin', () => {
-    paused = true;
-    carousel.dataset.heroPaused = 'true';
-    stopTimer();
-  });
-
-  carousel.addEventListener('focusout', (event) => {
-    if (event.relatedTarget instanceof Node && carousel.contains(event.relatedTarget)) return;
-    paused = false;
-    carousel.dataset.heroPaused = 'false';
-    startTimer();
-  });
-
-  carousel.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      goTo(current + 1, true);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      goTo(current - 1, true);
+  toggle?.addEventListener('click', () => {
+    if (pauseReasons.has('user')) {
+      resume('user');
+    } else {
+      pause('user');
     }
   });
 
-  goTo(0, false);
-  startTimer();
+  carousel.addEventListener('mouseenter', () => pause('hover'));
+  carousel.addEventListener('mouseleave', () => resume('hover'));
+  carousel.addEventListener('focusin', () => pause('focus'));
+  carousel.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && carousel.contains(event.relatedTarget)) return;
+    resume('focus');
+  });
+
+  // Tablist keyboard pattern: arrows / Home / End move between tabs and keep focus on the tab row.
+  carousel.addEventListener('keydown', (event) => {
+    if (!(event.target instanceof HTMLElement) || !event.target.matches('[data-hero-segment]')) return;
+    let next: number | null = null;
+    if (event.key === 'ArrowRight') next = current + 1;
+    else if (event.key === 'ArrowLeft') next = current - 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = slides.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    goTo(next);
+    segments[current]?.focus();
+  });
+
+  // Hold the slideshow while the hero is scrolled out of view so visitors never miss a slide.
+  if (typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            resume('offscreen');
+          } else {
+            pause('offscreen');
+          }
+        });
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(carousel);
+  }
+
+  goTo(0);
+  syncPaused();
 }
 
 function initHeaderScrollState(): void {

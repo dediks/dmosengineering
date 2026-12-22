@@ -1,5 +1,5 @@
 ---
-import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
+import { localePath } from '../../lib/public/i18n';
 import type { PublicProductCard } from '../../lib/public/queries';
 import type { SupportedLocale } from '../../i18n/config';
 
@@ -9,12 +9,11 @@ export interface Props {
 }
 
 const { product, locale } = Astro.props;
-const copy = PUBLIC_COPY[locale];
 const href = localePath(locale, `/products/${product.categorySlug}/${product.slug}`);
 const topSpecs = product.highlights.slice(0, 2);
 ---
 
-<article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]/65 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25">
+<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 dark:border-white/10 dark:hover:border-white/25">
   <div class="dmo-media-placeholder relative flex aspect-[16/10] items-center justify-center overflow-hidden">
     {product.heroMediaId ? (
       <img
@@ -27,45 +26,52 @@ const topSpecs = product.highlights.slice(0, 2);
         class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
       />
     ) : (
-      <span class="tabular-specs text-[10.5px] uppercase tracking-[0.16em] text-[var(--foreground-muted)]">
-        {product.skuCode}
-      </span>
+      <div
+        aria-hidden="true"
+        class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent)]"
+      >
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <circle cx="8" cy="12" r="2" />
+          <path d="M13 10h5M13 14h3" />
+        </svg>
+      </div>
     )}
   </div>
 
-  <div class="flex flex-1 flex-col p-5">
+  <div class="flex flex-1 flex-col p-7">
     <div class="flex items-center justify-between gap-2">
-      <span class="truncate text-[10.5px] font-medium uppercase tracking-[0.1em] text-[var(--foreground-muted)]">
+      <span class="truncate text-xs font-medium uppercase tracking-[0.11em] text-[var(--brand-eucalyptus)]">
         {product.categoryName}
       </span>
-      <span class="tabular-specs shrink-0 text-[10.5px] text-[var(--foreground-muted)]/75">
+      <span class="tabular-specs shrink-0 text-xs text-[var(--foreground-muted)]/75">
         {product.skuCode}
       </span>
     </div>
 
-    <h3 class="mt-2 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[var(--foreground)]">
+    <h3 class="mt-2.5 text-[17.5px] font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
       <a
         href={href}
-        class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--foreground)]/75 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+        class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
       >
         {product.name}
       </a>
     </h3>
 
     {product.shortTagline && (
-      <p class="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--foreground-muted)]">
+      <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
         {product.shortTagline}
       </p>
     )}
 
     {topSpecs.length > 0 && (
-      <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--border)]/50 pt-3.5">
+      <dl class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--surface-hairline)] pt-4">
         {topSpecs.map((spec) => (
           <div class="min-w-0">
-            <dt class="truncate text-[10.5px] uppercase tracking-[0.06em] text-[var(--foreground-muted)]/80">
+            <dt class="truncate text-xs uppercase tracking-[0.06em] text-[var(--foreground-muted)]/80">
               {spec.label}
             </dt>
-            <dd class="tabular-specs mt-0.5 text-[12.5px] font-semibold text-[var(--foreground)]">
+            <dd class="tabular-specs mt-0.5 text-[13px] font-bold text-[var(--foreground)]">
               {spec.value}{spec.unit ? ` ${spec.unit}` : ''}
             </dd>
           </div>
@@ -73,20 +79,18 @@ const topSpecs = product.highlights.slice(0, 2);
       </dl>
     )}
 
-    <div
-      aria-hidden="true"
-      class="mt-auto flex items-center justify-between pt-4 text-xs font-medium text-[var(--foreground-muted)] transition-colors duration-200 group-hover:text-[var(--foreground)]"
-    >
-      <span>{copy.common.viewDetails}</span>
-      <svg
-        class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-      >
-        <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+    <div aria-hidden="true" class="mt-auto flex justify-end pt-5">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)] dark:bg-white/10 dark:group-hover:bg-white dark:group-hover:text-[#171614]">
+        <svg
+          class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
     </div>
   </div>
 </article>

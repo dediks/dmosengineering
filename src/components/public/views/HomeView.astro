@@ -4,8 +4,6 @@ import Button from '../../ui/Button.astro';
 import { buildOrganizationJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import ProductCard from '../ProductCard.astro';
-import SolutionCard from '../SolutionCard.astro';
-import ArticleCard from '../ArticleCard.astro';
 import SectionHeader from '../SectionHeader.astro';
 import CtaBand from '../CtaBand.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
@@ -33,6 +31,149 @@ if (process.env.DATABASE_URL?.trim()) {
 }
 
 const homeApps = shell.applications.length > 0 ? shell.applications.slice(0, 3) : copy.fallbackApps;
+const isBentoCategories = shell.categories.length === 4;
+const featuredArticle = shell.latestArticles[0] ?? null;
+const secondaryArticles = shell.latestArticles.slice(1);
+const articleDateFmt = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
+
+const getAppIcon = (slug: string): 'residential' | 'live' | 'commercial' => {
+  if (slug.includes('residential')) return 'residential';
+  if (slug.includes('live') || slug.includes('tour')) return 'live';
+  return 'commercial';
+};
+
+const heroMetrics = isId
+  ? [
+      { value: '92%+', label: 'Efisiensi khas Class-D' },
+      { value: '85–265 VAC', label: 'Catu daya Active PFC universal' },
+      { value: '96 kHz', label: 'Pemrosesan DSP FIR internal' },
+      { value: 'CE · FCC · UL', label: 'Kesiapan jalur keselamatan & EMC' },
+    ]
+  : [
+      { value: '92%+', label: 'Typical Class-D efficiency' },
+      { value: '85–265 VAC', label: 'Universal active PFC input' },
+      { value: '96 kHz', label: 'Onboard FIR DSP processing' },
+      { value: 'CE · FCC · UL', label: 'Safety & EMC readiness' },
+    ];
+
+const dnaPillars = isId
+  ? [
+      {
+        index: '01',
+        title: 'Arsitektur Class-D + PFC',
+        detail: 'Platform daya teruji lapangan untuk mempercepat waktu integrasi produk aktif.',
+      },
+      {
+        index: '02',
+        title: 'CAD & Spesifikasi Terpadu',
+        detail: 'Gambar mekanik, margin termal, dan datasheet seragam untuk setiap seri.',
+      },
+      {
+        index: '03',
+        title: 'QA Otomatis Tiap Batch',
+        detail: 'Pengujian end-of-line berulang demi konsistensi unit siap produksi massal.',
+      },
+      {
+        index: '04',
+        title: 'Kesiapan B2B Global',
+        detail: 'Dirancang selaras jalur sertifikasi keselamatan & EMC CE, FCC, dan UL.',
+      },
+    ]
+  : [
+      {
+        index: '01',
+        title: 'Class-D + PFC Architecture',
+        detail: 'Field-proven power platforms built to shorten active-speaker integration cycles.',
+      },
+      {
+        index: '02',
+        title: 'Unified CAD & Datasheets',
+        detail: 'Consistent mechanical drawings, thermal envelopes, and grouped specs.',
+      },
+      {
+        index: '03',
+        title: 'Repeatable Batch QA',
+        detail: 'Automated end-of-line validation for reliable serial production quality.',
+      },
+      {
+        index: '04',
+        title: 'Global B2B Readiness',
+        detail: 'Engineered around CE, FCC, and UL safety and EMC compliance pathways.',
+      },
+    ];
+
+const fallbackPartnerships = isId
+  ? [
+      {
+        slug: 'standard-oem',
+        tier: 'OEM',
+        title: 'Platform OEM Standar',
+        subtitle: 'Adopsi cepat modul amplifier siap pakai dengan dokumentasi CAD dan stok terkelola.',
+      },
+      {
+        slug: 'custom-solutions',
+        tier: 'ODM+',
+        title: 'Adaptasi & Solusi Kustom',
+        subtitle: 'Sesuaikan daya keluaran, konektor, DSP preset, atau tapak mekanis di atas basis teruji.',
+      },
+      {
+        slug: 'how-we-partner',
+        tier: 'JDM',
+        title: 'Pengembangan Bersama',
+        subtitle: 'Kolaborasi penuh dari skematik, validasi termal & EMC, hingga produksi seri khusus merek Anda.',
+      },
+    ]
+  : [
+      {
+        slug: 'standard-oem',
+        tier: 'OEM',
+        title: 'Standard OEM Platforms',
+        subtitle: 'Fast time-to-market with field-proven modules, ready CAD files, and managed supply.',
+      },
+      {
+        slug: 'custom-solutions',
+        tier: 'ODM+',
+        title: 'Adapted Custom Solutions',
+        subtitle: 'Tailor power rails, I/O connectors, DSP presets, or mechanical envelopes on proven cores.',
+      },
+      {
+        slug: 'how-we-partner',
+        tier: 'JDM',
+        title: 'Joint Co-Development',
+        subtitle: 'Full engineering partnership from schematic capture and EMC readiness to dedicated production.',
+      },
+    ];
+
+const tierBySlug: Readonly<Record<string, string>> = {
+  'standard-oem': 'OEM',
+  'custom-solutions': 'ODM+',
+  'how-we-partner': 'JDM',
+};
+
+const partnershipDepthByIdx = isId
+  ? ['Siap integrasi cepat', 'Modifikasi di atas inti teruji', 'Co-design penuh end-to-end']
+  : ['Ready to integrate', 'Tailored proven core', 'Full end-to-end co-design'];
+
+const preferredOrder = ['standard-oem', 'custom-solutions', 'how-we-partner'];
+const homePartnerships =
+  shell.partnerships.length > 0
+    ? [...shell.partnerships]
+        .sort((a, b) => {
+          const ia = preferredOrder.indexOf(a.slug);
+          const ib = preferredOrder.indexOf(b.slug);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        })
+        .slice(0, 3)
+        .map((p, idx) => ({
+          slug: p.slug,
+          tier: tierBySlug[p.slug] ?? `0${idx + 1}`,
+          title: p.title,
+          subtitle: p.subtitle,
+        }))
+    : fallbackPartnerships;
 
 interface HeroSlide {
   readonly id: string;
@@ -46,7 +187,7 @@ interface HeroSlide {
   readonly primaryHref: string;
   readonly secondaryLabel: string;
   readonly secondaryHref: string;
-  readonly segmentLabel: string;
+  readonly tabLabel: string;
 }
 
 const heroSlides: readonly HeroSlide[] = isId
@@ -63,7 +204,7 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/solutions/custom-solutions'),
         secondaryLabel: 'Cara Kami Bermitra',
         secondaryHref: localePath(locale, '/solutions/how-we-partner'),
-        segmentLabel: 'Slide 1: Jangkauan OEM Global',
+        tabLabel: 'Jangkauan Global',
       },
       {
         id: 'class-d-modules',
@@ -77,7 +218,7 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
         secondaryLabel: 'Jelajahi Katalog',
         secondaryHref: localePath(locale, '/products'),
-        segmentLabel: 'Slide 2: Modul OEM DMO-X2500-DSP',
+        tabLabel: 'Modul OEM',
       },
       {
         id: 'rack-amplifiers',
@@ -91,7 +232,7 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
         secondaryLabel: 'Unduh Datasheet',
         secondaryHref: localePath(locale, '/downloads'),
-        segmentLabel: 'Slide 3: Amplifier Rak Dante',
+        tabLabel: 'Amplifier Rak',
       },
       {
         id: 'co-development',
@@ -105,7 +246,7 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/contact?type=oem_custom_project'),
         secondaryLabel: 'Kepatuhan Kualitas',
         secondaryHref: localePath(locale, '/policies/iso-quality-compliance'),
-        segmentLabel: 'Slide 4: Pengembangan Bersama & Lab R&D',
+        tabLabel: 'Pengembangan Bersama',
       },
     ]
   : [
@@ -121,7 +262,7 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/solutions/custom-solutions'),
         secondaryLabel: 'How We Partner',
         secondaryHref: localePath(locale, '/solutions/how-we-partner'),
-        segmentLabel: 'Slide 1: Global Engineering Reach',
+        tabLabel: 'Global Reach',
       },
       {
         id: 'class-d-modules',
@@ -135,7 +276,7 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
         secondaryLabel: 'All Products',
         secondaryHref: localePath(locale, '/products'),
-        segmentLabel: 'Slide 2: DMO-X2500-DSP OEM Module',
+        tabLabel: 'OEM Modules',
       },
       {
         id: 'rack-amplifiers',
@@ -149,7 +290,7 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
         secondaryLabel: 'Datasheets & CAD',
         secondaryHref: localePath(locale, '/downloads'),
-        segmentLabel: 'Slide 3: Dante Rack Amplifier',
+        tabLabel: 'Rack Amplifiers',
       },
       {
         id: 'co-development',
@@ -163,7 +304,113 @@ const heroSlides: readonly HeroSlide[] = isId
         primaryHref: localePath(locale, '/contact?type=oem_custom_project'),
         secondaryLabel: 'Quality & Compliance',
         secondaryHref: localePath(locale, '/policies/iso-quality-compliance'),
-        segmentLabel: 'Slide 4: Co-Development & Lab',
+        tabLabel: 'Co-Development',
+      },
+    ];
+
+interface ShowcaseItem {
+  readonly href: string;
+  readonly image: string;
+  readonly imageAlt: string;
+  readonly categoryLabel: string;
+  readonly code: string;
+  readonly title: string;
+  readonly summary: string;
+}
+
+const fallbackShowcase: readonly ShowcaseItem[] = isId
+  ? [
+      {
+        href: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
+        image: '/images/hero-x2500-dark.webp',
+        imageAlt: 'Modul amplifier OEM Kelas-D DMO-X2500-DSP',
+        categoryLabel: 'Modul Amplifier OEM',
+        code: 'DMO-X2500-DSP',
+        title: 'Platform Class-D + Active PFC',
+        summary: 'Efisiensi 92%+, catu daya universal 85–265 VAC, dan DSP FIR 96 kHz dalam tapak mekanis ringkas.',
+      },
+      {
+        href: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'Amplifier rak jaringan 1U DMO-R4800-DANTE',
+        categoryLabel: 'Amplifier Rak Jaringan',
+        code: 'DMO-R4800-DANTE',
+        title: 'Daya Rak 1U 4-Kanal Dante & AES67',
+        summary: 'Menggerakkan beban impedansi rendah maupun jalur 70V/100V secara simultan dengan jaringan ganda.',
+      },
+      {
+        href: localePath(locale, '/solutions/custom-solutions'),
+        image: '/images/about-engineering.webp',
+        imageAlt: 'Sasis aluminium anodized platform OEM kustom DMOS Engineering',
+        categoryLabel: 'Adaptasi & Co-Development',
+        code: 'ODM+ / JDM',
+        title: 'Arsitektur OEM Kustom',
+        summary: 'Penyesuaian daya, konektor I/O, preset DSP, atau tapak mekanis di atas fondasi rekayasa teruji.',
+      },
+    ]
+  : [
+      {
+        href: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
+        image: '/images/hero-x2500-dark.webp',
+        imageAlt: 'DMO-X2500-DSP Class-D OEM amplifier module',
+        categoryLabel: 'OEM Amplifier Modules',
+        code: 'DMO-X2500-DSP',
+        title: 'Class-D + Active PFC Platform',
+        summary: '92%+ typical efficiency, universal 85–265 VAC active PFC, and 96 kHz FIR processing in a compact footprint.',
+      },
+      {
+        href: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'DMO-R4800-DANTE 1U networked rack amplifier',
+        categoryLabel: 'Networked Rack Amplifiers',
+        code: 'DMO-R4800-DANTE',
+        title: '1U Four-Channel Dante & AES67',
+        summary: 'Drives mixed low-impedance and 70V/100V lines simultaneously with dual Gigabit audio networking.',
+      },
+      {
+        href: localePath(locale, '/solutions/custom-solutions'),
+        image: '/images/about-engineering.webp',
+        imageAlt: 'DMOS Engineering anodized aluminum custom OEM amplifier chassis',
+        categoryLabel: 'Adapted & Co-Development',
+        code: 'ODM+ / JDM',
+        title: 'Custom OEM Architecture',
+        summary: 'Tailor power rails, I/O connectors, DSP presets, or mechanical envelopes on field-proven cores.',
+      },
+    ];
+
+const qualityProtocols = isId
+  ? [
+      {
+        index: '01',
+        title: 'Pengujian End-of-Line Otomatis',
+        detail: 'Setiap unit melalui uji fungsi dan burn-in terukur sebelum meninggalkan lini produksi untuk menjaga konsistensi antar batch.',
+      },
+      {
+        index: '02',
+        title: 'Validasi Termal & Margin Daya',
+        detail: 'Desain heatsink, aliran udara, dan catu daya Active PFC diuji pada beban berkelanjutan sesuai dokumentasi teknis.',
+      },
+      {
+        index: '03',
+        title: 'Kesiapan Keselamatan & EMC',
+        detail: 'Arsitektur PCB dan shielding disiapkan selaras jalur sertifikasi CE, FCC, dan UL guna mempercepat homologasi produk Anda.',
+      },
+    ]
+  : [
+      {
+        index: '01',
+        title: 'Automated End-of-Line Testing',
+        detail: 'Every shipped module undergoes repeatable functional and burn-in verification to hold consistency across serial production batches.',
+      },
+      {
+        index: '02',
+        title: 'Thermal & Power Margin Validation',
+        detail: 'Heatsink envelopes, airflow paths, and universal active PFC rails are validated under sustained loads against published specs.',
+      },
+      {
+        index: '03',
+        title: 'Safety & EMC Compliance Readiness',
+        detail: 'PCB layout, grounding, and shielding are engineered around CE, FCC, and UL compliance pathways to shorten your certification cycle.',
       },
     ];
 
@@ -178,17 +425,18 @@ const t = isId
       introBody2:
         'Setiap platform dibangun di atas fondasi rekayasa yang teruji di lapangan agar produsen audio dan integrator sistem dapat mempercepat peluncuran produk dengan risiko teknis lebih rendah serta konsistensi mutu tiap unit.',
       introPrimary: 'Tentang Kami',
-      introSecondary: 'Cara Kami Bermitra',
+      introSecondary: 'Unduh Datasheet & CAD',
       solHeading: 'Solusi Berdasarkan Ruang & Aplikasi',
       solSub: 'Arsitektur daya dan kontrol yang dioptimalkan untuk karakter beban akustik yang berbeda.',
       prodHeading: 'Jelajahi Kategori Produk',
       prodSub: 'Struktur katalog teknis terpadu dengan spesifikasi terstandar dan matriks perbandingan seri.',
-      emptyCatalogNote: 'Katalog produk sedang diperbarui. Hubungi tim engineering kami untuk daftar model OEM terbaru.',
+      showcaseNote: 'Platform unggulan tersedia untuk evaluasi teknik dan kustomisasi OEM. Hubungi tim kami untuk daftar seri lengkap.',
       featHeading: 'Produk & Platform Unggulan',
-      quoteHeading: 'Dirancang Bersama Mitra Industri',
-      quoteBody:
-        '“Dokumentasi mekanik yang presisi dan konsistensi hasil uji tiap batch mempercepat proses integrasi kabinet aktif kami hampir separuh waktu.”',
-      quoteCite: 'Direktur Rekayasa Produk — Mitra Manufaktur Pro-Audio Regional',
+      qualityEyebrow: 'Kualitas & Validasi',
+      qualityHeading: 'Dirancang untuk konsistensi produksi massal.',
+      qualityBody:
+        'Setiap platform memadukan dokumentasi mekanik presisi, pengujian produksi terukur, dan disiplin kepatuhan keselamatan untuk menekan risiko integrasi mitra B2B.',
+      qualityCta: 'Kualitas & Kepatuhan',
       insHeading: 'Pengetahuan & Riset Terbaru',
       insSub: 'Catatan teknis seputar desain termal PFC, jaringan audio redundan, dan manufaktur OEM.',
       finalHeading: 'Siap Mengembangkan Platform Audio Berikutnya?',
@@ -206,17 +454,18 @@ const t = isId
       introBody2:
         'Every platform is built on field-proven engineering architecture so loudspeaker brands and system integrators can bring reliable products to market faster, with lower development risk and repeatable production quality.',
       introPrimary: 'About DMOS Engineering',
-      introSecondary: 'How We Partner',
+      introSecondary: 'Datasheets & CAD',
       solHeading: 'Solutions by Space & Purpose',
       solSub: 'Power, DSP, and thermal architectures tuned for distinct acoustic environments.',
       prodHeading: 'Explore Our Products',
       prodSub: 'Unified catalog taxonomy with grouped specifications and side-by-side comparison matrices.',
-      emptyCatalogNote: 'The catalog is currently being populated. Reach out to our engineering team for the latest OEM lineup.',
+      showcaseNote: 'Flagship platforms are ready for engineering evaluation and OEM adaptation. Reach out for the full series lineup.',
       featHeading: 'Featured Platforms',
-      quoteHeading: 'Engineered With Long-Term Partners',
-      quoteBody:
-        '“Accurate mechanical drawings, disciplined thermal margins, and repeatable batch testing cut our active-cabinet integration cycle nearly in half.”',
-      quoteCite: 'VP of Product Engineering — Regional Pro-Audio Manufacturer',
+      qualityEyebrow: 'Quality & Validation',
+      qualityHeading: 'Built for repeatable serial production.',
+      qualityBody:
+        'Every platform pairs disciplined mechanical documentation, repeatable production validation, and compliance-first layout to lower integration risk for B2B partners.',
+      qualityCta: 'Quality & Compliance',
       insHeading: 'Latest Knowledge & Insights',
       insSub: 'Engineering articles on PFC thermal design, redundant audio networking, and OEM reliability.',
       finalHeading: 'Ready to Engineer Your Next Audio Platform?',
@@ -231,9 +480,22 @@ const siteOrigin = (
   'http://127.0.0.1:4321'
 ).replace(/\/$/, '');
 const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
+
+const heroTitleClass = 'dmo-display-1 mt-5 text-white';
+const heroControls = isId
+  ? { pause: 'Jeda tayangan slide', play: 'Putar tayangan slide' }
+  : { pause: 'Pause slideshow', play: 'Play slideshow' };
 ---
 
-<PublicLayout title={t.title} description={t.desc} locale={locale} canonicalPath={localePath(locale, '/')} shell={shell} transparentAtTop={true}>
+<PublicLayout
+  title={t.title}
+  description={t.desc}
+  locale={locale}
+  canonicalPath={localePath(locale, '/')}
+  shell={shell}
+  transparentAtTop={true}
+  footerTopSpacing={false}
+>
   <JsonLd slot="head" data={orgJsonLd} />
 
   <!-- 1. Full-Bleed Dark Editorial Multi-Slide Hero Carousel -->
@@ -244,13 +506,16 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
     aria-label={isId ? 'Sorotan DMOS Engineering' : 'DMOS Engineering Highlights'}
     class="dmo-hero-canvas relative overflow-hidden text-white"
   >
-    <div class="grid min-h-[38rem] lg:min-h-[100svh] lg:max-h-[50rem]">
+    <div class="grid min-h-[40rem] lg:min-h-[100svh] lg:max-h-[52rem]">
       {heroSlides.map((slide, idx) => (
         <article
+          id={`hero-slide-${slide.id}`}
+          role="tabpanel"
+          aria-labelledby={`hero-tab-${slide.id}`}
           data-hero-slide={slide.id}
           data-slide-active={idx === 0 ? 'true' : 'false'}
           aria-hidden={idx === 0 ? 'false' : 'true'}
-          class="dmo-hero-slide relative col-start-1 row-start-1 flex items-center"
+          class="dmo-hero-slide relative col-start-1 row-start-1 flex items-end overflow-hidden lg:items-center"
         >
           <img
             src={slide.image}
@@ -258,37 +523,38 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
             loading={idx === 0 ? 'eager' : 'lazy'}
             decoding={idx === 0 ? 'sync' : 'async'}
             fetchpriority={idx === 0 ? 'high' : 'low'}
-            class="absolute inset-0 h-full w-full object-cover object-center"
+            class="dmo-hero-media absolute inset-0 h-full w-full object-cover object-[68%_center] lg:object-center"
           />
           <div class="dmo-hero-scrim absolute inset-0" aria-hidden="true"></div>
-          <div class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-32" aria-hidden="true"></div>
+          <div class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-40" aria-hidden="true"></div>
 
-          <div class="dmo-container relative z-10 pb-20 pt-[calc(4rem+72px)] lg:pb-24 lg:pt-[calc(5rem+72px)]">
-            <div class="max-w-2xl">
-              <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">
+          <div class="dmo-container relative z-10 pb-28 pt-[calc(4rem+72px)] lg:pb-28 lg:pt-[calc(3.5rem+72px)]">
+            <div class="max-w-[58rem]">
+              <p data-hero-reveal="1" class="dmo-eyebrow text-[var(--brand-accent)]/90">
                 {slide.eyebrow}
               </p>
 
+              {/* Only the first slide carries the page H1; the rest are styled paragraphs so the document outline stays clean. */}
               {idx === 0 ? (
-                <h1 class="mt-4 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.5rem]">
+                <h1 data-hero-reveal="2" class={heroTitleClass}>
                   <span class="block">{slide.titleLine1}</span>
                   <span class="block">{slide.titleLine2}</span>
                 </h1>
               ) : (
-                <h2 class="mt-4 text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.5rem]">
+                <p data-hero-reveal="2" class={heroTitleClass}>
                   <span class="block">{slide.titleLine1}</span>
                   <span class="block">{slide.titleLine2}</span>
-                </h2>
+                </p>
               )}
 
-              <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#D9D5CE] sm:text-base">
+              <p data-hero-reveal="3" class="dmo-lead mt-6 max-w-xl text-white/80">
                 {slide.body}
               </p>
 
-              <div class="mt-8 flex flex-wrap items-center gap-3">
+              <div data-hero-reveal="4" class="mt-9 flex flex-wrap items-center gap-3">
                 <Button
                   href={slide.primaryHref}
-                  variant="mist"
+                  variant="primary"
                   shape="pill"
                   size="hero"
                   arrow="chevron"
@@ -298,12 +564,12 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
                 </Button>
                 <Button
                   href={slide.secondaryHref}
-                  variant="ghost-dark"
+                  variant="outline-dark"
                   shape="pill"
                   size="hero"
                   arrow="chevron"
                   tabindex={idx === 0 ? undefined : -1}
-                  class="px-4"
+                  class="backdrop-blur-sm"
                 >
                   {slide.secondaryLabel}
                 </Button>
@@ -314,114 +580,259 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
       ))}
     </div>
 
-    <!-- Bottom 4-Segment Linear Progress Track (never paired with a rotating spinner) -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-7 z-20">
-      <div
-        role="tablist"
-        aria-label={isId ? 'Pilih slide hero' : 'Select hero slide'}
-        class="dmo-container pointer-events-auto grid grid-cols-4 gap-3"
-      >
-        {heroSlides.map((slide, idx) => (
-          <button
-            type="button"
-            role="tab"
-            data-hero-segment={slide.id}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            aria-label={slide.segmentLabel}
-            class="group cursor-pointer py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
-          >
-            <span class="block h-[3px] w-full overflow-hidden rounded-full bg-white/25 transition-colors group-hover:bg-white/40">
-              <span class="dmo-hero-progress-fill block h-full w-full rounded-full bg-white"></span>
-            </span>
-          </button>
-        ))}
+    <!-- Bottom Segment Linear Progress Track + Pause/Play control (never paired with a rotating spinner) -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-6 z-20 lg:bottom-9">
+      <div class="dmo-container pointer-events-auto flex items-end gap-4 lg:gap-6">
+        <div
+          role="tablist"
+          aria-label={isId ? 'Pilih slide hero' : 'Select hero slide'}
+          class="grid flex-1 grid-cols-4 gap-3 lg:gap-5"
+        >
+          {heroSlides.map((slide, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`hero-tab-${slide.id}`}
+              aria-controls={`hero-slide-${slide.id}`}
+              data-hero-segment={slide.id}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              tabindex={idx === 0 ? 0 : -1}
+              class="group cursor-pointer py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] lg:py-2"
+            >
+              <span class="sr-only mb-3 items-baseline gap-2 text-[13px] font-medium text-white/55 transition-colors group-hover:text-white/85 group-aria-selected:text-white lg:not-sr-only lg:flex">
+                <span class="tabular-specs text-xs text-white/45">0{idx + 1}</span>
+                <span class="truncate">{slide.tabLabel}</span>
+              </span>
+              <span class="block h-[3px] w-full overflow-hidden rounded-full bg-white/25 transition-colors group-hover:bg-white/40">
+                <span class="dmo-hero-progress-fill block h-full w-full rounded-full bg-[var(--brand-accent)]"></span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          data-hero-toggle="true"
+          data-state="playing"
+          data-label-pause={heroControls.pause}
+          data-label-play={heroControls.play}
+          aria-label={heroControls.pause}
+          title={heroControls.pause}
+          class="group inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/25 text-white/85 transition-colors hover:border-white/55 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+        >
+          <svg class="h-3.5 w-3.5 group-data-[state=paused]:hidden" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3.5" y="3" width="3" height="10" rx="1" />
+            <rect x="9.5" y="3" width="3" height="10" rx="1" />
+          </svg>
+          <svg class="hidden h-3.5 w-3.5 group-data-[state=paused]:block" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M5 3.2v9.6a.6.6 0 0 0 .92.5l7.4-4.8a.6.6 0 0 0 0-1L5.92 2.7A.6.6 0 0 0 5 3.2z" />
+          </svg>
+        </button>
       </div>
     </div>
   </section>
 
-  <!-- 2. Brand Introduction & Engineering Manifesto -->
-  <section aria-labelledby="home-intro-heading" class="border-b border-[var(--border)] bg-[var(--background)]">
+  <!-- 1b. Technical Credibility Strip (warm stone tonal break directly beneath the dark hero) -->
+  <section aria-label={isId ? 'Ringkasan spesifikasi platform' : 'Platform specifications summary'} class="border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]">
+    <dl class="dmo-container grid grid-cols-2 gap-x-6 gap-y-6 py-8 lg:grid-cols-4 lg:gap-x-10 lg:py-10">
+      {heroMetrics.map((metric, idx) => (
+        <div class={idx > 0 ? 'lg:border-l lg:border-[var(--surface-hairline)] lg:pl-8' : ''}>
+          <dt class="tabular-specs text-[clamp(1.5rem,1.1rem+1.15vw,2rem)] font-bold leading-none tracking-[-0.03em] text-[var(--foreground)]">
+            {metric.value}
+          </dt>
+          <dd class="mt-2 text-xs font-normal text-[var(--foreground-muted)] sm:text-[13px]">
+            {metric.label}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- 2. Brand Introduction & Engineering Manifesto (Pure White — tighter transition rhythm) -->
+  <section aria-labelledby="home-intro-heading" class="bg-[var(--background)]">
     <div class="dmo-container py-16 lg:py-24">
-      <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
-        <div class="lg:col-span-7">
-          <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+        <figure class="order-2 lg:order-1 lg:col-span-6">
+          <div class="overflow-hidden rounded-2xl bg-[var(--surface-stone)] shadow-[var(--shadow-card)]">
+            <img
+              src="/images/about-engineering.webp"
+              alt={
+                isId
+                  ? 'Modul amplifier audio OEM Class-D presisi DMOS Engineering dengan sasis aluminium anodized'
+                  : 'Precision DMOS Engineering Class-D OEM audio amplifier module in anodized aluminum chassis'
+              }
+              width="1280"
+              height="720"
+              loading="lazy"
+              decoding="async"
+              class="aspect-[16/9] w-full object-cover"
+            />
+          </div>
+          <figcaption class="mt-3 text-xs text-[var(--foreground-muted)]/85">
+            {isId ? 'Arsitektur Modul Amplifier Class-D OEM' : 'Class-D OEM Amplifier Architecture'}
+          </figcaption>
+        </figure>
+
+        <div class="order-1 lg:order-2 lg:col-span-6">
+          <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
             {t.introEyebrow}
           </p>
           <h2
             id="home-intro-heading"
-            class="mt-5 max-w-3xl text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl"
+            class="mt-2.5 max-w-xl text-balance dmo-display-2 text-[var(--foreground)]"
           >
             {t.introHeading}
           </h2>
-        </div>
-
-        <div class="space-y-5 lg:col-span-5 lg:pt-8">
-          <p class="text-[15px] leading-relaxed text-[var(--foreground-muted)] sm:text-base">
-            {t.introBody1}
-          </p>
-          <p class="text-[15px] leading-relaxed text-[var(--foreground-muted)] sm:text-base">
-            {t.introBody2}
-          </p>
-          <div class="flex flex-wrap items-center gap-5 pt-3">
+          <div class="mt-5 space-y-4">
+            <p class="text-base leading-relaxed text-[var(--foreground-muted)] sm:text-[17px]">
+              {t.introBody1}
+            </p>
+            <p class="text-base leading-relaxed text-[var(--foreground-muted)] sm:text-[17px]">
+              {t.introBody2}
+            </p>
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-5">
             <Button
               href={localePath(locale, '/about')}
               variant="outline"
               shape="pill"
               size="cta"
               arrow="chevron"
-              class="hover:border-[var(--foreground)]/30"
+              class="border-[rgb(51_47_41/18%)] hover:border-[var(--brand-eucalyptus)]/45 hover:bg-[var(--surface-stone)]"
             >
               {t.introPrimary}
             </Button>
             <a
-              href={localePath(locale, '/solutions/how-we-partner')}
-              class="text-sm font-semibold text-[var(--foreground)] underline decoration-[var(--border)] decoration-1 underline-offset-4 transition-colors hover:decoration-[var(--foreground)]"
+              href={localePath(locale, '/downloads')}
+              class="text-sm font-semibold text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 decoration-1 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
             >
               {t.introSecondary} →
             </a>
           </div>
         </div>
       </div>
+
+      <!-- 4-Pillar Engineering DNA Strip -->
+      <dl class="mt-14 grid grid-cols-2 gap-x-6 gap-y-9 border-t border-[var(--surface-hairline)] pt-8 lg:mt-16 lg:grid-cols-4 lg:gap-x-12">
+        {dnaPillars.map((pillar) => (
+          <div>
+            <span class="tabular-specs text-xs font-semibold text-[var(--brand-eucalyptus)]">
+              {pillar.index}
+            </span>
+            <dt class="mt-2.5 text-[15.5px] font-semibold tracking-[-0.012em] text-[var(--foreground)]">
+              {pillar.title}
+            </dt>
+            <dd class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+              {pillar.detail}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
 
-  <!-- 3. Solutions by Space & Purpose -->
-  <section class="dmo-container py-16 lg:py-24">
-    <SectionHeader
-      eyebrow={isId ? 'Berdasarkan Aplikasi' : 'By Application'}
-      heading={t.solHeading}
-      description={t.solSub}
-    >
-      <Button
-        slot="action"
-        href={localePath(locale, '/solutions')}
-        variant="outline"
-        shape="pill"
-        size="compact"
-        arrow="right"
-        class="hover:border-[var(--foreground)]/30"
+  <!-- 3. Solutions by Space & Purpose (Signature Warm Mineral-Stone Band) -->
+  <section class="dmo-solutions-band">
+    <div class="dmo-container py-24 lg:py-32">
+      <SectionHeader
+        eyebrow={isId ? 'Berdasarkan Aplikasi' : 'By Application'}
+        heading={t.solHeading}
+        description={t.solSub}
       >
-        {isId ? 'Semua Solusi' : 'All Solutions'}
-      </Button>
-    </SectionHeader>
+        <Button
+          slot="action"
+          href={localePath(locale, '/solutions')}
+          variant="outline"
+          shape="pill"
+          size="compact"
+          arrow="right"
+          class="border-[rgb(51_47_41/14%)] bg-white/85 shadow-xs backdrop-blur-xs hover:border-[var(--brand-eucalyptus)]/40 hover:bg-white"
+        >
+          {isId ? 'Semua Solusi' : 'All Solutions'}
+        </Button>
+      </SectionHeader>
 
-    <div class="grid gap-6 md:grid-cols-3">
-      {homeApps.map((sol) => (
-        <SolutionCard
-          slug={sol.slug}
-          kind={sol.kind}
-          title={sol.title}
-          subtitle={sol.subtitle}
-          heroMediaId={sol.heroMediaId}
-          locale={locale}
-        />
-      ))}
+      <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
+        {homeApps.map((sol) => {
+          const icon = getAppIcon(sol.slug);
+          return (
+            <article class="dmo-editorial-fallback group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl text-white shadow-[0_14px_32px_rgb(20_24_23/14%)] transition-[transform,box-shadow] duration-300 ease-out hover:shadow-[0_24px_48px_rgb(20_24_23/24%)] motion-safe:hover:-translate-y-1">
+              {sol.heroMediaId ? (
+                <img
+                  src={`/api/media/${sol.heroMediaId}`}
+                  alt={sol.title}
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center pb-16">
+                  <div class="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 text-[var(--brand-accent)] backdrop-blur-xs transition-transform duration-500 group-hover:scale-105">
+                    {icon === 'residential' && (
+                      <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5" />
+                        <path d="M5.5 9.5V20h13V9.5" />
+                        <path d="M9.5 20v-5.5h5V20" />
+                      </svg>
+                    )}
+                    {icon === 'live' && (
+                      <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12h3l2-6 4 12 3-9 2 3h4" />
+                      </svg>
+                    )}
+                    {icon === 'commercial' && (
+                      <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="3.5" width="16" height="17" rx="2" />
+                        <path d="M8.5 8h2M13.5 8h2M8.5 12h2M13.5 12h2M9.5 20.5v-4h5v4" />
+                      </svg>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div class="dmo-editorial-scrim absolute inset-0" aria-hidden="true"></div>
+
+              <div class="relative z-10 p-7 lg:p-8">
+                <span class="inline-flex rounded-full bg-black/30 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
+                  {isId ? 'Aplikasi' : 'Application'}
+                </span>
+              </div>
+
+              <div class="relative z-10 p-7 pt-0 lg:p-8 lg:pt-0">
+                <h3 class="text-xl font-semibold leading-snug tracking-[-0.018em] text-white lg:text-[1.45rem]">
+                  <a
+                    href={localePath(locale, `/solutions/${sol.slug}`)}
+                    class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
+                  >
+                    {sol.title}
+                  </a>
+                </h3>
+                {sol.subtitle && (
+                  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80">
+                    {sol.subtitle}
+                  </p>
+                )}
+                <div aria-hidden="true" class="mt-5 flex items-center justify-between border-t border-white/14 pt-4">
+                  <span class="text-xs font-medium tracking-[0.04em] text-white/85 transition-colors group-hover:text-white">
+                    {isId ? 'Pelajari solusi' : 'Explore application'}
+                  </span>
+                  <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]">
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   </section>
 
-  <!-- 4. Explore Our Products (Categories with Covers + Featured) -->
-  <section class="border-y border-[var(--border)] bg-[var(--brand-paper)]/70">
-    <div class="dmo-container py-16 lg:py-24">
+  <!-- 4. Explore Our Products (Pure White Stage) -->
+  <section class="bg-[var(--background)]">
+    <div class="dmo-container py-20 lg:py-28">
       <SectionHeader
         eyebrow={isId ? 'Katalog Perangkat' : 'Product Lineup'}
         heading={t.prodHeading}
@@ -430,7 +841,7 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
         <Button
           slot="action"
           href={localePath(locale, '/products')}
-          variant="sage"
+          variant="primary"
           shape="pill"
           size="compact"
           arrow="chevron"
@@ -440,65 +851,260 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
       </SectionHeader>
 
       {shell.categories.length > 0 ? (
-        <div class="mb-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {shell.categories.map((cat) => (
-            <a
-              href={localePath(locale, `/products/${cat.slug}`)}
-              class="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25"
-            >
-              <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden">
-                {cat.coverMediaId ? (
+        <div
+          class={
+            isBentoCategories
+              ? 'mb-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-12 lg:gap-7'
+              : 'mb-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7'
+          }
+        >
+          {shell.categories.map((cat, idx) => {
+            const isHeroTile = isBentoCategories && idx === 0;
+            const isWideSplit = isBentoCategories && idx === 3;
+            const seriesText =
+              cat.children.length > 0
+                ? `${cat.children.length} ${copy.common.seriesWord}`
+                : copy.common.categoryWord;
+
+            if (isHeroTile) {
+              return (
+                <article class="dmo-editorial-fallback group relative flex min-h-[20rem] flex-col justify-end overflow-hidden rounded-2xl text-white shadow-[0_14px_32px_rgb(20_24_23/12%)] transition-[transform,box-shadow] duration-300 ease-out hover:shadow-[0_24px_48px_rgb(20_24_23/22%)] motion-safe:hover:-translate-y-0.5 sm:col-span-2 lg:col-span-7 lg:min-h-[24rem]">
+                  {cat.coverMediaId ? (
+                    <img
+                      src={`/api/media/${cat.coverMediaId}`}
+                      alt={cat.name}
+                      loading="lazy"
+                      decoding="async"
+                      class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center pb-16">
+                      <svg class="h-12 w-12 text-[var(--brand-accent)]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+                        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+                        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                      </svg>
+                    </div>
+                  )}
+                  <div class="dmo-editorial-scrim absolute inset-0" aria-hidden="true"></div>
+                  <div class="relative z-10 p-7 lg:p-10">
+                    <span class="tabular-specs inline-flex rounded-full bg-black/30 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
+                      {seriesText}
+                    </span>
+                    <h3 class="mt-4 text-2xl font-semibold leading-tight tracking-[-0.02em] text-white lg:text-[1.85rem]">
+                      <a
+                        href={localePath(locale, `/products/${cat.slug}`)}
+                        class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
+                      >
+                        {cat.name}
+                      </a>
+                    </h3>
+                    {cat.tagline && (
+                      <p class="mt-2 max-w-lg text-sm leading-relaxed text-white/80 sm:text-[15px]">
+                        {cat.tagline}
+                      </p>
+                    )}
+                    <div aria-hidden="true" class="mt-6 flex items-center justify-between border-t border-white/14 pt-4">
+                      <span class="text-xs font-medium tracking-[0.04em] text-white/85 group-hover:text-white">
+                        {isId ? 'Lihat seri & perbandingan' : 'View series & matrix'}
+                      </span>
+                      <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-xs transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]">
+                        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            }
+
+            if (isWideSplit) {
+              return (
+                <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 sm:col-span-2 sm:grid sm:grid-cols-[46%_1fr] lg:col-span-7">
+                  <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden sm:aspect-auto sm:min-h-[16rem]">
+                    {cat.coverMediaId ? (
+                      <img
+                        src={`/api/media/${cat.coverMediaId}`}
+                        alt={cat.name}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div class="flex h-full items-center justify-center">
+                        <div
+                          aria-hidden="true"
+                          class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105"
+                        >
+                          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+                            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+                            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                          </svg>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div class="flex flex-1 flex-col p-7 lg:p-9">
+                    <span class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+                      {seriesText}
+                    </span>
+                    <h3 class="mt-2.5 text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
+                      <a
+                        href={localePath(locale, `/products/${cat.slug}`)}
+                        class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                      >
+                        {cat.name}
+                      </a>
+                    </h3>
+                    {cat.tagline && <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
+                    <div aria-hidden="true" class="mt-auto flex items-center justify-between pt-6">
+                      <span class="text-xs font-semibold text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--foreground)]">
+                        {isId ? 'Jelajahi kategori' : 'Explore category'}
+                      </span>
+                      <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]">
+                        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            }
+
+            return (
+              <article
+                class={`group relative flex flex-col overflow-hidden rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 ${isBentoCategories ? 'lg:col-span-5' : ''}`.trim()}
+              >
+                <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden">
+                  {cat.coverMediaId ? (
+                    <img
+                      src={`/api/media/${cat.coverMediaId}`}
+                      alt={cat.name}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div class="flex h-full items-center justify-center">
+                      <div
+                        aria-hidden="true"
+                        class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105"
+                      >
+                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+                          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+                          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                        </svg>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div class="flex flex-1 flex-col p-7">
+                  <span class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+                    {seriesText}
+                  </span>
+                  <h3 class="mt-2.5 text-[17.5px] font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
+                    <a
+                      href={localePath(locale, `/products/${cat.slug}`)}
+                      class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                    >
+                      {cat.name}
+                    </a>
+                  </h3>
+                  {cat.tagline && <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
+                  <div aria-hidden="true" class="mt-auto flex justify-end pt-5">
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]">
+                      <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="space-y-8">
+          <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
+            {fallbackShowcase.map((item) => (
+              <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 dark:border-white/10 dark:hover:border-white/25">
+                <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden">
                   <img
-                    src={`/api/media/${cat.coverMediaId}`}
-                    alt={cat.name}
+                    src={item.image}
+                    alt={item.imageAlt}
                     loading="lazy"
                     decoding="async"
                     class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                ) : (
-                  <div class="flex h-full items-center justify-center">
-                    <span class="tabular-specs text-[11px] uppercase tracking-[0.18em] text-[var(--foreground-muted)]">
-                      {copy.common.categoryWord}
+                </div>
+                <div class="flex flex-1 flex-col p-7">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate text-xs font-medium uppercase tracking-[0.11em] text-[var(--brand-eucalyptus)]">
+                      {item.categoryLabel}
+                    </span>
+                    <span class="tabular-specs shrink-0 text-xs text-[var(--foreground-muted)]/75">
+                      {item.code}
                     </span>
                   </div>
-                )}
-              </div>
-              <div class="flex flex-1 flex-col p-6">
-                <span class="tabular-specs text-[10px] uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
-                  {cat.children.length > 0
-                    ? `${cat.children.length} ${copy.common.seriesWord}`
-                    : copy.common.categoryWord}
-                </span>
-                <h3 class="mt-2 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] transition-colors group-hover:text-[var(--foreground)]/75">{cat.name}</h3>
-                {cat.tagline && <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
-                <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-[var(--foreground)]">
-                  <span class="underline decoration-[var(--border)] underline-offset-4 transition-colors group-hover:decoration-[var(--foreground)]">
-                    {isId ? 'Lihat Seri' : 'Explore series'}
-                  </span>
-                  <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </div>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-8 text-center">
-          <p class="text-sm text-[var(--foreground-muted)]">{t.emptyCatalogNote}</p>
-          <a
-            href={localePath(locale, '/contact?type=oem_custom_project')}
-            class="mt-4 inline-flex h-10 items-center rounded-full border border-[var(--border)] px-5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-accent)] hover:bg-[var(--brand-paper)]"
-          >
-            {t.ctaSecondary}
-          </a>
+                  <h3 class="mt-2.5 text-[17.5px] font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
+                    <a
+                      href={item.href}
+                      class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                    >
+                      {item.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+                    {item.summary}
+                  </p>
+                  <div aria-hidden="true" class="mt-auto flex justify-end pt-5">
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)] dark:bg-white/10 dark:group-hover:bg-white dark:group-hover:text-[#171614]">
+                      <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--surface-hairline)] pt-6">
+            <p class="max-w-xl text-sm leading-relaxed text-[var(--foreground-muted)]">{t.showcaseNote}</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <Button
+                href={localePath(locale, '/contact?type=oem_custom_project')}
+                variant="primary"
+                shape="pill"
+                size="compact"
+                arrow="chevron"
+              >
+                {t.ctaSecondary}
+              </Button>
+              <Button
+                href={localePath(locale, '/downloads')}
+                variant="outline"
+                shape="pill"
+                size="compact"
+              >
+                {copy.nav.downloadsCenter}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 
       {featuredProducts.length > 0 && (
-        <div class="border-t border-[var(--border)] pt-10">
-          <h3 class="mb-6 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">{t.featHeading}</h3>
-          <div class="grid gap-6 md:grid-cols-3">
+        <div class="border-t border-[var(--surface-hairline)] pt-12">
+          <h3 class="dmo-eyebrow mb-7 text-[var(--brand-eucalyptus)]">{t.featHeading}</h3>
+          <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
             {featuredProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
           </div>
         </div>
@@ -506,80 +1112,387 @@ const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
     </div>
   </section>
 
-  <!-- 5. Partner Case Study / Testimonial -->
-  <section class="dmo-container py-16 lg:py-24">
-    <figure class="rounded-xl border border-[var(--brand-accent)]/55 bg-[var(--brand-accent-soft)] p-8 text-[#332F29] sm:p-12">
-      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[#4A6353]">
-        {t.quoteHeading}
-      </p>
-      <blockquote class="mt-5 max-w-4xl text-xl font-semibold leading-snug sm:text-2xl">{t.quoteBody}</blockquote>
-      <figcaption class="mt-6 text-xs font-medium uppercase tracking-wider text-[#4A6353]">— {t.quoteCite}</figcaption>
-    </figure>
-  </section>
-
-  <!-- 6. Latest Knowledge & Insights -->
-  {shell.latestArticles.length > 0 && (
-    <section class="dmo-container pb-16 lg:pb-24">
+  <!-- 5. How We Partner (3-Tier B2B Model — Pure White Floating Cards on Warm Stone) -->
+  <section class="bg-[var(--surface-stone)]">
+    <div class="dmo-container py-20 lg:py-28">
       <SectionHeader
-        eyebrow={isId ? 'Catatan Teknis' : 'Engineering Journal'}
-        heading={t.insHeading}
-        description={t.insSub}
+        eyebrow={isId ? 'Model Kemitraan' : 'How We Partner'}
+        heading={
+          isId
+            ? 'Tiga jalur kolaborasi sesuai tahap produk Anda.'
+            : 'Three engagement paths built around your roadmap.'
+        }
+        description={
+          isId
+            ? 'Mulai dari modul standar siap integrasi hingga pengembangan bersama dari skematik ke produksi massal.'
+            : 'Move from field-proven modules to tailored adaptations or full joint co-development.'
+        }
       >
         <Button
           slot="action"
-          href={localePath(locale, '/insights')}
+          href={localePath(locale, '/solutions/how-we-partner')}
           variant="outline"
           shape="pill"
           size="compact"
           arrow="right"
-          class="hover:border-[var(--foreground)]/30"
+          class="border-[rgb(51_47_41/14%)] bg-[var(--card)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40"
         >
-          {isId ? 'Semua Artikel' : 'All Insights'}
+          {isId ? 'Pelajari Alur Kerja' : 'Partnership Guide'}
         </Button>
       </SectionHeader>
-      <div class="grid gap-6 md:grid-cols-3">
-        {shell.latestArticles.map((art) => (
-          <ArticleCard
-            slug={art.slug}
-            articleType={art.articleType}
-            title={art.title}
-            excerpt={art.excerpt}
-            readingMinutes={art.readingMinutes}
-            coverMediaId={art.coverMediaId}
-            publishedAt={art.publishedAt}
-            locale={locale}
-          />
-        ))}
+
+      <!-- Connected horizontal stepper: OEM -> ODM+ -> JDM -->
+      <div class="relative">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 top-5 hidden h-px bg-[rgb(51_47_41/12%)] md:block"
+        ></div>
+
+        <ol class="grid gap-6 md:grid-cols-3 lg:gap-8">
+          {homePartnerships.map((model, idx) => {
+            const nodeClass =
+              idx === 2
+                ? 'bg-[var(--brand-accent)] text-[var(--brand-ink)] shadow-xs'
+                : idx === 1
+                  ? 'bg-[var(--brand-eucalyptus)] text-white shadow-xs'
+                  : 'bg-[var(--card)] text-[var(--foreground)] shadow-xs';
+            const tierClass =
+              idx === 2
+                ? 'bg-[var(--brand-accent)] text-[var(--brand-ink)]'
+                : idx === 1
+                  ? 'bg-[var(--brand-accent-soft)] text-[var(--brand-eucalyptus)]'
+                  : 'bg-[var(--surface-stone)] text-[var(--foreground)]';
+            const depthLabel = partnershipDepthByIdx[idx] ?? '';
+
+            return (
+              <li class="flex flex-col">
+                <div class="relative z-10 mb-5 flex items-center gap-3">
+                  <span
+                    class={`tabular-specs inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${nodeClass}`}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <span class="h-px flex-1 bg-[rgb(51_47_41/12%)] md:hidden" aria-hidden="true"></span>
+                  <span class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                    {depthLabel}
+                  </span>
+                </div>
+
+                <article
+                  class="group relative flex h-full flex-col rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] p-7 shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 lg:p-8"
+                >
+                  <div class="flex items-center justify-between gap-3">
+                    <span class={`tabular-specs inline-flex rounded-full px-3 py-1 text-xs font-semibold tracking-[0.08em] ${tierClass}`}>
+                      {model.tier}
+                    </span>
+                    <span aria-hidden="true" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]">
+                      <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+
+                  <h3 class="mt-6 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
+                    <a
+                      href={localePath(locale, `/solutions/${model.slug}`)}
+                      class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                    >
+                      {model.title}
+                    </a>
+                  </h3>
+
+                  {model.subtitle && (
+                    <p class="mt-2.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
+                      {model.subtitle}
+                    </p>
+                  )}
+
+                  {/* Subtle 3-step depth meter (no spinner, calm static indicator) */}
+                  <div aria-hidden="true" class="mt-auto flex items-center gap-1.5 pt-6">
+                    {[0, 1, 2].map((bar) => (
+                      <span
+                        class={`h-1 flex-1 rounded-full ${
+                          bar <= idx ? 'bg-[var(--brand-eucalyptus)]' : 'bg-[var(--surface-stone-deep)]'
+                        }`}
+                      ></span>
+                    ))}
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Quality & Validation Commitment (Deep Obsidian-Forest Editorial Pause — zero wireframe grid) -->
+  <section aria-labelledby="home-quality-heading" class="dmo-page-hero">
+    <div class="dmo-container py-24 lg:py-32">
+      <div class="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
+        <div class="lg:col-span-5">
+          <p class="dmo-eyebrow text-[var(--brand-accent)]/90">
+            {t.qualityEyebrow}
+          </p>
+          <h2
+            id="home-quality-heading"
+            class="dmo-display-2 mt-2.5 text-balance text-white"
+          >
+            {t.qualityHeading}
+          </h2>
+          <p class="dmo-lead mt-5 text-white/75">
+            {t.qualityBody}
+          </p>
+          <div class="mt-8">
+            <Button
+              href={localePath(locale, '/policies/iso-quality-compliance')}
+              variant="outline-dark"
+              shape="pill"
+              size="cta"
+              arrow="chevron"
+            >
+              {t.qualityCta}
+            </Button>
+          </div>
+        </div>
+
+        <ol class="divide-y divide-white/10 border-y border-white/10 lg:col-span-7">
+          {qualityProtocols.map((item) => (
+            <li class="grid gap-3 py-8 sm:grid-cols-[3.5rem_1fr] sm:items-baseline sm:gap-6">
+              <span class="tabular-specs text-xs font-bold tracking-[0.12em] text-[var(--brand-accent)]">
+                {item.index}
+              </span>
+              <div>
+                <h3 class="text-lg font-semibold leading-snug tracking-[-0.015em] text-white">
+                  {item.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-white/75 sm:text-[15px]">
+                  {item.detail}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Latest Knowledge & Insights (Pure White — tightened bottom margin into closing CTA) -->
+  {shell.latestArticles.length > 0 && (
+    <section class="bg-[var(--background)]">
+      <div class="dmo-container pb-12 pt-20 lg:pb-16 lg:pt-28">
+        <SectionHeader
+          eyebrow={isId ? 'Catatan Teknis' : 'Engineering Journal'}
+          heading={t.insHeading}
+          description={t.insSub}
+        >
+          <Button
+            slot="action"
+            href={localePath(locale, '/insights')}
+            variant="outline"
+            shape="pill"
+            size="compact"
+            arrow="right"
+            class="border-[rgb(51_47_41/16%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
+          >
+            {isId ? 'Semua Artikel' : 'All Insights'}
+          </Button>
+        </SectionHeader>
+        {featuredArticle && (
+          <div class="grid gap-6 lg:grid-cols-12 lg:gap-7">
+            <article
+              class={`group relative flex flex-col overflow-hidden rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 ${
+                secondaryArticles.length > 0
+                  ? 'lg:col-span-7'
+                  : 'lg:col-span-12 lg:grid lg:grid-cols-12'
+              }`}
+            >
+              <div
+                class={`dmo-media-placeholder relative flex items-center justify-center overflow-hidden ${
+                  secondaryArticles.length > 0
+                    ? 'aspect-[16/9]'
+                    : 'aspect-[16/9] lg:col-span-7 lg:aspect-auto lg:min-h-[22rem]'
+                }`}
+              >
+                {featuredArticle.coverMediaId ? (
+                  <img
+                    src={`/api/media/${featuredArticle.coverMediaId}`}
+                    alt={featuredArticle.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs"
+                  >
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 4.5h10l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6A1.5 1.5 0 0 1 5.5 4.5z" />
+                      <path d="M8 13h2l1.2-2.5L13 15l1.2-2H16" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+
+              <div class={`flex flex-1 flex-col p-7 lg:p-9 ${secondaryArticles.length === 0 ? 'lg:col-span-5' : ''}`.trim()}>
+                <span class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+                  {featuredArticle.articleType.replaceAll('_', ' ')}
+                </span>
+                <h3 class="mt-2.5 text-xl font-semibold leading-snug tracking-[-0.018em] text-[var(--foreground)] lg:text-[1.6rem]">
+                  <a
+                    href={localePath(locale, `/insights/${featuredArticle.slug}`)}
+                    class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                  >
+                    {featuredArticle.title}
+                  </a>
+                </h3>
+                {featuredArticle.excerpt && (
+                  <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-[15px]">
+                    {featuredArticle.excerpt}
+                  </p>
+                )}
+                <div class="mt-auto flex items-center justify-between gap-4 border-t border-[var(--surface-hairline)] pt-5">
+                  <div class="tabular-specs flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--foreground-muted)]/85">
+                    {featuredArticle.publishedAt && (
+                      <>
+                        <time datetime={featuredArticle.publishedAt.toISOString()}>
+                          {articleDateFmt.format(featuredArticle.publishedAt)}
+                        </time>
+                        <span aria-hidden="true" class="opacity-45">·</span>
+                      </>
+                    )}
+                    <span>{featuredArticle.readingMinutes} {copy.common.minRead}</span>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]"
+                  >
+                    <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            {secondaryArticles.length > 0 && (
+              <div class={`flex flex-col gap-6 lg:col-span-5 lg:gap-7 ${secondaryArticles.length > 1 ? 'justify-between' : ''}`.trim()}>
+                {secondaryArticles.map((art) => {
+                  const isCompactRow = secondaryArticles.length > 1;
+                  return (
+                    <article
+                      class={`group relative flex flex-1 overflow-hidden rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 ${
+                        isCompactRow ? 'flex-col sm:flex-row' : 'flex-col'
+                      }`}
+                    >
+                      <div
+                        class={`dmo-media-placeholder relative flex items-center justify-center overflow-hidden ${
+                          isCompactRow
+                            ? 'aspect-[16/9] sm:w-40 sm:shrink-0 sm:aspect-auto'
+                            : 'aspect-[16/9]'
+                        }`}
+                      >
+                        {art.coverMediaId ? (
+                          <img
+                            src={`/api/media/${art.coverMediaId}`}
+                            alt={art.title}
+                            loading="lazy"
+                            decoding="async"
+                            class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div
+                            aria-hidden="true"
+                            class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs"
+                          >
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M5 4.5h10l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6A1.5 1.5 0 0 1 5.5 4.5z" />
+                              <path d="M8 13h2l1.2-2.5L13 15l1.2-2H16" />
+                            </svg>
+                          </div>
+                        )}
+                      </div>
+                      <div class="flex flex-1 flex-col p-6 lg:p-7">
+                        <span class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+                          {art.articleType.replaceAll('_', ' ')}
+                        </span>
+                        <h3 class={`mt-2 font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] ${isCompactRow ? 'text-base' : 'text-lg'}`}>
+                          <a
+                            href={localePath(locale, `/insights/${art.slug}`)}
+                            class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                          >
+                            {art.title}
+                          </a>
+                        </h3>
+                        {art.excerpt && (
+                          <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+                            {art.excerpt}
+                          </p>
+                        )}
+                        <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+                          <div class="tabular-specs flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--foreground-muted)]/85">
+                            {art.publishedAt && (
+                              <>
+                                <time datetime={art.publishedAt.toISOString()}>
+                                  {articleDateFmt.format(art.publishedAt)}
+                                </time>
+                                <span aria-hidden="true" class="opacity-45">·</span>
+                              </>
+                            )}
+                            <span>{art.readingMinutes} {copy.common.minRead}</span>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]"
+                          >
+                            <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                              <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )}
 
-  <!-- 7. Engineering Partnership CTA Band -->
-  <section class="dmo-container pt-4">
-    <CtaBand
-      eyebrow={isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
-      heading={t.finalHeading}
-      description={t.finalSub}
-    >
-      <Fragment slot="actions">
-        <Button
-          href={localePath(locale, '/contact?type=oem_custom_project')}
-          variant="sage"
-          shape="pill"
-          size="cta"
-          arrow="chevron"
-        >
-          {copy.nav.getInTouch}
-        </Button>
-        <Button
-          href={localePath(locale, '/downloads')}
-          variant="outline-dark"
-          shape="pill"
-          size="cta"
-        >
-          {copy.nav.downloadsCenter}
-        </Button>
-      </Fragment>
-    </CtaBand>
+  <!-- 8. Engineering Partnership CTA Band (Warm stone panel sitting flush above the deep obsidian footer) -->
+  <section class="bg-[var(--background)] pb-20 pt-2 lg:pb-24 lg:pt-4">
+    <div class="dmo-container">
+      <CtaBand
+        variant="paper"
+        eyebrow={isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
+        heading={t.finalHeading}
+        description={t.finalSub}
+      >
+        <Fragment slot="actions">
+          <Button
+            href={localePath(locale, '/contact?type=oem_custom_project')}
+            variant="primary"
+            shape="pill"
+            size="cta"
+            arrow="chevron"
+          >
+            {copy.nav.getInTouch}
+          </Button>
+          <Button
+            href={localePath(locale, '/downloads')}
+            variant="outline"
+            shape="pill"
+            size="cta"
+            class="border-[rgb(51_47_41/14%)] bg-[var(--card)] hover:border-[var(--brand-eucalyptus)]/40"
+          >
+            {copy.nav.downloadsCenter}
+          </Button>
+        </Fragment>
+      </CtaBand>
+    </div>
   </section>
 </PublicLayout>

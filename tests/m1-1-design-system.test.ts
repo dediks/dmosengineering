@@ -138,7 +138,8 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
       slots: { default: 'Start Project' },
     });
     expect(mistHeroHtml).toContain('rounded-full');
-    expect(mistHeroHtml).toContain('bg-[#CDE0D4]');
+    expect(mistHeroHtml).toContain('bg-[var(--brand-accent)]');
+    expect(mistHeroHtml).toContain('text-[var(--primary-foreground)]');
     expect(mistHeroHtml).toContain('h-12');
     expect(mistHeroHtml).toContain('<svg');
 
@@ -155,7 +156,8 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
       slots: { default: 'Submit' },
     });
     expect(sageSubmitHtml).toContain('type="submit"');
-    expect(sageSubmitHtml).toContain('bg-[#6BC48E]');
+    expect(sageSubmitHtml).toContain('bg-[var(--brand-accent)]');
+    expect(sageSubmitHtml).toContain('text-[var(--primary-foreground)]');
 
     const navHtml = await container.renderToString(Button, {
       props: { variant: 'nav', shape: 'pill', size: 'compact', href: '/contact' },
@@ -167,7 +169,7 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
       props: { variant: 'charcoal', shape: 'pill', size: 'compact', type: 'submit' },
       slots: { default: 'Filter' },
     });
-    expect(charcoalHtml).toContain('bg-[#3A403E]');
+    expect(charcoalHtml).toContain('bg-[var(--surface-charcoal)]');
     expect(charcoalHtml).toContain('text-white');
   });
 
@@ -211,12 +213,15 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
       props: { eyebrow: 'OEM Desk', heading: 'Start a Project', description: 'Talk to engineers.' },
       slots: { actions: '<a href="/contact">Contact</a>' },
     });
-    expect(ctaHtml).toContain('bg-[#383E3C]');
+    expect(ctaHtml).toContain('bg-[var(--surface-charcoal)]');
+    expect(ctaHtml).toContain('dmo-display-2');
     expect(ctaHtml).toContain('Start a Project');
 
     const headerHtml = await container.renderToString(SectionHeader, {
       props: { eyebrow: 'Lineup', heading: 'Explore Products', description: 'All series.' },
     });
+    expect(headerHtml).toContain('dmo-eyebrow');
+    expect(headerHtml).toContain('dmo-display-2');
     expect(headerHtml).toContain('Explore Products');
   });
 

@@ -20,8 +20,8 @@ const dateFmt = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { d
 const typeLabel = articleType.replaceAll('_', ' ');
 ---
 
-<article class="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25">
-  <a href={href} class="dmo-media-placeholder relative flex aspect-[16/9] items-center justify-center overflow-hidden">
+<article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]/65 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25">
+  <div class="dmo-media-placeholder relative flex aspect-[16/9] items-center justify-center overflow-hidden">
     {coverMediaId ? (
       <img
         src={`/api/media/${coverMediaId}`}
@@ -31,54 +31,42 @@ const typeLabel = articleType.replaceAll('_', ' ');
         class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
       />
     ) : (
-      <span class="tabular-specs text-[11px] uppercase tracking-[0.16em] text-[var(--foreground-muted)]">
-        TECH NOTE
-      </span>
+      <div
+        aria-hidden="true"
+        class="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--brand-eucalyptus)]/15 bg-white/60 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:border-white/10 dark:bg-white/[0.05] dark:text-[var(--brand-accent)]"
+      >
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4.5h10l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6A1.5 1.5 0 0 1 5.5 4.5z" />
+          <path d="M8 13h2l1.2-2.5L13 15l1.2-2H16" />
+        </svg>
+      </div>
     )}
-  </a>
+  </div>
 
   <div class="flex flex-1 flex-col p-6">
     <div>
-      <span class="truncate text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+      <span class="truncate text-xs font-medium uppercase tracking-[0.1em] text-[var(--foreground-muted)]">
         {typeLabel}
       </span>
     </div>
 
-    <h3 class="mt-2.5 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
+    <h3 class="mt-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-[var(--foreground)]">
       <a
         href={href}
-        class="transition-colors duration-200 hover:text-[var(--foreground)]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+        class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--foreground)]/75 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
       >
         {title}
       </a>
     </h3>
 
     {excerpt && (
-      <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+      <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
         {excerpt}
       </p>
     )}
 
-    <div class="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-6 text-xs">
-      <a
-        href={href}
-        class="group/link inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--foreground)]/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
-      >
-        <span class="underline decoration-[var(--border)] decoration-1 underline-offset-4 transition-colors group-hover/link:decoration-[var(--foreground)]">
-          {copy.common.readMore}
-        </span>
-        <svg
-          class="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
-        >
-          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </a>
-      <div class="tabular-specs flex items-center gap-2 text-[11px] text-[var(--foreground-muted)]/85">
+    <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+      <div class="tabular-specs flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--foreground-muted)]/85">
         {publishedAt && (
           <>
             <time datetime={publishedAt.toISOString()}>{dateFmt.format(publishedAt)}</time>
@@ -87,6 +75,21 @@ const typeLabel = articleType.replaceAll('_', ' ');
         )}
         <span>{readingMinutes} {copy.common.minRead}</span>
       </div>
+
+      <span
+        aria-hidden="true"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:border-[var(--brand-accent)] group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)] dark:group-hover:border-white/40 dark:group-hover:bg-white dark:group-hover:text-[#171614]"
+      >
+        <svg
+          class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
     </div>
   </div>
 </article>

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
@@ -19,6 +20,9 @@ import {
   getSitemapEntries,
 } from '../src/lib/public/queries.ts';
 import { sanitizeSearchQuery, searchPublicCatalog } from '../src/lib/public/search.ts';
+import SolutionCard from '../src/components/public/SolutionCard.astro';
+import ProductCard from '../src/components/public/ProductCard.astro';
+import ArticleCard from '../src/components/public/ArticleCard.astro';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
@@ -147,5 +151,131 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
       expect(code, rel).not.toMatch(/animate-spin/);
       expect(code, rel).not.toContain('set:html');
     }
+  });
+
+  it('keeps homepage hero semantics, unified palette tokens, and animation-synced carousel controls', () => {
+    const homeSource = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/HomeView.astro'), 'utf8');
+    expect((homeSource.match(/<h1[\s>]/g) ?? []).length).toBe(1);
+    expect(homeSource).toContain('role="tabpanel"');
+    expect(homeSource).toContain('aria-controls={`hero-slide-${slide.id}`}');
+    expect(homeSource).toContain('data-hero-toggle="true"');
+    expect(homeSource).toContain('dmo-display-1');
+    expect(homeSource).toContain('dmo-lead');
+
+    const auditedFiles = [
+      'src/components/public/views/HomeView.astro',
+      'src/components/public/ProductCard.astro',
+      'src/components/public/SolutionCard.astro',
+      'src/components/public/ArticleCard.astro',
+      'src/components/public/SectionHeader.astro',
+      'src/components/public/CtaBand.astro',
+    ];
+    for (const rel of auditedFiles) {
+      const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+      expect(content, rel).not.toMatch(/#CDE0D4|#6BC48E|#3A403E|#383E3C|#D9D5CE/);
+      expect(content, rel).not.toContain('text-[10.5px]');
+      expect(content, rel).not.toContain('DMOS //');
+      expect(content, rel).not.toContain('TECH NOTE');
+    }
+
+    expect(homeSource).not.toContain('emptyCatalogNote');
+    expect(homeSource).toContain('fallbackShowcase');
+    expect(homeSource).toContain('heroMetrics');
+    expect(homeSource).toContain('dmo-editorial-scrim');
+    expect(homeSource).toContain('aspect-[4/5]');
+    expect(homeSource).toContain('lg:col-span-7');
+    expect(homeSource).toContain("'standard-oem': 'OEM'");
+    expect(homeSource).not.toContain("'standard-oem': 'ODM'");
+    expect(homeSource).not.toContain('quoteCite');
+    expect(homeSource).not.toContain('Regional Pro-Audio Manufacturer');
+    expect(homeSource).toContain('qualityProtocols');
+    expect(homeSource).toContain('variant="paper"');
+    expect(homeSource).toContain('footerTopSpacing={false}');
+    expect(homeSource).not.toContain('variant="sage"');
+
+    const publicLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'), 'utf8');
+    expect(publicLayout).toContain('footerTopSpacing = true');
+    const articleCard = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/ArticleCard.astro'), 'utf8');
+    expect(articleCard).not.toContain('text-[11px]');
+
+    const globalCss = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/global.css'), 'utf8');
+    const placeholderMatch = globalCss.match(/\.dmo-media-placeholder\s*\{[^}]*\}/);
+    expect(placeholderMatch?.[0]).not.toContain('background-size: 24px 24px');
+    expect(globalCss).toContain('--surface-charcoal: #1B1E1C;');
+    expect(globalCss).toContain('--surface-stone: #F5F3EE;');
+    expect(globalCss).not.toContain('.dmo-page-hero::before');
+    expect(globalCss).toMatch(/@utility dmo-display-1\s*\{[^}]*font-weight:\s*700/);
+    expect(globalCss).toMatch(/@utility dmo-display-2\s*\{[^}]*font-weight:\s*700/);
+    expect(globalCss).toMatch(/@utility dmo-eyebrow\s*\{[^}]*font-weight:\s*500/);
+
+    const sectionHeader = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/SectionHeader.astro'), 'utf8');
+    expect(sectionHeader).toContain('text-[var(--brand-eucalyptus)]');
+    expect(sectionHeader).toContain('mt-2.5');
+    expect(homeSource).not.toContain('border-t-2 border-t-[var(--brand-accent)]');
+    expect(homeSource).toContain('bg-[var(--surface-stone)]');
+    expect(homeSource).toContain('pb-12 pt-20 lg:pb-16 lg:pt-28');
+
+    const navScript = fs.readFileSync(path.join(ROOT_DIR, 'src/scripts/public-nav.ts'), 'utf8');
+    expect(navScript).toContain("addEventListener('animationend'");
+    expect(navScript).toContain('IntersectionObserver');
+    expect(navScript).not.toContain('setInterval');
+  });
+
+  it('renders clean SVG fallback emblems with zero wireframe labels when card media is missing', async () => {
+    const container = await AstroContainer.create();
+
+    const solHtml = await container.renderToString(SolutionCard, {
+      props: {
+        slug: 'residential-audio',
+        kind: 'application',
+        title: 'Residential Audio',
+        subtitle: 'Low-noise amplification for architectural spaces.',
+        heroMediaId: null,
+        locale: 'en',
+      },
+    });
+    expect(solHtml).not.toContain('DMOS //');
+    expect(solHtml).not.toMatch(/>\s*APP\s*</);
+    expect(solHtml).toContain('Application');
+    expect(solHtml).toContain('<svg');
+
+    const prodHtml = await container.renderToString(ProductCard, {
+      props: {
+        product: {
+          id: 'prod-test-1',
+          slug: 'dmo-x2500-dsp',
+          skuCode: 'DMO-X2500-DSP',
+          name: 'Dual-Channel OEM Module',
+          shortTagline: 'Compact Class-D OEM module.',
+          categorySlug: 'x-pro-series',
+          categoryName: 'X-Pro Series',
+          heroMediaId: null,
+          heroWidth: null,
+          heroHeight: null,
+          highlights: [],
+        },
+        locale: 'en',
+      },
+    });
+    // SKU appears only once in the metadata row, never duplicated inside the media placeholder.
+    expect((prodHtml.match(/DMO-X2500-DSP/g) ?? []).length).toBe(1);
+    expect(prodHtml).toContain('<svg');
+
+    const artHtml = await container.renderToString(ArticleCard, {
+      props: {
+        slug: 'thermal-headroom',
+        articleType: 'engineering_note',
+        title: 'Thermal Headroom in Class-D Modules',
+        excerpt: 'Practical thermal budgeting for OEM cabinets.',
+        readingMinutes: 6,
+        coverMediaId: null,
+        publishedAt: new Date('2026-01-15T00:00:00Z'),
+        locale: 'en',
+      },
+    });
+    expect(artHtml).not.toContain('TECH NOTE');
+    expect(artHtml).not.toContain('text-[11px]');
+    expect(artHtml).toContain('6 min read');
+    expect(artHtml).toContain('<svg');
   });
 });

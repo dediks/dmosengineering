@@ -64,13 +64,24 @@
   --brand-sage: #70796B;
   --brand-eucalyptus: #4A6353;
 
+  /* Dark obsidian-charcoal & warm editorial stone surfaces (cohesive warm temperature with #332F29 ink) */
+  --surface-charcoal: #1B1E1C;
+  --surface-charcoal-deep: #141614;
+  --surface-stone: #F5F3EE;
+  --surface-stone-deep: #ECE8E0;
+  --surface-hairline: rgb(51 47 41 / 7%);
+  --on-dark: #F4F6F4;
+  --on-dark-muted: #CED4D0;
+
   --border: #DAD9D7;
   --destructive: #C93B2B;
   --destructive-foreground: #FFFFFF;
 
   --radius: 0.75rem;
-  --shadow-panel: 0 14px 24px rgb(51 47 41 / 6%);
-  --backdrop-scrim: rgb(51 47 41 / 40%);
+  --shadow-panel: 0 14px 28px rgb(27 30 28 / 7%);
+  --shadow-card: 0 2px 10px rgb(51 47 41 / 4%), 0 1px 2px rgb(51 47 41 / 3%);
+  --shadow-card-hover: 0 20px 42px rgb(27 30 28 / 10%), 0 4px 12px rgb(51 47 41 / 5%);
+  --backdrop-scrim: rgb(27 30 28 / 44%);
 }
 
 .dark {
@@ -210,6 +221,35 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Premium editorial type scale (fluid, clear 700 display vs 500 eyebrow vs 400 body contrast) */
+@utility dmo-display-1 {
+  font-size: clamp(2.5rem, 1.55rem + 3.4vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.038em;
+}
+
+@utility dmo-display-2 {
+  font-size: clamp(1.875rem, 1.35rem + 1.7vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.09;
+  letter-spacing: -0.03em;
+}
+
+@utility dmo-lead {
+  font-size: clamp(1rem, 0.94rem + 0.28vw, 1.1875rem);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+@utility dmo-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 /* Minimalist hidden-scrollbar helper for horizontal swipeable mobile chip rails */
@@ -447,35 +487,34 @@ progress.dmo-progress-bar::-moz-progress-bar {
     linear-gradient(to bottom, rgb(244 244 244 / 4%) 1px, transparent 1px);
 }
 
-/* Soft Charcoal-Sage Editorial Sub-Page Hero: silky diagonal gradient + subtle ambient glow + masked micro-grid */
+/* Deep Obsidian-Forest Editorial Dark Band & Sub-Page Hero (zero wireframe grid overlay) */
 .dmo-page-hero {
   position: relative;
   overflow: hidden;
-  background-color: #38423f;
+  background-color: #1B1E1C;
   background-image:
-    radial-gradient(ellipse 60% 95% at 88% -8%, rgb(163 217 177 / 18%) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 85% at 8% 108%, rgb(74 128 106 / 22%) 0%, transparent 58%),
-    linear-gradient(125deg, #262d2b 0%, #38423f 52%, #495853 100%);
-  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 12%);
-  color: #f4f7f5;
-}
-
-.dmo-page-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 4.5%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 4.5%) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: radial-gradient(ellipse 84% 92% at 50% 0%, rgb(0 0 0 / 88%) 0%, transparent 80%);
-  mask-image: radial-gradient(ellipse 84% 92% at 50% 0%, rgb(0 0 0 / 88%) 0%, transparent 80%);
+    radial-gradient(ellipse 62% 95% at 88% -8%, rgb(163 217 177 / 14%) 0%, transparent 60%),
+    radial-gradient(ellipse 52% 85% at 8% 108%, rgb(74 99 83 / 24%) 0%, transparent 56%),
+    linear-gradient(128deg, #141715 0%, #1B1E1C 52%, #242C28 100%);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 7%);
+  color: #f4f6f4;
 }
 
 .dmo-page-hero > * {
   position: relative;
   z-index: 1;
+}
+
+/* Warm mineral-stone editorial band (harmonizes with warm #332F29 ink and hero tones) */
+.dmo-solutions-band {
+  position: relative;
+  overflow: hidden;
+  background-color: #F2EFE9;
+  background-image:
+    radial-gradient(ellipse 66% 90% at 88% 8%, rgb(163 217 177 / 15%) 0%, transparent 60%),
+    radial-gradient(ellipse 58% 85% at 10% 96%, rgb(208 199 182 / 26%) 0%, transparent 58%),
+    linear-gradient(135deg, #ECE8E0 0%, #F5F3EE 52%, #F1F2EC 100%);
+  color: var(--foreground);
 }
 
 /* Smooth Mega-Menu chevron rotation tied to ARIA state */
@@ -487,20 +526,39 @@ progress.dmo-progress-bar::-moz-progress-bar {
   transform: rotate(180deg);
 }
 
-/* Subtle industrial media placeholder grid for cards without cover images */
+/* Warm stone-sage architectural surface for cards without cover images (zero wireframe grid) */
 .dmo-media-placeholder {
-  background-color: var(--brand-paper);
+  background-color: #ECE9E2;
   background-image:
-    linear-gradient(to right, rgb(74 99 83 / 7%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(74 99 83 / 7%) 1px, transparent 1px);
-  background-size: 24px 24px;
+    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(163 217 177 / 18%) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 80% at 15% 92%, rgb(184 192 169 / 22%) 0%, transparent 60%),
+    linear-gradient(145deg, #F3F1EC 0%, #EBE8E1 55%, #E3E5DF 100%);
 }
 
 .dark .dmo-media-placeholder {
-  background-color: #171614;
+  background-color: #171816;
   background-image:
-    linear-gradient(to right, rgb(163 217 177 / 6%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(163 217 177 / 6%) 1px, transparent 1px);
+    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(163 217 177 / 10%) 0%, transparent 62%),
+    linear-gradient(145deg, #1b1d1a 0%, #161815 55%, #121311 100%);
+}
+
+/* Deep editorial overlay & fallback canvas for full-bleed portrait/bento tiles */
+.dmo-editorial-fallback {
+  background-color: #1B1E1C;
+  background-image:
+    radial-gradient(ellipse 80% 75% at 82% 14%, rgb(163 217 177 / 18%) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 80% at 10% 96%, rgb(74 99 83 / 28%) 0%, transparent 58%),
+    linear-gradient(155deg, #2B332F 0%, #1E2320 52%, #151816 100%);
+}
+
+.dmo-editorial-scrim {
+  background: linear-gradient(
+    to top,
+    rgb(18 21 19 / 93%) 0%,
+    rgb(18 21 19 / 60%) 44%,
+    rgb(18 21 19 / 16%) 76%,
+    rgb(18 21 19 / 12%) 100%
+  );
 }
 
 /* Wide architectural desktop container (single source of truth for public page width) */
@@ -545,42 +603,42 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
   background: linear-gradient(
     100deg,
-    rgb(38 45 43 / 95%) 0%,
-    rgb(56 66 63 / 95%) 52%,
-    rgb(68 83 78 / 95%) 100%
+    rgb(22 25 23 / 96%) 0%,
+    rgb(27 30 28 / 96%) 52%,
+    rgb(34 42 38 / 96%) 100%
   );
-  border-bottom: 1px solid rgb(255 255 255 / 11%);
-  box-shadow: 0 12px 28px rgb(20 24 23 / 16%);
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  box-shadow: 0 12px 28px rgb(15 18 16 / 20%);
   color: var(--nav-fg);
   transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, color 220ms ease;
 }
 
 .dmo-site-header[data-scrolled='true'] {
   background:
-    radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 20 19 / 96%) 0%, rgb(24 32 29 / 0%) 100%),
-    linear-gradient(135deg, rgb(22 27 25 / 95%) 0%, rgb(38 52 47 / 92%) 52%, rgb(44 68 59 / 90%) 100%);
+    radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 19 17 / 96%) 0%, rgb(24 30 27 / 0%) 100%),
+    linear-gradient(135deg, rgb(20 23 21 / 96%) 0%, rgb(27 34 30 / 94%) 52%, rgb(35 47 41 / 92%) 100%);
   border-bottom-color: transparent;
-  box-shadow: 0 14px 32px rgb(20 24 23 / 20%);
+  box-shadow: 0 14px 32px rgb(12 15 13 / 24%);
 }
 
-/* Unified fused soft charcoal-sage diagonal gradient mega-menu surface */
+/* Unified fused deep obsidian-forest diagonal gradient mega-menu surface */
 .dmo-mega-surface {
   background: linear-gradient(
     125deg,
-    rgb(38 45 43 / 96%) 0%,
-    rgb(54 64 61 / 97%) 54%,
-    rgb(68 82 77 / 98%) 100%
+    rgb(22 25 23 / 97%) 0%,
+    rgb(29 34 31 / 97%) 54%,
+    rgb(38 48 43 / 98%) 100%
   );
-  border-bottom: 1px solid rgb(255 255 255 / 12%);
-  box-shadow: 0 24px 52px rgb(20 24 23 / 24%);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  box-shadow: 0 24px 52px rgb(12 15 13 / 28%);
 }
 
 .dmo-site-header[data-mega-open='true'] {
   background: linear-gradient(
     100deg,
-    rgb(38 45 43 / 96%) 0%,
-    rgb(54 64 61 / 96%) 54%,
-    rgb(68 82 77 / 96%) 100%
+    rgb(22 25 23 / 97%) 0%,
+    rgb(29 34 31 / 97%) 54%,
+    rgb(38 48 43 / 97%) 100%
   );
   border-bottom-color: transparent;
   box-shadow: none;
@@ -590,39 +648,39 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-site-header {
     background: linear-gradient(
       100deg,
-      rgb(38 45 43 / 88%) 0%,
-      rgb(56 66 63 / 86%) 52%,
-      rgb(68 83 78 / 86%) 100%
+      rgb(22 25 23 / 90%) 0%,
+      rgb(27 30 28 / 88%) 52%,
+      rgb(34 42 38 / 88%) 100%
     );
-    border-bottom-color: rgb(255 255 255 / 14%);
+    border-bottom-color: rgb(255 255 255 / 11%);
     box-shadow:
-      0 12px 32px rgb(20 24 23 / 18%),
-      inset 0 -1px 0 rgb(255 255 255 / 10%);
+      0 12px 32px rgb(15 18 16 / 20%),
+      inset 0 -1px 0 rgb(255 255 255 / 8%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     backdrop-filter: blur(24px) saturate(160%);
   }
 
   .dmo-site-header[data-scrolled='true'] {
     background:
-      radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 20 19 / 82%) 0%, rgb(24 32 29 / 0%) 100%),
-      linear-gradient(135deg, rgb(22 27 25 / 80%) 0%, rgb(38 52 47 / 72%) 52%, rgb(44 68 59 / 72%) 100%);
+      radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 19 17 / 86%) 0%, rgb(24 30 27 / 0%) 100%),
+      linear-gradient(135deg, rgb(20 23 21 / 86%) 0%, rgb(27 34 30 / 80%) 52%, rgb(35 47 41 / 78%) 100%);
     border-bottom-color: transparent;
-    box-shadow: 0 16px 38px rgb(20 24 23 / 20%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    backdrop-filter: blur(28px) saturate(190%);
+    box-shadow: 0 16px 38px rgb(12 15 13 / 24%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    backdrop-filter: blur(28px) saturate(185%);
   }
 
   .dmo-mega-surface {
     background: linear-gradient(
       125deg,
-      rgb(38 45 43 / 94%) 0%,
-      rgb(54 64 61 / 95%) 54%,
-      rgb(68 82 77 / 96%) 100%
+      rgb(22 25 23 / 95%) 0%,
+      rgb(29 34 31 / 96%) 54%,
+      rgb(38 48 43 / 96%) 100%
     );
-    border-bottom-color: rgb(255 255 255 / 12%);
+    border-bottom-color: rgb(255 255 255 / 10%);
     box-shadow:
-      0 24px 52px rgb(20 24 23 / 24%),
-      inset 0 -1px 0 rgb(255 255 255 / 9%);
+      0 24px 52px rgb(12 15 13 / 28%),
+      inset 0 -1px 0 rgb(255 255 255 / 7%);
     -webkit-backdrop-filter: blur(28px) saturate(155%);
     backdrop-filter: blur(28px) saturate(155%);
   }
@@ -630,9 +688,9 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-site-header[data-mega-open='true'] {
     background: linear-gradient(
       100deg,
-      rgb(38 45 43 / 94%) 0%,
-      rgb(54 64 61 / 94%) 54%,
-      rgb(68 82 77 / 94%) 100%
+      rgb(22 25 23 / 95%) 0%,
+      rgb(29 34 31 / 95%) 54%,
+      rgb(38 48 43 / 95%) 100%
     );
     border-bottom-color: transparent;
     box-shadow: none;
@@ -673,35 +731,59 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
 /* Full-bleed editorial Hero Carousel (CSP-safe: zero inline style attributes) */
 .dmo-hero-canvas {
-  background-color: #2e2b26;
+  background-color: #1F1E1A;
 }
 
 .dark .dmo-hero-canvas {
   background-color: #141311;
 }
 
+/* Mobile/tablet: copy spans full width and sits low, so the scrim runs bottom -> top */
 .dmo-hero-scrim {
   background: linear-gradient(
-    90deg,
-    rgb(46 43 38 / 90%) 0%,
-    rgb(46 43 38 / 66%) 44%,
-    rgb(46 43 38 / 24%) 78%,
-    rgb(46 43 38 / 16%) 100%
+    0deg,
+    rgb(27 26 22 / 95%) 0%,
+    rgb(27 26 22 / 84%) 45%,
+    rgb(27 26 22 / 50%) 75%,
+    rgb(27 26 22 / 34%) 100%
   );
 }
 
 .dark .dmo-hero-scrim {
   background: linear-gradient(
-    90deg,
-    rgb(20 19 17 / 92%) 0%,
-    rgb(20 19 17 / 68%) 44%,
-    rgb(20 19 17 / 28%) 78%,
-    rgb(20 19 17 / 20%) 100%
+    0deg,
+    rgb(20 19 17 / 96%) 0%,
+    rgb(20 19 17 / 86%) 45%,
+    rgb(20 19 17 / 56%) 75%,
+    rgb(20 19 17 / 42%) 100%
   );
 }
 
+/* Desktop: copy is confined to the left column, so the scrim runs left -> right */
+@media (min-width: 1024px) {
+  .dmo-hero-scrim {
+    background: linear-gradient(
+      90deg,
+      rgb(27 26 22 / 90%) 0%,
+      rgb(27 26 22 / 64%) 44%,
+      rgb(27 26 22 / 22%) 78%,
+      rgb(27 26 22 / 14%) 100%
+    );
+  }
+
+  .dark .dmo-hero-scrim {
+    background: linear-gradient(
+      90deg,
+      rgb(20 19 17 / 92%) 0%,
+      rgb(20 19 17 / 68%) 44%,
+      rgb(20 19 17 / 28%) 78%,
+      rgb(20 19 17 / 20%) 100%
+    );
+  }
+}
+
 .dmo-hero-bottom-fade {
-  background: linear-gradient(to top, rgb(32 30 26 / 65%) 0%, transparent 100%);
+  background: linear-gradient(to top, rgb(22 21 18 / 68%) 0%, transparent 100%);
 }
 
 .dmo-hero-slide {
@@ -715,6 +797,47 @@ progress.dmo-progress-bar::-moz-progress-bar {
   opacity: 1;
   pointer-events: auto;
   z-index: 1;
+}
+
+/* Staggered copy reveal + slow image settle on the active slide (restarts on every activation) */
+@keyframes dmo-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dmo-hero-settle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.dmo-hero-slide[data-slide-active='true'] .dmo-hero-media {
+  animation: dmo-hero-settle 9000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dmo-hero-slide[data-slide-active='true'] [data-hero-reveal] {
+  animation: dmo-hero-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dmo-hero-slide[data-slide-active='true'] [data-hero-reveal='2'] {
+  animation-delay: 80ms;
+}
+
+.dmo-hero-slide[data-slide-active='true'] [data-hero-reveal='3'] {
+  animation-delay: 160ms;
+}
+
+.dmo-hero-slide[data-slide-active='true'] [data-hero-reveal='4'] {
+  animation-delay: 240ms;
 }
 
 @keyframes dmo-hero-progress {
@@ -742,6 +865,10 @@ progress.dmo-progress-bar::-moz-progress-bar {
 @media (prefers-reduced-motion: reduce) {
   .dmo-hero-slide {
     transition: none;
+  }
+  .dmo-hero-slide[data-slide-active='true'] .dmo-hero-media,
+  .dmo-hero-slide[data-slide-active='true'] [data-hero-reveal] {
+    animation: none;
   }
   [data-hero-segment][aria-selected='true'] .dmo-hero-progress-fill {
     animation: none;
