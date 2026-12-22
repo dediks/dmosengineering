@@ -1,0 +1,81 @@
+---
+import Button from '../ui/Button.astro';
+import CtaBand from './CtaBand.astro';
+import PageSection, { type PageSectionSpacing, type PageSectionSurface } from './PageSection.astro';
+import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface Props {
+  locale: SupportedLocale;
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  primaryHref?: string;
+  primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  surface?: Extract<PageSectionSurface, 'white' | 'stone'>;
+  spacing?: Extract<PageSectionSpacing, 'closing' | 'default' | 'compact'>;
+}
+
+const {
+  locale,
+  eyebrow,
+  heading,
+  description,
+  primaryHref,
+  primaryLabel,
+  secondaryHref,
+  secondaryLabel,
+  surface = 'white',
+  spacing = 'closing',
+} = Astro.props;
+
+const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
+
+const resolvedEyebrow = eyebrow ?? (isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk');
+const resolvedHeading =
+  heading ?? (isId ? 'Siap Mengembangkan Platform Audio Berikutnya?' : 'Ready to Engineer Your Next Audio Platform?');
+const resolvedDescription =
+  description ??
+  (isId
+    ? 'Bagikan target daya, dimensi kabinet, dan estimasi volume tahunan Anda kepada tim rekayasa kami.'
+    : 'Share your power targets, mechanical envelope, and annual volume with our engineering team.');
+const resolvedPrimaryHref = primaryHref ?? localePath(locale, '/contact?type=oem_custom_project');
+const resolvedPrimaryLabel = primaryLabel ?? copy.nav.getInTouch;
+const resolvedSecondaryHref = secondaryHref ?? localePath(locale, '/downloads');
+const resolvedSecondaryLabel = secondaryLabel ?? copy.nav.downloadsCenter;
+---
+
+<PageSection surface={surface} spacing={spacing}>
+  <CtaBand
+    variant="paper"
+    eyebrow={resolvedEyebrow}
+    heading={resolvedHeading}
+    description={resolvedDescription}
+  >
+    <Fragment slot="actions">
+      <Button
+        href={resolvedPrimaryHref}
+        variant="primary"
+        shape="pill"
+        size="cta"
+        arrow="chevron"
+      >
+        {resolvedPrimaryLabel}
+      </Button>
+      {resolvedSecondaryHref && resolvedSecondaryLabel && (
+        <Button
+          href={resolvedSecondaryHref}
+          variant="outline"
+          shape="pill"
+          size="cta"
+          class="border-[rgb(51_47_41/14%)] bg-[var(--card)] hover:border-[var(--brand-eucalyptus)]/40"
+        >
+          {resolvedSecondaryLabel}
+        </Button>
+      )}
+    </Fragment>
+  </CtaBand>
+</PageSection>

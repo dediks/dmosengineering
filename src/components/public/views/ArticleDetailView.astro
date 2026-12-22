@@ -4,9 +4,13 @@ import { buildBreadcrumbJsonLd, buildTechArticleJsonLd } from '../../../lib/publ
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageHero from '../PageHero.astro';
+import PageSection from '../PageSection.astro';
 import ProductCard from '../ProductCard.astro';
-import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import PublicStateCard from '../PublicStateCard.astro';
+import SectionHeader from '../SectionHeader.astro';
+import { PUBLIC_COPY, formatArticleType, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import { renderSafeMarkdown } from '../../../lib/security/markdown';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -14,13 +18,17 @@ import type { SupportedLocale } from '../../../i18n/config';
 export interface Props {
   slug: string;
   locale: SupportedLocale;
+  article?: Awaited<ReturnType<typeof publicRuntime.getArticle>> | null;
 }
 
-const { slug, locale } = Astro.props;
+const { slug, locale, article: preloadedArticle } = Astro.props;
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 
-const article = await publicRuntime.getArticle(slug, locale).catch(() => null);
+const article =
+  preloadedArticle !== undefined
+    ? preloadedArticle
+    : await publicRuntime.getArticle(slug, locale).catch(() => null);
 if (!article) {
   Astro.response.status = 404;
 }
@@ -33,6 +41,7 @@ const siteOrigin = (
   'http://127.0.0.1:4321'
 ).replace(/\/$/, '');
 const artPath = localePath(locale, `/insights/${slug}`);
+const hasRelated = Boolean(article && article.relatedProducts.length > 0);
 ---
 
 <PublicLayout
@@ -41,6 +50,7 @@ const artPath = localePath(locale, `/insights/${slug}`);
   locale={locale}
   canonicalPath={artPath}
   transparentAtTop={Boolean(article)}
+  footerTopSpacing={false}
   robots={article ? 'index, follow' : 'noindex, nofollow'}
 >
   {article && (
@@ -63,18 +73,31 @@ const artPath = localePath(locale, `/insights/${slug}`);
       />
     </Fragment>
   )}
+
   {!article ? (
-    <section class="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Artikel tidak ditemukan' : 'Article not found'}</h1>
-      <Button href={localePath(locale, '/insights')} variant="sage" shape="pill" size="cta" class="mt-6">
-        {copy.common.backToInsights}
-      </Button>
-    </section>
+    <PageSection surface="white" spacing="editorial">
+      <PublicStateCard
+        variant="not-found"
+        badge="HTTP 404"
+        headingLevel="h1"
+        title={isId ? 'Artikel tidak ditemukan' : 'Article not found'}
+        message={
+          isId
+            ? 'Artikel teknis yang Anda cari tidak tersedia atau telah dipindahkan.'
+            : 'The technical article you requested could not be found or has moved.'
+        }
+        actionHref={localePath(locale, '/insights')}
+        actionLabel={copy.common.backToInsights}
+        secondaryHref={localePath(locale, '/')}
+        secondaryLabel={isId ? 'Kembali ke Beranda' : 'Return Home'}
+      />
+    </PageSection>
   ) : (
     <>
       <PageHero
         locale={locale}
         maxWidth="4xl"
+        eyebrow={formatArticleType(article.articleType, locale)}
         title={article.title}
         subtitle={article.excerpt || undefined}
         fallbackLabel={article.isFallbackUsed ? copy.common.fallbackNotice : undefined}
@@ -84,10 +107,12 @@ const artPath = localePath(locale, `/insights/${slug}`);
           { label: article.title },
         ]}
       >
-        <div slot="meta" class="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#E3E8E6]">
+        <div slot="meta" class="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/75">
           {article.publishedAt && (
             <>
-              <time datetime={article.publishedAt.toISOString()} class="tabular-specs">{dateFmt.format(article.publishedAt)}</time>
+              <time datetime={article.publishedAt.toISOString()} class="tabular-specs">
+                {dateFmt.format(article.publishedAt)}
+              </time>
               <span aria-hidden="true" class="text-white/30">·</span>
             </>
           )}
@@ -95,9 +120,9 @@ const artPath = localePath(locale, `/insights/${slug}`);
         </div>
       </PageHero>
 
-      <article class="dmo-container py-12 lg:py-16">
+      <PageSection as="article" surface="white" spacing="compact">
         {article.coverMediaId && (
-          <div class="mb-12 overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--brand-paper)]">
+          <div class="mb-12 overflow-hidden rounded-2xl bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
             <img src={`/api/media/${article.coverMediaId}`} alt={article.title} class="max-h-[28rem] w-full object-cover" />
           </div>
         )}
@@ -109,14 +134,20 @@ const artPath = localePath(locale, `/insights/${slug}`);
 
           {toc.length > 0 && (
             <aside class="lg:col-span-4">
-              <nav aria-label={isId ? 'Daftar isi' : 'Table of contents'} class="sticky top-24 border-l border-[var(--border)] pl-5">
-                <h2 class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+              <nav
+                aria-label={isId ? 'Daftar isi' : 'Table of contents'}
+                class="rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-6 shadow-[var(--shadow-card)] lg:sticky lg:top-24"
+              >
+                <h2 class="dmo-eyebrow mb-4 text-[var(--brand-eucalyptus)]">
                   {isId ? 'Daftar Isi' : 'On This Page'}
                 </h2>
-                <ul class="space-y-2 text-sm">
+                <ul class="space-y-2.5 border-l border-[var(--surface-hairline)] pl-4 text-sm">
                   {toc.map((heading) => (
-                    <li class={heading.level === 3 ? 'pl-4' : ''}>
-                      <a href={`#${heading.id}`} class="text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]">
+                    <li class={heading.level === 3 ? 'pl-3' : ''}>
+                      <a
+                        href={`#${heading.id}`}
+                        class="text-[var(--foreground-muted)] transition-colors hover:text-[var(--brand-eucalyptus)]"
+                      >
                         {heading.text}
                       </a>
                     </li>
@@ -126,16 +157,54 @@ const artPath = localePath(locale, `/insights/${slug}`);
             </aside>
           )}
         </div>
-      </article>
+      </PageSection>
 
-      {article.relatedProducts.length > 0 && (
-        <section class="dmo-container border-t border-[var(--border)] py-12">
-          <h2 class="mb-6 text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">{isId ? 'Produk Terkait' : 'Related Platforms'}</h2>
-          <div class="grid gap-6 md:grid-cols-3">
+      {hasRelated && (
+        <PageSection surface="stone" spacing="default" borderTop={true}>
+          <SectionHeader
+            eyebrow={isId ? 'Platform Terkait' : 'Related Hardware'}
+            heading={isId ? 'Produk Terkait' : 'Related Platforms'}
+            description={
+              isId
+                ? 'Jelajahi modul dan amplifier rak yang dibahas dalam catatan teknis ini.'
+                : 'Explore amplifier modules and rack platforms related to this engineering note.'
+            }
+          >
+            <Button
+              slot="action"
+              href={localePath(locale, '/products')}
+              variant="outline"
+              shape="pill"
+              size="compact"
+              arrow="right"
+              class="border-[rgb(51_47_41/14%)] bg-[var(--card)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40"
+            >
+              {copy.nav.viewAllProducts}
+            </Button>
+          </SectionHeader>
+
+          <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
             {article.relatedProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
           </div>
-        </section>
+        </PageSection>
       )}
+
+      <ClosingCtaSection
+        locale={locale}
+        surface="white"
+        spacing={hasRelated ? 'default' : 'closing'}
+        eyebrow={isId ? 'Konsultasi Teknis' : 'Technical Consultation'}
+        heading={isId ? 'Terapkan Arsitektur Ini di Produk Anda?' : 'Applying These Concepts to Your Platform?'}
+        description={
+          isId
+            ? 'Diskusikan desain termal, DSP, dan kebutuhan produksi massal langsung bersama tim rekayasa kami.'
+            : 'Talk directly with our electronics engineers about thermal design, DSP integration, and serial OEM production.'
+        }
+        primaryHref={localePath(locale, '/contact?type=technical_question')}
+        primaryLabel={copy.nav.getInTouch}
+        secondaryHref={localePath(locale, '/insights')}
+        secondaryLabel={copy.common.backToInsights}
+      />
     </>
   )}
 </PublicLayout>

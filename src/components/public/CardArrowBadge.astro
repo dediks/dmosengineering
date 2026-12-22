@@ -1,0 +1,37 @@
+---
+export interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { size = 'md', tone = 'light', class: className = '' } = Astro.props;
+
+const sizeClasses: Record<'sm' | 'md' | 'lg', string> = {
+  sm: 'h-7 w-7',
+  md: 'h-8 w-8',
+  lg: 'h-9 w-9',
+};
+
+const toneClasses: Record<'light' | 'dark', string> = {
+  light:
+    'bg-[var(--surface-stone)] text-[var(--foreground-muted)] group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)] dark:bg-white/10 dark:group-hover:bg-white dark:group-hover:text-[#171614]',
+  dark:
+    'bg-white/15 text-white backdrop-blur-xs group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)]',
+};
+---
+
+<span
+  aria-hidden="true"
+  class={`inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${sizeClasses[size]} ${toneClasses[tone]} ${className}`.trim()}
+>
+  <svg
+    class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+  >
+    <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</span>

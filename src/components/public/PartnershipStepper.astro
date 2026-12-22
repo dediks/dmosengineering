@@ -1,0 +1,205 @@
+---
+import CardArrowBadge from './CardArrowBadge.astro';
+import { localePath } from '../../lib/public/i18n';
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface PartnershipModelInput {
+  readonly slug: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly highlights?: readonly string[];
+}
+
+export interface Props {
+  items?: readonly PartnershipModelInput[];
+  locale: SupportedLocale;
+  showHighlights?: boolean;
+}
+
+const { items = [], locale, showHighlights = false } = Astro.props;
+const isId = locale === 'id';
+
+const tierBySlug: Readonly<Record<string, string>> = {
+  'standard-oem': 'OEM',
+  'custom-solutions': 'ODM+',
+  'how-we-partner': 'JDM',
+};
+
+const preferredOrder = ['standard-oem', 'custom-solutions', 'how-we-partner'];
+
+const depthByIdx = isId
+  ? ['Beli modul siap pakai', 'Modifikasi desain teruji', 'Rancang baru dari nol']
+  : ['Buy ready-to-use modules', 'Customize a proven design', 'Co-design from scratch'];
+
+const bestForByIdx = isId
+  ? [
+      'Cocok untuk: peluncuran cepat dengan spesifikasi daya standar.',
+      'Cocok untuk: penyesuaian konektor, ukuran kabinet, atau preset DSP.',
+      'Cocok untuk: platform eksklusif khusus merek & volume produksi tinggi.',
+    ]
+  : [
+      'Best for: fast product launch with standard power specs.',
+      'Best for: custom connectors, cabinet fit, or brand DSP presets.',
+      'Best for: proprietary flagship platforms & high annual volume.',
+    ];
+
+const fallbackModels: readonly (PartnershipModelInput & { readonly tier: string })[] = isId
+  ? [
+      {
+        slug: 'standard-oem',
+        tier: 'OEM',
+        title: 'Platform OEM Standar',
+        subtitle: 'Adopsi cepat modul amplifier siap pakai dengan dokumentasi CAD dan stok terkelola.',
+      },
+      {
+        slug: 'custom-solutions',
+        tier: 'ODM+',
+        title: 'Adaptasi & Solusi Kustom',
+        subtitle: 'Sesuaikan daya keluaran, konektor, DSP preset, atau tapak mekanis di atas basis teruji.',
+      },
+      {
+        slug: 'how-we-partner',
+        tier: 'JDM',
+        title: 'Pengembangan Bersama (JDM)',
+        subtitle: 'Kolaborasi penuh dari skematik, validasi termal & EMC, hingga produksi seri khusus merek Anda.',
+      },
+    ]
+  : [
+      {
+        slug: 'standard-oem',
+        tier: 'OEM',
+        title: 'Standard OEM Platforms',
+        subtitle: 'Fast time-to-market with field-proven modules, ready CAD files, and managed supply.',
+      },
+      {
+        slug: 'custom-solutions',
+        tier: 'ODM+',
+        title: 'Adapted Custom Solutions',
+        subtitle: 'Tailor power rails, I/O connectors, DSP presets, or mechanical envelopes on proven cores.',
+      },
+      {
+        slug: 'how-we-partner',
+        tier: 'JDM',
+        title: 'Joint Co-Development (JDM)',
+        subtitle: 'Full engineering partnership from schematic capture and EMC readiness to dedicated production.',
+      },
+    ];
+
+const resolvedModels =
+  items.length > 0
+    ? [...items]
+        .sort((a, b) => {
+          const ia = preferredOrder.indexOf(a.slug);
+          const ib = preferredOrder.indexOf(b.slug);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        })
+        .slice(0, 3)
+        .map((model, idx) => ({
+          slug: model.slug,
+          tier: tierBySlug[model.slug] ?? `0${idx + 1}`,
+          title:
+            model.slug === 'how-we-partner'
+              ? isId
+                ? 'Pengembangan Bersama (JDM)'
+                : 'Joint Co-Development (JDM)'
+              : model.title,
+          subtitle: model.subtitle,
+          highlights: model.highlights ?? [],
+        }))
+    : fallbackModels.map((model) => ({ ...model, highlights: [] as readonly string[] }));
+---
+
+<!-- Connected horizontal stepper: OEM -> ODM+ -> JDM -->
+<div class="relative">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-5 hidden h-px bg-[rgb(51_47_41/12%)] md:block"
+  ></div>
+
+  <ol class="grid gap-6 md:grid-cols-3 lg:gap-8">
+    {resolvedModels.map((model, idx) => {
+      const nodeClass =
+        idx === 2
+          ? 'bg-[var(--brand-accent)] text-[var(--brand-ink)] shadow-xs'
+          : idx === 1
+            ? 'bg-[var(--brand-eucalyptus)] text-white shadow-xs'
+            : 'bg-[var(--card)] text-[var(--foreground)] shadow-xs';
+      const tierClass =
+        idx === 2
+          ? 'bg-[var(--brand-accent)] text-[var(--brand-ink)]'
+          : idx === 1
+            ? 'bg-[var(--brand-accent-soft)] text-[var(--brand-eucalyptus)]'
+            : 'bg-[var(--surface-stone)] text-[var(--foreground)]';
+      const depthLabel = depthByIdx[idx] ?? '';
+      const bestFor = bestForByIdx[idx] ?? '';
+
+      return (
+        <li class="flex flex-col">
+          <div class="relative z-10 mb-5 flex items-center gap-3">
+            <span
+              class={`tabular-specs inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${nodeClass}`}
+            >
+              0{idx + 1}
+            </span>
+            <span class="h-px flex-1 bg-[rgb(51_47_41/12%)] md:hidden" aria-hidden="true"></span>
+            <span class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+              {depthLabel}
+            </span>
+          </div>
+
+          <article class="dmo-card-interactive group relative flex h-full flex-col p-7 lg:p-8">
+            <div class="flex items-center justify-between gap-3">
+              <span class={`tabular-specs inline-flex rounded-full px-3 py-1 text-xs font-semibold tracking-[0.08em] ${tierClass}`}>
+                {model.tier}
+              </span>
+              <CardArrowBadge />
+            </div>
+
+            <h3 class="mt-6 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
+              <a
+                href={localePath(locale, `/solutions/${model.slug}`)}
+                class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+              >
+                {model.title}
+              </a>
+            </h3>
+
+            {model.subtitle && (
+              <p class="mt-2.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
+                {model.subtitle}
+              </p>
+            )}
+
+            {showHighlights && model.highlights.length > 0 && (
+              <ul class="mt-4 space-y-2 border-t border-[var(--surface-hairline)] pt-4 text-xs text-[var(--foreground-muted)]">
+                {model.highlights.slice(0, 3).map((highlight) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-eucalyptus)]/65" aria-hidden="true"></span>
+                    <span class="leading-relaxed">{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {bestFor && (
+              <p class="mt-4 border-t border-[var(--surface-hairline)] pt-3.5 text-xs leading-relaxed text-[var(--brand-eucalyptus)]">
+                {bestFor}
+              </p>
+            )}
+
+            {/* Subtle 3-step depth meter (calm static indicator, never a spinner) */}
+            <div aria-hidden="true" class="mt-auto flex items-center gap-1.5 pt-5">
+              {[0, 1, 2].map((bar) => (
+                <span
+                  class={`h-1 flex-1 rounded-full ${
+                    bar <= idx ? 'bg-[var(--brand-eucalyptus)]' : 'bg-[var(--surface-stone-deep)]'
+                  }`}
+                ></span>
+              ))}
+            </div>
+          </article>
+        </li>
+      );
+    })}
+  </ol>
+</div>

@@ -24,18 +24,18 @@ const cellPadding = dense ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
 ---
 
 <div
-  class={`overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--card)] ${className}`.trim()}
+  class={`overflow-x-auto rounded-2xl border border-[rgb(51_47_41/7%)] bg-[var(--card)] shadow-[var(--shadow-card)] dark:border-[var(--border)] ${className}`.trim()}
 >
   <table class="w-full border-collapse text-sm">
     {
       caption && (
-        <caption class="border-b border-[var(--border)] bg-[var(--brand-paper)]/60 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">
+        <caption class="border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]/75 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)] dark:text-[var(--foreground-muted)]">
           {caption}
         </caption>
       )
     }
     <thead>
-      <tr class="border-b border-[var(--border)] bg-[var(--brand-paper)]">
+      <tr class="border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]">
         {
           headers.map((header) => (
             <th
@@ -50,7 +50,7 @@ const cellPadding = dense ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
         }
       </tr>
     </thead>
-    <tbody class="divide-y divide-[var(--border)]">
+    <tbody class="divide-y divide-[var(--surface-hairline)]">
       <slot />
     </tbody>
   </table>

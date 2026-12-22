@@ -1,4 +1,11 @@
 ---
 import SolutionDetailView from '../../components/public/views/SolutionDetailView.astro';
+import { publicRuntime } from '../../lib/public/runtime';
+
+const slug = Astro.params.slug ?? '';
+const solution = await publicRuntime.getSolution(slug, 'en').catch(() => null);
+if (!solution) {
+  Astro.response.status = 404;
+}
 ---
-<SolutionDetailView locale="en" slug={Astro.params.slug ?? ''} />
+<SolutionDetailView locale="en" slug={slug} solution={solution} />

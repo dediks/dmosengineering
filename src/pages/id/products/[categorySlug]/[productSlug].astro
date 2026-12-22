@@ -1,8 +1,17 @@
 ---
 import ProductDetailView from '../../../../components/public/views/ProductDetailView.astro';
+import { publicRuntime } from '../../../../lib/public/runtime';
+
+const categorySlug = Astro.params.categorySlug ?? '';
+const productSlug = Astro.params.productSlug ?? '';
+const product = await publicRuntime.getProductDetail(categorySlug, productSlug, 'id').catch(() => null);
+if (!product) {
+  Astro.response.status = 404;
+}
 ---
 <ProductDetailView
   locale="id"
-  categorySlug={Astro.params.categorySlug ?? ''}
-  productSlug={Astro.params.productSlug ?? ''}
+  categorySlug={categorySlug}
+  productSlug={productSlug}
+  product={product}
 />

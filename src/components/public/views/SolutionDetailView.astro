@@ -2,25 +2,34 @@
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageHero from '../PageHero.astro';
+import PageSection from '../PageSection.astro';
 import ProductCard from '../ProductCard.astro';
-import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import PublicStateCard from '../PublicStateCard.astro';
+import SectionHeader from '../SectionHeader.astro';
+import { PUBLIC_COPY, formatSolutionKind, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
 export interface Props {
   slug: string;
   locale: SupportedLocale;
+  solution?: Awaited<ReturnType<typeof publicRuntime.getSolution>> | null;
 }
 
-const { slug, locale } = Astro.props;
+const { slug, locale, solution: preloadedSolution } = Astro.props;
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 
-const solution = await publicRuntime.getSolution(slug, locale).catch(() => null);
+const solution =
+  preloadedSolution !== undefined
+    ? preloadedSolution
+    : await publicRuntime.getSolution(slug, locale).catch(() => null);
 if (!solution) {
   Astro.response.status = 404;
 }
+const hasRecommended = Boolean(solution && solution.recommendedProducts.length > 0);
 ---
 
 <PublicLayout
@@ -29,23 +38,33 @@ if (!solution) {
   locale={locale}
   canonicalPath={localePath(locale, `/solutions/${slug}`)}
   transparentAtTop={Boolean(solution)}
+  footerTopSpacing={false}
   robots={solution ? 'index, follow' : 'noindex, nofollow'}
 >
   {!solution ? (
-    <section class="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Solusi tidak ditemukan' : 'Solution not found'}</h1>
-      <p class="mt-3 text-sm text-[var(--foreground-muted)]">
-        {isId ? 'Halaman yang Anda cari tidak tersedia.' : 'The solution page you requested is not available.'}
-      </p>
-      <Button href={localePath(locale, '/solutions')} variant="sage" shape="pill" size="cta" class="mt-6">
-        {isId ? 'Kembali ke Solusi' : 'Back to Solutions'}
-      </Button>
-    </section>
+    <PageSection surface="white" spacing="editorial">
+      <PublicStateCard
+        variant="not-found"
+        badge="HTTP 404"
+        headingLevel="h1"
+        title={isId ? 'Solusi tidak ditemukan' : 'Solution not found'}
+        message={
+          isId
+            ? 'Halaman solusi atau model kemitraan yang Anda cari tidak tersedia.'
+            : 'The solution or partnership model page you requested is not available.'
+        }
+        actionHref={localePath(locale, '/solutions')}
+        actionLabel={isId ? 'Kembali ke Solusi' : 'Back to Solutions'}
+        secondaryHref={localePath(locale, '/products')}
+        secondaryLabel={copy.nav.viewAllProducts}
+      />
+    </PageSection>
   ) : (
     <>
       <PageHero
         locale={locale}
         maxWidth="4xl"
+        eyebrow={formatSolutionKind(solution.solutionKind, locale)}
         title={solution.title}
         subtitle={solution.subtitle || undefined}
         fallbackLabel={solution.isFallbackUsed ? copy.common.fallbackNotice : undefined}
@@ -58,7 +77,7 @@ if (!solution) {
         <div slot="actions" class="mt-7 flex flex-wrap gap-3">
           <Button
             href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
-            variant="mist"
+            variant="primary"
             shape="pill"
             size="cta"
             arrow="chevron"
@@ -67,68 +86,129 @@ if (!solution) {
           </Button>
           <Button
             href={localePath(locale, '/products')}
-            variant="ghost-dark"
+            variant="outline-dark"
             shape="pill"
             size="cta"
             arrow="right"
-            class="px-4"
           >
             {copy.common.backToCatalog}
           </Button>
         </div>
       </PageHero>
 
-      <div class="dmo-container space-y-14 py-12 lg:py-16">
-        {solution.heroMediaId && (
-          <div class="overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--brand-paper)]">
-            <img src={`/api/media/${solution.heroMediaId}`} alt={solution.title} class="max-h-[28rem] w-full object-cover" />
-          </div>
-        )}
-
-        <div class="grid gap-10 lg:grid-cols-12">
-          <div class="space-y-10 lg:col-span-8">
-            {solution.challengeMarkdown && (
-              <section>
-                <h2 class="mb-4 text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">{isId ? 'Tantangan Teknis' : 'Engineering Challenge'}</h2>
-                <SafeMarkdown markdown={solution.challengeMarkdown} />
-              </section>
-            )}
-            {solution.approachMarkdown && (
-              <section class="border-t border-[var(--border)] pt-10">
-                <h2 class="mb-4 text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">{isId ? 'Pendekatan DMOS Engineering' : 'Our Engineering Approach'}</h2>
-                <SafeMarkdown markdown={solution.approachMarkdown} />
-              </section>
-            )}
-          </div>
-
-          {solution.highlights.length > 0 && (
-            <aside class="lg:col-span-4">
-              <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-6">
-                <h2 class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
-                  {isId ? 'Keunggulan Utama' : 'Key Advantages'}
-                </h2>
-                <ul class="mt-4 divide-y divide-[var(--border)]/60 text-sm">
-                  {solution.highlights.map((h) => (
-                    <li class="flex items-start gap-2.5 py-3 first:pt-0 last:pb-0">
-                      <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </aside>
-          )}
-        </div>
-
-        {solution.recommendedProducts.length > 0 && (
-          <section class="border-t border-[var(--border)] pt-12">
-            <h2 class="mb-6 text-xl font-semibold leading-snug tracking-[-0.015em] sm:text-2xl">{isId ? 'Produk yang Direkomendasikan' : 'Recommended Platforms'}</h2>
-            <div class="grid gap-6 md:grid-cols-3">
-              {solution.recommendedProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
+      <PageSection surface="white" spacing="compact">
+        <div class="space-y-12 lg:space-y-14">
+          {solution.heroMediaId && (
+            <div class="overflow-hidden rounded-2xl bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
+              <img
+                src={`/api/media/${solution.heroMediaId}`}
+                alt={solution.title}
+                class="max-h-[28rem] w-full object-cover"
+              />
             </div>
-          </section>
-        )}
-      </div>
+          )}
+
+          <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+            <div class="space-y-10 lg:col-span-8">
+              {solution.challengeMarkdown && (
+                <section>
+                  <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
+                    {isId ? 'Konteks & Kebutuhan' : 'Context & Requirements'}
+                  </p>
+                  <h2 class="mt-2.5 text-2xl font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)] sm:text-[1.75rem]">
+                    {isId ? 'Tantangan Teknis' : 'Engineering Challenge'}
+                  </h2>
+                  <div class="mt-5">
+                    <SafeMarkdown markdown={solution.challengeMarkdown} />
+                  </div>
+                </section>
+              )}
+              {solution.approachMarkdown && (
+                <section class={solution.challengeMarkdown ? 'border-t border-[var(--surface-hairline)] pt-10' : ''}>
+                  <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
+                    {isId ? 'Arsitektur Solusi' : 'Solution Architecture'}
+                  </p>
+                  <h2 class="mt-2.5 text-2xl font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)] sm:text-[1.75rem]">
+                    {isId ? 'Pendekatan DMOS Engineering' : 'Our Engineering Approach'}
+                  </h2>
+                  <div class="mt-5">
+                    <SafeMarkdown markdown={solution.approachMarkdown} />
+                  </div>
+                </section>
+              )}
+            </div>
+
+            {solution.highlights.length > 0 && (
+              <aside class="lg:col-span-4">
+                <div class="rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-7 shadow-[var(--shadow-card)] lg:sticky lg:top-24">
+                  <h2 class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
+                    {isId ? 'Keunggulan Utama' : 'Key Advantages'}
+                  </h2>
+                  <ul class="mt-5 divide-y divide-[var(--surface-hairline)] text-sm">
+                    {solution.highlights.map((h) => (
+                      <li class="flex items-start gap-2.5 py-3.5 first:pt-0 last:pb-0">
+                        <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-eucalyptus)]" aria-hidden="true"></span>
+                        <span class="leading-relaxed text-[var(--foreground)]">{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
+            )}
+          </div>
+        </div>
+      </PageSection>
+
+      {hasRecommended && (
+        <PageSection surface="stone" spacing="default" borderTop={true}>
+          <SectionHeader
+            eyebrow={isId ? 'Perangkat Keras Terkait' : 'Recommended Hardware'}
+            heading={isId ? 'Produk yang Direkomendasikan' : 'Recommended Platforms'}
+            description={
+              isId
+                ? 'Modul dan amplifier rak yang telah teruji untuk kebutuhan solusi ini.'
+                : 'Field-proven modules and rack amplifiers aligned with this solution architecture.'
+            }
+          >
+            <Button
+              slot="action"
+              href={localePath(locale, '/products')}
+              variant="outline"
+              shape="pill"
+              size="compact"
+              arrow="right"
+              class="border-[rgb(51_47_41/14%)] bg-[var(--card)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40"
+            >
+              {copy.nav.viewAllProducts}
+            </Button>
+          </SectionHeader>
+
+          <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
+            {solution.recommendedProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
+          </div>
+        </PageSection>
+      )}
+
+      <ClosingCtaSection
+        locale={locale}
+        surface="white"
+        spacing={hasRecommended ? 'default' : 'closing'}
+        eyebrow={formatSolutionKind(solution.solutionKind, locale)}
+        heading={
+          isId
+            ? `Diskusikan Kebutuhan ${solution.title}`
+            : `Discuss Your ${solution.title} Requirements`
+        }
+        description={
+          isId
+            ? 'Bagikan target daya, dimensi kabinet, serta estimasi volume proyek Anda kepada tim rekayasa kami.'
+            : 'Share your power targets, mechanical envelope, and project volume with our engineering team.'
+        }
+        primaryHref={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
+        primaryLabel={copy.common.requestQuote}
+        secondaryHref={localePath(locale, '/solutions')}
+        secondaryLabel={isId ? 'Semua Solusi' : 'All Solutions'}
+      />
     </>
   )}
 </PublicLayout>

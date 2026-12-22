@@ -1,8 +1,10 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageHero from '../PageHero.astro';
+import PageSection from '../PageSection.astro';
+import PublicStateCard from '../PublicStateCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -11,13 +13,17 @@ export interface Props {
   slug: string;
   canonicalBasePath: string;
   locale: SupportedLocale;
+  page?: Awaited<ReturnType<typeof publicRuntime.getPage>> | null;
 }
 
-const { slug, canonicalBasePath, locale } = Astro.props;
+const { slug, canonicalBasePath, locale, page: preloadedPage } = Astro.props;
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 
-const page = await publicRuntime.getPage(slug, locale).catch(() => null);
+const page =
+  preloadedPage !== undefined
+    ? preloadedPage
+    : await publicRuntime.getPage(slug, locale).catch(() => null);
 if (!page) {
   Astro.response.status = 404;
 }
@@ -30,19 +36,40 @@ const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: '
   locale={locale}
   canonicalPath={localePath(locale, canonicalBasePath)}
   transparentAtTop={Boolean(page)}
+  footerTopSpacing={false}
   robots={page ? 'index, follow' : 'noindex, nofollow'}
 >
   {!page ? (
-    <section class="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Halaman tidak ditemukan' : 'Page not found'}</h1>
-      <Button href={localePath(locale, '/')} variant="sage" shape="pill" size="cta" class="mt-6">
-        {isId ? 'Kembali ke Beranda' : 'Back to Home'}
-      </Button>
-    </section>
+    <PageSection surface="white" spacing="editorial">
+      <PublicStateCard
+        variant="not-found"
+        badge="HTTP 404"
+        headingLevel="h1"
+        title={isId ? 'Halaman tidak ditemukan' : 'Page not found'}
+        message={
+          isId
+            ? 'Dokumen kebijakan atau halaman informasi yang Anda cari tidak tersedia.'
+            : 'The policy document or information page you requested could not be found.'
+        }
+        actionHref={localePath(locale, '/')}
+        actionLabel={isId ? 'Kembali ke Beranda' : 'Back to Home'}
+        secondaryHref={localePath(locale, '/contact')}
+        secondaryLabel={copy.nav.getInTouch}
+      />
+    </PageSection>
   ) : (
     <>
       <PageHero
         locale={locale}
+        eyebrow={
+          page.slug !== 'about'
+            ? isId
+              ? 'Kebijakan & Kepatuhan'
+              : 'Policies & Compliance'
+            : isId
+              ? 'Profil Perusahaan'
+              : 'Company Profile'
+        }
         title={page.title}
         subtitle={page.subtitle || undefined}
         fallbackLabel={page.isFallbackUsed ? copy.common.fallbackNotice : undefined}
@@ -52,19 +79,40 @@ const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: '
           { label: page.title },
         ]}
       >
-        <p slot="meta" class="mt-5 text-xs text-[#E3E8E6]">
+        <p slot="meta" class="mt-5 text-xs text-white/75">
           {isId ? 'Terakhir diperbarui:' : 'Last updated:'}{' '}
-          <time datetime={page.updatedAt.toISOString()} class="tabular-specs">
+          <time datetime={page.updatedAt.toISOString()} class="tabular-specs font-medium text-white/90">
             {dateFmt.format(page.updatedAt)}
           </time>
         </p>
       </PageHero>
 
-      <article class="dmo-container py-12 lg:py-16">
+      <PageSection as="article" surface="white" spacing="compact">
         <div class="max-w-3xl">
           <SafeMarkdown markdown={page.bodyMarkdown} />
         </div>
-      </article>
+      </PageSection>
+
+      <ClosingCtaSection
+        locale={locale}
+        surface="white"
+        spacing="closing"
+        eyebrow={isId ? 'Pertanyaan Kepatuhan & Garansi' : 'Compliance & Warranty Desk'}
+        heading={
+          isId
+            ? 'Butuh Klarifikasi Terkait Kepatuhan atau Garansi OEM?'
+            : 'Questions About Compliance or OEM Warranty Terms?'
+        }
+        description={
+          isId
+            ? 'Tim rekayasa dan kualitas kami siap membantu dokumen sertifikasi, prosedur RMA, serta persyaratan kemitraan.'
+            : 'Our quality and engineering team can assist with certification packets, RMA procedures, and OEM partnership terms.'
+        }
+        primaryHref={localePath(locale, '/contact?type=technical_question')}
+        primaryLabel={copy.nav.getInTouch}
+        secondaryHref={localePath(locale, '/downloads')}
+        secondaryLabel={copy.nav.downloadsCenter}
+      />
     </>
   )}
 </PublicLayout>

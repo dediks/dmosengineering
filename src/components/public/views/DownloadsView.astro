@@ -1,12 +1,14 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import Badge from '../../ui/Badge.astro';
-import Button from '../../ui/Button.astro';
-import Table from '../../ui/Table.astro';
-import PageHero from '../PageHero.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
 import FilterChip from '../FilterChip.astro';
-import { formatBytes, formatVersionLabel } from '../../../lib/format';
-import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import FilterChipRail from '../FilterChipRail.astro';
+import PageHero from '../PageHero.astro';
+import PageSection from '../PageSection.astro';
+import PublicStateCard from '../PublicStateCard.astro';
+import SearchToolbar from '../SearchToolbar.astro';
+import TechnicalDocumentsTable from '../TechnicalDocumentsTable.astro';
+import { PUBLIC_COPY, formatDocCategory, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -34,20 +36,11 @@ try {
 
 const categories = [
   { value: '', label: copy.common.all },
-  { value: 'datasheet', label: 'Datasheet' },
-  { value: 'user_manual', label: isId ? 'Panduan' : 'User Manual' },
-  { value: 'certificate', label: isId ? 'Sertifikat' : 'Certificate' },
-  { value: 'cad_drawing', label: 'CAD Drawing' },
-  { value: 'software', label: 'Software' },
-];
-const headers = [
-  { label: isId ? 'Dokumen / Model' : 'Document / Model' },
-  { label: isId ? 'Tipe' : 'Type' },
-  { label: isId ? 'Versi' : 'Version', mono: true },
-  { label: isId ? 'Ukuran' : 'Size', align: 'right' as const, mono: true },
-  { label: 'SHA-256', mono: true },
-  { label: isId ? 'Unduhan' : 'Downloads', align: 'right' as const, mono: true },
-  { label: '', align: 'right' as const },
+  { value: 'datasheet', label: formatDocCategory('datasheet', locale) },
+  { value: 'user_manual', label: formatDocCategory('user_manual', locale) },
+  { value: 'certificate', label: formatDocCategory('certificate', locale) },
+  { value: 'cad_drawing', label: formatDocCategory('cad_drawing', locale) },
+  { value: 'software', label: formatDocCategory('software', locale) },
 ];
 const formAction = localePath(locale, '/downloads');
 const hasActiveFilters = Boolean(q || category);
@@ -59,9 +52,11 @@ const hasActiveFilters = Boolean(q || category);
   locale={locale}
   canonicalPath={localePath(locale, '/downloads')}
   transparentAtTop={true}
+  footerTopSpacing={false}
 >
   <PageHero
     locale={locale}
+    eyebrow={isId ? 'Dokumentasi Teknis' : 'Technical Documentation'}
     title={isId ? 'Pusat Dokumen Teknis' : 'Technical Resource Center'}
     subtitle={
       isId
@@ -74,8 +69,8 @@ const hasActiveFilters = Boolean(q || category);
     ]}
   />
 
-  <div class="dmo-container py-12 lg:py-16">
-    <div class="mb-6 flex flex-wrap gap-2">
+  <PageSection surface="white" spacing="compact">
+    <FilterChipRail ariaLabel={isId ? 'Filter kategori dokumen' : 'Document category filter'} class="mb-5 sm:mb-6">
       {categories.map((c) => (
         <FilterChip
           href={localePath(locale, c.value ? `/downloads?category=${encodeURIComponent(c.value)}` : '/downloads')}
@@ -84,93 +79,76 @@ const hasActiveFilters = Boolean(q || category);
           {c.label}
         </FilterChip>
       ))}
-    </div>
+    </FilterChipRail>
 
-    <!-- Sleek Single-Row Search Bar (category chips above preserve state via hidden field) -->
-    <form
-      method="GET"
+    <SearchToolbar
       action={formAction}
-      class="mb-10 flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 sm:flex-row sm:items-center sm:gap-1"
+      inputId="dl-q"
+      inputLabel={isId ? 'Cari dokumen atau SKU' : 'Search document or SKU'}
+      placeholder={
+        isId
+          ? 'Cari datasheet, panduan, sertifikat, atau SKU…'
+          : 'Search datasheets, manuals, certificates, or SKU…'
+      }
+      value={q}
+      submitLabel={copy.common.filter}
+      resetLabel={copy.common.reset}
+      resetHref={formAction}
+      hasActiveFilters={hasActiveFilters}
+      class="mb-8 sm:mb-10"
     >
-      {category && <input type="hidden" name="category" value={category} />}
-      <div class="relative flex min-w-0 flex-1 items-center">
-        <svg
-          class="pointer-events-none ml-3 h-4 w-4 shrink-0 text-[var(--foreground-muted)]"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
-        >
-          <circle cx="8.75" cy="8.75" r="5.75" />
-          <path d="M13 13l4.25 4.25" stroke-linecap="round" />
-        </svg>
-        <label for="dl-q" class="sr-only">
-          {isId ? 'Cari dokumen atau SKU' : 'Search document or SKU'}
-        </label>
-        <input
-          id="dl-q"
-          name="q"
-          type="search"
-          value={q}
-          placeholder={isId ? 'Cari datasheet, panduan, sertifikat, atau SKU…' : 'Search datasheets, manuals, certificates, or SKU…'}
-          class="h-10 min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/75 focus:outline-none"
-        />
-      </div>
-
-      <div class="flex items-center gap-1.5 sm:pl-1.5">
-        {hasActiveFilters && (
-          <Button href={formAction} variant="ghost" shape="pill" size="compact" class="px-3.5">
-            {copy.common.reset}
-          </Button>
-        )}
-        <Button type="submit" variant="charcoal" shape="pill" size="compact" class="flex-1 sm:flex-initial">
-          {copy.common.filter}
-        </Button>
-      </div>
-    </form>
+      {category && <input slot="hidden" type="hidden" name="category" value={category} />}
+    </SearchToolbar>
 
     {loadFailed ? (
-      <p role="status" class="rounded-xl border border-[var(--border)] p-6 text-sm text-[var(--foreground-muted)]">
-        {isId ? 'Pusat unduhan sementara tidak tersedia.' : 'Downloads are temporarily unavailable.'}
-      </p>
+      <PublicStateCard
+        variant="unavailable"
+        title={isId ? 'Pusat unduhan sementara tidak tersedia' : 'Downloads temporarily unavailable'}
+        message={
+          isId
+            ? 'Berkas teknis tidak dapat dimuat saat ini. Silakan coba kembali atau minta datasheet langsung melalui tim kami.'
+            : 'Technical files could not be loaded right now. Please try again shortly or request datasheets directly from our desk.'
+        }
+        actionHref={localePath(locale, '/contact?type=technical_question')}
+        actionLabel={copy.nav.getInTouch}
+      />
     ) : docs.length === 0 ? (
-      <p class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-8 text-center text-sm text-[var(--foreground-muted)]">
-        {copy.common.noResults}
-      </p>
+      <PublicStateCard
+        variant="empty"
+        title={isId ? 'Dokumen tidak ditemukan' : 'No matching documents'}
+        message={copy.common.noResults}
+        actionHref={formAction}
+        actionLabel={copy.common.reset}
+      />
     ) : (
-      <Table caption="Technical Downloads" headers={headers} dense>
-        {docs.map((doc) => (
-          <tr>
-            <td class="px-3.5 py-2.5">
-              <p class="font-semibold text-[var(--foreground)]">{doc.title}</p>
-              <p class="text-xs text-[var(--foreground-muted)]">
-                {doc.originalFilename}
-                {doc.productSku && doc.productHref && (
-                  <>
-                    {' · '}
-                    <a href={localePath(locale, doc.productHref)} class="tabular-specs font-semibold underline">
-                      {doc.productSku}
-                    </a>
-                  </>
-                )}
-              </p>
-            </td>
-            <td class="px-3.5 py-2.5"><Badge variant="paper">{doc.docCategory.replaceAll('_', ' ')}</Badge></td>
-            <td class="tabular-specs px-3.5 py-2.5 text-xs">{formatVersionLabel(doc.versionLabel)}</td>
-            <td class="tabular-specs px-3.5 py-2.5 text-right text-xs">{formatBytes(doc.fileSizeBytes)}</td>
-            <td class="tabular-specs px-3.5 py-2.5 text-[11px] text-[var(--foreground-muted)]" title={doc.sha256Hash}>
-              {doc.sha256Hash.slice(0, 12)}…
-            </td>
-            <td class="tabular-specs px-3.5 py-2.5 text-right text-xs">{doc.downloadCount}</td>
-            <td class="px-3.5 py-2.5 text-right">
-              <Button href={`/api/downloads/${doc.id}`} variant="outline-sage" shape="pill" size="xs">
-                {copy.common.download}
-              </Button>
-            </td>
-          </tr>
-        ))}
-      </Table>
+      <TechnicalDocumentsTable
+        documents={docs}
+        locale={locale}
+        caption={isId ? 'Dokumen Teknis & Datasheet' : 'Technical Downloads'}
+        showProductLink={true}
+        showDownloadCount={true}
+      />
     )}
-  </div>
+  </PageSection>
+
+  <ClosingCtaSection
+    locale={locale}
+    surface="white"
+    spacing="closing"
+    eyebrow={isId ? 'Permintaan Berkas NDA & CAD' : 'CAD & Compliance Requests'}
+    heading={
+      isId
+        ? 'Butuh File 3D STEP atau Laporan Uji Khusus?'
+        : 'Need 3D STEP Files or Compliance Reports?'
+    }
+    description={
+      isId
+        ? 'Tim rekayasa kami menyediakan paket mekanis lengkap, skematik integrasi, dan dokumen kepatuhan bagi mitra OEM.'
+        : 'Our engineers provide full mechanical CAD packages, thermal notes, and compliance documentation for OEM partners.'
+    }
+    primaryHref={localePath(locale, '/contact?type=technical_question')}
+    primaryLabel={isId ? 'Minta Berkas Teknis' : 'Request Technical Files'}
+    secondaryHref={localePath(locale, '/products')}
+    secondaryLabel={copy.nav.viewAllProducts}
+  />
 </PublicLayout>

@@ -1,10 +1,14 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Button from '../../ui/Button.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageHero from '../PageHero.astro';
-import CtaBand from '../CtaBand.astro';
+import PageSection from '../PageSection.astro';
+import PartnershipStepper from '../PartnershipStepper.astro';
+import PublicStateCard from '../PublicStateCard.astro';
+import SectionHeader from '../SectionHeader.astro';
 import SolutionCard from '../SolutionCard.astro';
-import { localePath } from '../../../lib/public/i18n';
+import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -14,6 +18,7 @@ export interface Props {
 
 const { locale } = Astro.props;
 const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
 
 let items: Awaited<ReturnType<typeof publicRuntime.getSolutions>> = [];
 let loadFailed = false;
@@ -25,97 +30,179 @@ try {
 
 const applications = items.filter((i) => i.solutionKind === 'application');
 const partnerships = items.filter((i) => i.solutionKind === 'partnership_model');
+const displayApplications =
+  applications.length > 0
+    ? applications
+    : !loadFailed
+      ? copy.fallbackApps.map((app) => ({
+          slug: app.slug,
+          solutionKind: app.kind,
+          title: app.title,
+          subtitle: app.subtitle,
+          heroMediaId: app.heroMediaId,
+          highlights: [] as readonly string[],
+        }))
+      : [];
 ---
 
 <PublicLayout
   title={isId ? 'Solusi & Kemitraan — DMOS Engineering' : 'Solutions & Partnership — DMOS Engineering'}
-  description={isId ? 'Aplikasi industri audio dan model kemitraan OEM / solusi kustom.' : 'Industry audio applications and OEM / custom engineering partnership models.'}
+  description={
+    isId
+      ? 'Aplikasi industri audio profesional dan model kemitraan OEM, ODM+, serta pengembangan bersama JDM.'
+      : 'Professional audio industry applications and OEM, ODM+, and joint co-development partnership models.'
+  }
   locale={locale}
   canonicalPath={localePath(locale, '/solutions')}
   transparentAtTop={true}
+  footerTopSpacing={false}
 >
   <PageHero
     locale={locale}
-    title={isId ? 'Solusi & Model Kemitraan' : 'Solutions & Partnership Models'}
+    maxWidth="4xl"
+    eyebrow={isId ? 'Solusi & Kemitraan B2B' : 'B2B Solutions & Partnerships'}
+    title={isId ? 'Solusi Aplikasi & Model Kemitraan' : 'Application Solutions & Partnership Models'}
     subtitle={
       isId
-        ? 'Pilih arsitektur daya berdasarkan lingkungan aplikasi Anda atau jajaki kerja sama OEM & pengembangan kustom.'
-        : 'Explore power architectures tailored to your acoustic environment or partner with our engineering team on OEM and custom platforms.'
+        ? 'Pilih arsitektur daya berdasarkan lingkungan akustik Anda atau tentukan jalur kolaborasi OEM, adaptasi ODM+, hingga pengembangan bersama JDM.'
+        : 'Explore power architectures built for your acoustic environment, or choose the right OEM, ODM+, or JDM engineering partnership path.'
     }
     breadcrumbs={[
       { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
       { label: isId ? 'Solusi' : 'Solutions' },
     ]}
-  />
-
-  <div class="dmo-container space-y-16 py-12 lg:py-16">
-    {loadFailed && (
-      <p role="status" class="rounded-xl border border-[var(--border)] p-4 text-sm text-[var(--foreground-muted)]">
-        {isId ? 'Data solusi sementara tidak tersedia.' : 'Solutions are temporarily unavailable.'}
-      </p>
-    )}
-
-    {applications.length > 0 && (
-      <section>
-        <h2 class="mb-6 text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
-          {isId ? 'Aplikasi Industri' : 'Industry Applications'}
-        </h2>
-        <div class="grid gap-6 md:grid-cols-3">
-          {applications.map((item) => (
-            <SolutionCard
-              slug={item.slug}
-              kind={item.solutionKind}
-              title={item.title}
-              subtitle={item.subtitle}
-              heroMediaId={item.heroMediaId}
-              highlights={item.highlights}
-              locale={locale}
-            />
-          ))}
-        </div>
-      </section>
-    )}
-
-    {partnerships.length > 0 && (
-      <section>
-        <h2 class="mb-6 text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
-          {isId ? 'Model Kemitraan OEM & Kustom' : 'OEM & Custom Partnership Models'}
-        </h2>
-        <div class="grid gap-6 md:grid-cols-3">
-          {partnerships.map((item) => (
-            <SolutionCard
-              slug={item.slug}
-              kind={item.solutionKind}
-              title={item.title}
-              subtitle={item.subtitle}
-              heroMediaId={item.heroMediaId}
-              highlights={item.highlights}
-              locale={locale}
-            />
-          ))}
-        </div>
-      </section>
-    )}
-
-    <CtaBand
-      eyebrow={isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
-      heading={isId ? 'Punya Spesifikasi Proyek Khusus?' : 'Planning a New Platform?'}
-      description={
-        isId
-          ? 'Tim engineering kami siap mengevaluasi kebutuhan daya, DSP, dan jadwal produksi Anda.'
-          : 'Share your power targets, mechanical envelope, and annual volume with our engineers.'
-      }
-    >
+  >
+    <div slot="actions" class="mt-7 flex flex-wrap gap-3">
       <Button
-        slot="actions"
         href={localePath(locale, '/contact?type=oem_custom_project')}
-        variant="sage"
+        variant="primary"
         shape="pill"
         size="cta"
         arrow="chevron"
       >
-        {isId ? 'Hubungi Tim Engineering' : 'Talk to Engineering'}
+        {isId ? 'Diskusi Proyek OEM' : 'Start OEM Discussion'}
       </Button>
-    </CtaBand>
-  </div>
+      <Button
+        href="#partnership-models"
+        variant="outline-dark"
+        shape="pill"
+        size="cta"
+        arrow="down"
+      >
+        {isId ? 'Lihat Model Kemitraan' : 'Explore Partnership Paths'}
+      </Button>
+    </div>
+  </PageHero>
+
+  {loadFailed ? (
+    <PageSection surface="white" spacing="compact">
+      <PublicStateCard
+        variant="unavailable"
+        title={isId ? 'Data solusi sementara tidak tersedia' : 'Solutions temporarily unavailable'}
+        message={
+          isId
+            ? 'Kami sedang memulihkan katalog solusi. Anda tetap dapat menghubungi tim rekayasa kami secara langsung.'
+            : 'We are restoring the solutions directory. You can still reach our engineering desk directly.'
+        }
+        actionHref={localePath(locale, '/contact?type=oem_custom_project')}
+        actionLabel={copy.nav.getInTouch}
+        secondaryHref={localePath(locale, '/products')}
+        secondaryLabel={copy.nav.viewAllProducts}
+      />
+    </PageSection>
+  ) : (
+    <>
+      {displayApplications.length > 0 && (
+        <PageSection surface="white" spacing="default" ariaLabelledby="solutions-apps-heading">
+          <SectionHeader
+            eyebrow={isId ? 'Aplikasi Penggunaan Produk' : 'Where Our Amplifiers Power Sound'}
+            heading={isId ? 'Aplikasi Industri Audio' : 'Industry Applications'}
+            headingId="solutions-apps-heading"
+            description={
+              isId
+                ? 'Produsen speaker aktif dan integrator AV menanamkan platform daya DMOS pada tiga segmen audio profesional berikut.'
+                : 'Loudspeaker brands and AV integrators embed DMOS power platforms across three core professional audio environments.'
+            }
+          >
+            <Button
+              slot="action"
+              href={localePath(locale, '/products')}
+              variant="outline"
+              shape="pill"
+              size="compact"
+              arrow="right"
+              class="border-[rgb(51_47_41/14%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
+            >
+              {copy.nav.viewAllProducts}
+            </Button>
+          </SectionHeader>
+
+          <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
+            {displayApplications.map((item) => (
+              <SolutionCard
+                variant="editorial"
+                slug={item.slug}
+                kind={item.solutionKind}
+                title={item.title}
+                subtitle={item.subtitle}
+                heroMediaId={item.heroMediaId}
+                highlights={item.highlights}
+                locale={locale}
+              />
+            ))}
+          </div>
+        </PageSection>
+      )}
+
+      <PageSection
+        id="partnership-models"
+        surface="stone"
+        spacing="default"
+        borderTop={true}
+        ariaLabelledby="solutions-partnerships-heading"
+      >
+        <SectionHeader
+          eyebrow={isId ? 'Model Kemitraan' : 'How We Partner'}
+          heading={isId ? 'Tiga Jalur Kemitraan OEM, ODM+ & JDM' : 'OEM, ODM+ & JDM Partnership Models'}
+          headingId="solutions-partnerships-heading"
+          description={
+            isId
+              ? 'Pilih kedalaman kolaborasi yang paling sesuai dengan target peluncuran, spesifikasi mekanik, dan volume produksi tahunan Anda.'
+              : 'Choose the engineering depth that fits your launch timeline, mechanical envelope, and annual production volume.'
+          }
+        >
+          <Button
+            slot="action"
+            href={localePath(locale, '/solutions/how-we-partner')}
+            variant="outline"
+            shape="pill"
+            size="compact"
+            arrow="right"
+            class="border-[rgb(51_47_41/14%)] bg-[var(--card)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40"
+          >
+            {isId ? 'Panduan Alur Kerja' : 'Partnership Guide'}
+          </Button>
+        </SectionHeader>
+
+        <PartnershipStepper items={partnerships} locale={locale} showHighlights={true} />
+      </PageSection>
+    </>
+  )}
+
+  <ClosingCtaSection
+    locale={locale}
+    surface="white"
+    spacing={loadFailed ? 'closing' : 'default'}
+    eyebrow={isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk'}
+    heading={isId ? 'Punya Spesifikasi Proyek Khusus?' : 'Planning a New Platform?'}
+    description={
+      isId
+        ? 'Tim engineering kami siap mengevaluasi kebutuhan daya, DSP, dimensi kabinet, dan jadwal produksi Anda.'
+        : 'Share your power targets, mechanical envelope, and annual volume with our engineers.'
+    }
+    primaryHref={localePath(locale, '/contact?type=oem_custom_project')}
+    primaryLabel={isId ? 'Hubungi Tim Engineering' : 'Talk to Engineering'}
+    secondaryHref={localePath(locale, '/downloads')}
+    secondaryLabel={copy.nav.downloadsCenter}
+  />
 </PublicLayout>

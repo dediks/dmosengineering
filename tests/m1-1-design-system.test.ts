@@ -180,7 +180,8 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
       props: { href: '/products', active: true, ariaCurrent: 'page' },
       slots: { default: 'All' },
     });
-    expect(activeChip).toContain('bg-[#3A403E]');
+    expect(activeChip).toContain('bg-[var(--surface-charcoal)]');
+    expect(activeChip).not.toContain('#3A403E');
     expect(activeChip).toContain('aria-current="page"');
 
     const inactiveChip = await container.renderToString(FilterChip, {
@@ -200,12 +201,16 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     const heroHtml = await container.renderToString(PageHero, {
       props: {
         locale: 'en',
+        eyebrow: 'B2B Product Lineup',
         title: 'Product Catalog',
         subtitle: 'Class-D amplifier platforms.',
         breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Products' }],
       },
     });
     expect(heroHtml).toContain('dmo-page-hero');
+    expect(heroHtml).toContain('dmo-page-title');
+    expect(heroHtml).toContain('B2B Product Lineup');
+    expect(heroHtml).toContain('bg-[var(--surface-stone)]');
     expect(heroHtml).toContain('aria-label="Breadcrumb"');
     expect(heroHtml).toContain('Product Catalog');
 

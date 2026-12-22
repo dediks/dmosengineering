@@ -43,8 +43,8 @@ const isDark = surface === 'dark';
             <span
               aria-current={isLast ? 'page' : undefined}
               title={item.label}
-              class={`inline-flex max-w-[16rem] items-center px-1 py-1 font-normal sm:max-w-[26rem] ${
-                isDark ? 'text-white/90' : 'text-[var(--foreground)]'
+              class={`inline-flex max-w-[16rem] items-center px-1 py-1 font-medium sm:max-w-[26rem] ${
+                isDark ? 'text-white/95' : 'text-[var(--foreground)]'
               } ${item.mono ? 'tabular-specs tracking-tight' : ''}`}
             >
               <span class="truncate">{item.label}</span>
@@ -54,8 +54,8 @@ const isDark = surface === 'dark';
               href={item.href}
               class={`inline-flex items-center rounded-md px-1.5 py-1 font-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                 isDark
-                  ? 'text-white/60 hover:bg-white/[0.08] hover:text-white'
-                  : 'text-[var(--foreground-muted)] hover:bg-[var(--foreground)]/[0.06] hover:text-[var(--foreground)] dark:hover:bg-white/[0.08]'
+                  ? 'text-white/65 hover:bg-white/[0.08] hover:text-white'
+                  : 'text-[var(--foreground-muted)] hover:bg-[var(--card)]/80 hover:text-[var(--brand-eucalyptus)] dark:hover:bg-white/[0.08]'
               } ${item.mono ? 'tabular-specs tracking-tight' : ''}`}
             >
               <span>{item.label}</span>

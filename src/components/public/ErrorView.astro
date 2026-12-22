@@ -1,7 +1,7 @@
 ---
 import PublicLayout from '../../layouts/PublicLayout.astro';
-import Badge from '../ui/Badge.astro';
-import Button from '../ui/Button.astro';
+import PageSection from './PageSection.astro';
+import PublicStateCard from './PublicStateCard.astro';
 import { localePath } from '../../lib/public/i18n';
 
 export interface Props {
@@ -47,23 +47,20 @@ Astro.response.status = code;
   title={`${code} — ${isId ? msg.idTitle : msg.enTitle} | DMOS Engineering`}
   locale={locale}
   canonicalPath={Astro.url.pathname}
+  footerTopSpacing={false}
   robots="noindex, nofollow"
 >
-  <section class="mx-auto max-w-2xl px-6 py-24 text-center">
-    <Badge variant={code === 404 ? 'jade' : 'destructive'}>{`HTTP ${code}`}</Badge>
-    <h1 class="mt-5 text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
-      {isId ? msg.idTitle : msg.enTitle}
-    </h1>
-    <p class="mt-3 text-base leading-relaxed text-[var(--foreground-muted)]">
-      {isId ? msg.idBody : msg.enBody}
-    </p>
-    <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <Button href={localePath(locale, '/')} variant="primary" size="md">
-        {isId ? 'Kembali ke Beranda' : 'Return Home'}
-      </Button>
-      <Button href={localePath(locale, '/products')} variant="outline" size="md">
-        {isId ? 'Lihat Produk' : 'Browse Products'}
-      </Button>
-    </div>
-  </section>
+  <PageSection surface="white" spacing="editorial">
+    <PublicStateCard
+      variant={code === 404 ? 'not-found' : 'unavailable'}
+      badge={`HTTP ${code}`}
+      headingLevel="h1"
+      title={isId ? msg.idTitle : msg.enTitle}
+      message={isId ? msg.idBody : msg.enBody}
+      actionHref={localePath(locale, '/')}
+      actionLabel={isId ? 'Kembali ke Beranda' : 'Return Home'}
+      secondaryHref={localePath(locale, '/products')}
+      secondaryLabel={isId ? 'Lihat Produk' : 'Browse Products'}
+    />
+  </PageSection>
 </PublicLayout>

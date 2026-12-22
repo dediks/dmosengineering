@@ -1,4 +1,10 @@
 ---
 import AboutView from '../../components/public/views/AboutView.astro';
+import { publicRuntime } from '../../lib/public/runtime';
+
+const page = await publicRuntime.getPage('about', 'id').catch(() => null);
+if (!page) {
+  Astro.response.status = 404;
+}
 ---
-<AboutView locale="id" />
+<AboutView locale="id" page={page} />

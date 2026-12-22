@@ -1,4 +1,11 @@
 ---
 import ArticleDetailView from '../../components/public/views/ArticleDetailView.astro';
+import { publicRuntime } from '../../lib/public/runtime';
+
+const slug = Astro.params.slug ?? '';
+const article = await publicRuntime.getArticle(slug, 'en').catch(() => null);
+if (!article) {
+  Astro.response.status = 404;
+}
 ---
-<ArticleDetailView locale="en" slug={Astro.params.slug ?? ''} />
+<ArticleDetailView locale="en" slug={slug} article={article} />

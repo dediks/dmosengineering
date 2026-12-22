@@ -1,4 +1,5 @@
 ---
+import CardArrowBadge from './CardArrowBadge.astro';
 import { localePath } from '../../lib/public/i18n';
 import type { PublicProductCard } from '../../lib/public/queries';
 import type { SupportedLocale } from '../../i18n/config';
@@ -13,7 +14,7 @@ const href = localePath(locale, `/products/${product.categorySlug}/${product.slu
 const topSpecs = product.highlights.slice(0, 2);
 ---
 
-<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[rgb(51_47_41/5%)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-[var(--brand-eucalyptus)]/25 hover:shadow-[var(--shadow-card-hover)] motion-safe:hover:-translate-y-0.5 dark:border-white/10 dark:hover:border-white/25">
+<article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden">
   <div class="dmo-media-placeholder relative flex aspect-[16/10] items-center justify-center overflow-hidden">
     {product.heroMediaId ? (
       <img
@@ -79,18 +80,8 @@ const topSpecs = product.highlights.slice(0, 2);
       </dl>
     )}
 
-    <div aria-hidden="true" class="mt-auto flex justify-end pt-5">
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)] dark:bg-white/10 dark:group-hover:bg-white dark:group-hover:text-[#171614]">
-        <svg
-          class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-        >
-          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </span>
+    <div class="mt-auto flex justify-end pt-5">
+      <CardArrowBadge />
     </div>
   </div>
 </article>

@@ -7,6 +7,7 @@ export interface Props {
   breadcrumbs: readonly BreadcrumbItem[];
   locale: SupportedLocale;
   variant?: 'editorial' | 'showcase';
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
   maxWidth?: '3xl' | '4xl';
@@ -17,6 +18,7 @@ const {
   breadcrumbs,
   locale,
   variant = 'editorial',
+  eyebrow,
   title,
   subtitle,
   maxWidth = '3xl',
@@ -27,26 +29,29 @@ const titleWidthClass = maxWidth === '4xl' ? 'max-w-4xl' : 'max-w-3xl';
 ---
 
 <section class="dmo-page-hero">
-  <div class="dmo-container pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16">
+  <div class="dmo-container pt-[calc(2.75rem+72px)] pb-14 lg:pt-[calc(3.5rem+72px)] lg:pb-20">
     {variant === 'showcase' ? (
       <slot />
     ) : (
       <>
-        {fallbackLabel && (
-          <div class="mb-3">
-            <Badge variant="dark-glass">{fallbackLabel}</Badge>
+        {(eyebrow || fallbackLabel) && (
+          <div class="mb-3.5 flex flex-wrap items-center gap-3">
+            {eyebrow && (
+              <p class="dmo-eyebrow text-[var(--brand-accent)]/90">{eyebrow}</p>
+            )}
+            {fallbackLabel && (
+              <Badge variant="dark-glass">{fallbackLabel}</Badge>
+            )}
           </div>
         )}
         {title && (
-          <h1
-            class={`${titleWidthClass} text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.5rem]`}
-          >
+          <h1 class={`${titleWidthClass} dmo-page-title text-balance text-white`}>
             {title}
           </h1>
         )}
         {subtitle && (
           <p
-            class={`${maxWidth === '4xl' ? 'max-w-3xl' : 'max-w-2xl'} mt-3.5 text-base leading-relaxed text-[#DCE3E1]`}
+            class={`${maxWidth === '4xl' ? 'max-w-3xl' : 'max-w-2xl'} dmo-lead mt-4 text-white/80`}
           >
             {subtitle}
           </p>
@@ -58,8 +63,8 @@ const titleWidthClass = maxWidth === '4xl' ? 'max-w-4xl' : 'max-w-3xl';
   </div>
 </section>
 
-<div class="border-b border-[var(--border)]/70 bg-[var(--background)]">
-  <div class="dmo-container py-2.5">
+<div class="border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]">
+  <div class="dmo-container py-3">
     <Breadcrumb locale={locale} items={breadcrumbs} />
   </div>
 </div>

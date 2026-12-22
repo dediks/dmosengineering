@@ -36,6 +36,53 @@ export function formatArticleType(articleType: string, locale: SupportedLocale):
   return ARTICLE_TYPE_LABELS[locale][key] ?? key.replaceAll('_', ' ');
 }
 
+const DOC_CATEGORY_LABELS: Readonly<Record<SupportedLocale, Readonly<Record<string, string>>>> = {
+  en: {
+    datasheet: 'Datasheet',
+    user_manual: 'User Manual',
+    certificate: 'Certificate',
+    cad_drawing: 'CAD Drawing',
+    software: 'Software',
+  },
+  id: {
+    datasheet: 'Datasheet',
+    user_manual: 'Panduan Pengguna',
+    certificate: 'Sertifikat',
+    cad_drawing: 'Gambar CAD',
+    software: 'Perangkat Lunak',
+  },
+};
+
+export function formatDocCategory(docCategory: string, locale: SupportedLocale): string {
+  const key = docCategory.trim().toLowerCase();
+  return DOC_CATEGORY_LABELS[locale][key] ?? key.replaceAll('_', ' ');
+}
+
+const APP_TAG_LABELS: Readonly<Record<SupportedLocale, Readonly<Record<string, string>>>> = {
+  en: {
+    residential: 'Residential Audio',
+    commercial: 'Commercial Audio',
+    live: 'Live Performance',
+  },
+  id: {
+    residential: 'Audio Residensial',
+    commercial: 'Audio Komersial',
+    live: 'Pertunjukan Langsung',
+  },
+};
+
+export function formatApplicationTag(tag: string, locale: SupportedLocale): string {
+  const key = tag.trim().toLowerCase();
+  return APP_TAG_LABELS[locale][key] ?? key.replaceAll('_', ' ');
+}
+
+export function formatSolutionKind(kind: 'application' | 'partnership_model', locale: SupportedLocale): string {
+  if (kind === 'partnership_model') {
+    return locale === 'id' ? 'Model Kemitraan' : 'Partnership Model';
+  }
+  return locale === 'id' ? 'Aplikasi Industri' : 'Industry Application';
+}
+
 export interface PublicUiStrings {
   readonly nav: {
     readonly partnering: string;

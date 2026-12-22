@@ -8,7 +8,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AppDatabase } from '../src/db/index.ts';
 import * as schema from '../src/db/schema/index.ts';
 import { seedDatabase } from '../src/db/seed.ts';
-import { formatArticleType, localePath, stripLocalePrefix } from '../src/lib/public/i18n.ts';
+import {
+  formatApplicationTag,
+  formatArticleType,
+  formatDocCategory,
+  formatSolutionKind,
+  localePath,
+  stripLocalePrefix,
+} from '../src/lib/public/i18n.ts';
 import {
   getCatalogProducts,
   getPublicArticleBySlug,
@@ -23,6 +30,13 @@ import { sanitizeSearchQuery, searchPublicCatalog } from '../src/lib/public/sear
 import SolutionCard from '../src/components/public/SolutionCard.astro';
 import ProductCard from '../src/components/public/ProductCard.astro';
 import ArticleCard from '../src/components/public/ArticleCard.astro';
+import PageSection from '../src/components/public/PageSection.astro';
+import PublicStateCard from '../src/components/public/PublicStateCard.astro';
+import FilterChipRail from '../src/components/public/FilterChipRail.astro';
+import SearchToolbar from '../src/components/public/SearchToolbar.astro';
+import TechnicalDocumentsTable from '../src/components/public/TechnicalDocumentsTable.astro';
+import PartnershipStepper from '../src/components/public/PartnershipStepper.astro';
+import ClosingCtaSection from '../src/components/public/ClosingCtaSection.astro';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
@@ -41,6 +55,16 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
     expect(formatArticleType('engineering_insight', 'id')).toBe('Catatan Rekayasa');
     expect(formatArticleType('whitepaper', 'id')).toBe('Whitepaper Teknis');
     expect(formatArticleType('company_news', 'id')).toBe('Berita Perusahaan');
+    expect(formatDocCategory('user_manual', 'en')).toBe('User Manual');
+    expect(formatDocCategory('user_manual', 'id')).toBe('Panduan Pengguna');
+    expect(formatDocCategory('cad_drawing', 'id')).toBe('Gambar CAD');
+    expect(formatDocCategory('software', 'id')).toBe('Perangkat Lunak');
+    expect(formatApplicationTag('residential', 'en')).toBe('Residential Audio');
+    expect(formatApplicationTag('residential', 'id')).toBe('Audio Residensial');
+    expect(formatApplicationTag('live', 'id')).toBe('Pertunjukan Langsung');
+    expect(formatSolutionKind('partnership_model', 'en')).toBe('Partnership Model');
+    expect(formatSolutionKind('partnership_model', 'id')).toBe('Model Kemitraan');
+    expect(formatSolutionKind('application', 'id')).toBe('Aplikasi Industri');
   });
 });
 
@@ -157,7 +181,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     }
   });
 
-  it('keeps homepage hero semantics, unified palette tokens, and animation-synced carousel controls', () => {
+  it('keeps unified design tokens, reusable primitives, and 12px floor across ALL public pages and chrome', () => {
     const homeSource = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/HomeView.astro'), 'utf8');
     expect((homeSource.match(/<h1[\s>]/g) ?? []).length).toBe(1);
     expect(homeSource).toContain('role="tabpanel"');
@@ -166,41 +190,89 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('dmo-display-1');
     expect(homeSource).toContain('dmo-lead');
 
-    const auditedFiles = [
-      'src/components/public/views/HomeView.astro',
-      'src/components/public/ProductCard.astro',
-      'src/components/public/SolutionCard.astro',
-      'src/components/public/ArticleCard.astro',
-      'src/components/public/SectionHeader.astro',
-      'src/components/public/CtaBand.astro',
+    const allPublicFiles = [
+      path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'),
+      path.join(ROOT_DIR, 'src/scripts/public-nav.ts'),
+      ...walk(path.join(ROOT_DIR, 'src/components/public')),
     ];
-    for (const rel of auditedFiles) {
-      const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
-      expect(content, rel).not.toMatch(/#CDE0D4|#6BC48E|#3A403E|#383E3C|#D9D5CE/);
-      expect(content, rel).not.toContain('text-[10.5px]');
+    for (const file of allPublicFiles) {
+      const rel = path.relative(ROOT_DIR, file);
+      const content = fs.readFileSync(file, 'utf8');
+      expect(content, rel).not.toMatch(/#CDE0D4|#6BC48E|#3A403E|#383E3C|#4A524F|#323836|#2E2B26|#D9D5CE/);
+      expect(content, rel).not.toMatch(/text-\[10px\]|text-\[10\.5px\]|text-\[11px\]/);
+      expect(content, rel).not.toMatch(/variant="sage"|variant="mist"/);
       expect(content, rel).not.toContain('DMOS //');
       expect(content, rel).not.toContain('TECH NOTE');
     }
 
+    // Homepage & sub-pages reuse the same canonical building blocks (DRY architecture).
     expect(homeSource).not.toContain('emptyCatalogNote');
     expect(homeSource).toContain('fallbackShowcase');
     expect(homeSource).toContain('heroMetrics');
     expect(homeSource).toContain('dmo-editorial-scrim');
-    expect(homeSource).toContain('aspect-[4/5]');
     expect(homeSource).toContain('lg:col-span-7');
-    expect(homeSource).toContain("'standard-oem': 'OEM'");
-    expect(homeSource).not.toContain("'standard-oem': 'ODM'");
+    expect(homeSource).toContain('qualityProtocols');
+    expect(homeSource).toContain('footerTopSpacing={false}');
+    expect(homeSource).toContain('<PageSection');
+    expect(homeSource).toContain('<SolutionCard');
+    expect(homeSource).toContain('variant="editorial"');
+    expect(homeSource).toContain('<PartnershipStepper');
+    expect(homeSource).toContain('<ArticleCard');
+    expect(homeSource).toContain('<ClosingCtaSection');
     expect(homeSource).not.toContain('quoteCite');
     expect(homeSource).not.toContain('Regional Pro-Audio Manufacturer');
-    expect(homeSource).toContain('qualityProtocols');
-    expect(homeSource).toContain('variant="paper"');
-    expect(homeSource).toContain('footerTopSpacing={false}');
-    expect(homeSource).not.toContain('variant="sage"');
+    expect(homeSource).not.toContain('border-t-2 border-t-[var(--brand-accent)]');
+    expect(homeSource).toContain('pb-12 pt-20 lg:pb-16 lg:pt-28');
+    expect(homeSource).toContain('aspect-[4/3] w-full object-cover object-center');
+    expect(homeSource).toContain('variant="charcoal"');
+    expect(homeSource).not.toContain('Repeatable Batch QA');
+    expect(homeSource).not.toContain('catalog taxonomy');
+    expect(homeSource).not.toContain('articleType.replaceAll');
+    expect(homeSource).toContain("value: 'B2B & OEM'");
+    // Hardware-first slide 1 & Products section before Solutions section.
+    expect(homeSource.indexOf("id: 'class-d-modules'")).toBeLessThan(homeSource.indexOf("id: 'global-reach'"));
+    expect(homeSource.indexOf('heading={t.prodHeading}')).toBeLessThan(homeSource.indexOf('surface="mineral"'));
+
+    // Sub-pages share the exact same reusable primitives with zero inline toolbar scripts.
+    const catalogView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/CatalogView.astro'), 'utf8');
+    expect(catalogView).toContain('<PageSection');
+    expect(catalogView).toContain('<FilterChipRail');
+    expect(catalogView).toContain('<SearchToolbar');
+    expect(catalogView).toContain('<PublicStateCard');
+    expect(catalogView).toContain('<ClosingCtaSection');
+    expect(catalogView).toContain('footerTopSpacing={false}');
+    expect(catalogView).not.toContain('<script');
+
+    const solutionsView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/SolutionsIndexView.astro'), 'utf8');
+    expect(solutionsView).toContain('<PageSection');
+    expect(solutionsView).toContain('<SolutionCard');
+    expect(solutionsView).toContain('variant="editorial"');
+    expect(solutionsView).toContain('<PartnershipStepper');
+    expect(solutionsView).toContain('<ClosingCtaSection');
+    expect(solutionsView).toContain('footerTopSpacing={false}');
+
+    const productDetailView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/ProductDetailView.astro'), 'utf8');
+    expect(productDetailView).toContain('<TechnicalDocumentsTable');
+    expect(productDetailView).toContain('formatApplicationTag(');
+    expect(productDetailView).toContain('<ClosingCtaSection');
+
+    const downloadsView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/DownloadsView.astro'), 'utf8');
+    expect(downloadsView).toContain('<FilterChipRail');
+    expect(downloadsView).toContain('<SearchToolbar');
+    expect(downloadsView).toContain('<TechnicalDocumentsTable');
+    expect(downloadsView).toContain('<ClosingCtaSection');
+
+    const partnershipStepper = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/PartnershipStepper.astro'), 'utf8');
+    expect(partnershipStepper).toContain("'standard-oem': 'OEM'");
+    expect(partnershipStepper).not.toContain("'standard-oem': 'ODM'");
+    expect(partnershipStepper).toContain('Joint Co-Development (JDM)');
 
     const publicLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'), 'utf8');
     expect(publicLayout).toContain('footerTopSpacing = true');
-    const articleCard = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/ArticleCard.astro'), 'utf8');
-    expect(articleCard).not.toContain('text-[11px]');
+    // Desktop navbar places Products before Partnering to match mobile & visitor intent.
+    expect(publicLayout.indexOf('data-mega-menu="products"')).toBeLessThan(
+      publicLayout.indexOf('data-mega-menu="partnering"'),
+    );
 
     const globalCss = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/global.css'), 'utf8');
     const placeholderMatch = globalCss.match(/\.dmo-media-placeholder\s*\{[^}]*\}/);
@@ -208,37 +280,152 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('--surface-charcoal: #1B1E1C;');
     expect(globalCss).toContain('--surface-stone: #F5F3EE;');
     expect(globalCss).not.toContain('.dmo-page-hero::before');
+    expect(globalCss).toContain('.dmo-panel');
+    expect(globalCss).toContain('.dmo-card-interactive');
+    expect(globalCss).toContain('.dmo-editorial-tile');
     expect(globalCss).toMatch(/@utility dmo-display-1\s*\{[^}]*font-weight:\s*700/);
+    expect(globalCss).toMatch(/@utility dmo-page-title\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-display-2\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-eyebrow\s*\{[^}]*font-weight:\s*500/);
 
     const sectionHeader = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/SectionHeader.astro'), 'utf8');
     expect(sectionHeader).toContain('text-[var(--brand-eucalyptus)]');
     expect(sectionHeader).toContain('mt-2.5');
-    expect(homeSource).not.toContain('border-t-2 border-t-[var(--brand-accent)]');
-    expect(homeSource).toContain('bg-[var(--surface-stone)]');
-    expect(homeSource).toContain('pb-12 pt-20 lg:pb-16 lg:pt-28');
-    expect(homeSource).toContain('aspect-[4/3] w-full object-cover object-center');
-    expect(homeSource).toContain('variant="charcoal"');
-    expect(homeSource).not.toContain('Repeatable Batch QA');
-    expect(homeSource).not.toContain('catalog taxonomy');
-    expect(homeSource).not.toContain('articleType.replaceAll');
-    expect(homeSource).toContain('formatArticleType(');
-    expect(homeSource).toContain("value: 'B2B & OEM'");
-    expect(homeSource).toContain('Joint Co-Development (JDM)');
-    expect(homeSource).toContain('partnershipBestForByIdx');
-    // Hardware-first slide 1 & Products section before Solutions section.
-    expect(homeSource.indexOf("id: 'class-d-modules'")).toBeLessThan(homeSource.indexOf("id: 'global-reach'"));
-    expect(homeSource.indexOf('heading={t.prodHeading}')).toBeLessThan(homeSource.indexOf('class="dmo-solutions-band"'));
-    // Desktop navbar places Products before Partnering to match mobile & visitor intent.
-    expect(publicLayout.indexOf('data-mega-menu="products"')).toBeLessThan(
-      publicLayout.indexOf('data-mega-menu="partnering"'),
-    );
 
     const navScript = fs.readFileSync(path.join(ROOT_DIR, 'src/scripts/public-nav.ts'), 'utf8');
     expect(navScript).toContain("addEventListener('animationend'");
     expect(navScript).toContain('IntersectionObserver');
+    expect(navScript).toContain('initSearchToolbars');
     expect(navScript).not.toContain('setInterval');
+  });
+
+  it('renders reusable public primitives (PageSection, PublicStateCard, FilterChipRail, SearchToolbar, TechnicalDocumentsTable, PartnershipStepper, ClosingCtaSection)', async () => {
+    const container = await AstroContainer.create();
+
+    const sectionHtml = await container.renderToString(PageSection, {
+      props: { surface: 'stone', spacing: 'default', borderTop: true },
+      slots: { default: '<p>Section Body</p>' },
+    });
+    expect(sectionHtml).toContain('bg-[var(--surface-stone)]');
+    expect(sectionHtml).toContain('dmo-container');
+    expect(sectionHtml).toContain('Section Body');
+
+    const stateHtml = await container.renderToString(PublicStateCard, {
+      props: {
+        variant: 'not-found',
+        badge: 'HTTP 404',
+        headingLevel: 'h1',
+        title: 'Product not found',
+        message: 'Could not locate model.',
+        actionHref: '/products',
+        actionLabel: 'All Products',
+      },
+    });
+    expect(stateHtml).toContain('<h1');
+    expect(stateHtml).toContain('HTTP 404');
+    expect(stateHtml).toContain('All Products');
+
+    const railHtml = await container.renderToString(FilterChipRail, {
+      props: { ariaLabel: 'Category filter' },
+      slots: { default: '<a href="/products">All</a>' },
+    });
+    expect(railHtml).toContain('dmo-no-scrollbar');
+    expect(railHtml).toContain('aria-label="Category filter"');
+
+    const toolbarHtml = await container.renderToString(SearchToolbar, {
+      props: {
+        action: '/products',
+        inputId: 'cat-q',
+        inputLabel: 'Search model',
+        placeholder: 'Search model or SKU…',
+        submitLabel: 'Apply',
+        drawerFilterCount: 1,
+      },
+      slots: { filters: '<select name="app"><option value="">All</option></select>' },
+    });
+    expect(toolbarHtml).toContain('data-search-toolbar-form="true"');
+    expect(toolbarHtml).toContain('data-toolbar-filter-toggle="true"');
+    expect(toolbarHtml).toContain('bg-[var(--surface-charcoal)]');
+
+    const docsHtml = await container.renderToString(TechnicalDocumentsTable, {
+      props: {
+        locale: 'id',
+        showProductLink: true,
+        showDownloadCount: true,
+        documents: [
+          {
+            id: 'doc-1',
+            title: 'DMO-X2500 Panduan',
+            docCategory: 'user_manual',
+            versionLabel: '1.2',
+            originalFilename: 'dmo-x2500-manual.pdf',
+            fileSizeBytes: 204800,
+            sha256Hash: 'abcdef1234567890abcdef',
+            downloadCount: 12,
+            productSku: 'DMO-X2500-DSP',
+            productHref: '/products/x-pro-series/dmo-x2500-dsp',
+          },
+        ],
+      },
+    });
+    expect(docsHtml).toContain('Panduan Pengguna');
+    expect(docsHtml).toContain('/id/products/x-pro-series/dmo-x2500-dsp');
+    expect(docsHtml).toContain('/api/downloads/doc-1');
+    expect(docsHtml).not.toContain('text-[11px]');
+
+    const stepperHtml = await container.renderToString(PartnershipStepper, {
+      props: {
+        locale: 'en',
+        showHighlights: true,
+        items: [
+          { slug: 'how-we-partner', title: 'How We Partner', subtitle: 'Full JDM engineering.', highlights: ['EMC lab validation'] },
+          { slug: 'standard-oem', title: 'Standard OEM', subtitle: 'Ready modules.', highlights: ['CAD ready'] },
+          { slug: 'custom-solutions', title: 'Custom Solutions', subtitle: 'Adapted cores.', highlights: ['Custom I/O'] },
+        ],
+      },
+    });
+    expect(stepperHtml).toContain('Joint Co-Development (JDM)');
+    expect(stepperHtml).toContain('Best for: fast product launch');
+    expect(stepperHtml).toContain('EMC lab validation');
+    expect(stepperHtml.indexOf('Standard OEM')).toBeLessThan(stepperHtml.indexOf('Custom Solutions'));
+    expect(stepperHtml.indexOf('Custom Solutions')).toBeLessThan(stepperHtml.indexOf('Joint Co-Development (JDM)'));
+
+    const ctaHtml = await container.renderToString(ClosingCtaSection, {
+      props: { locale: 'en' },
+    });
+    expect(ctaHtml).toContain('bg-[var(--surface-stone)]');
+    expect(ctaHtml).toContain('/contact?type=oem_custom_project');
+
+    const editorialSolHtml = await container.renderToString(SolutionCard, {
+      props: {
+        variant: 'editorial',
+        slug: 'commercial-audio',
+        kind: 'application',
+        title: 'Commercial Audio',
+        subtitle: 'Multi-zone networked amplification.',
+        heroMediaId: null,
+        highlights: ['70V/100V mixed mode'],
+        locale: 'en',
+      },
+    });
+    expect(editorialSolHtml).toContain('aspect-[4/5]');
+    expect(editorialSolHtml).toContain('dmo-editorial-scrim');
+    expect(editorialSolHtml).toContain('70V/100V mixed mode');
+
+    const featuredArtHtml = await container.renderToString(ArticleCard, {
+      props: {
+        variant: 'featured',
+        slug: 'pfc-thermal',
+        articleType: 'engineering_insight',
+        title: 'Thermal Margin in Active Cabinets',
+        excerpt: 'Practical thermal guidelines.',
+        readingMinutes: 5,
+        coverMediaId: null,
+        locale: 'en',
+      },
+    });
+    expect(featuredArtHtml).toContain('dmo-card-interactive');
+    expect(featuredArtHtml).toContain('lg:col-span-7');
   });
 
   it('renders clean SVG fallback emblems with zero wireframe labels when card media is missing', async () => {

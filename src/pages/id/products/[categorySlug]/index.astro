@@ -1,4 +1,29 @@
 ---
 import CatalogView from '../../../../components/public/views/CatalogView.astro';
+import { publicRuntime } from '../../../../lib/public/runtime';
+
+const categorySlug = Astro.params.categorySlug ?? '';
+const appFilter = (Astro.url.searchParams.get('app') ?? '').trim().toLowerCase();
+const queryFilter = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+
+let initialCatalog: Awaited<ReturnType<typeof publicRuntime.getCatalog>> | undefined;
+let initialLoadFailed = false;
+try {
+  initialCatalog = await publicRuntime.getCatalog('id', {
+    categorySlug: categorySlug || undefined,
+    app: appFilter || undefined,
+    q: queryFilter || undefined,
+  });
+  if (categorySlug && !initialCatalog.activeCategory) {
+    Astro.response.status = 404;
+  }
+} catch {
+  initialLoadFailed = true;
+}
 ---
-<CatalogView locale="id" categorySlug={Astro.params.categorySlug} />
+<CatalogView
+  locale="id"
+  categorySlug={categorySlug}
+  initialCatalog={initialCatalog}
+  initialLoadFailed={initialLoadFailed}
+/>

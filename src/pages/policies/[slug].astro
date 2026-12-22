@@ -1,5 +1,11 @@
 ---
 import ContentPageView from '../../components/public/views/ContentPageView.astro';
+import { publicRuntime } from '../../lib/public/runtime';
+
 const slug = Astro.params.slug ?? '';
+const page = await publicRuntime.getPage(slug, 'en').catch(() => null);
+if (!page) {
+  Astro.response.status = 404;
+}
 ---
-<ContentPageView locale="en" slug={slug} canonicalBasePath={`/policies/${slug}`} />
+<ContentPageView locale="en" slug={slug} canonicalBasePath={`/policies/${slug}`} page={page} />

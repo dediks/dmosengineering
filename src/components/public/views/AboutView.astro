@@ -1,10 +1,13 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import JsonLd from '../../ui/JsonLd.astro';
-import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
+import CardArrowBadge from '../CardArrowBadge.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageHero from '../PageHero.astro';
-import CtaBand from '../CtaBand.astro';
+import PageSection from '../PageSection.astro';
+import PublicStateCard from '../PublicStateCard.astro';
+import SectionHeader from '../SectionHeader.astro';
 import { buildBreadcrumbJsonLd } from '../../../lib/public/jsonld';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
@@ -12,16 +15,19 @@ import type { SupportedLocale } from '../../../i18n/config';
 
 export interface Props {
   locale: SupportedLocale;
+  page?: Awaited<ReturnType<typeof publicRuntime.getPage>> | null;
 }
 
-const { locale } = Astro.props;
+const { locale, page: preloadedPage } = Astro.props;
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 
 // Single shell fetch reused by both AboutView and PublicLayout.
 const [shell, page] = await Promise.all([
   publicRuntime.getSiteShell(locale),
-  publicRuntime.getPage('about', locale).catch(() => null),
+  preloadedPage !== undefined
+    ? Promise.resolve(preloadedPage)
+    : publicRuntime.getPage('about', locale).catch(() => null),
 ]);
 
 if (!page) {
@@ -42,6 +48,7 @@ const canonicalPath = localePath(locale, '/about');
 
 const t = isId
   ? {
+      heroEyebrow: 'Profil Perusahaan',
       legalLabel: 'Badan Hukum',
       hqLabel: 'Lokasi',
       emailLabel: 'Kontak Teknis & OEM',
@@ -96,6 +103,7 @@ const t = isId
           detail: 'Akses langsung ke datasheet, gambar mekanik CAD, dan catatan perubahan teknis.',
         },
       ],
+      linksEyebrow: 'Referensi & Kebijakan',
       linksHeading: 'Pelajari Lebih Lanjut',
       quickLinks: [
         { label: 'Cara Kami Bermitra', desc: 'Alur kerja 4 tahap untuk proyek OEM & kustom.', href: '/solutions/how-we-partner' },
@@ -110,6 +118,7 @@ const t = isId
       ctaSecondary: 'Jelajahi Produk',
     }
   : {
+      heroEyebrow: 'Company Profile',
       legalLabel: 'Legal Entity',
       hqLabel: 'Headquarters',
       emailLabel: 'Engineering & OEM Desk',
@@ -164,6 +173,7 @@ const t = isId
           detail: 'Accurate datasheets, CAD drawings, and firmware revision notes ready for review.',
         },
       ],
+      linksEyebrow: 'Reference & Policies',
       linksHeading: 'Explore Further',
       quickLinks: [
         { label: 'How We Partner', desc: 'Our 4-stage OEM and co-development workflow.', href: '/solutions/how-we-partner' },
@@ -192,6 +202,7 @@ const t = isId
   canonicalPath={canonicalPath}
   shell={shell}
   transparentAtTop={Boolean(page)}
+  footerTopSpacing={false}
   robots={page ? 'index, follow' : 'noindex, nofollow'}
 >
   {page && (
@@ -205,17 +216,27 @@ const t = isId
   )}
 
   {!page ? (
-    <section class="mx-auto max-w-3xl px-6 py-24 text-center">
-      <h1 class="text-3xl font-semibold leading-[1.12] tracking-[-0.02em] sm:text-4xl">{isId ? 'Halaman tidak ditemukan' : 'Page not found'}</h1>
-      <Button href={localePath(locale, '/')} variant="sage" shape="pill" size="cta" class="mt-6">
-        {isId ? 'Kembali ke Beranda' : 'Back to Home'}
-      </Button>
-    </section>
+    <PageSection surface="white" spacing="editorial">
+      <PublicStateCard
+        variant="not-found"
+        badge="HTTP 404"
+        headingLevel="h1"
+        title={isId ? 'Halaman tidak ditemukan' : 'Page not found'}
+        message={
+          isId
+            ? 'Profil perusahaan sementara tidak tersedia.'
+            : 'The company profile page is currently unavailable.'
+        }
+        actionHref={localePath(locale, '/')}
+        actionLabel={isId ? 'Kembali ke Beranda' : 'Back to Home'}
+      />
+    </PageSection>
   ) : (
     <>
-      <!-- 1. Dark Editorial Page Header -->
+      <!-- 1. Dark Obsidian Editorial Page Header -->
       <PageHero
         locale={locale}
+        eyebrow={t.heroEyebrow}
         title={page.title}
         subtitle={page.subtitle || undefined}
         fallbackLabel={page.isFallbackUsed ? copy.common.fallbackNotice : undefined}
@@ -226,8 +247,8 @@ const t = isId
       />
 
       <!-- 2. R&D Hero Visual & CMS-Driven Overview -->
-      <section id="overview" class="dmo-container py-12 lg:py-16">
-        <figure class="overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[#2E2B26]">
+      <PageSection id="overview" surface="white" spacing="compact">
+        <figure class="overflow-hidden rounded-2xl bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
           <img
             src="/images/hero-lab-dark.webp"
             alt={t.labCaption}
@@ -235,37 +256,39 @@ const t = isId
             decoding="sync"
             class="aspect-[16/9] w-full object-cover object-center lg:aspect-[21/8]"
           />
-          <figcaption class="border-t border-white/10 bg-[#2E2B26] px-5 py-3 text-xs text-[#D9D5CE]">
+          <figcaption class="border-t border-white/10 bg-[var(--surface-charcoal)] px-5 py-3 text-xs text-white/75">
             {t.labCaption}
           </figcaption>
         </figure>
 
         <div class="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-16">
           <aside class="lg:col-span-4">
-            <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
-              {t.navTitle}
-            </p>
-            <nav aria-label={t.navTitle} class="mt-3 space-y-2 border-l border-[var(--border)] pl-4 text-sm">
-              <a href="#overview" class="block text-[var(--foreground)] transition-colors hover:text-[var(--foreground)]/70">
-                {t.navOverview}
-              </a>
-              <a href="#capabilities" class="block text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]">
-                {t.navCapabilities}
-              </a>
-              <a href="#quality" class="block text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]">
-                {t.navQuality}
-              </a>
-              <a href="#resources" class="block text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]">
-                {t.navLinks}
-              </a>
-            </nav>
+            <div class="rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-6 shadow-[var(--shadow-card)] lg:sticky lg:top-24">
+              <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
+                {t.navTitle}
+              </p>
+              <nav aria-label={t.navTitle} class="mt-4 space-y-2.5 border-l border-[var(--surface-hairline)] pl-4 text-sm">
+                <a href="#overview" class="block font-medium text-[var(--foreground)] transition-colors hover:text-[var(--brand-eucalyptus)]">
+                  {t.navOverview}
+                </a>
+                <a href="#capabilities" class="block text-[var(--foreground-muted)] transition-colors hover:text-[var(--brand-eucalyptus)]">
+                  {t.navCapabilities}
+                </a>
+                <a href="#quality" class="block text-[var(--foreground-muted)] transition-colors hover:text-[var(--brand-eucalyptus)]">
+                  {t.navQuality}
+                </a>
+                <a href="#resources" class="block text-[var(--foreground-muted)] transition-colors hover:text-[var(--brand-eucalyptus)]">
+                  {t.navLinks}
+                </a>
+              </nav>
 
-            <p class="mt-8 text-xs text-[var(--foreground-muted)]">
-              {t.updatedLabel}:{' '}
-              <time datetime={page.updatedAt.toISOString()} class="tabular-specs">
-                {dateFmt.format(page.updatedAt)}
-              </time>
-            </p>
+              <p class="mt-6 border-t border-[var(--surface-hairline)] pt-4 text-xs text-[var(--foreground-muted)]">
+                {t.updatedLabel}:{' '}
+                <time datetime={page.updatedAt.toISOString()} class="tabular-specs font-medium text-[var(--foreground)]">
+                  {dateFmt.format(page.updatedAt)}
+                </time>
+              </p>
+            </div>
           </aside>
 
           <div class="lg:col-span-8">
@@ -274,67 +297,58 @@ const t = isId
             </div>
           </div>
         </div>
-      </section>
+      </PageSection>
 
       <!-- 3. Core Engineering Capabilities -->
-      <section id="capabilities" class="border-y border-[var(--border)] bg-[var(--brand-paper)]/65">
-        <div class="dmo-container py-16 lg:py-20">
-          <div class="max-w-2xl">
-            <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
-              {t.capEyebrow}
-            </p>
-            <h2 class="mt-4 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">
-              {t.capHeading}
-            </h2>
-            <p class="mt-3 text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-base">
-              {t.capSub}
-            </p>
-          </div>
+      <PageSection id="capabilities" surface="stone" spacing="default" borderTop={true}>
+        <SectionHeader
+          align="stack"
+          eyebrow={t.capEyebrow}
+          heading={t.capHeading}
+          description={t.capSub}
+          class="mb-12"
+        />
 
-          <div class="mt-12 grid gap-10 md:grid-cols-3 lg:gap-12">
-            {t.capabilities.map((cap) => (
-              <div class="border-t border-[var(--foreground)]/20 pt-6">
-                <span class="tabular-specs text-xs font-medium text-[var(--foreground-muted)]">
-                  {cap.code}
-                </span>
-                <h3 class="mt-3 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
-                  {cap.title}
-                </h3>
-                <p class="mt-2.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
-                  {cap.body}
-                </p>
-              </div>
-            ))}
-          </div>
+        <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
+          {t.capabilities.map((cap) => (
+            <div class="dmo-panel p-7">
+              <span class="tabular-specs inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-stone)] text-xs font-bold text-[var(--brand-eucalyptus)]">
+                {cap.code}
+              </span>
+              <h3 class="mt-5 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
+                {cap.title}
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
+                {cap.body}
+              </p>
+            </div>
+          ))}
         </div>
-      </section>
+      </PageSection>
 
       <!-- 4. Testing Discipline & Global Reach -->
-      <section id="quality" class="dmo-container py-16 lg:py-20">
+      <PageSection id="quality" surface="white" spacing="default">
         <div class="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
           <div class="lg:col-span-6">
-            <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
-              {t.qualEyebrow}
-            </p>
-            <h2 class="mt-4 text-2xl font-semibold leading-[1.18] tracking-[-0.018em] text-[var(--foreground)] sm:text-3xl">
-              {t.qualHeading}
-            </h2>
-            <p class="mt-4 text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-base">
-              {t.qualBody}
-            </p>
+            <SectionHeader
+              align="stack"
+              eyebrow={t.qualEyebrow}
+              heading={t.qualHeading}
+              description={t.qualBody}
+            />
 
-            <ul class="mt-8 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+            <ul class="mt-8 divide-y divide-[var(--surface-hairline)] border-y border-[var(--surface-hairline)]">
               {t.standards.map((std) => (
                 <li class="py-4">
                   <p class="text-sm font-semibold text-[var(--foreground)]">{std.title}</p>
-                  <p class="mt-1 text-sm text-[var(--foreground-muted)]">{std.detail}</p>
+                  <p class="mt-1 text-sm leading-relaxed text-[var(--foreground-muted)]">{std.detail}</p>
                 </li>
               ))}
             </ul>
           </div>
 
           <div class="lg:col-span-6">
-            <figure class="overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[#2E2B26]">
+            <figure class="overflow-hidden rounded-2xl bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
               <img
                 src="/images/hero-global-reach.webp"
                 alt={t.mapCaption}
@@ -342,101 +356,82 @@ const t = isId
                 decoding="async"
                 class="aspect-[16/10] w-full object-cover object-center"
               />
-              <figcaption class="border-t border-white/10 bg-[#2E2B26] px-5 py-3 text-xs text-[#D9D5CE]">
+              <figcaption class="border-t border-white/10 bg-[var(--surface-charcoal)] px-5 py-3 text-xs text-white/75">
                 {t.mapCaption}
               </figcaption>
             </figure>
           </div>
         </div>
-      </section>
+      </PageSection>
 
-      <!-- 5. Related Resources -->
-      <section id="resources" class="border-t border-[var(--border)] bg-[var(--brand-paper)]/50">
-        <div class="dmo-container py-14 lg:py-16">
-          <h2 class="text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">{t.linksHeading}</h2>
-          <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {t.quickLinks.map((item) => (
-              <a
-                href={localePath(locale, item.href)}
-                class="group flex flex-col border-t border-[var(--border)] pt-5 transition-colors hover:border-[var(--foreground)]/45"
-              >
-                <span class="inline-flex items-center justify-between gap-2 text-sm font-semibold text-[var(--foreground)] group-hover:text-[var(--foreground)]/75">
-                  <span>{item.label}</span>
-                  <svg
-                    class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-                <span class="mt-1.5 text-xs leading-relaxed text-[var(--foreground-muted)]">
-                  {item.desc}
-                </span>
-              </a>
-            ))}
-          </div>
-          <dl class="mt-12 grid gap-6 border-t border-[var(--border)] pt-8 text-sm sm:grid-cols-3 lg:gap-10">
-            <div>
-              <dt class="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
-                {t.legalLabel}
-              </dt>
-              <dd class="mt-1.5 font-semibold text-[var(--foreground)]">{shell.company.legalName}</dd>
-            </div>
-            <div>
-              <dt class="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
-                {t.hqLabel}
-              </dt>
-              <dd class="mt-1.5 text-[var(--foreground)]">{shell.company.headquarters}</dd>
-            </div>
-            <div>
-              <dt class="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
-                {t.emailLabel}
-              </dt>
-              <dd class="mt-1.5">
-                <a
-                  href={`mailto:${shell.company.salesEmail}`}
-                  class="tabular-specs text-xs font-medium text-[var(--foreground)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:decoration-[var(--foreground)]"
-                >
-                  {shell.company.salesEmail}
-                </a>
-              </dd>
-            </div>
-          </dl>
+      <!-- 5. Related Resources & Corporate Details -->
+      <PageSection id="resources" surface="stone" spacing="compact" borderTop={true}>
+        <SectionHeader
+          align="stack"
+          eyebrow={t.linksEyebrow}
+          heading={t.linksHeading}
+          class="mb-8"
+        />
+
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {t.quickLinks.map((item) => (
+            <a
+              href={localePath(locale, item.href)}
+              class="dmo-card-interactive group flex flex-col p-6"
+            >
+              <span class="inline-flex items-center justify-between gap-2 text-sm font-semibold text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-eucalyptus)]">
+                <span>{item.label}</span>
+                <CardArrowBadge size="sm" />
+              </span>
+              <span class="mt-2.5 text-xs leading-relaxed text-[var(--foreground-muted)]">
+                {item.desc}
+              </span>
+            </a>
+          ))}
         </div>
-      </section>
 
-      <!-- 6. Closing Charcoal CTA Band -->
-      <section class="dmo-container pt-12 lg:pt-16">
-        <CtaBand
-          eyebrow={t.ctaEyebrow}
-          heading={t.ctaHeading}
-          description={t.ctaSub}
-        >
-          <Fragment slot="actions">
-            <Button
-              href={localePath(locale, '/contact?type=oem_custom_project')}
-              variant="sage"
-              shape="pill"
-              size="cta"
-              arrow="chevron"
-            >
-              {t.ctaPrimary}
-            </Button>
-            <Button
-              href={localePath(locale, '/products')}
-              variant="outline-dark"
-              shape="pill"
-              size="cta"
-            >
-              {t.ctaSecondary}
-            </Button>
-          </Fragment>
-        </CtaBand>
-      </section>
+        <dl class="mt-12 grid gap-6 border-t border-[var(--surface-hairline)] pt-8 text-sm sm:grid-cols-3 lg:gap-10">
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+              {t.legalLabel}
+            </dt>
+            <dd class="mt-1.5 font-semibold text-[var(--foreground)]">{shell.company.legalName}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+              {t.hqLabel}
+            </dt>
+            <dd class="mt-1.5 text-[var(--foreground)]">{shell.company.headquarters}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+              {t.emailLabel}
+            </dt>
+            <dd class="mt-1.5">
+              <a
+                href={`mailto:${shell.company.salesEmail}`}
+                class="tabular-specs text-xs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
+              >
+                {shell.company.salesEmail}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </PageSection>
+
+      <!-- 6. Closing Warm-Stone CTA Band (sits inside white flush above the dark obsidian footer) -->
+      <ClosingCtaSection
+        locale={locale}
+        surface="white"
+        spacing="default"
+        eyebrow={t.ctaEyebrow}
+        heading={t.ctaHeading}
+        description={t.ctaSub}
+        primaryHref={localePath(locale, '/contact?type=oem_custom_project')}
+        primaryLabel={t.ctaPrimary}
+        secondaryHref={localePath(locale, '/products')}
+        secondaryLabel={t.ctaSecondary}
+      />
     </>
   )}
 </PublicLayout>

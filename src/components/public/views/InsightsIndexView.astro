@@ -1,10 +1,15 @@
 ---
 import { z } from 'astro/zod';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import PageHero from '../PageHero.astro';
-import FilterChip from '../FilterChip.astro';
+import Button from '../../ui/Button.astro';
 import ArticleCard from '../ArticleCard.astro';
-import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
+import FilterChip from '../FilterChip.astro';
+import FilterChipRail from '../FilterChipRail.astro';
+import PageHero from '../PageHero.astro';
+import PageSection from '../PageSection.astro';
+import PublicStateCard from '../PublicStateCard.astro';
+import { PUBLIC_COPY, formatArticleType, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -35,10 +40,11 @@ try {
 
 const tabs = [
   { value: '', label: copy.common.all },
-  { value: 'engineering_insight', label: isId ? 'Wawasan Teknik' : 'Engineering Insights' },
-  { value: 'whitepaper', label: 'Whitepapers' },
-  { value: 'company_news', label: isId ? 'Berita Perusahaan' : 'Company News' },
+  { value: 'engineering_insight', label: formatArticleType('engineering_insight', locale) },
+  { value: 'whitepaper', label: formatArticleType('whitepaper', locale) },
+  { value: 'company_news', label: formatArticleType('company_news', locale) },
 ];
+const typeQuery = typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : '';
 ---
 
 <PublicLayout
@@ -47,9 +53,11 @@ const tabs = [
   locale={locale}
   canonicalPath={localePath(locale, '/insights')}
   transparentAtTop={true}
+  footerTopSpacing={false}
 >
   <PageHero
     locale={locale}
+    eyebrow={isId ? 'Catatan Teknis' : 'Engineering Journal'}
     title={isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}
     subtitle={
       isId
@@ -62,8 +70,8 @@ const tabs = [
     ]}
   />
 
-  <div class="dmo-container py-12 lg:py-16">
-    <div class="mb-8 flex flex-wrap gap-2">
+  <PageSection surface="white" spacing="compact">
+    <FilterChipRail ariaLabel={isId ? 'Filter kategori artikel' : 'Article type filter'} class="mb-8 sm:mb-10">
       {tabs.map((tab) => (
         <FilterChip
           href={localePath(locale, tab.value ? `/insights?type=${encodeURIComponent(tab.value)}` : '/insights')}
@@ -72,18 +80,30 @@ const tabs = [
           {tab.label}
         </FilterChip>
       ))}
-    </div>
+    </FilterChipRail>
 
     {loadFailed ? (
-      <p role="status" class="rounded-xl border border-[var(--border)] p-6 text-sm text-[var(--foreground-muted)]">
-        {isId ? 'Artikel sementara tidak tersedia.' : 'Articles are temporarily unavailable.'}
-      </p>
+      <PublicStateCard
+        variant="unavailable"
+        title={isId ? 'Artikel sementara tidak tersedia' : 'Articles temporarily unavailable'}
+        message={
+          isId
+            ? 'Kami sedang memulihkan arsip artikel teknis. Silakan coba kembali beberapa saat lagi.'
+            : 'We are restoring the engineering journal archive. Please try again shortly.'
+        }
+        actionHref={localePath(locale, '/products')}
+        actionLabel={copy.nav.viewAllProducts}
+      />
     ) : data.items.length === 0 ? (
-      <p class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-8 text-center text-sm text-[var(--foreground-muted)]">
-        {copy.common.noResults}
-      </p>
+      <PublicStateCard
+        variant="empty"
+        title={isId ? 'Belum ada artikel di kategori ini' : 'No articles in this category'}
+        message={copy.common.noResults}
+        actionHref={localePath(locale, '/insights')}
+        actionLabel={copy.common.reset}
+      />
     ) : (
-      <div class="grid gap-6 md:grid-cols-3">
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
         {data.items.map((art) => (
           <ArticleCard
             slug={art.slug}
@@ -100,19 +120,61 @@ const tabs = [
     )}
 
     {data.lastPage > 1 && (
-      <nav aria-label="Pagination" class="mt-10 flex items-center justify-between text-sm font-semibold">
+      <nav
+        aria-label={isId ? 'Navigasi halaman' : 'Pagination'}
+        class="mt-12 flex items-center justify-between gap-4 border-t border-[var(--surface-hairline)] pt-6"
+      >
         {data.page > 1 ? (
-          <a href={localePath(locale, `/insights?page=${data.page - 1}${typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : ''}`)}>
+          <Button
+            href={localePath(locale, `/insights?page=${data.page - 1}${typeQuery}`)}
+            variant="outline"
+            shape="pill"
+            size="compact"
+            class="border-[rgb(51_47_41/14%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
+          >
             ← {isId ? 'Sebelumnya' : 'Previous'}
-          </a>
-        ) : <span />}
-        <span class="text-[var(--foreground-muted)]">{data.page} / {data.lastPage}</span>
+          </Button>
+        ) : (
+          <span />
+        )}
+        <span class="tabular-specs text-xs font-medium text-[var(--foreground-muted)]">
+          {data.page} / {data.lastPage}
+        </span>
         {data.page < data.lastPage ? (
-          <a href={localePath(locale, `/insights?page=${data.page + 1}${typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : ''}`)}>
+          <Button
+            href={localePath(locale, `/insights?page=${data.page + 1}${typeQuery}`)}
+            variant="outline"
+            shape="pill"
+            size="compact"
+            class="border-[rgb(51_47_41/14%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
+          >
             {isId ? 'Berikutnya' : 'Next'} →
-          </a>
-        ) : <span />}
+          </Button>
+        ) : (
+          <span />
+        )}
       </nav>
     )}
-  </div>
+  </PageSection>
+
+  <ClosingCtaSection
+    locale={locale}
+    surface="white"
+    spacing="closing"
+    eyebrow={isId ? 'Diskusi Rekayasa' : 'Engineering Consultation'}
+    heading={
+      isId
+        ? 'Ingin Berdiskusi Langsung dengan Tim R&D Kami?'
+        : 'Want to Discuss Architecture Details with Our Engineers?'
+    }
+    description={
+      isId
+        ? 'Dari anggaran termal kabinet aktif hingga redundansi Dante/AES67, engineer kami siap membantu evaluasi desain Anda.'
+        : 'From active-cabinet thermal budgets to redundant Dante/AES67 routing, our engineers support partner design reviews.'
+    }
+    primaryHref={localePath(locale, '/contact?type=technical_question')}
+    primaryLabel={isId ? 'Tanya Tim Rekayasa' : 'Ask Our Engineers'}
+    secondaryHref={localePath(locale, '/downloads')}
+    secondaryLabel={copy.nav.downloadsCenter}
+  />
 </PublicLayout>

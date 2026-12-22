@@ -112,11 +112,21 @@
   --brand-sage: #70796B;
   --brand-eucalyptus: #35493C;
 
+  --surface-charcoal: #1B1E1C;
+  --surface-charcoal-deep: #141614;
+  --surface-stone: #1C1B19;
+  --surface-stone-deep: #242320;
+  --surface-hairline: rgb(244 244 244 / 10%);
+  --on-dark: #F4F6F4;
+  --on-dark-muted: #CED4D0;
+
   --border: rgba(244, 244, 244, 0.14);
   --destructive: #E05243;
   --destructive-foreground: #0D0D0C;
 
   --shadow-panel: 0 16px 32px rgb(0 0 0 / 45%);
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 28%), 0 1px 2px rgb(0 0 0 / 20%);
+  --shadow-card-hover: 0 20px 42px rgb(0 0 0 / 45%), 0 4px 12px rgb(0 0 0 / 25%);
   --backdrop-scrim: rgb(0 0 0 / 68%);
 }
 
@@ -229,6 +239,13 @@
   font-weight: 700;
   line-height: 1.03;
   letter-spacing: -0.038em;
+}
+
+@utility dmo-page-title {
+  font-size: clamp(2rem, 1.4rem + 2.1vw, 3.125rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
 }
 
 @utility dmo-display-2 {
@@ -419,21 +436,21 @@ progress.dmo-progress-bar::-moz-progress-bar {
 }
 .dmo-prose blockquote {
   border-left: 3px solid var(--brand-accent);
-  padding: 0.5rem 1rem;
-  background: var(--brand-paper);
-  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.75rem 1.15rem;
+  background: var(--surface-stone);
+  border-radius: 0 0.75rem 0.75rem 0;
   color: var(--foreground-muted);
 }
 .dmo-prose code {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   font-size: 0.875em;
-  background: var(--brand-paper);
+  background: var(--surface-stone);
   padding: 0.12rem 0.35rem;
   border-radius: 0.3rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--surface-hairline);
 }
 .dmo-prose pre {
-  background: #141311;
+  background: var(--surface-charcoal-deep);
   color: #f4f4f4;
   padding: 1rem 1.25rem;
   border-radius: 0.75rem;
@@ -453,24 +470,84 @@ progress.dmo-progress-bar::-moz-progress-bar {
 }
 .dmo-prose th,
 .dmo-prose td {
-  border: 1px solid var(--border);
-  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--surface-hairline);
+  padding: 0.6rem 0.85rem;
   text-align: left;
 }
 .dmo-prose th {
-  background: var(--brand-paper);
+  background: var(--surface-stone);
   font-weight: 600;
 }
 .dmo-prose img {
   max-width: 100%;
   height: auto;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
 }
 .dmo-prose hr {
   border: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--surface-hairline);
   margin: 2rem 0;
+}
+
+/* Reusable Scandinavian Surface Primitives (single source of truth for public cards & panels) */
+.dmo-panel {
+  border-radius: 1rem;
+  border: 1px solid rgb(51 47 41 / 6%);
+  background-color: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.dark .dmo-panel {
+  border-color: rgb(255 255 255 / 10%);
+}
+
+.dmo-card-interactive {
+  border-radius: 1rem;
+  border: 1px solid rgb(51 47 41 / 5%);
+  background-color: var(--card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 300ms ease-out,
+    box-shadow 300ms ease-out,
+    transform 300ms ease-out;
+}
+
+.dmo-card-interactive:hover {
+  border-color: rgb(74 99 83 / 25%);
+  box-shadow: var(--shadow-card-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dmo-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.dark .dmo-card-interactive {
+  border-color: rgb(255 255 255 / 10%);
+}
+
+.dark .dmo-card-interactive:hover {
+  border-color: rgb(255 255 255 / 25%);
+}
+
+.dmo-editorial-tile {
+  border-radius: 1rem;
+  box-shadow: 0 14px 32px rgb(20 24 23 / 14%);
+  transition:
+    transform 300ms ease-out,
+    box-shadow 300ms ease-out;
+}
+
+.dmo-editorial-tile:hover {
+  box-shadow: 0 24px 48px rgb(20 24 23 / 24%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dmo-editorial-tile:hover {
+    transform: translateY(-3px);
+  }
 }
 
 /* Subtle architectural engineering grid backdrop (CSP-safe, zero inline styles) */
@@ -581,9 +658,9 @@ progress.dmo-progress-bar::-moz-progress-bar {
   }
 }
 
-/* Signature DMOS Engineering Unified Soft Charcoal-Sage Frosted-Glass Header:
+/* Signature DMOS Engineering Unified Obsidian-Forest Frosted-Glass Header:
  * - Transparent at y=0 over both the Home hero carousel and sub-page .dmo-page-hero
- * - Transitions smoothly into soft neutral charcoal-sage frosted glass (#383E3C–#434A48) when scrolled or mega-menu opens
+ * - Transitions smoothly into obsidian-forest frosted glass (#141614–#242C28) when scrolled or mega-menu opens
  * - Zero color-inversion flash when opening mega-menu at the top of any page
  */
 .dmo-site-header {
@@ -699,13 +776,13 @@ progress.dmo-progress-bar::-moz-progress-bar {
   }
 }
 
-/* Full-height mobile navigation drawer matching header charcoal-sage gradient */
+/* Full-height mobile navigation drawer matching header obsidian-forest gradient */
 .dmo-site-header[data-mobile-open='true'] {
   background: linear-gradient(
     100deg,
-    rgb(38 45 43 / 98%) 0%,
-    rgb(44 54 51 / 98%) 55%,
-    rgb(38 45 43 / 98%) 100%
+    rgb(22 25 23 / 98%) 0%,
+    rgb(29 34 31 / 98%) 55%,
+    rgb(36 44 40 / 98%) 100%
   );
   border-bottom-color: transparent;
   box-shadow: none;
@@ -714,7 +791,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
 .dmo-mobile-drawer {
   background:
     radial-gradient(ellipse 90% 55% at 100% 0%, rgb(163 217 177 / 12%) 0%, transparent 60%),
-    linear-gradient(165deg, rgb(38 45 43 / 98%) 0%, rgb(46 56 53 / 98%) 55%, rgb(34 41 39 / 99%) 100%);
+    linear-gradient(165deg, rgb(22 25 23 / 98%) 0%, rgb(29 34 31 / 98%) 55%, rgb(20 23 21 / 99%) 100%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
 }

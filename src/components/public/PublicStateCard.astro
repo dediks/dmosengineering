@@ -1,0 +1,98 @@
+---
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+
+export type PublicStateVariant = 'empty' | 'unavailable' | 'not-found';
+
+export interface Props {
+  variant?: PublicStateVariant;
+  badge?: string;
+  title?: string;
+  message: string;
+  headingLevel?: 'h1' | 'h2';
+  actionHref?: string;
+  actionLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  class?: string;
+}
+
+const {
+  variant = 'empty',
+  badge,
+  title,
+  message,
+  headingLevel = 'h2',
+  actionHref,
+  actionLabel,
+  secondaryHref,
+  secondaryLabel,
+  class: className = '',
+} = Astro.props;
+
+const isErrorLike = variant === 'unavailable' || variant === 'not-found';
+const role = variant === 'unavailable' ? 'status' : undefined;
+const badgeVariant = variant === 'not-found' ? 'jade' : variant === 'unavailable' ? 'paper' : 'accent';
+---
+
+<div
+  role={role}
+  class={`mx-auto max-w-2xl rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)]/75 px-6 py-12 text-center shadow-[var(--shadow-card)] sm:px-10 sm:py-16 ${className}`.trim()}
+>
+  <div
+    aria-hidden="true"
+    class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--card)] text-[var(--brand-eucalyptus)] shadow-xs"
+  >
+    {isErrorLike ? (
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v4.5M12 16h.01" />
+      </svg>
+    ) : (
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.5 15.5L20 20" />
+      </svg>
+    )}
+  </div>
+
+  {badge && (
+    <div class="mt-4">
+      <Badge variant={badgeVariant}>{badge}</Badge>
+    </div>
+  )}
+
+  {title &&
+    (headingLevel === 'h1' ? (
+      <h1 class="dmo-display-2 mt-4 text-balance text-[var(--foreground)]">{title}</h1>
+    ) : (
+      <h2 class="mt-4 text-xl font-semibold tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
+        {title}
+      </h2>
+    ))}
+
+  <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-base">
+    {message}
+  </p>
+
+  {(actionHref && actionLabel) || (secondaryHref && secondaryLabel) ? (
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      {actionHref && actionLabel && (
+        <Button href={actionHref} variant="primary" shape="pill" size="cta" arrow="chevron">
+          {actionLabel}
+        </Button>
+      )}
+      {secondaryHref && secondaryLabel && (
+        <Button
+          href={secondaryHref}
+          variant="outline"
+          shape="pill"
+          size="cta"
+          class="border-[rgb(51_47_41/14%)] bg-[var(--card)] hover:border-[var(--brand-eucalyptus)]/40"
+        >
+          {secondaryLabel}
+        </Button>
+      )}
+    </div>
+  ) : null}
+</div>

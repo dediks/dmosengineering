@@ -228,7 +228,7 @@ function initGlobalSearch(): void {
     section.className = 'space-y-1.5';
 
     const title = document.createElement('h3');
-    title.className = 'px-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]';
+    title.className = 'px-3 text-xs font-medium uppercase tracking-[0.14em] text-[var(--brand-eucalyptus)]';
     title.textContent = heading;
     section.appendChild(title);
 
@@ -240,7 +240,7 @@ function initGlobalSearch(): void {
       const li = document.createElement('li');
       const link = document.createElement('a');
       link.href = item.href;
-      link.className = 'group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-[#3A403E]/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A403E]';
+      link.className = 'group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 
       const name = document.createElement('span');
       name.className = 'min-w-0 truncate font-semibold text-[var(--foreground)]';
@@ -459,6 +459,40 @@ function initHeroCarousel(): void {
   syncPaused();
 }
 
+function initSearchToolbars(): void {
+  const forms = document.querySelectorAll<HTMLFormElement>('[data-search-toolbar-form]');
+  forms.forEach((form) => {
+    if (form.dataset.boundToolbar === 'true') return;
+    form.dataset.boundToolbar = 'true';
+
+    const toggle = form.querySelector<HTMLButtonElement>('[data-toolbar-filter-toggle]');
+    const panel = form.querySelector<HTMLElement>('[data-toolbar-filter-panel]');
+    if (!toggle || !panel) return;
+
+    const setOpen = (open: boolean, focusToggle = false): void => {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.classList.toggle('hidden', !open);
+      if (open) {
+        const firstSelect = panel.querySelector<HTMLSelectElement>('select');
+        firstSelect?.focus();
+      } else if (focusToggle) {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      setOpen(!isOpen);
+    });
+
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false, true);
+      }
+    });
+  });
+}
+
 function initHeaderScrollState(): void {
   const header = document.querySelector<HTMLElement>('.dmo-site-header');
   if (!header || header.dataset.boundScroll === 'true') return;
@@ -475,6 +509,7 @@ if (typeof document !== 'undefined') {
   initHeaderScrollState();
   initMegaMenus();
   initGlobalSearch();
+  initSearchToolbars();
   initProductGallery();
   initHeroCarousel();
 }

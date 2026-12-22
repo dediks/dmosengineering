@@ -1,0 +1,62 @@
+---
+export type PageSectionSurface = 'white' | 'stone' | 'mineral' | 'dark';
+export type PageSectionSpacing = 'none' | 'compact' | 'default' | 'editorial' | 'closing';
+
+export interface Props {
+  surface?: PageSectionSurface;
+  spacing?: PageSectionSpacing;
+  as?: 'section' | 'article' | 'div';
+  id?: string;
+  ariaLabel?: string;
+  ariaLabelledby?: string;
+  borderTop?: boolean;
+  borderBottom?: boolean;
+  class?: string;
+  containerClass?: string;
+}
+
+const {
+  surface = 'white',
+  spacing = 'default',
+  as = 'section',
+  id,
+  ariaLabel,
+  ariaLabelledby,
+  borderTop = false,
+  borderBottom = false,
+  class: className = '',
+  containerClass = '',
+} = Astro.props;
+
+const surfaceClasses: Record<PageSectionSurface, string> = {
+  white: 'bg-[var(--background)]',
+  stone: 'bg-[var(--surface-stone)]',
+  mineral: 'dmo-solutions-band',
+  dark: 'dmo-page-hero',
+};
+
+const spacingClasses: Record<PageSectionSpacing, string> = {
+  none: '',
+  compact: 'py-12 lg:py-16',
+  default: 'py-16 lg:py-24',
+  editorial: 'py-20 lg:py-28',
+  closing: 'pb-20 pt-2 lg:pb-24 lg:pt-4',
+};
+
+const borderClasses = [
+  borderTop ? 'border-t border-[var(--surface-hairline)]' : '',
+  borderBottom ? 'border-b border-[var(--surface-hairline)]' : '',
+]
+  .filter(Boolean)
+  .join(' ');
+
+const outerClasses = [surfaceClasses[surface], borderClasses, className].filter(Boolean).join(' ');
+const innerClasses = ['dmo-container', spacingClasses[spacing], containerClass].filter(Boolean).join(' ');
+const Tag = as;
+---
+
+<Tag id={id} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} class={outerClasses}>
+  <div class={innerClasses}>
+    <slot />
+  </div>
+</Tag>

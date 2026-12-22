@@ -1,4 +1,5 @@
 ---
+import CardArrowBadge from './CardArrowBadge.astro';
 import { localePath } from '../../lib/public/i18n';
 import type { SupportedLocale } from '../../i18n/config';
 
@@ -10,16 +11,30 @@ export interface Props {
   heroMediaId?: string | null;
   highlights?: readonly string[];
   locale: SupportedLocale;
+  variant?: 'card' | 'editorial';
+  ctaLabel?: string;
 }
 
-const { slug, kind, title, subtitle, heroMediaId, highlights = [], locale } = Astro.props;
+const {
+  slug,
+  kind,
+  title,
+  subtitle,
+  heroMediaId,
+  highlights = [],
+  locale,
+  variant = 'card',
+  ctaLabel,
+} = Astro.props;
+
+const isId = locale === 'id';
 const href = localePath(locale, `/solutions/${slug}`);
 const kindLabel =
   kind === 'partnership_model'
-    ? locale === 'id'
+    ? isId
       ? 'Model Kemitraan'
       : 'Partnership'
-    : locale === 'id'
+    : isId
       ? 'Aplikasi'
       : 'Application';
 const iconVariant =
@@ -30,98 +45,182 @@ const iconVariant =
       : slug.includes('live') || slug.includes('tour')
         ? 'live'
         : 'commercial';
+const resolvedCtaLabel =
+  ctaLabel ??
+  (kind === 'partnership_model'
+    ? isId
+      ? 'Pelajari model'
+      : 'Explore model'
+    : isId
+      ? 'Pelajari solusi'
+      : 'Explore application');
 ---
 
-<article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]/65 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25">
-  <div class="dmo-media-placeholder relative flex aspect-[16/10] items-center justify-center overflow-hidden">
+{variant === 'editorial' ? (
+  <article class="dmo-editorial-fallback dmo-editorial-tile group relative flex aspect-[4/5] flex-col justify-between overflow-hidden text-white">
     {heroMediaId ? (
       <img
         src={`/api/media/${heroMediaId}`}
         alt={title}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
       />
     ) : (
-      <div
-        aria-hidden="true"
-        class="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--brand-eucalyptus)]/15 bg-white/60 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:border-white/10 dark:bg-white/[0.05] dark:text-[var(--brand-accent)]"
-      >
-        {iconVariant === 'residential' && (
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5L12 3l9 7.5" />
-            <path d="M5.5 9.5V20h13V9.5" />
-            <path d="M9.5 20v-5.5h5V20" />
-          </svg>
-        )}
-        {iconVariant === 'live' && (
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12h3l2-6 4 12 3-9 2 3h4" />
-          </svg>
-        )}
-        {iconVariant === 'commercial' && (
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="3.5" width="16" height="17" rx="2" />
-            <path d="M8.5 8h2M13.5 8h2M8.5 12h2M13.5 12h2M9.5 20.5v-4h5v4" />
-          </svg>
-        )}
-        {iconVariant === 'partnership' && (
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="7" cy="12" r="3" />
-            <circle cx="17" cy="7" r="3" />
-            <circle cx="17" cy="17" r="3" />
-            <path d="M9.8 10.8l4.4-2.4M9.8 13.2l4.4 2.4" />
-          </svg>
-        )}
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center pb-16">
+        <div class="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 text-[var(--brand-accent)] backdrop-blur-xs transition-transform duration-500 group-hover:scale-105">
+          {iconVariant === 'residential' && (
+            <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5.5 9.5V20h13V9.5" />
+              <path d="M9.5 20v-5.5h5V20" />
+            </svg>
+          )}
+          {iconVariant === 'live' && (
+            <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h3l2-6 4 12 3-9 2 3h4" />
+            </svg>
+          )}
+          {iconVariant === 'commercial' && (
+            <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3.5" width="16" height="17" rx="2" />
+              <path d="M8.5 8h2M13.5 8h2M8.5 12h2M13.5 12h2M9.5 20.5v-4h5v4" />
+            </svg>
+          )}
+          {iconVariant === 'partnership' && (
+            <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7" cy="12" r="3" />
+              <circle cx="17" cy="7" r="3" />
+              <circle cx="17" cy="17" r="3" />
+              <path d="M9.8 10.8l4.4-2.4M9.8 13.2l4.4 2.4" />
+            </svg>
+          )}
+        </div>
       </div>
     )}
-  </div>
 
-  <div class="flex flex-1 flex-col p-6">
-    <div>
-      <span class="text-xs font-medium uppercase tracking-[0.1em] text-[var(--foreground-muted)]">
+    <div class="dmo-editorial-scrim absolute inset-0" aria-hidden="true"></div>
+
+    <div class="relative z-10 p-7 lg:p-8">
+      <span class="inline-flex rounded-full bg-black/30 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
         {kindLabel}
       </span>
     </div>
 
-    <h3 class="mt-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-[var(--foreground)]">
-      <a
-        href={href}
-        class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--foreground)]/75 focus-visible:outline-none focus-visible:after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
-      >
-        {title}
-      </a>
-    </h3>
-
-    {subtitle && (
-      <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
-        {subtitle}
-      </p>
-    )}
-
-    {highlights.length > 0 && (
-      <ul class="mt-4 space-y-2 border-t border-[var(--border)]/50 pt-3.5 text-xs text-[var(--foreground)]">
-        {highlights.slice(0, 3).map((h) => (
-          <li class="flex items-start gap-2.5">
-            <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--foreground-muted)]/50" aria-hidden="true"></span>
-            <span class="leading-relaxed text-[var(--foreground-muted)]">{h}</span>
-          </li>
-        ))}
-      </ul>
-    )}
-
-    <div aria-hidden="true" class="mt-auto flex justify-end pt-4">
-      <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--foreground-muted)] transition-colors duration-200 group-hover:border-[var(--brand-accent)] group-hover:bg-[var(--brand-accent)] group-hover:text-[var(--brand-ink)] dark:group-hover:border-white/40 dark:group-hover:bg-white dark:group-hover:text-[#171614]">
-        <svg
-          class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
+    <div class="relative z-10 p-7 pt-0 lg:p-8 lg:pt-0">
+      <h3 class="text-xl font-semibold leading-snug tracking-[-0.018em] text-white lg:text-[1.45rem]">
+        <a
+          href={href}
+          class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
         >
-          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </span>
+          {title}
+        </a>
+      </h3>
+      {subtitle && (
+        <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80">
+          {subtitle}
+        </p>
+      )}
+      {highlights.length > 0 && (
+        <ul class="mt-3.5 space-y-1 text-xs text-white/75">
+          {highlights.slice(0, 2).map((h) => (
+            <li class="flex items-start gap-2">
+              <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+              <span class="line-clamp-1">{h}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div aria-hidden="true" class="mt-5 flex items-center justify-between border-t border-white/14 pt-4">
+        <span class="text-xs font-medium tracking-[0.04em] text-white/85 transition-colors group-hover:text-white">
+          {resolvedCtaLabel}
+        </span>
+        <CardArrowBadge size="lg" tone="dark" />
+      </div>
     </div>
-  </div>
-</article>
+  </article>
+) : (
+  <article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden">
+    <div class="dmo-media-placeholder relative flex aspect-[16/10] items-center justify-center overflow-hidden">
+      {heroMediaId ? (
+        <img
+          src={`/api/media/${heroMediaId}`}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent)]"
+        >
+          {iconVariant === 'residential' && (
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5.5 9.5V20h13V9.5" />
+              <path d="M9.5 20v-5.5h5V20" />
+            </svg>
+          )}
+          {iconVariant === 'live' && (
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h3l2-6 4 12 3-9 2 3h4" />
+            </svg>
+          )}
+          {iconVariant === 'commercial' && (
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3.5" width="16" height="17" rx="2" />
+              <path d="M8.5 8h2M13.5 8h2M8.5 12h2M13.5 12h2M9.5 20.5v-4h5v4" />
+            </svg>
+          )}
+          {iconVariant === 'partnership' && (
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7" cy="12" r="3" />
+              <circle cx="17" cy="7" r="3" />
+              <circle cx="17" cy="17" r="3" />
+              <path d="M9.8 10.8l4.4-2.4M9.8 13.2l4.4 2.4" />
+            </svg>
+          )}
+        </div>
+      )}
+    </div>
+
+    <div class="flex flex-1 flex-col p-7">
+      <div>
+        <span class="text-xs font-medium uppercase tracking-[0.11em] text-[var(--brand-eucalyptus)]">
+          {kindLabel}
+        </span>
+      </div>
+
+      <h3 class="mt-2.5 text-[17.5px] font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
+        <a
+          href={href}
+          class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+        >
+          {title}
+        </a>
+      </h3>
+
+      {subtitle && (
+        <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+          {subtitle}
+        </p>
+      )}
+
+      {highlights.length > 0 && (
+        <ul class="mt-4 space-y-2 border-t border-[var(--surface-hairline)] pt-4 text-xs text-[var(--foreground)]">
+          {highlights.slice(0, 3).map((h) => (
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-eucalyptus)]/60" aria-hidden="true"></span>
+              <span class="leading-relaxed text-[var(--foreground-muted)]">{h}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div class="mt-auto flex justify-end pt-5">
+        <CardArrowBadge />
+      </div>
+    </div>
+  </article>
+)}

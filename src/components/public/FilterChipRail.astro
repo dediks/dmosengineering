@@ -1,0 +1,15 @@
+---
+export interface Props {
+  ariaLabel: string;
+  class?: string;
+}
+
+const { ariaLabel, class: className = '' } = Astro.props;
+---
+
+<nav
+  aria-label={ariaLabel}
+  class={`dmo-no-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 ${className}`.trim()}
+>
+  <slot />
+</nav>

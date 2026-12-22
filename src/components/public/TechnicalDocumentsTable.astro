@@ -1,0 +1,105 @@
+---
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Table, { type TableHeaderItem } from '../ui/Table.astro';
+import { formatBytes, formatVersionLabel } from '../../lib/format';
+import { PUBLIC_COPY, formatDocCategory, localePath } from '../../lib/public/i18n';
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface TechnicalDocumentRow {
+  readonly id: string;
+  readonly title: string;
+  readonly docCategory: string;
+  readonly versionLabel: string;
+  readonly originalFilename?: string;
+  readonly fileSizeBytes: number;
+  readonly sha256Hash: string;
+  readonly downloadCount?: number;
+  readonly productSku?: string | null;
+  readonly productHref?: string | null;
+}
+
+export interface Props {
+  documents: readonly TechnicalDocumentRow[];
+  locale: SupportedLocale;
+  caption?: string;
+  showProductLink?: boolean;
+  showDownloadCount?: boolean;
+}
+
+const {
+  documents,
+  locale,
+  caption,
+  showProductLink = false,
+  showDownloadCount = false,
+} = Astro.props;
+
+const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
+
+const headers: TableHeaderItem[] = [
+  { label: showProductLink ? (isId ? 'Dokumen / Model' : 'Document / Model') : (isId ? 'Dokumen' : 'Document') },
+  { label: isId ? 'Kategori' : 'Category' },
+  { label: isId ? 'Versi' : 'Version', mono: true },
+  { label: isId ? 'Ukuran' : 'Size', align: 'right', mono: true },
+  { label: 'SHA-256', mono: true },
+  ...(showDownloadCount ? [{ label: isId ? 'Unduhan' : 'Downloads', align: 'right' as const, mono: true }] : []),
+  { label: '', align: 'right' },
+];
+---
+
+<Table
+  caption={caption ?? (isId ? 'Dokumen Teknis Terverifikasi' : 'Verified Technical Documents')}
+  headers={headers}
+  dense
+>
+  {documents.map((doc) => (
+    <tr class="transition-colors hover:bg-[var(--surface-stone)]/45">
+      <td class="px-3.5 py-3">
+        <p class="font-semibold text-[var(--foreground)]">{doc.title}</p>
+        {showProductLink && (doc.originalFilename || doc.productSku) && (
+          <p class="mt-0.5 text-xs text-[var(--foreground-muted)]">
+            {doc.originalFilename}
+            {doc.productSku && doc.productHref && (
+              <>
+                {doc.originalFilename ? ' · ' : ''}
+                <a
+                  href={localePath(locale, doc.productHref)}
+                  class="tabular-specs font-semibold text-[var(--brand-eucalyptus)] underline decoration-[var(--brand-eucalyptus)]/40 underline-offset-2 transition-colors hover:decoration-[var(--brand-eucalyptus)]"
+                >
+                  {doc.productSku}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+      </td>
+      <td class="px-3.5 py-3">
+        <Badge variant="paper">{formatDocCategory(doc.docCategory, locale)}</Badge>
+      </td>
+      <td class="tabular-specs px-3.5 py-3 text-xs font-medium text-[var(--foreground)]">
+        {formatVersionLabel(doc.versionLabel)}
+      </td>
+      <td class="tabular-specs px-3.5 py-3 text-right text-xs text-[var(--foreground-muted)]">
+        {formatBytes(doc.fileSizeBytes)}
+      </td>
+      <td
+        class="tabular-specs px-3.5 py-3 text-xs text-[var(--foreground-muted)]"
+        title={doc.sha256Hash}
+      >
+        {doc.sha256Hash.slice(0, 12)}…
+      </td>
+      {showDownloadCount && (
+        <td class="tabular-specs px-3.5 py-3 text-right text-xs font-medium text-[var(--foreground)]">
+          {doc.downloadCount ?? 0}
+        </td>
+      )}
+      <td class="px-3.5 py-3 text-right">
+        <Button href={`/api/downloads/${doc.id}`} variant="outline-sage" shape="pill" size="sm">
+          {copy.common.download}
+        </Button>
+      </td>
+    </tr>
+  ))}
+</Table>

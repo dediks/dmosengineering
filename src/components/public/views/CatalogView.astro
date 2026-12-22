@@ -1,12 +1,17 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
-import Button from '../../ui/Button.astro';
 import SelectField from '../../ui/SelectField.astro';
 import Table from '../../ui/Table.astro';
-import PageHero from '../PageHero.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
 import FilterChip from '../FilterChip.astro';
+import FilterChipRail from '../FilterChipRail.astro';
+import PageHero from '../PageHero.astro';
+import PageSection from '../PageSection.astro';
 import ProductCard from '../ProductCard.astro';
+import PublicStateCard from '../PublicStateCard.astro';
+import SearchToolbar from '../SearchToolbar.astro';
+import SectionHeader from '../SectionHeader.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -14,9 +19,11 @@ import type { SupportedLocale } from '../../../i18n/config';
 export interface Props {
   locale: SupportedLocale;
   categorySlug?: string;
+  initialCatalog?: Awaited<ReturnType<typeof publicRuntime.getCatalog>>;
+  initialLoadFailed?: boolean;
 }
 
-const { locale, categorySlug } = Astro.props;
+const { locale, categorySlug, initialCatalog, initialLoadFailed = false } = Astro.props;
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 
@@ -24,21 +31,23 @@ const appFilter = (Astro.url.searchParams.get('app') ?? '').trim().toLowerCase()
 const queryFilter = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
 const categoryParam = categorySlug || (Astro.url.searchParams.get('category') ?? '').trim();
 
-let catalog: Awaited<ReturnType<typeof publicRuntime.getCatalog>> = {
+let catalog: Awaited<ReturnType<typeof publicRuntime.getCatalog>> = initialCatalog ?? {
   products: [],
   categories: [],
   activeCategory: null,
   matrixColumns: [],
 };
-let loadFailed = false;
-try {
-  catalog = await publicRuntime.getCatalog(locale, {
-    categorySlug: categoryParam || undefined,
-    app: appFilter || undefined,
-    q: queryFilter || undefined,
-  });
-} catch {
-  loadFailed = true;
+let loadFailed = initialLoadFailed;
+if (!initialCatalog && !initialLoadFailed) {
+  try {
+    catalog = await publicRuntime.getCatalog(locale, {
+      categorySlug: categoryParam || undefined,
+      app: appFilter || undefined,
+      q: queryFilter || undefined,
+    });
+  } catch {
+    loadFailed = true;
+  }
 }
 
 if (categorySlug && !loadFailed && !catalog.activeCategory) {
@@ -54,10 +63,12 @@ const pageTitle = catalog.activeCategory
 const pageDesc =
   catalog.activeCategory?.seoDescription ||
   catalog.activeCategory?.tagline ||
-  (isId ? 'Daftar lengkap modul amplifier Class-D, rak amplifier, DSP, dan software.' : 'Complete catalog of Class-D amplifier modules, rack amplifiers, DSP controllers, and software.');
+  (isId
+    ? 'Modul amplifier Class-D siap pasang, amplifier rak 1U berjaringan, prosesor DSP, dan perangkat lunak kontrol untuk mitra B2B & OEM.'
+    : 'Ready-to-integrate Class-D amplifier modules, 1U networked rack amplifiers, DSP processors, and control software for B2B & OEM partners.');
 
 const matrixHeaders = [
-  { label: isId ? 'Model / SKU' : 'Model / SKU', mono: true },
+  { label: 'Model / SKU', mono: true },
   ...catalog.matrixColumns.map((col) => ({
     label: col.unit ? `${col.label} (${col.unit})` : col.label,
     align: 'right' as const,
@@ -67,16 +78,32 @@ const matrixHeaders = [
 ];
 const formAction = localePath(locale, canonicalBase);
 const drawerFilterCount = (appFilter ? 1 : 0) + (!categorySlug && categoryParam ? 1 : 0);
-const hasDrawerFilters = drawerFilterCount > 0;
-const hasActiveFilters = Boolean(queryFilter || hasDrawerFilters);
+const hasActiveFilters = Boolean(queryFilter || drawerFilterCount > 0);
 const mobileLabelClass =
-  'mb-1 block text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--foreground-muted)] sm:sr-only';
+  'mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-[var(--foreground-muted)] sm:sr-only';
+const showMatrix = !loadFailed && catalog.matrixColumns.length > 0 && catalog.products.length >= 2;
 ---
 
-<PublicLayout title={pageTitle} description={pageDesc} locale={locale} canonicalPath={localePath(locale, canonicalBase)} transparentAtTop={true}>
+<PublicLayout
+  title={pageTitle}
+  description={pageDesc}
+  locale={locale}
+  canonicalPath={localePath(locale, canonicalBase)}
+  transparentAtTop={true}
+  footerTopSpacing={false}
+>
   <PageHero
     locale={locale}
     maxWidth="4xl"
+    eyebrow={
+      catalog.activeCategory
+        ? isId
+          ? 'Katalog Produk'
+          : 'Product Catalog'
+        : isId
+          ? 'Lini Produk B2B & OEM'
+          : 'B2B & OEM Product Lineup'
+    }
     title={catalog.activeCategory ? catalog.activeCategory.name : isId ? 'Semua Produk & Platform' : 'All Products & Platforms'}
     subtitle={catalog.activeCategory?.tagline || catalog.activeCategory?.description || pageDesc}
     breadcrumbs={
@@ -93,13 +120,10 @@ const mobileLabelClass =
     }
   />
 
-  <div class="dmo-container py-8 sm:py-12 lg:py-16">
-    <!-- Category quick chips (single-row swipeable rail on mobile, wrapping grid on desktop) -->
+  <PageSection surface="white" spacing="compact">
+    <!-- Category quick chips (single-row swipeable rail on mobile, wrapping row on desktop) -->
     {catalog.categories.length > 0 && (
-      <nav
-        aria-label={isId ? 'Filter kategori' : 'Category filter'}
-        class="dmo-no-scrollbar -mx-6 mb-4 flex gap-2 overflow-x-auto px-6 pb-1 sm:mx-0 sm:mb-6 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
-      >
+      <FilterChipRail ariaLabel={isId ? 'Filter kategori' : 'Category filter'} class="mb-5 sm:mb-6">
         <FilterChip href={localePath(locale, '/products')} active={!categorySlug} ariaCurrent="page">
           {copy.common.all}
         </FilterChip>
@@ -112,220 +136,182 @@ const mobileLabelClass =
             {cat.name}
           </FilterChip>
         ))}
-      </nav>
+      </FilterChipRail>
     )}
 
-    <!-- Adaptive Search & Filter Bar (compact search + collapsible tray on mobile; single-row toolbar on desktop) -->
-    <form
-      method="GET"
+    <!-- Adaptive Search & Filter Bar -->
+    <SearchToolbar
       action={formAction}
-      data-catalog-filter-form="true"
-      class="mb-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 sm:mb-10 sm:flex sm:flex-row sm:items-center sm:gap-1"
+      inputId="cat-q"
+      inputLabel={isId ? 'Cari Nama atau SKU' : 'Search Name or SKU'}
+      searchSubmitAriaLabel={isId ? 'Cari produk' : 'Search products'}
+      placeholder={isId ? 'Cari model atau SKU…' : 'Search model or SKU…'}
+      value={queryFilter}
+      submitLabel={isId ? 'Terapkan' : 'Apply'}
+      resetLabel={copy.common.reset}
+      resetHref={formAction}
+      hasActiveFilters={hasActiveFilters}
+      filterToggleLabel={copy.common.filter}
+      drawerFilterCount={drawerFilterCount}
+      drawerId="catalog-filter-panel"
+      drawerGridClass={!categorySlug ? 'grid-cols-1 min-[420px]:grid-cols-2' : 'grid-cols-1'}
+      class="mb-8 sm:mb-10"
     >
-      <div class="flex min-w-0 flex-1 items-center gap-1.5">
-        <div class="relative flex min-w-0 flex-1 items-center">
-          <button
-            type="submit"
-            aria-label={isId ? 'Cari produk' : 'Search products'}
-            class="ml-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)]"
-          >
-            <svg
-              class="h-4 w-4"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
+      <Fragment slot="filters">
+        {!categorySlug && (
+          <>
+            <span class="hidden h-6 w-px bg-[var(--surface-hairline)] sm:block" aria-hidden="true"></span>
+            <SelectField
+              id="cat-sel"
+              name="category"
+              label={isId ? 'Kategori' : 'Category'}
+              labelClass={mobileLabelClass}
+              variant="toolbar"
             >
-              <circle cx="8.75" cy="8.75" r="5.75" />
-              <path d="M13 13l4.25 4.25" stroke-linecap="round" />
-            </svg>
-          </button>
-          <label for="cat-q" class="sr-only">
-            {isId ? 'Cari Nama atau SKU' : 'Search Name or SKU'}
-          </label>
-          <input
-            id="cat-q"
-            name="q"
-            type="search"
-            value={queryFilter}
-            placeholder={isId ? 'Cari model atau SKU…' : 'Search model or SKU…'}
-            class="h-11 min-w-0 flex-1 bg-transparent px-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/75 focus:outline-none sm:h-10 sm:px-2.5"
-          />
-        </div>
+              <option value="">{isId ? 'Semua Kategori' : 'All Categories'}</option>
+              {catalog.categories.map((c) => (
+                <option value={c.slug} selected={categoryParam === c.slug}>
+                  {c.parentSlug ? `— ${c.name}` : c.name}
+                </option>
+              ))}
+            </SelectField>
+          </>
+        )}
 
-        <button
-          type="button"
-          data-catalog-filter-toggle="true"
-          aria-expanded={hasDrawerFilters ? 'true' : 'false'}
-          aria-controls="catalog-filter-panel"
-          class={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3A403E] aria-expanded:border-transparent aria-expanded:bg-[#3A403E] aria-expanded:text-white sm:hidden ${
-            hasDrawerFilters
-              ? 'border-transparent bg-[#3A403E] text-white'
-              : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--brand-paper)]'
-          }`}
+        <span class="hidden h-6 w-px bg-[var(--surface-hairline)] sm:block" aria-hidden="true"></span>
+        <SelectField
+          id="cat-app"
+          name="app"
+          label={isId ? 'Aplikasi' : 'Application'}
+          labelClass={mobileLabelClass}
+          variant="toolbar"
         >
-          <svg
-            class="h-3.5 w-3.5 shrink-0"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path d="M2 4h12M4.5 8h7M7 12h2" stroke-linecap="round" />
-          </svg>
-          <span>{copy.common.filter}</span>
-          {drawerFilterCount > 0 && (
-            <span class="tabular-specs rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-              {drawerFilterCount}
-            </span>
-          )}
-        </button>
-      </div>
-
-      <div
-        id="catalog-filter-panel"
-        data-catalog-filter-panel="true"
-        class={`${hasDrawerFilters ? '' : 'hidden '}mt-2 border-t border-[var(--border)]/70 pt-3 sm:contents`}
-      >
-        <div class={`grid gap-3 sm:contents ${!categorySlug ? 'grid-cols-1 min-[420px]:grid-cols-2' : 'grid-cols-1'}`}>
-          {!categorySlug && (
-            <>
-              <span class="hidden h-6 w-px bg-[var(--border)] sm:block" aria-hidden="true"></span>
-              <SelectField
-                id="cat-sel"
-                name="category"
-                label={isId ? 'Kategori' : 'Category'}
-                labelClass={mobileLabelClass}
-                variant="toolbar"
-              >
-                <option value="">{isId ? 'Semua Kategori' : 'All Categories'}</option>
-                {catalog.categories.map((c) => (
-                  <option value={c.slug} selected={categoryParam === c.slug}>
-                    {c.parentSlug ? `— ${c.name}` : c.name}
-                  </option>
-                ))}
-              </SelectField>
-            </>
-          )}
-
-          <span class="hidden h-6 w-px bg-[var(--border)] sm:block" aria-hidden="true"></span>
-          <SelectField
-            id="cat-app"
-            name="app"
-            label={isId ? 'Aplikasi' : 'Application'}
-            labelClass={mobileLabelClass}
-            variant="toolbar"
-          >
-            <option value="">{isId ? 'Semua Aplikasi' : 'All Applications'}</option>
-            <option value="residential" selected={appFilter === 'residential'}>{copy.common.appLabels.residential}</option>
-            <option value="commercial" selected={appFilter === 'commercial'}>{copy.common.appLabels.commercial}</option>
-            <option value="live" selected={appFilter === 'live'}>{copy.common.appLabels.live}</option>
-          </SelectField>
-        </div>
-
-        <div class="mt-3 flex items-center gap-2 sm:mt-0 sm:gap-1.5 sm:pl-1.5">
-          {hasActiveFilters && (
-            <Button href={formAction} variant="ghost" shape="pill" size="compact" class="px-4 sm:px-3.5">
-              {copy.common.reset}
-            </Button>
-          )}
-          <Button type="submit" variant="charcoal" shape="pill" size="compact" class="flex-1 sm:flex-initial">
-            {isId ? 'Terapkan' : 'Apply'}
-          </Button>
-        </div>
-      </div>
-    </form>
+          <option value="">{isId ? 'Semua Aplikasi' : 'All Applications'}</option>
+          <option value="residential" selected={appFilter === 'residential'}>{copy.common.appLabels.residential}</option>
+          <option value="commercial" selected={appFilter === 'commercial'}>{copy.common.appLabels.commercial}</option>
+          <option value="live" selected={appFilter === 'live'}>{copy.common.appLabels.live}</option>
+        </SelectField>
+      </Fragment>
+    </SearchToolbar>
 
     {loadFailed ? (
-      <p role="status" class="rounded-xl border border-[var(--border)] p-6 text-sm text-[var(--foreground-muted)]">
-        {isId ? 'Katalog sementara tidak tersedia.' : 'The catalog is temporarily unavailable.'}
-      </p>
+      <PublicStateCard
+        variant="unavailable"
+        title={isId ? 'Katalog sementara tidak tersedia' : 'Catalog temporarily unavailable'}
+        message={
+          isId
+            ? 'Kami sedang memulihkan koneksi basis data katalog. Silakan muat ulang atau hubungi tim engineering kami.'
+            : 'We are restoring catalog database connectivity. Please try again shortly or reach out to our engineering desk.'
+        }
+        actionHref={localePath(locale, '/contact?type=request_quote')}
+        actionLabel={copy.nav.getInTouch}
+      />
     ) : catalog.products.length === 0 ? (
-      <div class="rounded-xl border border-[var(--border)]/70 bg-[var(--card)] p-10 text-center">
-        <p class="text-sm text-[var(--foreground-muted)]">{copy.common.noResults}</p>
-        <Button href={localePath(locale, '/products')} variant="outline" shape="pill" size="compact" class="mt-4">
-          {copy.common.reset}
-        </Button>
-      </div>
+      <PublicStateCard
+        variant="empty"
+        title={isId ? 'Produk tidak ditemukan' : 'No matching platforms'}
+        message={copy.common.noResults}
+        actionHref={localePath(locale, '/products')}
+        actionLabel={copy.common.reset}
+      />
     ) : (
       <>
-        <div class="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {catalog.products.map((prod) => <ProductCard product={prod} locale={locale} />)}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--foreground-muted)]">
+          <p class="tabular-specs font-medium">
+            {catalog.products.length} {copy.common.modelsWord}
+          </p>
+          {showMatrix && (
+            <a
+              href="#series-matrix-heading"
+              class="font-semibold text-[var(--brand-eucalyptus)] underline decoration-[var(--brand-eucalyptus)]/40 underline-offset-4 transition-colors hover:decoration-[var(--brand-eucalyptus)]"
+            >
+              {isId ? 'Lihat matriks perbandingan ↓' : 'Jump to comparison matrix ↓'}
+            </a>
+          )}
         </div>
 
-        {/* Side-by-Side Series Comparison Matrix (FR-02) */}
-        {catalog.matrixColumns.length > 0 && catalog.products.length >= 2 && (
-          <section class="mt-16" aria-labelledby="series-matrix-heading">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 id="series-matrix-heading" class="text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
-                {copy.common.comparisonMatrix}
-              </h2>
-              <Badge variant="jade">{catalog.products.length} {copy.common.modelsWord}</Badge>
-            </div>
-            <Table caption={copy.common.comparisonMatrix} headers={matrixHeaders} dense>
-              {catalog.products.map((prod) => {
-                const valueByKey = new Map(prod.matrixSpecs.map((s) => [s.key, s.value]));
-                return (
-                  <tr>
-                    <td class="px-3.5 py-2.5">
-                      <a href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)} class="font-semibold text-[var(--foreground)] hover:underline">
-                        {prod.name}
-                      </a>
-                      <p class="tabular-specs text-xs text-[var(--foreground-muted)]">{prod.skuCode}</p>
-                    </td>
-                    {catalog.matrixColumns.map((col) => (
-                      <td class="tabular-specs px-3.5 py-2.5 text-right text-xs font-semibold">
-                        {valueByKey.get(col.key) ?? '—'}
-                      </td>
-                    ))}
-                    <td class="px-3.5 py-2.5 text-right">
-                      <a href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)} class="text-xs font-semibold underline">
-                        {copy.common.viewDetails}
-                      </a>
-                    </td>
-                  </tr>
-                );
-              })}
-            </Table>
-          </section>
-        )}
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+          {catalog.products.map((prod) => <ProductCard product={prod} locale={locale} />)}
+        </div>
       </>
     )}
-  </div>
+  </PageSection>
 
-  <script>
-    const forms = document.querySelectorAll<HTMLFormElement>('[data-catalog-filter-form]');
-    forms.forEach((form) => {
-      if (form.dataset.boundFilter === 'true') return;
-      form.dataset.boundFilter = 'true';
-
-      const toggle = form.querySelector<HTMLButtonElement>('[data-catalog-filter-toggle]');
-      const panel = form.querySelector<HTMLElement>('[data-catalog-filter-panel]');
-      if (!toggle || !panel) return;
-
-      const setOpen = (open: boolean, focusToggle = false): void => {
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        panel.classList.toggle('hidden', !open);
-        if (open) {
-          const firstSelect = panel.querySelector<HTMLSelectElement>('select');
-          firstSelect?.focus();
-        } else if (focusToggle) {
-          toggle.focus();
+  {/* Side-by-Side Series Comparison Matrix (FR-02) */}
+  {showMatrix && (
+    <PageSection
+      surface="stone"
+      spacing="default"
+      borderTop={true}
+      ariaLabelledby="series-matrix-heading"
+    >
+      <SectionHeader
+        eyebrow={isId ? 'Perbandingan Teknis' : 'Technical Comparison'}
+        heading={copy.common.comparisonMatrix}
+        headingId="series-matrix-heading"
+        description={
+          isId
+            ? 'Bandingkan parameter daya, kanal, dan performa utama antar model dalam satu tabel terstandar.'
+            : 'Compare power ratings, channels, and key electrical parameters side by side in a consistent format.'
         }
-      };
+      >
+        <Badge slot="action" variant="jade">
+          {catalog.products.length} {copy.common.modelsWord}
+        </Badge>
+      </SectionHeader>
 
-      toggle.addEventListener('click', () => {
-        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-        setOpen(!isOpen);
-      });
+      <Table caption={copy.common.comparisonMatrix} headers={matrixHeaders} dense>
+        {catalog.products.map((prod) => {
+          const valueByKey = new Map(prod.matrixSpecs.map((s) => [s.key, s.value]));
+          return (
+            <tr class="transition-colors hover:bg-[var(--surface-stone)]/45">
+              <td class="px-3.5 py-3">
+                <a
+                  href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)}
+                  class="font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--brand-eucalyptus)] hover:underline"
+                >
+                  {prod.name}
+                </a>
+                <p class="tabular-specs text-xs text-[var(--foreground-muted)]">{prod.skuCode}</p>
+              </td>
+              {catalog.matrixColumns.map((col) => (
+                <td class="tabular-specs px-3.5 py-3 text-right text-xs font-semibold text-[var(--foreground)]">
+                  {valueByKey.get(col.key) ?? '—'}
+                </td>
+              ))}
+              <td class="px-3.5 py-3 text-right">
+                <a
+                  href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)}
+                  class="text-xs font-semibold text-[var(--brand-eucalyptus)] underline decoration-[var(--brand-eucalyptus)]/40 underline-offset-4 transition-colors hover:decoration-[var(--brand-eucalyptus)]"
+                >
+                  {copy.common.viewDetails}
+                </a>
+              </td>
+            </tr>
+          );
+        })}
+      </Table>
+    </PageSection>
+  )}
 
-      panel.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-          setOpen(false, true);
-        }
-      });
-    });
-  </script>
+  <ClosingCtaSection
+    locale={locale}
+    surface="white"
+    spacing={showMatrix ? 'default' : 'closing'}
+    eyebrow={isId ? 'Sampel Evaluasi & OEM' : 'Evaluation Samples & OEM'}
+    heading={
+      isId
+        ? 'Butuh Sampel Evaluasi atau Adaptasi Spesifikasi?'
+        : 'Need Evaluation Samples or Adapted Specs?'
+    }
+    description={
+      isId
+        ? 'Diskusikan kebutuhan daya, konektor I/O, atau paket CAD bersama tim sales engineering kami.'
+        : 'Discuss power rails, mechanical fitment, CAD packages, or volume pricing directly with our engineers.'
+    }
+    primaryHref={localePath(locale, '/contact?type=request_quote')}
+    primaryLabel={copy.common.requestQuote}
+    secondaryHref={localePath(locale, '/downloads')}
+    secondaryLabel={copy.nav.downloadsCenter}
+  />
 </PublicLayout>

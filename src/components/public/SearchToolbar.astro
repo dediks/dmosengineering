@@ -1,0 +1,151 @@
+---
+import Button from '../ui/Button.astro';
+
+export interface Props {
+  action: string;
+  inputId: string;
+  inputName?: string;
+  inputLabel: string;
+  searchSubmitAriaLabel?: string;
+  placeholder: string;
+  value?: string;
+  submitLabel: string;
+  resetLabel?: string;
+  resetHref?: string;
+  hasActiveFilters?: boolean;
+  filterToggleLabel?: string;
+  drawerFilterCount?: number;
+  drawerId?: string;
+  drawerGridClass?: string;
+  class?: string;
+}
+
+const {
+  action,
+  inputId,
+  inputName = 'q',
+  inputLabel,
+  searchSubmitAriaLabel,
+  placeholder,
+  value = '',
+  submitLabel,
+  resetLabel = 'Reset',
+  resetHref,
+  hasActiveFilters = false,
+  filterToggleLabel = 'Filter',
+  drawerFilterCount = 0,
+  drawerId = 'dmo-filter-panel',
+  drawerGridClass = 'grid-cols-1',
+  class: className = '',
+} = Astro.props;
+
+const hasFiltersSlot = Astro.slots.has('filters');
+const hasDrawerFilters = drawerFilterCount > 0;
+---
+
+<form
+  method="GET"
+  action={action}
+  data-search-toolbar-form={hasFiltersSlot ? 'true' : undefined}
+  class={`dmo-panel p-2 sm:flex sm:flex-row sm:items-center sm:gap-1 ${className}`.trim()}
+>
+  <slot name="hidden" />
+
+  <div class="flex min-w-0 flex-1 items-center gap-1.5">
+    <div class="relative flex min-w-0 flex-1 items-center">
+      <button
+        type="submit"
+        aria-label={searchSubmitAriaLabel ?? inputLabel}
+        class="ml-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-stone)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)]"
+      >
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <circle cx="8.75" cy="8.75" r="5.75" />
+          <path d="M13 13l4.25 4.25" stroke-linecap="round" />
+        </svg>
+      </button>
+      <label for={inputId} class="sr-only">
+        {inputLabel}
+      </label>
+      <input
+        id={inputId}
+        name={inputName}
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        class="h-11 min-w-0 flex-1 bg-transparent px-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/75 focus:outline-none sm:h-10 sm:px-2.5"
+      />
+    </div>
+
+    {hasFiltersSlot && (
+      <button
+        type="button"
+        data-toolbar-filter-toggle="true"
+        aria-expanded={hasDrawerFilters ? 'true' : 'false'}
+        aria-controls={drawerId}
+        class={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-expanded:border-transparent aria-expanded:bg-[var(--surface-charcoal)] aria-expanded:text-white sm:hidden ${
+          hasDrawerFilters
+            ? 'border-transparent bg-[var(--surface-charcoal)] text-white'
+            : 'border-[rgb(51_47_41/14%)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--surface-stone)]'
+        }`}
+      >
+        <svg
+          class="h-3.5 w-3.5 shrink-0"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="M2 4h12M4.5 8h7M7 12h2" stroke-linecap="round" />
+        </svg>
+        <span>{filterToggleLabel}</span>
+        {drawerFilterCount > 0 && (
+          <span class="tabular-specs rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
+            {drawerFilterCount}
+          </span>
+        )}
+      </button>
+    )}
+  </div>
+
+  {hasFiltersSlot ? (
+    <div
+      id={drawerId}
+      data-toolbar-filter-panel="true"
+      class={`${hasDrawerFilters ? '' : 'hidden '}mt-2 border-t border-[var(--surface-hairline)] pt-3 sm:contents`}
+    >
+      <div class={`grid gap-3 sm:contents ${drawerGridClass}`.trim()}>
+        <slot name="filters" />
+      </div>
+
+      <div class="mt-3 flex items-center gap-2 sm:mt-0 sm:gap-1.5 sm:pl-1.5">
+        {hasActiveFilters && resetHref && (
+          <Button href={resetHref} variant="ghost" shape="pill" size="compact" class="px-4 sm:px-3.5">
+            {resetLabel}
+          </Button>
+        )}
+        <Button type="submit" variant="charcoal" shape="pill" size="compact" class="flex-1 sm:flex-initial">
+          {submitLabel}
+        </Button>
+      </div>
+    </div>
+  ) : (
+    <div class="mt-2 flex items-center gap-1.5 sm:mt-0 sm:pl-1.5">
+      {hasActiveFilters && resetHref && (
+        <Button href={resetHref} variant="ghost" shape="pill" size="compact" class="px-3.5">
+          {resetLabel}
+        </Button>
+      )}
+      <Button type="submit" variant="charcoal" shape="pill" size="compact" class="flex-1 sm:flex-initial">
+        {submitLabel}
+      </Button>
+    </div>
+  )}
+</form>
