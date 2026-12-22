@@ -17,7 +17,7 @@ function pickRow<T extends { readonly locale: SupportedLocale }>(rows: readonly 
   return active ?? fallbackEn;
 }
 
-import { localePath } from './i18n.ts';
+import { formatArticleType, localePath } from './i18n.ts';
 
 export const SEARCH_MAX_PER_GROUP = 5;
 
@@ -215,7 +215,7 @@ export async function searchPublicCatalog(
       const tr = pickRow(trRows.filter((t) => t.articleId === a.id), locale);
       return {
         title: tr?.title ?? a.slug,
-        subtitle: a.articleType.replaceAll('_', ' '),
+        subtitle: formatArticleType(a.articleType, locale),
         href: localePath(locale, `/insights/${a.slug}`),
       };
     });

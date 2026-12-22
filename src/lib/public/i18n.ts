@@ -12,6 +12,30 @@ export function stripLocalePrefix(pathname: string): string {
   return pathname || '/';
 }
 
+const ARTICLE_TYPE_LABELS: Readonly<Record<SupportedLocale, Readonly<Record<string, string>>>> = {
+  en: {
+    engineering_insight: 'Engineering Insight',
+    engineering_note: 'Engineering Note',
+    whitepaper: 'Whitepaper',
+    company_news: 'Company News',
+    case_study: 'Case Study',
+    application_note: 'Application Note',
+  },
+  id: {
+    engineering_insight: 'Catatan Rekayasa',
+    engineering_note: 'Catatan Teknis',
+    whitepaper: 'Whitepaper Teknis',
+    company_news: 'Berita Perusahaan',
+    case_study: 'Studi Kasus',
+    application_note: 'Catatan Aplikasi',
+  },
+};
+
+export function formatArticleType(articleType: string, locale: SupportedLocale): string {
+  const key = articleType.trim().toLowerCase();
+  return ARTICLE_TYPE_LABELS[locale][key] ?? key.replaceAll('_', ' ');
+}
+
 export interface PublicUiStrings {
   readonly nav: {
     readonly partnering: string;

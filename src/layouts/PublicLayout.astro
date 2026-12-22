@@ -133,74 +133,9 @@ const currentYear = new Date().getUTCFullYear();
           </span>
         </a>
 
-        <!-- Zone 2 (Center): Desktop 4-Item Calm Navigation (no relative wrapper so mega-panels span full header width) -->
+        <!-- Zone 2 (Center): Desktop 4-Item Calm Navigation (Products first, matching mobile drawer & visitor intent) -->
         <nav aria-label="Main navigation" class="hidden items-center justify-self-center gap-1 lg:flex">
-          <!-- Pillar 1: Partnering -->
-          <div data-mega-menu="partnering">
-            <button
-              type="button"
-              data-mega-trigger="true"
-              aria-expanded="false"
-              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14.5px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
-            >
-              <span>{locale === 'id' ? 'Bermitra dengan Kami' : 'Partnering with Us'}</span>
-              <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-            <div
-              data-mega-panel="true"
-              hidden
-              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#F4F7F5]"
-            >
-              <div class="dmo-container border-t border-white/10 py-9">
-                <div class="grid grid-cols-12 gap-8">
-                  <div class="col-span-5 space-y-3">
-                    <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">
-                      {copy.nav.waysToWork}
-                    </p>
-                    <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
-                      <span class="block text-sm font-semibold text-white">{copy.nav.customSolutions}</span>
-                      <span class="mt-1 block text-xs leading-relaxed text-[#DCE3E1]">{copy.nav.customSolutionsDesc}</span>
-                    </a>
-                    <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
-                      <span class="block text-sm font-semibold text-white">{copy.nav.oem}</span>
-                      <span class="mt-1 block text-xs leading-relaxed text-[#DCE3E1]">{copy.nav.oemDesc}</span>
-                    </a>
-                  </div>
-                  <div class="col-span-3 space-y-1.5 border-l border-white/10 pl-8">
-                    <p class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">
-                      {copy.nav.howItWorks}
-                    </p>
-                    <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-lg px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
-                      {copy.nav.howWePartner}
-                    </a>
-                    <a href={localePath(locale, '/solutions')} class="block rounded-lg px-2.5 py-2 text-sm text-[#DCE3E1] transition-colors hover:bg-white/[0.07] hover:text-white">
-                      {copy.nav.byApplication}
-                    </a>
-                    <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-lg px-2.5 py-2 text-sm text-[#DCE3E1] transition-colors hover:bg-white/[0.07] hover:text-white">
-                      {copy.nav.qualityAndTesting}
-                    </a>
-                  </div>
-                  <div class="col-span-4 flex flex-col justify-between rounded-xl border border-white/12 bg-white/[0.05] p-6 text-white">
-                    <p class="text-sm font-medium leading-relaxed text-[#F4F7F5]">{copy.nav.promptText}</p>
-                    <Button
-                      href={localePath(locale, '/contact?type=oem_custom_project')}
-                      variant="light"
-                      shape="pill"
-                      size="compact"
-                      arrow="chevron"
-                      class="mt-5 w-fit"
-                    >
-                      {copy.nav.getInTouch}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Pillar 2: Products -->
+          <!-- Pillar 1: Products -->
           <div data-mega-menu="products">
             <button
               type="button"
@@ -268,6 +203,71 @@ const currentYear = new Date().getUTCFullYear();
                         {copy.nav.viewAllProducts} →
                       </a>
                     </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pillar 2: Partnering -->
+          <div data-mega-menu="partnering">
+            <button
+              type="button"
+              data-mega-trigger="true"
+              aria-expanded="false"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14.5px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
+            >
+              <span>{locale === 'id' ? 'Bermitra dengan Kami' : 'Partnering with Us'}</span>
+              <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div
+              data-mega-panel="true"
+              hidden
+              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#F4F7F5]"
+            >
+              <div class="dmo-container border-t border-white/10 py-9">
+                <div class="grid grid-cols-12 gap-8">
+                  <div class="col-span-5 space-y-3">
+                    <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">
+                      {copy.nav.waysToWork}
+                    </p>
+                    <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
+                      <span class="block text-sm font-semibold text-white">{copy.nav.customSolutions}</span>
+                      <span class="mt-1 block text-xs leading-relaxed text-[#DCE3E1]">{copy.nav.customSolutionsDesc}</span>
+                    </a>
+                    <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
+                      <span class="block text-sm font-semibold text-white">{copy.nav.oem}</span>
+                      <span class="mt-1 block text-xs leading-relaxed text-[#DCE3E1]">{copy.nav.oemDesc}</span>
+                    </a>
+                  </div>
+                  <div class="col-span-3 space-y-1.5 border-l border-white/10 pl-8">
+                    <p class="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">
+                      {copy.nav.howItWorks}
+                    </p>
+                    <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-lg px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
+                      {copy.nav.howWePartner}
+                    </a>
+                    <a href={localePath(locale, '/solutions')} class="block rounded-lg px-2.5 py-2 text-sm text-[#DCE3E1] transition-colors hover:bg-white/[0.07] hover:text-white">
+                      {copy.nav.byApplication}
+                    </a>
+                    <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-lg px-2.5 py-2 text-sm text-[#DCE3E1] transition-colors hover:bg-white/[0.07] hover:text-white">
+                      {copy.nav.qualityAndTesting}
+                    </a>
+                  </div>
+                  <div class="col-span-4 flex flex-col justify-between rounded-xl border border-white/12 bg-white/[0.05] p-6 text-white">
+                    <p class="text-sm font-medium leading-relaxed text-[#F4F7F5]">{copy.nav.promptText}</p>
+                    <Button
+                      href={localePath(locale, '/contact?type=oem_custom_project')}
+                      variant="light"
+                      shape="pill"
+                      size="compact"
+                      arrow="chevron"
+                      class="mt-5 w-fit"
+                    >
+                      {copy.nav.getInTouch}
+                    </Button>
                   </div>
                 </div>
               </div>

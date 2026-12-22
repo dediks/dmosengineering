@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AppDatabase } from '../src/db/index.ts';
 import * as schema from '../src/db/schema/index.ts';
 import { seedDatabase } from '../src/db/seed.ts';
-import { localePath, stripLocalePrefix } from '../src/lib/public/i18n.ts';
+import { formatArticleType, localePath, stripLocalePrefix } from '../src/lib/public/i18n.ts';
 import {
   getCatalogProducts,
   getPublicArticleBySlug,
@@ -37,6 +37,10 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
     expect(stripLocalePrefix('/products')).toBe('/products');
     expect(sanitizeSearchQuery('  X2500\x00  ').length).toBe(5);
     expect(sanitizeSearchQuery('a'.repeat(200)).length).toBe(80);
+    expect(formatArticleType('engineering_insight', 'en')).toBe('Engineering Insight');
+    expect(formatArticleType('engineering_insight', 'id')).toBe('Catatan Rekayasa');
+    expect(formatArticleType('whitepaper', 'id')).toBe('Whitepaper Teknis');
+    expect(formatArticleType('company_news', 'id')).toBe('Berita Perusahaan');
   });
 });
 
@@ -214,6 +218,22 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).not.toContain('border-t-2 border-t-[var(--brand-accent)]');
     expect(homeSource).toContain('bg-[var(--surface-stone)]');
     expect(homeSource).toContain('pb-12 pt-20 lg:pb-16 lg:pt-28');
+    expect(homeSource).toContain('aspect-[4/3] w-full object-cover object-center');
+    expect(homeSource).toContain('variant="charcoal"');
+    expect(homeSource).not.toContain('Repeatable Batch QA');
+    expect(homeSource).not.toContain('catalog taxonomy');
+    expect(homeSource).not.toContain('articleType.replaceAll');
+    expect(homeSource).toContain('formatArticleType(');
+    expect(homeSource).toContain("value: 'B2B & OEM'");
+    expect(homeSource).toContain('Joint Co-Development (JDM)');
+    expect(homeSource).toContain('partnershipBestForByIdx');
+    // Hardware-first slide 1 & Products section before Solutions section.
+    expect(homeSource.indexOf("id: 'class-d-modules'")).toBeLessThan(homeSource.indexOf("id: 'global-reach'"));
+    expect(homeSource.indexOf('heading={t.prodHeading}')).toBeLessThan(homeSource.indexOf('class="dmo-solutions-band"'));
+    // Desktop navbar places Products before Partnering to match mobile & visitor intent.
+    expect(publicLayout.indexOf('data-mega-menu="products"')).toBeLessThan(
+      publicLayout.indexOf('data-mega-menu="partnering"'),
+    );
 
     const navScript = fs.readFileSync(path.join(ROOT_DIR, 'src/scripts/public-nav.ts'), 'utf8');
     expect(navScript).toContain("addEventListener('animationend'");
@@ -277,5 +297,20 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(artHtml).not.toContain('text-[11px]');
     expect(artHtml).toContain('6 min read');
     expect(artHtml).toContain('<svg');
+
+    const artIdHtml = await container.renderToString(ArticleCard, {
+      props: {
+        slug: 'thermal-headroom',
+        articleType: 'engineering_insight',
+        title: 'Desain Termal Modul OEM',
+        excerpt: 'Panduan margin termal untuk kabinet aktif.',
+        readingMinutes: 6,
+        coverMediaId: null,
+        publishedAt: new Date('2026-01-15T00:00:00Z'),
+        locale: 'id',
+      },
+    });
+    expect(artIdHtml).toContain('Catatan Rekayasa');
+    expect(artIdHtml).not.toContain('engineering insight');
   });
 });

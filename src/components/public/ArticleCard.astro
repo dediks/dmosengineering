@@ -1,5 +1,5 @@
 ---
-import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
+import { PUBLIC_COPY, formatArticleType, localePath } from '../../lib/public/i18n';
 import type { SupportedLocale } from '../../i18n/config';
 
 export interface Props {
@@ -17,7 +17,7 @@ const { slug, articleType, title, excerpt, readingMinutes, coverMediaId, publish
 const copy = PUBLIC_COPY[locale];
 const href = localePath(locale, `/insights/${slug}`);
 const dateFmt = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
-const typeLabel = articleType.replaceAll('_', ' ');
+const typeLabel = formatArticleType(articleType, locale);
 ---
 
 <article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border)]/65 bg-[var(--card)] transition-[border-color,box-shadow] duration-300 ease-out hover:border-[var(--foreground)]/25 hover:shadow-[var(--shadow-panel)] dark:hover:border-white/25">
