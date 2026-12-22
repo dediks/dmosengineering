@@ -120,13 +120,13 @@ const resolvedModels =
     {resolvedModels.map((model, idx) => {
       const nodeClass =
         idx === 2
-          ? 'bg-[var(--brand-accent)] text-[var(--brand-ink)] shadow-xs'
+          ? 'bg-[var(--brand-accent)] text-[var(--primary-foreground)] shadow-xs'
           : idx === 1
-            ? 'bg-[var(--brand-eucalyptus)] text-white shadow-xs'
-            : 'bg-[var(--card)] text-[var(--foreground)] shadow-xs';
+            ? 'bg-[var(--surface-charcoal)] text-white shadow-xs'
+            : 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] shadow-2xs';
       const tierClass =
         idx === 2
-          ? 'bg-[var(--brand-accent)] text-[var(--brand-ink)]'
+          ? 'bg-[var(--brand-accent)] text-[var(--primary-foreground)]'
           : idx === 1
             ? 'bg-[var(--brand-accent-soft)] text-[var(--brand-eucalyptus)]'
             : 'bg-[var(--surface-stone)] text-[var(--foreground)]';

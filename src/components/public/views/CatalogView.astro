@@ -1,18 +1,16 @@
 ---
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
-import SelectField from '../../ui/SelectField.astro';
+import Button from '../../ui/Button.astro';
 import Table from '../../ui/Table.astro';
 import ClosingCtaSection from '../ClosingCtaSection.astro';
-import FilterChip from '../FilterChip.astro';
-import FilterChipRail from '../FilterChipRail.astro';
 import PageHero from '../PageHero.astro';
 import PageSection from '../PageSection.astro';
 import ProductCard from '../ProductCard.astro';
 import PublicStateCard from '../PublicStateCard.astro';
-import SearchToolbar from '../SearchToolbar.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import type { CatalogSortOption } from '../../../lib/public/queries';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -30,10 +28,17 @@ const copy = PUBLIC_COPY[locale];
 const appFilter = (Astro.url.searchParams.get('app') ?? '').trim().toLowerCase();
 const queryFilter = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
 const categoryParam = categorySlug || (Astro.url.searchParams.get('category') ?? '').trim();
+const rawSort = (Astro.url.searchParams.get('sort') ?? '').trim().toLowerCase();
+const sortFilter: CatalogSortOption =
+  rawSort === 'name' || rawSort === 'sku' ? rawSort : 'default';
+const viewMode: 'grid' | 'list' =
+  (Astro.url.searchParams.get('view') ?? '').trim().toLowerCase() === 'list' ? 'list' : 'grid';
 
 let catalog: Awaited<ReturnType<typeof publicRuntime.getCatalog>> = initialCatalog ?? {
   products: [],
   categories: [],
+  totalMatchingAllCategories: 0,
+  applicationCounts: { all: 0, residential: 0, commercial: 0, live: 0 },
   activeCategory: null,
   matrixColumns: [],
 };
@@ -44,6 +49,7 @@ if (!initialCatalog && !initialLoadFailed) {
       categorySlug: categoryParam || undefined,
       app: appFilter || undefined,
       q: queryFilter || undefined,
+      sort: sortFilter,
     });
   } catch {
     loadFailed = true;
@@ -76,12 +82,69 @@ const matrixHeaders = [
   })),
   { label: '', align: 'right' as const },
 ];
+
 const formAction = localePath(locale, canonicalBase);
-const drawerFilterCount = (appFilter ? 1 : 0) + (!categorySlug && categoryParam ? 1 : 0);
-const hasActiveFilters = Boolean(queryFilter || drawerFilterCount > 0);
-const mobileLabelClass =
-  'mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-[var(--foreground-muted)] sm:sr-only';
 const showMatrix = !loadFailed && catalog.matrixColumns.length > 0 && catalog.products.length >= 2;
+
+const buildCatalogHref = (opts: {
+  catSlug?: string | null;
+  app?: string | null;
+  q?: string | null;
+  sort?: CatalogSortOption | null;
+  view?: 'grid' | 'list' | null;
+}): string => {
+  const targetCat = opts.catSlug !== undefined ? opts.catSlug : (categoryParam || null);
+  const targetApp = opts.app !== undefined ? opts.app : (appFilter || null);
+  const targetQ = opts.q !== undefined ? opts.q : (queryFilter || null);
+  const targetSort = opts.sort !== undefined ? opts.sort : (sortFilter !== 'default' ? sortFilter : null);
+  const targetView = opts.view !== undefined ? opts.view : (viewMode === 'list' ? 'list' : null);
+  const basePath = targetCat
+    ? localePath(locale, `/products/${targetCat}`)
+    : localePath(locale, '/products');
+  const params = new URLSearchParams();
+  if (targetApp) params.set('app', targetApp);
+  if (targetQ) params.set('q', targetQ);
+  if (targetSort && targetSort !== 'default') params.set('sort', targetSort);
+  if (targetView === 'list') params.set('view', 'list');
+  const qs = params.toString();
+  return qs ? `${basePath}?${qs}` : basePath;
+};
+
+const parentCategories = catalog.categories.filter((c) => !c.parentSlug);
+const childrenByParent = new Map<string, (typeof catalog.categories)[number][]>();
+for (const cat of catalog.categories) {
+  if (cat.parentSlug) {
+    const list = childrenByParent.get(cat.parentSlug) ?? [];
+    list.push(cat);
+    childrenByParent.set(cat.parentSlug, list);
+  }
+}
+const activeSubSeries = categoryParam ? (childrenByParent.get(categoryParam) ?? []) : [];
+
+const applicationOptions = [
+  { value: '', label: isId ? 'Semua Aplikasi' : 'All Applications', count: catalog.applicationCounts.all },
+  { value: 'residential', label: copy.common.appLabels.residential, count: catalog.applicationCounts.residential },
+  { value: 'commercial', label: copy.common.appLabels.commercial, count: catalog.applicationCounts.commercial },
+  { value: 'live', label: copy.common.appLabels.live, count: catalog.applicationCounts.live },
+] as const;
+
+const activeAppLabel =
+  appFilter === 'residential'
+    ? copy.common.appLabels.residential
+    : appFilter === 'commercial'
+      ? copy.common.appLabels.commercial
+      : appFilter === 'live'
+        ? copy.common.appLabels.live
+        : '';
+
+const activeCategoryName =
+  catalog.activeCategory?.name ||
+  catalog.categories.find((c) => c.slug === categoryParam)?.name ||
+  '';
+
+const sidebarFilterCount = (categoryParam ? 1 : 0) + (appFilter ? 1 : 0);
+const hasActiveFilters = Boolean(queryFilter || sidebarFilterCount > 0);
+const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort: 'default' });
 ---
 
 <PublicLayout
@@ -112,120 +175,515 @@ const showMatrix = !loadFailed && catalog.matrixColumns.length > 0 && catalog.pr
   />
 
   <PageSection surface="white" spacing="compact">
-    <!-- Category quick chips (single-row swipeable rail on mobile, wrapping row on desktop) -->
-    {catalog.categories.length > 0 && (
-      <FilterChipRail ariaLabel={isId ? 'Filter kategori' : 'Category filter'} class="mb-5 sm:mb-6">
-        <FilterChip href={localePath(locale, '/products')} active={!categorySlug} ariaCurrent="page">
-          {copy.common.all}
-        </FilterChip>
-        {catalog.categories.filter((c) => !c.parentSlug).map((cat) => (
-          <FilterChip
-            href={localePath(locale, `/products/${cat.slug}`)}
-            active={categorySlug === cat.slug}
-            ariaCurrent="page"
-          >
-            {cat.name}
-          </FilterChip>
-        ))}
-      </FilterChipRail>
-    )}
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+      <!-- Clean Architectural Left Filter Rail (borderless editorial rail on desktop, collapsible on mobile) -->
+      <aside
+        aria-label={isId ? 'Filter katalog produk' : 'Product catalog filters'}
+        data-search-toolbar-form="true"
+        class="lg:sticky lg:top-24 lg:col-span-3 lg:border-r lg:border-[var(--border)] lg:pr-8"
+      >
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-stone)]/55 p-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+          <!-- Sidebar Header + Mobile Collapse Toggle -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h2 class="dmo-eyebrow text-[var(--foreground)]">
+                {copy.common.filter}
+              </h2>
+              {sidebarFilterCount > 0 && (
+                <span class="tabular-specs inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-[var(--brand-accent)] px-1.5 text-xs font-bold text-white">
+                  {sidebarFilterCount}
+                </span>
+              )}
+            </div>
 
-    <!-- Adaptive Search & Filter Bar -->
-    <SearchToolbar
-      action={formAction}
-      inputId="cat-q"
-      inputLabel={isId ? 'Cari Nama atau SKU' : 'Search Name or SKU'}
-      searchSubmitAriaLabel={isId ? 'Cari produk' : 'Search products'}
-      placeholder={isId ? 'Cari model atau SKU…' : 'Search model or SKU…'}
-      value={queryFilter}
-      submitLabel={isId ? 'Terapkan' : 'Apply'}
-      resetLabel={copy.common.reset}
-      resetHref={formAction}
-      hasActiveFilters={hasActiveFilters}
-      filterToggleLabel={copy.common.filter}
-      drawerFilterCount={drawerFilterCount}
-      drawerId="catalog-filter-panel"
-      drawerGridClass={!categorySlug ? 'grid-cols-1 min-[420px]:grid-cols-2' : 'grid-cols-1'}
-      class="mb-8 sm:mb-10"
-    >
-      <Fragment slot="filters">
-        {!categorySlug && (
-          <>
-            <span class="hidden h-6 w-px bg-[var(--surface-hairline)] sm:block" aria-hidden="true"></span>
-            <SelectField
-              id="cat-sel"
-              name="category"
-              label={isId ? 'Kategori' : 'Category'}
-              labelClass={mobileLabelClass}
-              variant="toolbar"
+            <div class="flex items-center gap-2.5">
+              {hasActiveFilters && (
+                <a
+                  href={resetAllHref}
+                  class="text-xs font-semibold text-[var(--brand-accent)] transition-colors hover:text-[var(--brand-accent-hover)] hover:underline"
+                >
+                  {copy.common.reset}
+                </a>
+              )}
+
+              <button
+                type="button"
+                data-toolbar-filter-toggle="true"
+                aria-expanded={sidebarFilterCount > 0 ? 'true' : 'false'}
+                aria-controls="catalog-filter-panel"
+                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-expanded:border-transparent aria-expanded:bg-[var(--brand-accent)] aria-expanded:text-white lg:hidden"
+              >
+                <span>{isId ? 'Opsi' : 'Options'}</span>
+                <svg
+                  class="h-3.5 w-3.5 shrink-0"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search Model / SKU Form (always visible on mobile & desktop) -->
+          <form method="GET" action={formAction} class="mt-4">
+            {!categorySlug && categoryParam && (
+              <input type="hidden" name="category" value={categoryParam} />
+            )}
+            {appFilter && <input type="hidden" name="app" value={appFilter} />}
+            {sortFilter !== 'default' && <input type="hidden" name="sort" value={sortFilter} />}
+            {viewMode === 'list' && <input type="hidden" name="view" value="list" />}
+
+            <label for="cat-q" class="sr-only">
+              {isId ? 'Cari Model / SKU' : 'Search Model / SKU'}
+            </label>
+            <div class="flex items-center gap-1.5">
+              <div class="relative min-w-0 flex-1">
+                <svg
+                  class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground-muted)]"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <circle cx="8.75" cy="8.75" r="5.75" />
+                  <path d="M13 13l4.25 4.25" stroke-linecap="round" />
+                </svg>
+                <input
+                  id="cat-q"
+                  name="q"
+                  type="search"
+                  maxlength="80"
+                  value={queryFilter}
+                  placeholder={isId ? 'Cari model / SKU…' : 'Search model / SKU…'}
+                  class="h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface-stone)]/60 pl-9 pr-3 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/70 transition-colors hover:border-[var(--foreground-muted)]/45 focus-visible:border-[var(--brand-accent)] focus-visible:bg-[var(--card)] focus-visible:outline-none"
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                ariaLabel={isId ? 'Cari produk' : 'Search products'}
+                class="h-10 shrink-0 px-3.5"
+              >
+                {isId ? 'Cari' : 'Go'}
+              </Button>
+            </div>
+          </form>
+
+          <!-- Collapsible Facets Panel (hidden on mobile until toggled unless active; always visible on lg+) -->
+          <div
+            id="catalog-filter-panel"
+            data-toolbar-filter-panel="true"
+            class={`${sidebarFilterCount > 0 ? '' : 'hidden '}mt-6 space-y-6 border-t border-[var(--border)] pt-6 lg:block`}
+          >
+            <!-- Category Hierarchy Facet with Live Counts -->
+            {catalog.categories.length > 0 && (
+              <nav aria-label={isId ? 'Filter kategori produk' : 'Filter by product category'}>
+                <p class="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                  {isId ? 'Kategori Produk' : 'Product Category'}
+                </p>
+                <ul class="space-y-0.5">
+                  <li>
+                    <a
+                      href={buildCatalogHref({ catSlug: null })}
+                      aria-current={!categoryParam ? 'page' : undefined}
+                      class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                        !categoryParam
+                          ? 'border-l-2 border-l-[var(--brand-accent)] bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                          : 'font-medium text-[var(--foreground)] hover:bg-[var(--surface-stone)]'
+                      }`}
+                    >
+                      <span class="truncate">{isId ? 'Semua Produk' : 'All Products'}</span>
+                      <span
+                        class={`tabular-specs shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold leading-none ${
+                          !categoryParam
+                            ? 'bg-[var(--brand-accent)]/12 text-[var(--brand-accent)]'
+                            : 'text-[var(--foreground-muted)]'
+                        }`}
+                      >
+                        {catalog.totalMatchingAllCategories}
+                      </span>
+                    </a>
+                  </li>
+
+                  {parentCategories.map((cat) => {
+                    const isActive = categoryParam === cat.slug;
+                    const isEmpty = cat.productCount === 0 && !isActive;
+                    const children = childrenByParent.get(cat.slug) ?? [];
+                    return (
+                      <li>
+                        <a
+                          href={buildCatalogHref({ catSlug: cat.slug })}
+                          aria-current={isActive ? 'page' : undefined}
+                          class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                            isActive
+                              ? 'border-l-2 border-l-[var(--brand-accent)] bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                              : isEmpty
+                                ? 'text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)] hover:text-[var(--foreground-muted)]'
+                                : 'font-medium text-[var(--foreground)] hover:bg-[var(--surface-stone)]'
+                          }`}
+                        >
+                          <span class="truncate">{cat.name}</span>
+                          <span
+                            class={`tabular-specs shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold leading-none ${
+                              isActive
+                                ? 'bg-[var(--brand-accent)]/12 text-[var(--brand-accent)]'
+                                : isEmpty
+                                  ? 'text-[var(--foreground-muted)]/45'
+                                  : 'text-[var(--foreground-muted)]'
+                            }`}
+                          >
+                            {cat.productCount}
+                          </span>
+                        </a>
+
+                        {children.length > 0 && (
+                          <ul class="mt-0.5 ml-3 space-y-0.5 border-l border-[var(--border)] pl-2.5">
+                            {children.map((child) => {
+                              const isChildActive = categoryParam === child.slug;
+                              const isChildEmpty = child.productCount === 0 && !isChildActive;
+                              return (
+                                <li>
+                                  <a
+                                    href={buildCatalogHref({ catSlug: child.slug })}
+                                    aria-current={isChildActive ? 'page' : undefined}
+                                    class={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                                      isChildActive
+                                        ? 'border-l-2 border-l-[var(--brand-accent)] bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                                        : isChildEmpty
+                                          ? 'text-[var(--foreground-muted)]/50 hover:bg-[var(--surface-stone)] hover:text-[var(--foreground-muted)]'
+                                          : 'text-[var(--foreground-muted)] hover:bg-[var(--surface-stone)] hover:text-[var(--foreground)]'
+                                    }`}
+                                  >
+                                    <span class="truncate">{child.name}</span>
+                                    <span
+                                      class={`tabular-specs shrink-0 text-xs font-medium ${
+                                        isChildActive ? 'text-[var(--brand-accent)]' : 'text-[var(--foreground-muted)]/75'
+                                      }`}
+                                    >
+                                      {child.productCount}
+                                    </span>
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            )}
+
+            <!-- Application Environment Facet with Live Counts -->
+            <nav
+              aria-label={isId ? 'Filter lingkungan aplikasi' : 'Filter by application'}
+              class={catalog.categories.length > 0 ? 'border-t border-[var(--border)] pt-6' : ''}
             >
-              <option value="">{isId ? 'Semua Kategori' : 'All Categories'}</option>
-              {catalog.categories.map((c) => (
-                <option value={c.slug} selected={categoryParam === c.slug}>
-                  {c.parentSlug ? `— ${c.name}` : c.name}
-                </option>
-              ))}
-            </SelectField>
+              <p class="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                {isId ? 'Lingkungan Aplikasi' : 'Application'}
+              </p>
+              <ul class="space-y-0.5">
+                {applicationOptions.map((opt) => {
+                  const isActive = appFilter === opt.value;
+                  const isEmpty = opt.count === 0 && !isActive && opt.value !== '';
+                  return (
+                    <li>
+                      <a
+                        href={buildCatalogHref({ app: opt.value || null })}
+                        aria-current={isActive ? 'true' : undefined}
+                        class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                          isActive
+                            ? 'bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                            : isEmpty
+                              ? 'text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)] hover:text-[var(--foreground-muted)]'
+                              : 'text-[var(--foreground-muted)] hover:bg-[var(--surface-stone)] hover:text-[var(--foreground)]'
+                        }`}
+                      >
+                        <span class="flex min-w-0 items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            class={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border transition-colors ${
+                              isActive
+                                ? 'border-[var(--brand-accent)] bg-[var(--brand-accent)] text-white'
+                                : 'border-[var(--border)] bg-[var(--card)]'
+                            }`}
+                          >
+                            {isActive && (
+                              <svg class="h-2.5 w-2.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M2.5 6.2L5 8.7 9.5 3.5" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                            )}
+                          </span>
+                          <span class="truncate">{opt.label}</span>
+                        </span>
+                        <span
+                          class={`tabular-specs shrink-0 text-xs font-medium ${
+                            isActive ? 'text-[var(--brand-accent)]' : 'text-[var(--foreground-muted)]/75'
+                          }`}
+                        >
+                          {opt.count}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <!-- Light Engineering Consultation Note (60-30-10 calm tint, desktop) -->
+            <div class="hidden rounded-lg border border-[var(--brand-accent)]/20 bg-[var(--brand-accent-soft)]/70 p-4 lg:block">
+              <p class="dmo-eyebrow text-[var(--brand-accent)]">
+                {isId ? 'Adaptasi OEM / ODM+' : 'OEM & Custom Engineering'}
+              </p>
+              <p class="mt-1.5 text-sm font-semibold leading-snug text-[var(--foreground)]">
+                {isId ? 'Butuh daya, I/O, atau dimensi khusus?' : 'Need custom rails, I/O, or footprint?'}
+              </p>
+              <p class="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">
+                {isId
+                  ? 'Adaptasi modul standar atau co-development penuh bersama tim engineering kami.'
+                  : 'Tailor standard platforms or co-develop bespoke hardware with our engineers.'}
+              </p>
+              <a
+                href={localePath(locale, '/contact?type=oem_custom_project')}
+                class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-accent)] transition-colors hover:text-[var(--brand-accent-hover)] hover:underline"
+              >
+                <span>{isId ? 'Diskusi dengan Engineer' : 'Talk to Engineers'}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Product Workspace -->
+      <div class="min-w-0 lg:col-span-9">
+        {loadFailed ? (
+          <PublicStateCard
+            variant="unavailable"
+            title={isId ? 'Katalog sementara tidak tersedia' : 'Catalog temporarily unavailable'}
+            message={
+              isId
+                ? 'Kami sedang memulihkan koneksi basis data katalog. Silakan muat ulang atau hubungi tim engineering kami.'
+                : 'We are restoring catalog database connectivity. Please try again shortly or reach out to our engineering desk.'
+            }
+            actionHref={localePath(locale, '/contact?type=request_quote')}
+            actionLabel={copy.nav.getInTouch}
+          />
+        ) : (
+          <>
+            <!-- Sub-Series Quick Navigation Strip (shown when viewing a parent category with child series) -->
+            {activeSubSeries.length > 0 && (
+              <div class="mb-5 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-[0.11em] text-[var(--foreground-muted)]">
+                  {isId ? 'Sub-Seri:' : 'Sub-Series:'}
+                </span>
+                <a
+                  href={buildCatalogHref({ catSlug: categoryParam })}
+                  aria-current="page"
+                  class="inline-flex items-center gap-1.5 rounded-md bg-[var(--brand-accent)] px-3 py-1.5 text-xs font-semibold text-white"
+                >
+                  <span>{copy.common.all}</span>
+                </a>
+                {activeSubSeries.map((sub) => (
+                  <a
+                    href={buildCatalogHref({ catSlug: sub.slug })}
+                    class="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-accent)]/45 hover:bg-[var(--brand-accent-soft)] hover:text-[var(--brand-accent)]"
+                  >
+                    <span>{sub.name}</span>
+                    <span class="tabular-specs text-[var(--foreground-muted)]">{sub.productCount}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+
+            <!-- Clean Borderless Results Header Bar (separated by a crisp architectural hairline) -->
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                <p class="tabular-specs font-semibold text-[var(--foreground)]">
+                  {catalog.products.length} {copy.common.modelsWord}
+                </p>
+                {showMatrix && (
+                  <>
+                    <span aria-hidden="true" class="hidden h-3.5 w-px bg-[var(--border)] sm:inline-block"></span>
+                    <a
+                      href="#series-matrix-heading"
+                      class="inline-flex items-center gap-1 rounded-sm bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                    >
+                      <span>{isId ? 'Bandingkan di matriks ↓' : 'Compare in matrix ↓'}</span>
+                    </a>
+                  </>
+                )}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Sort Selector (progressive enhancement: auto-submits via public-nav.ts) -->
+                <form method="GET" action={formAction} class="flex items-center gap-2">
+                  {!categorySlug && categoryParam && (
+                    <input type="hidden" name="category" value={categoryParam} />
+                  )}
+                  {appFilter && <input type="hidden" name="app" value={appFilter} />}
+                  {queryFilter && <input type="hidden" name="q" value={queryFilter} />}
+                  {viewMode === 'list' && <input type="hidden" name="view" value="list" />}
+
+                  <label for="cat-sort" class="text-xs font-medium text-[var(--foreground-muted)]">
+                    {isId ? 'Urutkan:' : 'Sort:'}
+                  </label>
+                  <div class="relative">
+                    <select
+                      id="cat-sort"
+                      name="sort"
+                      data-auto-submit-select="true"
+                      class="h-8 cursor-pointer appearance-none rounded-md border border-[var(--border)] bg-[var(--card)] pl-2.5 pr-7 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-accent)]/45 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)]"
+                    >
+                      <option value="default" selected={sortFilter === 'default'}>
+                        {isId ? 'Unggulan' : 'Featured'}
+                      </option>
+                      <option value="name" selected={sortFilter === 'name'}>
+                        {isId ? 'Nama (A–Z)' : 'Name (A–Z)'}
+                      </option>
+                      <option value="sku" selected={sortFilter === 'sku'}>
+                        {isId ? 'SKU (A–Z)' : 'SKU (A–Z)'}
+                      </option>
+                    </select>
+                    <svg
+                      class="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[var(--foreground-muted)]"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                </form>
+
+                <!-- Clean Segmented Grid / Spec List Switcher -->
+                <div
+                  role="group"
+                  aria-label={isId ? 'Tampilan katalog' : 'Catalog layout'}
+                  class="inline-flex items-center rounded-md bg-[var(--surface-stone)] p-0.5"
+                >
+                  <a
+                    href={buildCatalogHref({ view: 'grid' })}
+                    aria-current={viewMode === 'grid' ? 'true' : undefined}
+                    aria-label={isId ? 'Tampilan grid kartu' : 'Grid card view'}
+                    title={isId ? 'Tampilan grid' : 'Grid view'}
+                    class={`inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
+                      viewMode === 'grid'
+                        ? 'bg-[var(--card)] text-[var(--brand-accent)] shadow-xs'
+                        : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+                    }`}
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <rect x="2" y="2" width="5" height="5" rx="0.8" />
+                      <rect x="9" y="2" width="5" height="5" rx="0.8" />
+                      <rect x="2" y="9" width="5" height="5" rx="0.8" />
+                      <rect x="9" y="9" width="5" height="5" rx="0.8" />
+                    </svg>
+                    <span class="hidden sm:inline">Grid</span>
+                  </a>
+                  <a
+                    href={buildCatalogHref({ view: 'list' })}
+                    aria-current={viewMode === 'list' ? 'true' : undefined}
+                    aria-label={isId ? 'Tampilan daftar spesifikasi' : 'Technical list view'}
+                    title={isId ? 'Tampilan daftar spesifikasi' : 'Spec list view'}
+                    class={`inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
+                      viewMode === 'list'
+                        ? 'bg-[var(--card)] text-[var(--brand-accent)] shadow-xs'
+                        : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+                    }`}
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke-linecap="round" />
+                    </svg>
+                    <span class="hidden sm:inline">{isId ? 'Daftar' : 'Specs'}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Removable Active Filter Pills (clean Engineering Blue tint) -->
+            {hasActiveFilters && (
+              <div class="mb-6 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-medium text-[var(--foreground-muted)]">
+                  {isId ? 'Aktif:' : 'Active:'}
+                </span>
+
+                {activeCategoryName && (
+                  <a
+                    href={buildCatalogHref({ catSlug: null })}
+                    title={isId ? 'Hapus filter kategori' : 'Clear category filter'}
+                    class="inline-flex items-center gap-1.5 rounded-sm border border-[var(--brand-accent)]/25 bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                  >
+                    <span>{activeCategoryName}</span>
+                    <span aria-hidden="true">×</span>
+                  </a>
+                )}
+
+                {activeAppLabel && (
+                  <a
+                    href={buildCatalogHref({ app: null })}
+                    title={isId ? 'Hapus filter aplikasi' : 'Clear application filter'}
+                    class="inline-flex items-center gap-1.5 rounded-sm border border-[var(--brand-accent)]/25 bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                  >
+                    <span>{activeAppLabel}</span>
+                    <span aria-hidden="true">×</span>
+                  </a>
+                )}
+
+                {queryFilter && (
+                  <a
+                    href={buildCatalogHref({ q: null })}
+                    title={isId ? 'Hapus kata kunci' : 'Clear search query'}
+                    class="inline-flex items-center gap-1.5 rounded-sm border border-[var(--brand-accent)]/25 bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                  >
+                    <span class="tabular-specs">“{queryFilter}”</span>
+                    <span aria-hidden="true">×</span>
+                  </a>
+                )}
+
+                <a
+                  href={resetAllHref}
+                  class="ml-1 font-semibold text-[var(--foreground-muted)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-[var(--brand-accent)] hover:decoration-[var(--brand-accent)]"
+                >
+                  {isId ? 'Hapus semua' : 'Clear all'}
+                </a>
+              </div>
+            )}
+
+            {catalog.products.length === 0 ? (
+              <PublicStateCard
+                variant="empty"
+                title={isId ? 'Produk tidak ditemukan' : 'No matching platforms'}
+                message={copy.common.noResults}
+                actionHref={resetAllHref}
+                actionLabel={copy.common.reset}
+              />
+            ) : viewMode === 'list' ? (
+              <div class="space-y-4">
+                {catalog.products.map((prod) => (
+                  <ProductCard product={prod} locale={locale} layout="list" />
+                ))}
+              </div>
+            ) : (
+              <div class="grid gap-6 md:grid-cols-2 2xl:grid-cols-3 lg:gap-7">
+                {catalog.products.map((prod) => (
+                  <ProductCard product={prod} locale={locale} layout="grid" />
+                ))}
+              </div>
+            )}
           </>
         )}
-
-        <span class="hidden h-6 w-px bg-[var(--surface-hairline)] sm:block" aria-hidden="true"></span>
-        <SelectField
-          id="cat-app"
-          name="app"
-          label={isId ? 'Aplikasi' : 'Application'}
-          labelClass={mobileLabelClass}
-          variant="toolbar"
-        >
-          <option value="">{isId ? 'Semua Aplikasi' : 'All Applications'}</option>
-          <option value="residential" selected={appFilter === 'residential'}>{copy.common.appLabels.residential}</option>
-          <option value="commercial" selected={appFilter === 'commercial'}>{copy.common.appLabels.commercial}</option>
-          <option value="live" selected={appFilter === 'live'}>{copy.common.appLabels.live}</option>
-        </SelectField>
-      </Fragment>
-    </SearchToolbar>
-
-    {loadFailed ? (
-      <PublicStateCard
-        variant="unavailable"
-        title={isId ? 'Katalog sementara tidak tersedia' : 'Catalog temporarily unavailable'}
-        message={
-          isId
-            ? 'Kami sedang memulihkan koneksi basis data katalog. Silakan muat ulang atau hubungi tim engineering kami.'
-            : 'We are restoring catalog database connectivity. Please try again shortly or reach out to our engineering desk.'
-        }
-        actionHref={localePath(locale, '/contact?type=request_quote')}
-        actionLabel={copy.nav.getInTouch}
-      />
-    ) : catalog.products.length === 0 ? (
-      <PublicStateCard
-        variant="empty"
-        title={isId ? 'Produk tidak ditemukan' : 'No matching platforms'}
-        message={copy.common.noResults}
-        actionHref={localePath(locale, '/products')}
-        actionLabel={copy.common.reset}
-      />
-    ) : (
-      <>
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--foreground-muted)]">
-          <p class="tabular-specs font-medium">
-            {catalog.products.length} {copy.common.modelsWord}
-          </p>
-          {showMatrix && (
-            <a
-              href="#series-matrix-heading"
-              class="font-semibold text-[var(--brand-eucalyptus)] underline decoration-[var(--brand-eucalyptus)]/40 underline-offset-4 transition-colors hover:decoration-[var(--brand-eucalyptus)]"
-            >
-              {isId ? 'Lihat matriks perbandingan ↓' : 'Jump to comparison matrix ↓'}
-            </a>
-          )}
-        </div>
-
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-          {catalog.products.map((prod) => <ProductCard product={prod} locale={locale} />)}
-        </div>
-      </>
-    )}
+      </div>
+    </div>
   </PageSection>
 
   {/* Side-by-Side Series Comparison Matrix (FR-02) */}
@@ -246,37 +704,45 @@ const showMatrix = !loadFailed && catalog.matrixColumns.length > 0 && catalog.pr
             : 'Compare power ratings, channels, and key electrical parameters side by side in a consistent format.'
         }
       >
-        <Badge slot="action" variant="jade">
+        <Badge slot="action" variant="accent">
           {catalog.products.length} {copy.common.modelsWord}
         </Badge>
       </SectionHeader>
 
-      <Table caption={copy.common.comparisonMatrix} headers={matrixHeaders} dense>
+      <Table caption={copy.common.comparisonMatrix} headers={matrixHeaders} headerTone="obsidian" dense>
         {catalog.products.map((prod) => {
           const valueByKey = new Map(prod.matrixSpecs.map((s) => [s.key, s.value]));
           return (
-            <tr class="transition-colors hover:bg-[var(--surface-stone)]/45">
-              <td class="px-3.5 py-3">
+            <tr class="transition-colors hover:bg-[var(--brand-accent-soft)]/50">
+              <td class="sticky left-0 bg-[var(--card)] px-3.5 py-3">
                 <a
                   href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)}
-                  class="font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--brand-eucalyptus)] hover:underline"
+                  class="font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--brand-accent)] hover:underline"
                 >
                   {prod.name}
                 </a>
-                <p class="tabular-specs text-xs text-[var(--foreground-muted)]">{prod.skuCode}</p>
+                <p class="tabular-specs text-xs font-medium text-[var(--foreground-muted)]">{prod.skuCode}</p>
               </td>
               {catalog.matrixColumns.map((col) => (
-                <td class="tabular-specs px-3.5 py-3 text-right text-xs font-semibold text-[var(--foreground)]">
+                <td class="tabular-specs px-3.5 py-3 text-right text-xs font-bold text-[var(--foreground)]">
                   {valueByKey.get(col.key) ?? '—'}
                 </td>
               ))}
-              <td class="px-3.5 py-3 text-right">
-                <a
-                  href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)}
-                  class="text-xs font-semibold text-[var(--brand-eucalyptus)] underline decoration-[var(--brand-eucalyptus)]/40 underline-offset-4 transition-colors hover:decoration-[var(--brand-eucalyptus)]"
-                >
-                  {copy.common.viewDetails}
-                </a>
+              <td class="whitespace-nowrap px-3.5 py-3 text-right">
+                <div class="inline-flex items-center gap-3">
+                  <a
+                    href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)}
+                    class="text-xs font-semibold text-[var(--brand-accent)] underline decoration-[var(--brand-accent)]/40 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent)]"
+                  >
+                    {copy.common.viewDetails}
+                  </a>
+                  <a
+                    href={localePath(locale, `/contact?product=${encodeURIComponent(prod.slug)}&type=request_quote`)}
+                    class="rounded-sm bg-[var(--surface-stone)] px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                  >
+                    Quote
+                  </a>
+                </div>
               </td>
             </tr>
           );

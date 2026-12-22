@@ -536,7 +536,7 @@ const heroControls = isId
                 <span class="truncate">{slide.tabLabel}</span>
               </span>
               <span class="block h-[3px] w-full overflow-hidden rounded-xs bg-white/25 transition-colors group-hover:bg-white/40">
-                <span class="dmo-hero-progress-fill block h-full w-full rounded-xs bg-[var(--brand-accent)]"></span>
+                <span class="dmo-hero-progress-fill block h-full w-full rounded-xs bg-[var(--brand-accent-on-dark)]"></span>
               </span>
             </button>
           ))}
@@ -633,7 +633,7 @@ const heroControls = isId
                   />
                 ) : (
                   <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center pb-16">
-                    <svg class="h-12 w-12 text-[var(--brand-accent)]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="h-12 w-12 text-[var(--brand-accent-on-dark)]/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
                       <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
                       <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
@@ -1025,7 +1025,7 @@ const heroControls = isId
   >
     <div class="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
       <div class="lg:col-span-5">
-        <p class="dmo-eyebrow text-[var(--brand-accent)]/90">
+        <p class="dmo-eyebrow text-[var(--brand-accent-on-dark)]">
           {t.qualityEyebrow}
         </p>
         <h2
@@ -1052,7 +1052,7 @@ const heroControls = isId
       <ol class="divide-y divide-white/10 border-y border-white/10 lg:col-span-7">
         {qualityProtocols.map((item) => (
           <li class="grid gap-2.5 py-6 sm:grid-cols-[3.25rem_1fr] sm:items-baseline sm:gap-5">
-            <span class="tabular-specs text-xs font-bold tracking-[0.12em] text-[var(--brand-accent)]">
+            <span class="tabular-specs text-xs font-bold tracking-[0.12em] text-[var(--brand-accent-on-dark)]">
               {item.index}
             </span>
             <div>

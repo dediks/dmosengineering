@@ -14,6 +14,7 @@ import {
   getPublicSolutionsList,
   getSiteShellData,
   getSitemapEntries,
+  type CatalogSortOption,
   type SiteShellData,
 } from './queries.ts';
 import { searchPublicCatalog } from './search.ts';
@@ -35,8 +36,10 @@ export const publicRuntime = {
   },
   getFeaturedProducts: (locale: SupportedLocale, limit?: number) =>
     getFeaturedProducts(getDb(), locale, limit),
-  getCatalog: (locale: SupportedLocale, filter?: { categorySlug?: string; app?: string; q?: string }) =>
-    getCatalogProducts(getDb(), locale, filter),
+  getCatalog: (
+    locale: SupportedLocale,
+    filter?: { categorySlug?: string; app?: string; q?: string; sort?: CatalogSortOption },
+  ) => getCatalogProducts(getDb(), locale, filter),
   getProductDetail: (categorySlug: string, productSlug: string, locale: SupportedLocale) =>
     getPublicProductDetail(getDb(), categorySlug, productSlug, locale),
   getSolutions: (locale: SupportedLocale) => getPublicSolutionsList(getDb(), locale),

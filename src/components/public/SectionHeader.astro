@@ -26,7 +26,7 @@ const wrapperClass =
     : `max-w-3xl ${className}`.trim();
 const isDark = tone === 'dark';
 const eyebrowClass = isDark
-  ? 'dmo-eyebrow text-[var(--brand-accent)]/90'
+  ? 'dmo-eyebrow text-[var(--brand-accent-on-dark)]'
   : 'dmo-eyebrow text-[var(--brand-eucalyptus)]';
 const headingClass = `${eyebrow ? 'mt-2.5 ' : ''}dmo-display-2 max-w-3xl text-balance ${
   isDark ? 'text-white' : 'text-[var(--foreground)]'

@@ -1,5 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#332F29"/>
-  <path d="M16 18H31C40.3888 18 48 25.1634 48 34C48 42.8366 40.3888 50 31 50H16V18Z" stroke="#A3D9B1" stroke-width="5"/>
-  <rect x="24" y="27" width="12" height="14" rx="3" fill="#A3D9B1"/>
+  <rect x="1" y="1" width="62" height="62" rx="12" fill="#111315" stroke="#2A3342" stroke-width="1.5"/>
+  <g stroke="#F8FAFC" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="34.03" cy="31.97" r="22.83" stroke-width="1.15"/>
+    <circle cx="34.03" cy="31.97" r="20.44" stroke-width="1.15"/>
+    <line x1="35.14" y1="7.42" x2="35.14" y2="21.03" stroke-width="1.65"/>
+    <line x1="35.14" y1="41.25" x2="35.14" y2="56.58" stroke-width="1.65"/>
+    <line x1="7.08" y1="31.47" x2="20.53" y2="31.47" stroke-width="1.65"/>
+    <line x1="22.14" y1="27.36" x2="22.14" y2="36.19" stroke-width="1.65"/>
+    <line x1="25.36" y1="18.86" x2="25.36" y2="44.42" stroke-width="2.6"/>
+    <path d="M 21.47 20.69 C 32.81 22.47 36.69 26.92 36.69 31.64 C 36.69 36.36 32.81 40.25 21.92 41.92" stroke-width="2.6"/>
+    <line x1="30.14" y1="27.58" x2="45.81" y2="21.81" stroke-width="2.5"/>
+    <line x1="30.36" y1="31.64" x2="45.36" y2="31.64" stroke-width="2.5"/>
+    <line x1="29.81" y1="35.36" x2="45.69" y2="42.36" stroke-width="2.5"/>
+  </g>
 </svg>

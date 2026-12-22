@@ -29,7 +29,9 @@ const roleLabels = { super_admin: 'Super Admin', editor: 'Editor', sales: 'Sales
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link
       rel="preload"
       href="/fonts/manrope-latin-wght-normal.woff2"
@@ -70,10 +72,18 @@ const roleLabels = { super_admin: 'Super Admin', editor: 'Editor', sales: 'Sales
             <img
               src="/images/dmo-logo.webp"
               alt=""
-              width="31"
+              width="32"
               height="32"
               decoding="async"
-              class="h-8 w-auto object-contain"
+              class="h-8 w-8 shrink-0 object-contain dark:hidden"
+            />
+            <img
+              src="/images/dmo-logo-light.webp"
+              alt=""
+              width="32"
+              height="32"
+              decoding="async"
+              class="hidden h-8 w-8 shrink-0 object-contain dark:block"
             />
             <span>DMOS ENGINEERING</span>
           </a>

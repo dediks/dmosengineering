@@ -81,15 +81,15 @@ const shapeClasses: Record<ButtonShape, string> = {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'btn-primary bg-[var(--brand-accent)] text-[#332F29] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold shadow-xs focus-visible:outline-[var(--brand-accent)]',
+    'btn-primary bg-[var(--brand-accent)] text-[var(--primary-foreground)] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold shadow-xs focus-visible:outline-[var(--brand-accent)]',
   secondary:
     'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--brand-accent)]',
   obsidian:
-    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-white/10 hover:border-[var(--brand-accent)]/35 font-semibold shadow-[0_8px_20px_rgb(28_25_23/14%)] hover:shadow-[0_10px_24px_rgb(28_25_23/20%)] focus-visible:outline-[var(--surface-charcoal)]',
+    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-white/10 hover:border-[var(--brand-accent-on-dark)]/45 font-semibold shadow-[0_6px_16px_rgb(11_13_15/14%)] hover:shadow-[0_10px_22px_rgb(11_13_15/20%)] focus-visible:outline-[var(--surface-charcoal)]',
   charcoal:
     'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-transparent font-semibold focus-visible:outline-[var(--surface-charcoal)]',
   surface:
-    'bg-[var(--card)] text-[var(--foreground)] border border-[rgb(51_47_41/14%)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)] font-semibold focus-visible:outline-[var(--brand-accent)]',
+    'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] shadow-2xs hover:border-[var(--brand-eucalyptus)]/45 hover:bg-[var(--surface-stone)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   outline:
     'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--brand-paper)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   'outline-accent':
@@ -131,7 +131,7 @@ const labelClasses =
     : undefined;
 
 const resolvedArrowTone: ButtonArrowTone = arrowTone ?? (variant === 'obsidian' ? 'accent' : 'inherit');
-const arrowToneClass = resolvedArrowTone === 'accent' ? 'text-[var(--brand-accent)]' : '';
+const arrowToneClass = resolvedArrowTone === 'accent' ? 'text-[var(--brand-accent-on-dark)]' : '';
 
 const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], sizeClasses[size], className]
   .filter(Boolean)

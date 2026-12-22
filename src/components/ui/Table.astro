@@ -9,10 +9,11 @@ export interface Props {
   caption?: string;
   headers: readonly TableHeaderItem[];
   dense?: boolean;
+  headerTone?: 'stone' | 'obsidian';
   class?: string;
 }
 
-const { caption, headers, dense = false, class: className = '' } = Astro.props;
+const { caption, headers, dense = false, headerTone = 'stone', class: className = '' } = Astro.props;
 
 const alignClass = (align: TableHeaderItem['align'] = 'left'): string => {
   if (align === 'right') return 'text-right';
@@ -21,28 +22,43 @@ const alignClass = (align: TableHeaderItem['align'] = 'left'): string => {
 };
 
 const cellPadding = dense ? 'px-3.5 py-2.5' : 'px-4 py-3.5';
+const isObsidian = headerTone === 'obsidian';
 ---
 
 <div
-  class={`overflow-x-auto rounded-md border border-[rgb(51_47_41/7%)] bg-[var(--card)] shadow-[var(--shadow-card)] dark:border-[var(--border)] ${className}`.trim()}
+  class={`overflow-x-auto rounded-md border border-[rgb(51_47_41/8%)] bg-[var(--card)] shadow-[var(--shadow-card)] dark:border-[var(--border)] ${className}`.trim()}
 >
   <table class="w-full border-collapse text-sm">
     {
       caption && (
-        <caption class="border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]/75 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)] dark:text-[var(--foreground-muted)]">
+        <caption
+          class={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.12em] ${
+            isObsidian
+              ? 'border-b border-white/10 bg-[var(--surface-charcoal-deep)] text-[var(--brand-accent-on-dark)]'
+              : 'border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]/75 text-[var(--brand-eucalyptus)] dark:text-[var(--foreground-muted)]'
+          }`}
+        >
           {caption}
         </caption>
       )
     }
     <thead>
-      <tr class="border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]">
+      <tr
+        class={
+          isObsidian
+            ? 'border-b border-white/10 bg-[var(--surface-charcoal)]'
+            : 'border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]'
+        }
+      >
         {
           headers.map((header) => (
             <th
               scope="col"
               class={`${cellPadding} ${alignClass(header.align)} ${
                 header.mono ? 'tabular-specs' : ''
-              } text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]`}
+              } text-xs font-semibold uppercase tracking-wider ${
+                isObsidian ? 'text-white/80' : 'text-[var(--foreground-muted)]'
+              }`}
             >
               {header.label}
             </th>

@@ -50,6 +50,8 @@ function isStaticAssetPath(pathname: string): boolean {
     pathname.startsWith('/_astro/') ||
     pathname.startsWith('/fonts/') ||
     pathname === '/favicon.svg' ||
+    pathname === '/favicon-96x96.png' ||
+    pathname === '/apple-touch-icon.png' ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml'
   );

@@ -178,15 +178,15 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
       slots: { default: 'Explore Product Catalog' },
     });
     expect(obsidianHtml).toContain('bg-[var(--surface-charcoal)]');
-    expect(obsidianHtml).toContain('hover:border-[var(--brand-accent)]/35');
-    expect(obsidianHtml).toContain('text-[var(--brand-accent)]');
+    expect(obsidianHtml).toContain('hover:border-[var(--brand-accent-on-dark)]/45');
+    expect(obsidianHtml).toContain('text-[var(--brand-accent-on-dark)]');
 
     const surfaceHtml = await container.renderToString(Button, {
       props: { variant: 'surface', shape: 'pill', size: 'compact', arrow: 'right', href: '/solutions' },
       slots: { default: 'All Solutions' },
     });
     expect(surfaceHtml).toContain('bg-[var(--card)]');
-    expect(surfaceHtml).toContain('hover:border-[var(--brand-eucalyptus)]/40');
+    expect(surfaceHtml).toContain('hover:border-[var(--brand-eucalyptus)]/45');
 
     const outlineAccentHtml = await container.renderToString(Button, {
       props: { variant: 'outline-accent', shape: 'pill', size: 'sm', href: '/api/downloads/1' },

@@ -92,6 +92,8 @@ export function shouldCheckSlugRedirect(pathname: string): boolean {
     pathname.startsWith('/admin/') ||
     pathname.startsWith('/fonts/') ||
     pathname === '/favicon.svg' ||
+    pathname === '/favicon-96x96.png' ||
+    pathname === '/apple-touch-icon.png' ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml'
   ) {

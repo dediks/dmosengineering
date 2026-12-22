@@ -5,6 +5,8 @@ import { publicRuntime } from '../../../lib/public/runtime';
 const categorySlug = Astro.params.categorySlug ?? '';
 const appFilter = (Astro.url.searchParams.get('app') ?? '').trim().toLowerCase();
 const queryFilter = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+const rawSort = (Astro.url.searchParams.get('sort') ?? '').trim().toLowerCase();
+const sortFilter = rawSort === 'name' || rawSort === 'sku' ? rawSort : 'default';
 
 let initialCatalog: Awaited<ReturnType<typeof publicRuntime.getCatalog>> | undefined;
 let initialLoadFailed = false;
@@ -13,6 +15,7 @@ try {
     categorySlug: categorySlug || undefined,
     app: appFilter || undefined,
     q: queryFilter || undefined,
+    sort: sortFilter,
   });
   if (categorySlug && !initialCatalog.activeCategory) {
     Astro.response.status = 404;

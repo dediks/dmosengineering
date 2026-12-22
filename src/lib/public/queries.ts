@@ -170,9 +170,13 @@ export interface PublicProductCard {
   readonly heroHeight: number | null;
   readonly applicationTags: readonly string[];
   readonly isFeatured: boolean;
+  readonly datasheetId: string | null;
+  readonly documentCount: number;
   readonly highlights: readonly { readonly key: string; readonly label: string; readonly value: string; readonly unit: string }[];
   readonly matrixSpecs: readonly { readonly key: string; readonly label: string; readonly value: string; readonly unit: string }[];
 }
+
+export type CatalogSortOption = 'default' | 'name' | 'sku';
 
 async function hydrateProductCards(
   db: AppDatabase,
@@ -182,7 +186,7 @@ async function hydrateProductCards(
   if (prodIds.length === 0) return [];
   const ids = [...prodIds];
 
-  const [rows, trRows, specRows, catTrRows] = await Promise.all([
+  const [rows, trRows, specRows, catTrRows, docRows] = await Promise.all([
     db
       .select({
         id: products.id,
@@ -214,6 +218,15 @@ async function hydrateProductCards(
       )
       .orderBy(asc(productSpecifications.sortOrder)),
     db.select().from(productCategoryTranslations),
+    db
+      .select({
+        id: productDocuments.id,
+        productId: productDocuments.productId,
+        docCategory: productDocuments.docCategory,
+      })
+      .from(productDocuments)
+      .where(and(inArray(productDocuments.productId, ids), eq(productDocuments.isPublished, true)))
+      .orderBy(desc(productDocuments.updatedAt)),
   ]);
 
   const specIds = specRows.map((s) => s.id);
@@ -222,10 +235,22 @@ async function hydrateProductCards(
       ? []
       : await db.select().from(productSpecTranslations).where(inArray(productSpecTranslations.specificationId, specIds));
 
+  const docStatsByProduct = new Map<string, { count: number; datasheetId: string | null }>();
+  for (const doc of docRows) {
+    if (!doc.productId) continue;
+    const prev = docStatsByProduct.get(doc.productId) ?? { count: 0, datasheetId: null };
+    prev.count += 1;
+    if (!prev.datasheetId && doc.docCategory === 'datasheet') {
+      prev.datasheetId = doc.id;
+    }
+    docStatsByProduct.set(doc.productId, prev);
+  }
+
   return rows.map((p) => {
     const tr = pickRow(trRows.filter((t) => t.productId === p.id), locale);
     const cTr = pickRow(catTrRows.filter((t) => t.categoryId === p.categoryId), locale);
     const pSpecs = specRows.filter((s) => s.productId === p.id);
+    const docStats = docStatsByProduct.get(p.id);
     const toSpec = (s: typeof pSpecs[number]) => {
       const sTr = pickRow(specTrRows.filter((t) => t.specificationId === s.id), locale);
       return {
@@ -249,6 +274,8 @@ async function hydrateProductCards(
       heroHeight: p.heroHeight,
       applicationTags: p.applicationTags,
       isFeatured: p.isFeatured,
+      datasheetId: docStats?.datasheetId ?? null,
+      documentCount: docStats?.count ?? 0,
       highlights: pSpecs.filter((s) => s.isHighlight).slice(0, 4).map(toSpec),
       matrixSpecs: pSpecs.filter((s) => s.showInMatrix).map(toSpec),
     };
@@ -268,10 +295,27 @@ export async function getFeaturedProducts(db: AppDatabase, locale: SupportedLoca
 export async function getCatalogProducts(
   db: AppDatabase,
   locale: SupportedLocale,
-  filter: { readonly categorySlug?: string; readonly app?: string; readonly q?: string } = {},
+  filter: {
+    readonly categorySlug?: string;
+    readonly app?: string;
+    readonly q?: string;
+    readonly sort?: CatalogSortOption;
+  } = {},
 ): Promise<{
   readonly products: readonly PublicProductCard[];
-  readonly categories: readonly { readonly slug: string; readonly name: string; readonly parentSlug: string | null }[];
+  readonly categories: readonly {
+    readonly slug: string;
+    readonly name: string;
+    readonly parentSlug: string | null;
+    readonly productCount: number;
+  }[];
+  readonly totalMatchingAllCategories: number;
+  readonly applicationCounts: {
+    readonly all: number;
+    readonly residential: number;
+    readonly commercial: number;
+    readonly live: number;
+  };
   readonly activeCategory: {
     readonly id: string;
     readonly slug: string;
@@ -283,9 +327,17 @@ export async function getCatalogProducts(
   } | null;
   readonly matrixColumns: readonly { readonly key: string; readonly label: string; readonly unit: string }[];
 }> {
-  const [allCats, catTr] = await Promise.all([
+  const [allCats, catTr, allPublished] = await Promise.all([
     db.select().from(productCategories).where(eq(productCategories.isActive, true)).orderBy(asc(productCategories.sortOrder)),
     db.select().from(productCategoryTranslations),
+    db
+      .select({
+        id: products.id,
+        categoryId: products.categoryId,
+        applicationTags: products.applicationTags,
+      })
+      .from(products)
+      .where(eq(products.status, 'published')),
   ]);
   const catById = new Map(allCats.map((c) => [c.id, c]));
 
@@ -298,7 +350,7 @@ export async function getCatalogProducts(
     seoTitle: string;
     seoDescription: string;
   } | null = null;
-  let targetCatIds: string[] | null = null;
+  let targetCatIds: Set<string> | null = null;
 
   if (filter.categorySlug) {
     const matched = allCats.find((c) => c.slug === filter.categorySlug);
@@ -314,51 +366,77 @@ export async function getCatalogProducts(
         seoDescription: tr?.seoDescription ?? '',
       };
       // Include direct children when browsing a parent category
-      targetCatIds = [matched.id, ...allCats.filter((c) => c.parentId === matched.id).map((c) => c.id)];
+      targetCatIds = new Set([matched.id, ...allCats.filter((c) => c.parentId === matched.id).map((c) => c.id)]);
     } else {
-      targetCatIds = [];
+      targetCatIds = new Set();
     }
   }
 
-  let candidateIds: string[] = [];
-  if (targetCatIds !== null && targetCatIds.length === 0) {
-    candidateIds = [];
-  } else {
-    const conds = [eq(products.status, 'published')];
-    if (targetCatIds && targetCatIds.length > 0) {
-      conds.push(inArray(products.categoryId, targetCatIds));
-    }
-    const q = (filter.q ?? '').trim();
-    if (q) {
-      const pattern = `%${q.replace(/[%_\\]/g, '\\$&')}%`;
-      const matchedByText = await db
-        .selectDistinct({ id: products.id })
-        .from(products)
-        .leftJoin(productTranslations, eq(productTranslations.productId, products.id))
-        .where(
-          and(
-            eq(products.status, 'published'),
-            or(ilike(products.skuCode, pattern), ilike(productTranslations.name, pattern), ilike(productTranslations.shortTagline, pattern)),
-          ),
-        );
-      if (matchedByText.length === 0) {
-        candidateIds = [];
-      } else {
-        conds.push(inArray(products.id, matchedByText.map((r) => r.id)));
-        const rows = await db.select({ id: products.id, applicationTags: products.applicationTags }).from(products).where(and(...conds));
-        candidateIds = filter.app
-          ? rows.filter((r) => r.applicationTags.includes(filter.app!)).map((r) => r.id)
-          : rows.map((r) => r.id);
-      }
-    } else {
-      const rows = await db.select({ id: products.id, applicationTags: products.applicationTags }).from(products).where(and(...conds));
-      candidateIds = filter.app
-        ? rows.filter((r) => r.applicationTags.includes(filter.app!)).map((r) => r.id)
-        : rows.map((r) => r.id);
-    }
+  // Optional text filter across SKU, product name, and tagline (parameterized ILIKE)
+  const q = (filter.q ?? '').trim();
+  let textMatchedIds: Set<string> | null = null;
+  if (q) {
+    const pattern = `%${q.replace(/[%_\\]/g, '\\$&')}%`;
+    const matchedByText = await db
+      .selectDistinct({ id: products.id })
+      .from(products)
+      .leftJoin(productTranslations, eq(productTranslations.productId, products.id))
+      .where(
+        and(
+          eq(products.status, 'published'),
+          or(ilike(products.skuCode, pattern), ilike(productTranslations.name, pattern), ilike(productTranslations.shortTagline, pattern)),
+        ),
+      );
+    textMatchedIds = new Set(matchedByText.map((r) => r.id));
   }
+
+  const baseAfterText = textMatchedIds
+    ? allPublished.filter((p) => textMatchedIds.has(p.id))
+    : allPublished;
+
+  // Cross-faceted counts:
+  // 1) Category counts reflect active `app` + `q` so engineers see live availability per category.
+  const rowsForCategoryCounts = filter.app
+    ? baseAfterText.filter((p) => p.applicationTags.includes(filter.app!))
+    : baseAfterText;
+
+  const directCountByCatId = new Map<string, number>();
+  for (const row of rowsForCategoryCounts) {
+    directCountByCatId.set(row.categoryId, (directCountByCatId.get(row.categoryId) ?? 0) + 1);
+  }
+
+  const categoryCountFor = (catId: string): number => {
+    const own = directCountByCatId.get(catId) ?? 0;
+    const childSum = allCats
+      .filter((c) => c.parentId === catId)
+      .reduce((sum, child) => sum + (directCountByCatId.get(child.id) ?? 0), 0);
+    return own + childSum;
+  };
+
+  // 2) Application counts reflect active `category` + `q` so engineers see which apps apply to this series.
+  const rowsForAppCounts =
+    targetCatIds === null
+      ? baseAfterText
+      : baseAfterText.filter((p) => targetCatIds.has(p.categoryId));
+
+  const applicationCounts = {
+    all: rowsForAppCounts.length,
+    residential: rowsForAppCounts.filter((p) => p.applicationTags.includes('residential')).length,
+    commercial: rowsForAppCounts.filter((p) => p.applicationTags.includes('commercial')).length,
+    live: rowsForAppCounts.filter((p) => p.applicationTags.includes('live')).length,
+  };
+
+  const candidateIds = (
+    filter.app ? rowsForAppCounts.filter((p) => p.applicationTags.includes(filter.app!)) : rowsForAppCounts
+  ).map((p) => p.id);
 
   const hydrated = await hydrateProductCards(db, candidateIds, locale);
+  const sortMode: CatalogSortOption = filter.sort ?? 'default';
+  if (sortMode === 'name') {
+    hydrated.sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: 'base' }));
+  } else if (sortMode === 'sku') {
+    hydrated.sort((a, b) => a.skuCode.localeCompare(b.skuCode, 'en', { numeric: true, sensitivity: 'base' }));
+  }
 
   // Build ordered unique columns for the Side-by-Side Series Comparison Matrix
   const colMap = new Map<string, { key: string; label: string; unit: string }>();
@@ -378,8 +456,11 @@ export async function getCatalogProducts(
         slug: c.slug,
         name: tr?.name ?? c.slug,
         parentSlug: c.parentId ? (catById.get(c.parentId)?.slug ?? null) : null,
+        productCount: categoryCountFor(c.id),
       };
     }),
+    totalMatchingAllCategories: rowsForCategoryCounts.length,
+    applicationCounts,
     activeCategory,
     matrixColumns: [...colMap.values()],
   };

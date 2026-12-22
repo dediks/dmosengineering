@@ -453,21 +453,21 @@ function initHeroCarousel(): void {
 }
 
 function initSearchToolbars(): void {
-  const forms = document.querySelectorAll<HTMLFormElement>('[data-search-toolbar-form]');
-  forms.forEach((form) => {
-    if (form.dataset.boundToolbar === 'true') return;
-    form.dataset.boundToolbar = 'true';
+  const containers = document.querySelectorAll<HTMLElement>('[data-search-toolbar-form]');
+  containers.forEach((container) => {
+    if (container.dataset.boundToolbar === 'true') return;
+    container.dataset.boundToolbar = 'true';
 
-    const toggle = form.querySelector<HTMLButtonElement>('[data-toolbar-filter-toggle]');
-    const panel = form.querySelector<HTMLElement>('[data-toolbar-filter-panel]');
+    const toggle = container.querySelector<HTMLButtonElement>('[data-toolbar-filter-toggle]');
+    const panel = container.querySelector<HTMLElement>('[data-toolbar-filter-panel]');
     if (!toggle || !panel) return;
 
     const setOpen = (open: boolean, focusToggle = false): void => {
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.classList.toggle('hidden', !open);
       if (open) {
-        const firstSelect = panel.querySelector<HTMLSelectElement>('select');
-        firstSelect?.focus();
+        const firstControl = panel.querySelector<HTMLElement>('select, input, a');
+        firstControl?.focus();
       } else if (focusToggle) {
         toggle.focus();
       }
@@ -482,6 +482,19 @@ function initSearchToolbars(): void {
       if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
         setOpen(false, true);
       }
+    });
+  });
+}
+
+function initAutoSubmitSelects(): void {
+  const selects = document.querySelectorAll<HTMLSelectElement>('[data-auto-submit-select]');
+  selects.forEach((select) => {
+    if (select.dataset.boundAutoSubmit === 'true') return;
+    select.dataset.boundAutoSubmit = 'true';
+
+    select.addEventListener('change', () => {
+      const form = select.closest('form');
+      if (form) form.submit();
     });
   });
 }
@@ -503,6 +516,7 @@ if (typeof document !== 'undefined') {
   initMegaMenus();
   initGlobalSearch();
   initSearchToolbars();
+  initAutoSubmitSelects();
   initProductGallery();
   initHeroCarousel();
 }

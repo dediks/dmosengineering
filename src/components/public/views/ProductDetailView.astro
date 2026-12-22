@@ -171,7 +171,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                       data-gallery-width={item.width ?? ''}
                       data-gallery-height={item.height ?? ''}
                       aria-pressed={idx === 0 ? 'true' : 'false'}
-                      class="cursor-pointer overflow-hidden rounded-md border border-white/12 bg-[var(--surface-charcoal)] text-left transition-colors hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-pressed:border-[var(--brand-accent)] aria-pressed:ring-2 aria-pressed:ring-[var(--brand-accent)]/30"
+                      class="cursor-pointer overflow-hidden rounded-md border border-white/12 bg-[var(--surface-charcoal)] text-left transition-colors hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] aria-pressed:border-[var(--brand-accent-on-dark)] aria-pressed:ring-2 aria-pressed:ring-[var(--brand-accent-on-dark)]/30"
                     >
                       <img
                         src={`/api/media/${item.mediaId}`}
@@ -230,13 +230,13 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
 
             {product.keyFeatures.length > 0 && (
               <div class="rounded-lg border border-white/12 bg-white/[0.04] p-6 backdrop-blur-xs">
-                <h2 class="dmo-eyebrow mb-3.5 text-[var(--brand-accent)]/90">
+                <h2 class="dmo-eyebrow mb-3.5 text-[var(--brand-accent-on-dark)]">
                   {isId ? 'Fitur Utama' : 'Key Features'}
                 </h2>
                 <ul class="space-y-2.5 text-sm text-white/85">
                   {product.keyFeatures.map((feat) => (
                     <li class="flex items-start gap-2.5">
-                      <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                      <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent-on-dark)]" aria-hidden="true"></span>
                       <span>{feat}</span>
                     </li>
                   ))}

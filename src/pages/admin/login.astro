@@ -69,10 +69,18 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
         <img
           src="/images/dmo-logo-hd.webp"
           alt="DMOS Engineering"
-          width="46"
+          width="48"
           height="48"
           decoding="async"
-          class="h-12 w-auto object-contain"
+          class="h-12 w-12 shrink-0 object-contain dark:hidden"
+        />
+        <img
+          src="/images/dmo-logo-hd-light.webp"
+          alt="DMOS Engineering"
+          width="48"
+          height="48"
+          decoding="async"
+          class="hidden h-12 w-12 shrink-0 object-contain dark:block"
         />
         <span class="text-sm font-bold tracking-[0.08em] text-[var(--foreground)]">DMOS ENGINEERING</span>
       </div>

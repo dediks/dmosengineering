@@ -56,6 +56,7 @@
   --primary-foreground: #332F29;
   --brand-accent-hover: #8EC99D;
   --brand-accent-soft: #EAF5ED;
+  --brand-accent-on-dark: #A3D9B1;
 
   --brand-jade: #B8C0A9;
   --secondary: #B8C0A9;
@@ -104,6 +105,7 @@
   --primary-foreground: #332F29;
   --brand-accent-hover: #B5E3C1;
   --brand-accent-soft: #1E2D23;
+  --brand-accent-on-dark: #A3D9B1;
 
   --brand-jade: #2A2F28;
   --secondary: #2A2F28;
@@ -130,36 +132,50 @@
   --backdrop-scrim: rgb(0 0 0 / 68%);
 }
 
-/* Public Showcase Brand Theme — Soft Warm Copper (#E5B97C + #984B1D) & Warm Obsidian (#1C1917)
- * Scoped exclusively to PublicLayout (`data-public-theme="copper"`) so Admin CMS retains Soft Green.
- * CTA Contrast: #332F29 on #E5B97C = 7.32:1 (WCAG AAA); #984B1D on #FFFFFF = 6.25:1 (WCAG AA+).
+/* Public Showcase Brand Theme — Clean Carbon (#111315) & Engineering Blue (#1D4ED8 / #60A5FA)
+ * Scoped exclusively to PublicLayout (`data-public-theme="carbon-blue"`) so Admin CMS retains Soft Green.
+ * 60–30–10 Color System:
+ *   60% Crisp Gallery Canvas (#FFFFFF) & Technical Surface (#F4F6F9)
+ *   30% Clean Carbon Ink (#111315), Slate (#4B5563), Hairlines (#DCE1E8) & Carbon Bands (#111315)
+ *   10% Engineering Cobalt Blue (#1D4ED8 -> #FFFFFF 6.70:1; #60A5FA on #111315 7.54:1 WCAG AAA)
  */
-html[data-public-theme='copper'] {
-  --brand-accent: #E5B97C;
-  --primary: #E5B97C;
-  --primary-foreground: #332F29;
-  --brand-accent-hover: #D8A462;
-  --brand-accent-soft: #F8EFE2;
+html[data-public-theme='carbon-blue'] {
+  --brand-ink: #111315;
+  --foreground: #111315;
+  --foreground-muted: #4B5563;
 
-  --brand-jade: #C7BDB0;
-  --secondary: #C7BDB0;
-  --brand-jade-foreground: #332F29;
+  --brand-paper: #F4F6F9;
+  --background-muted: #F4F6F9;
+  --background: #FFFFFF;
+  --card: #FFFFFF;
 
-  --brand-sage: #7A6F64;
-  --brand-eucalyptus: #984B1D;
+  --brand-accent: #1D4ED8;
+  --primary: #1D4ED8;
+  --primary-foreground: #FFFFFF;
+  --brand-accent-hover: #1E40AF;
+  --brand-accent-soft: #EFF6FF;
+  --brand-accent-on-dark: #60A5FA;
 
-  --surface-charcoal: #1C1917;
-  --surface-charcoal-deep: #141210;
-  --surface-stone: #F5F3EE;
-  --surface-stone-deep: #ECE7DF;
-  --surface-hairline: rgb(51 47 41 / 8%);
-  --on-dark: #F7F4F0;
-  --on-dark-muted: #D5CEC6;
+  --brand-jade: #CBD5E1;
+  --secondary: #CBD5E1;
+  --brand-jade-foreground: #111315;
 
-  --shadow-panel: 0 14px 28px rgb(28 25 23 / 7%);
-  --shadow-card: 0 2px 10px rgb(51 47 41 / 4%), 0 1px 2px rgb(51 47 41 / 3%);
-  --shadow-card-hover: 0 20px 42px rgb(28 25 23 / 11%), 0 4px 12px rgb(51 47 41 / 5%);
-  --backdrop-scrim: rgb(28 25 23 / 46%);
+  --brand-sage: #64748B;
+  --brand-eucalyptus: #1D4ED8;
+
+  --surface-charcoal: #111315;
+  --surface-charcoal-deep: #0A0C0E;
+  --surface-stone: #F4F6F9;
+  --surface-stone-deep: #E8EDF3;
+  --surface-hairline: rgb(17 19 21 / 8%);
+  --on-dark: #F8FAFC;
+  --on-dark-muted: #B5C0CE;
+
+  --border: #DCE1E8;
+  --shadow-panel: 0 14px 28px rgb(15 23 42 / 7%);
+  --shadow-card: 0 1px 3px rgb(15 23 42 / 5%), 0 1px 2px rgb(15 23 42 / 3%);
+  --shadow-card-hover: 0 18px 38px rgb(15 23 42 / 10%), 0 4px 12px rgb(29 78 216 / 6%);
+  --backdrop-scrim: rgb(11 13 15 / 52%);
   --radius: 0.375rem;
 }
 
@@ -336,28 +352,28 @@ html[data-public-theme='copper'] {
 }
 
 dialog.dmo-impact-dialog::backdrop {
-  background-color: rgb(28 25 23 / 46%);
+  background-color: rgb(11 13 15 / 50%);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
-/* Crisp frosted warm-ivory glass utility for command-palette Global Search (Ctrl+K) */
+/* Crisp frosted neutral-white glass utility for command-palette Global Search (Ctrl+K) */
 .dmo-glass-light {
-  background-color: rgb(255 254 252 / 97%);
+  background-color: rgb(255 255 255 / 97%);
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .dmo-glass-light {
     background: linear-gradient(
       180deg,
-      rgb(255 254 252 / 95%) 0%,
-      rgb(249 246 241 / 91%) 100%
+      rgb(255 255 255 / 96%) 0%,
+      rgb(244 246 249 / 93%) 100%
     );
     -webkit-backdrop-filter: blur(28px) saturate(165%);
     backdrop-filter: blur(28px) saturate(165%);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 92%),
-      0 24px 56px rgb(28 24 20 / 22%);
+      0 24px 56px rgb(15 23 42 / 22%);
   }
 }
 
@@ -537,17 +553,17 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
 .dmo-card-interactive {
   border-radius: 0.5rem;
-  border: 1px solid rgb(51 47 41 / 5%);
+  border: 1px solid var(--border);
   background-color: var(--card);
   box-shadow: var(--shadow-card);
   transition:
-    border-color 300ms ease-out,
-    box-shadow 300ms ease-out,
-    transform 300ms ease-out;
+    border-color 240ms ease-out,
+    box-shadow 240ms ease-out,
+    transform 240ms ease-out;
 }
 
 .dmo-card-interactive:hover {
-  border-color: rgb(152 75 29 / 28%);
+  border-color: rgb(29 78 216 / 38%);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -567,14 +583,14 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
 .dmo-editorial-tile {
   border-radius: 0.5rem;
-  box-shadow: 0 14px 32px rgb(28 22 18 / 15%);
+  box-shadow: 0 14px 32px rgb(11 13 15 / 18%);
   transition:
     transform 300ms ease-out,
     box-shadow 300ms ease-out;
 }
 
 .dmo-editorial-tile:hover {
-  box-shadow: 0 24px 48px rgb(28 22 18 / 26%);
+  box-shadow: 0 24px 48px rgb(11 13 15 / 28%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -586,8 +602,8 @@ progress.dmo-progress-bar::-moz-progress-bar {
 /* Subtle architectural engineering grid backdrop (CSP-safe, zero inline styles) */
 .dmo-hero-grid {
   background-image:
-    linear-gradient(to right, rgb(51 47 41 / 5%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(51 47 41 / 5%) 1px, transparent 1px);
+    linear-gradient(to right, rgb(17 19 21 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(17 19 21 / 4%) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -597,17 +613,17 @@ progress.dmo-progress-bar::-moz-progress-bar {
     linear-gradient(to bottom, rgb(244 244 244 / 4%) 1px, transparent 1px);
 }
 
-/* Deep Warm-Obsidian & Burnished Copper Editorial Dark Band & Sub-Page Hero */
+/* Clean Carbon & Engineering Blue Dark Band & Sub-Page Hero */
 .dmo-page-hero {
   position: relative;
   overflow: hidden;
-  background-color: #1C1917;
+  background-color: #111315;
   background-image:
-    radial-gradient(ellipse 62% 95% at 88% -8%, rgb(229 185 124 / 15%) 0%, transparent 60%),
-    radial-gradient(ellipse 52% 85% at 8% 108%, rgb(152 75 29 / 22%) 0%, transparent 56%),
-    linear-gradient(128deg, #141210 0%, #1C1917 52%, #29221C 100%);
+    radial-gradient(ellipse 62% 95% at 88% -10%, rgb(37 99 235 / 22%) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 80% at 8% 110%, rgb(29 78 216 / 18%) 0%, transparent 56%),
+    linear-gradient(128deg, #0A0C0E 0%, #111315 54%, #171C23 100%);
   box-shadow: inset 0 -1px 0 rgb(255 255 255 / 7%);
-  color: #f7f4f0;
+  color: #f8fafc;
 }
 
 .dmo-page-hero > * {
@@ -615,15 +631,15 @@ progress.dmo-progress-bar::-moz-progress-bar {
   z-index: 1;
 }
 
-/* Warm mineral-sand editorial band (harmonizes with #332F29 ink and copper accents, zero green cast) */
+/* Clean Cool Technical Architectural Band (zero beige/yellow cast) */
 .dmo-solutions-band {
   position: relative;
   overflow: hidden;
-  background-color: #F4EFE8;
+  background-color: #F2F5F9;
   background-image:
-    radial-gradient(ellipse 66% 90% at 88% 8%, rgb(229 185 124 / 16%) 0%, transparent 60%),
-    radial-gradient(ellipse 58% 85% at 10% 96%, rgb(199 189 176 / 26%) 0%, transparent 58%),
-    linear-gradient(135deg, #ECE6DD 0%, #F5F1EB 52%, #F3EFE9 100%);
+    radial-gradient(ellipse 66% 90% at 88% 8%, rgb(37 99 235 / 7%) 0%, transparent 60%),
+    radial-gradient(ellipse 58% 85% at 10% 96%, rgb(148 163 184 / 14%) 0%, transparent 58%),
+    linear-gradient(135deg, #EEF2F7 0%, #F4F6F9 52%, #F1F4F8 100%);
   color: var(--foreground);
 }
 
@@ -636,38 +652,37 @@ progress.dmo-progress-bar::-moz-progress-bar {
   transform: rotate(180deg);
 }
 
-/* Warm sand-copper architectural surface for cards without cover images (zero wireframe grid) */
+/* Crisp Neutral Studio Aluminum Stage for product & card media */
 .dmo-media-placeholder {
-  background-color: #EFEAE2;
+  background-color: #F1F4F8;
   background-image:
-    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(229 185 124 / 18%) 0%, transparent 62%),
-    radial-gradient(ellipse 65% 80% at 15% 92%, rgb(199 189 176 / 24%) 0%, transparent 60%),
-    linear-gradient(145deg, #F5F1EB 0%, #ECE7DF 55%, #E6DFD5 100%);
+    radial-gradient(ellipse 75% 85% at 82% 16%, rgb(37 99 235 / 6%) 0%, transparent 62%),
+    linear-gradient(145deg, #F5F7FA 0%, #EDF1F6 55%, #E6EBF2 100%);
 }
 
 .dark .dmo-media-placeholder {
-  background-color: #171614;
+  background-color: #14171A;
   background-image:
-    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(229 185 124 / 10%) 0%, transparent 62%),
-    linear-gradient(145deg, #1d1a17 0%, #171513 55%, #12110f 100%);
+    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(96 165 250 / 10%) 0%, transparent 62%),
+    linear-gradient(145deg, #171B20 0%, #121519 55%, #0D1013 100%);
 }
 
-/* Deep editorial overlay & fallback canvas for full-bleed portrait/bento tiles */
+/* Deep Clean Carbon editorial overlay & fallback canvas for full-bleed tiles */
 .dmo-editorial-fallback {
-  background-color: #1C1917;
+  background-color: #111315;
   background-image:
-    radial-gradient(ellipse 80% 75% at 82% 14%, rgb(229 185 124 / 18%) 0%, transparent 60%),
-    radial-gradient(ellipse 70% 80% at 10% 96%, rgb(152 75 29 / 26%) 0%, transparent 58%),
-    linear-gradient(155deg, #2D251F 0%, #1F1B18 52%, #151210 100%);
+    radial-gradient(ellipse 80% 75% at 82% 14%, rgb(37 99 235 / 22%) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 80% at 10% 96%, rgb(29 78 216 / 20%) 0%, transparent 58%),
+    linear-gradient(155deg, #191E26 0%, #111315 54%, #0A0C0E 100%);
 }
 
 .dmo-editorial-scrim {
   background: linear-gradient(
     to top,
-    rgb(20 17 15 / 93%) 0%,
-    rgb(20 17 15 / 60%) 44%,
-    rgb(20 17 15 / 16%) 76%,
-    rgb(20 17 15 / 12%) 100%
+    rgb(10 12 14 / 93%) 0%,
+    rgb(10 12 14 / 58%) 44%,
+    rgb(10 12 14 / 16%) 76%,
+    rgb(10 12 14 / 10%) 100%
   );
 }
 
@@ -691,64 +706,63 @@ progress.dmo-progress-bar::-moz-progress-bar {
   }
 }
 
-/* Signature DMOS Engineering Unified Warm-Obsidian Frosted-Glass Header:
+/* Signature DMOS Engineering Clean Carbon Frosted-Glass Header:
  * - Transparent at y=0 over both the Home hero carousel and sub-page .dmo-page-hero
- * - Transitions smoothly into warm obsidian frosted glass (#141210–#29221C) when scrolled or mega-menu opens
- * - Zero color-inversion flash when opening mega-menu at the top of any page
+ * - Transitions smoothly into Clean Carbon frosted glass (#0A0C0E–#151A22) when scrolled or mega-menu opens
  */
 .dmo-site-header {
-  --nav-fg: #f7f4f0;
-  --nav-fg-muted: rgb(243 236 228 / 76%);
+  --nav-fg: #f8fafc;
+  --nav-fg-muted: rgb(226 232 240 / 76%);
   --nav-hover-bg: rgb(255 255 255 / 10%);
   --nav-active-bg: rgb(255 255 255 / 15%);
   --nav-control-bg: rgb(255 255 255 / 10%);
   --nav-control-border: rgb(255 255 255 / 20%);
   --nav-control-hover: rgb(255 255 255 / 18%);
-  --nav-cta-bg: #ffffff;
-  --nav-cta-fg: #26221e;
+  --nav-cta-bg: #1d4ed8;
+  --nav-cta-fg: #ffffff;
   --nav-cta-border: transparent;
-  --nav-cta-hover: #f3eee7;
+  --nav-cta-hover: #1e40af;
   --nav-cta-hover-border: transparent;
-  --nav-cta-focus: #ffffff;
+  --nav-cta-focus: #60a5fa;
 
   background: linear-gradient(
     100deg,
-    rgb(22 19 17 / 96%) 0%,
-    rgb(28 25 23 / 96%) 52%,
-    rgb(41 34 28 / 96%) 100%
+    rgb(10 12 14 / 96%) 0%,
+    rgb(17 19 21 / 96%) 54%,
+    rgb(22 27 34 / 96%) 100%
   );
   border-bottom: 1px solid rgb(255 255 255 / 9%);
-  box-shadow: 0 12px 28px rgb(18 15 12 / 22%);
+  box-shadow: 0 12px 28px rgb(8 10 14 / 24%);
   color: var(--nav-fg);
   transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, color 220ms ease;
 }
 
 .dmo-site-header[data-scrolled='true'] {
   background:
-    radial-gradient(ellipse 68% 180% at 0% 0%, rgb(18 16 14 / 96%) 0%, rgb(28 24 20 / 0%) 100%),
-    linear-gradient(135deg, rgb(20 18 16 / 96%) 0%, rgb(30 26 22 / 94%) 52%, rgb(44 35 28 / 92%) 100%);
+    radial-gradient(ellipse 68% 180% at 0% 0%, rgb(10 12 14 / 96%) 0%, rgb(17 19 21 / 0%) 100%),
+    linear-gradient(135deg, rgb(10 12 14 / 96%) 0%, rgb(17 19 21 / 94%) 54%, rgb(22 28 38 / 92%) 100%);
   border-bottom-color: transparent;
-  box-shadow: 0 14px 32px rgb(14 12 10 / 26%);
+  box-shadow: 0 14px 32px rgb(8 10 14 / 28%);
 }
 
-/* Unified fused warm-obsidian diagonal gradient mega-menu surface */
+/* Unified Clean Carbon mega-menu surface */
 .dmo-mega-surface {
   background: linear-gradient(
     125deg,
-    rgb(22 19 17 / 97%) 0%,
-    rgb(30 26 22 / 97%) 54%,
-    rgb(43 35 28 / 98%) 100%
+    rgb(10 12 14 / 97%) 0%,
+    rgb(17 19 21 / 97%) 54%,
+    rgb(22 28 38 / 98%) 100%
   );
   border-bottom: 1px solid rgb(255 255 255 / 10%);
-  box-shadow: 0 24px 52px rgb(14 12 10 / 30%);
+  box-shadow: 0 24px 52px rgb(8 10 14 / 34%);
 }
 
 .dmo-site-header[data-mega-open='true'] {
   background: linear-gradient(
     100deg,
-    rgb(22 19 17 / 97%) 0%,
-    rgb(30 26 22 / 97%) 54%,
-    rgb(43 35 28 / 97%) 100%
+    rgb(10 12 14 / 97%) 0%,
+    rgb(17 19 21 / 97%) 54%,
+    rgb(22 28 38 / 97%) 100%
   );
   border-bottom-color: transparent;
   box-shadow: none;
@@ -758,13 +772,13 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-site-header {
     background: linear-gradient(
       100deg,
-      rgb(22 19 17 / 90%) 0%,
-      rgb(28 25 23 / 88%) 52%,
-      rgb(41 34 28 / 88%) 100%
+      rgb(10 12 14 / 90%) 0%,
+      rgb(17 19 21 / 88%) 54%,
+      rgb(22 28 38 / 88%) 100%
     );
     border-bottom-color: rgb(255 255 255 / 11%);
     box-shadow:
-      0 12px 32px rgb(18 15 12 / 22%),
+      0 12px 32px rgb(8 10 14 / 24%),
       inset 0 -1px 0 rgb(255 255 255 / 8%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     backdrop-filter: blur(24px) saturate(160%);
@@ -772,24 +786,24 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
   .dmo-site-header[data-scrolled='true'] {
     background:
-      radial-gradient(ellipse 68% 180% at 0% 0%, rgb(18 16 14 / 86%) 0%, rgb(28 24 20 / 0%) 100%),
-      linear-gradient(135deg, rgb(20 18 16 / 86%) 0%, rgb(30 26 22 / 80%) 52%, rgb(44 35 28 / 78%) 100%);
+      radial-gradient(ellipse 68% 180% at 0% 0%, rgb(10 12 14 / 86%) 0%, rgb(17 19 21 / 0%) 100%),
+      linear-gradient(135deg, rgb(10 12 14 / 86%) 0%, rgb(17 19 21 / 82%) 54%, rgb(22 28 38 / 80%) 100%);
     border-bottom-color: transparent;
-    box-shadow: 0 16px 38px rgb(14 12 10 / 26%);
-    -webkit-backdrop-filter: blur(28px) saturate(185%);
-    backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: 0 16px 38px rgb(8 10 14 / 28%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
   }
 
   .dmo-mega-surface {
     background: linear-gradient(
       125deg,
-      rgb(22 19 17 / 95%) 0%,
-      rgb(30 26 22 / 96%) 54%,
-      rgb(43 35 28 / 96%) 100%
+      rgb(10 12 14 / 95%) 0%,
+      rgb(17 19 21 / 96%) 54%,
+      rgb(22 28 38 / 96%) 100%
     );
     border-bottom-color: rgb(255 255 255 / 10%);
     box-shadow:
-      0 24px 52px rgb(14 12 10 / 30%),
+      0 24px 52px rgb(8 10 14 / 34%),
       inset 0 -1px 0 rgb(255 255 255 / 7%);
     -webkit-backdrop-filter: blur(28px) saturate(155%);
     backdrop-filter: blur(28px) saturate(155%);
@@ -798,9 +812,9 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-site-header[data-mega-open='true'] {
     background: linear-gradient(
       100deg,
-      rgb(22 19 17 / 95%) 0%,
-      rgb(30 26 22 / 95%) 54%,
-      rgb(43 35 28 / 95%) 100%
+      rgb(10 12 14 / 95%) 0%,
+      rgb(17 19 21 / 95%) 54%,
+      rgb(22 28 38 / 95%) 100%
     );
     border-bottom-color: transparent;
     box-shadow: none;
@@ -809,13 +823,13 @@ progress.dmo-progress-bar::-moz-progress-bar {
   }
 }
 
-/* Full-height mobile navigation drawer matching header warm-obsidian gradient */
+/* Full-height mobile navigation drawer matching header Clean Carbon gradient */
 .dmo-site-header[data-mobile-open='true'] {
   background: linear-gradient(
     100deg,
-    rgb(22 19 17 / 98%) 0%,
-    rgb(30 26 22 / 98%) 55%,
-    rgb(41 34 28 / 98%) 100%
+    rgb(10 12 14 / 98%) 0%,
+    rgb(17 19 21 / 98%) 55%,
+    rgb(22 28 38 / 98%) 100%
   );
   border-bottom-color: transparent;
   box-shadow: none;
@@ -823,8 +837,8 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
 .dmo-mobile-drawer {
   background:
-    radial-gradient(ellipse 90% 55% at 100% 0%, rgb(229 185 124 / 13%) 0%, transparent 60%),
-    linear-gradient(165deg, rgb(22 19 17 / 98%) 0%, rgb(30 26 22 / 98%) 55%, rgb(20 18 16 / 99%) 100%);
+    radial-gradient(ellipse 90% 55% at 100% 0%, rgb(37 99 235 / 16%) 0%, transparent 60%),
+    linear-gradient(165deg, rgb(10 12 14 / 98%) 0%, rgb(17 19 21 / 98%) 55%, rgb(10 12 14 / 99%) 100%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
 }
@@ -841,31 +855,31 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
 /* Full-bleed editorial Hero Carousel (CSP-safe: zero inline style attributes) */
 .dmo-hero-canvas {
-  background-color: #1F1E1A;
+  background-color: #111315;
 }
 
 .dark .dmo-hero-canvas {
-  background-color: #141311;
+  background-color: #0A0C0E;
 }
 
 /* Mobile/tablet: copy spans full width and sits low, so the scrim runs bottom -> top */
 .dmo-hero-scrim {
   background: linear-gradient(
     0deg,
-    rgb(27 26 22 / 95%) 0%,
-    rgb(27 26 22 / 84%) 45%,
-    rgb(27 26 22 / 50%) 75%,
-    rgb(27 26 22 / 34%) 100%
+    rgb(11 13 15 / 95%) 0%,
+    rgb(11 13 15 / 84%) 45%,
+    rgb(11 13 15 / 50%) 75%,
+    rgb(11 13 15 / 34%) 100%
   );
 }
 
 .dark .dmo-hero-scrim {
   background: linear-gradient(
     0deg,
-    rgb(20 19 17 / 96%) 0%,
-    rgb(20 19 17 / 86%) 45%,
-    rgb(20 19 17 / 56%) 75%,
-    rgb(20 19 17 / 42%) 100%
+    rgb(10 12 14 / 96%) 0%,
+    rgb(10 12 14 / 86%) 45%,
+    rgb(10 12 14 / 56%) 75%,
+    rgb(10 12 14 / 42%) 100%
   );
 }
 
@@ -874,41 +888,41 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-hero-scrim {
     background: linear-gradient(
       90deg,
-      rgb(27 26 22 / 90%) 0%,
-      rgb(27 26 22 / 64%) 44%,
-      rgb(27 26 22 / 22%) 78%,
-      rgb(27 26 22 / 14%) 100%
+      rgb(11 13 15 / 92%) 0%,
+      rgb(11 13 15 / 66%) 44%,
+      rgb(11 13 15 / 24%) 78%,
+      rgb(11 13 15 / 14%) 100%
     );
   }
 
   .dark .dmo-hero-scrim {
     background: linear-gradient(
       90deg,
-      rgb(20 19 17 / 92%) 0%,
-      rgb(20 19 17 / 68%) 44%,
-      rgb(20 19 17 / 28%) 78%,
-      rgb(20 19 17 / 20%) 100%
+      rgb(10 12 14 / 94%) 0%,
+      rgb(10 12 14 / 68%) 44%,
+      rgb(10 12 14 / 28%) 78%,
+      rgb(10 12 14 / 20%) 100%
     );
   }
 }
 
 .dmo-hero-bottom-fade {
-  background: linear-gradient(to top, rgb(22 21 18 / 68%) 0%, transparent 100%);
+  background: linear-gradient(to top, rgb(10 12 14 / 68%) 0%, transparent 100%);
 }
 
 /* Precision Industrial Machined Nameplate for homepage hero slide eyebrows */
 .dmo-hero-nameplate {
   background: linear-gradient(105deg, rgb(255 255 255 / 9%) 0%, rgb(255 255 255 / 3.5%) 100%);
   border: 1px solid rgb(255 255 255 / 14%);
-  border-left: 2px solid var(--brand-accent);
+  border-left: 2px solid var(--brand-accent-on-dark);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 8%),
-    0 10px 26px rgb(10 8 6 / 28%);
+    0 10px 26px rgb(8 10 14 / 30%);
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .dmo-hero-nameplate {
-    background: linear-gradient(105deg, rgb(255 255 255 / 8%) 0%, rgb(20 18 16 / 46%) 100%);
+    background: linear-gradient(105deg, rgb(255 255 255 / 8%) 0%, rgb(11 13 15 / 50%) 100%);
     -webkit-backdrop-filter: blur(12px) saturate(145%);
     backdrop-filter: blur(12px) saturate(145%);
   }

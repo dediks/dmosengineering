@@ -111,14 +111,24 @@ describe('M4 — Seeded Public Showcase Queries & Global Search (PostgreSQL PGli
     expect(hitId.articles[0]!.href.startsWith('/id/insights/')).toBe(true);
   });
 
-  it('returns catalog rollup, application filtering, and Side-by-Side Comparison Matrix columns', async () => {
+  it('returns catalog rollup, facet counts, sorting, datasheet badges, and Side-by-Side Comparison Matrix columns', async () => {
     const all = await getCatalogProducts(db, 'en');
     expect(all.products.length).toBeGreaterThanOrEqual(4);
+    expect(all.totalMatchingAllCategories).toBe(all.products.length);
+    expect(all.applicationCounts.all).toBe(all.products.length);
+    expect(all.categories.some((c) => c.slug === 'amplifier-modules' && c.productCount >= 2)).toBe(true);
+    expect(all.products.some((p) => Boolean(p.datasheetId) && p.documentCount >= 1)).toBe(true);
     expect(all.matrixColumns.length).toBeGreaterThan(0);
+
+    const bySku = await getCatalogProducts(db, 'en', { sort: 'sku' });
+    const skus = bySku.products.map((p) => p.skuCode);
+    const sortedSkus = [...skus].sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }));
+    expect(skus).toEqual(sortedSkus);
 
     const byParent = await getCatalogProducts(db, 'en', { categorySlug: 'amplifier-modules' });
     expect(byParent.activeCategory?.slug).toBe('amplifier-modules');
     expect(byParent.products.length).toBeGreaterThanOrEqual(2);
+    expect(byParent.applicationCounts.all).toBe(byParent.products.length);
     expect(byParent.matrixColumns.length).toBeGreaterThan(0);
 
     const byUnknown = await getCatalogProducts(db, 'en', { categorySlug: 'does-not-exist' });
@@ -242,8 +252,14 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     // Sub-pages share the exact same reusable primitives with zero inline toolbar scripts.
     const catalogView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/CatalogView.astro'), 'utf8');
     expect(catalogView).toContain('<PageSection');
-    expect(catalogView).toContain('<FilterChipRail');
-    expect(catalogView).toContain('<SearchToolbar');
+    expect(catalogView).toContain('<aside');
+    expect(catalogView).toContain('lg:col-span-3');
+    expect(catalogView).toContain('lg:col-span-9');
+    expect(catalogView).toContain('data-search-toolbar-form="true"');
+    expect(catalogView).toContain('data-auto-submit-select="true"');
+    expect(catalogView).toContain('headerTone="obsidian"');
+    expect(catalogView).toContain('layout="list"');
+    expect(catalogView).not.toContain('dmo-filter-console');
     expect(catalogView).toContain('<PublicStateCard');
     expect(catalogView).toContain('<ClosingCtaSection');
     expect(catalogView).toContain('footerTopSpacing={false}');
@@ -275,30 +291,33 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
 
     const publicLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'), 'utf8');
     expect(publicLayout).toContain('footerTopSpacing = true');
-    expect(publicLayout).toContain('data-public-theme="copper"');
+    expect(publicLayout).toContain('data-public-theme="carbon-blue"');
     // Desktop navbar places Products before Partnering to match mobile & visitor intent.
     expect(publicLayout.indexOf('data-mega-menu="products"')).toBeLessThan(
       publicLayout.indexOf('data-mega-menu="partnering"'),
     );
 
-    // Admin CMS intentionally remains untouched on Soft Green (:root), without the public copper override.
+    // Admin CMS intentionally remains untouched on Soft Green (:root), without the public theme override.
     const adminLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/AdminLayout.astro'), 'utf8');
-    expect(adminLayout).not.toContain('data-public-theme="copper"');
+    expect(adminLayout).not.toContain('data-public-theme=');
 
     const globalCss = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/global.css'), 'utf8');
     const placeholderMatch = globalCss.match(/\.dmo-media-placeholder\s*\{[^}]*\}/);
     expect(placeholderMatch?.[0]).not.toContain('background-size: 24px 24px');
-    expect(globalCss).toContain("html[data-public-theme='copper']");
-    expect(globalCss).toContain('--brand-accent: #E5B97C;');
-    expect(globalCss).toContain('--brand-eucalyptus: #984B1D;');
-    expect(globalCss).toContain('--brand-jade: #C7BDB0;');
-    expect(globalCss).toContain('--brand-sage: #7A6F64;');
-    expect(globalCss).toContain('--surface-charcoal: #1C1917;');
-    expect(globalCss).toContain('--surface-stone: #F5F3EE;');
+    expect(globalCss).toContain("html[data-public-theme='carbon-blue']");
+    expect(globalCss).toContain('--brand-accent: #1D4ED8;');
+    expect(globalCss).toContain('--brand-accent-hover: #1E40AF;');
+    expect(globalCss).toContain('--brand-accent-soft: #EFF6FF;');
+    expect(globalCss).toContain('--brand-accent-on-dark: #60A5FA;');
+    expect(globalCss).toContain('--primary-foreground: #FFFFFF;');
+    expect(globalCss).toContain('--surface-charcoal: #111315;');
+    expect(globalCss).toContain('--surface-stone: #F4F6F9;');
     expect(globalCss).not.toContain('.dmo-page-hero::before');
     expect(globalCss).not.toContain('rgb(163 217 177');
     expect(globalCss).not.toContain('rgb(74 99 83');
     expect(globalCss).not.toContain('#242C28');
+    expect(globalCss).not.toContain('#E5B97C');
+    expect(globalCss).not.toContain('#984B1D');
     expect(globalCss).toContain('.dmo-panel');
     expect(globalCss).toContain('.dmo-card-interactive');
     expect(globalCss).toContain('.dmo-editorial-tile');
@@ -312,11 +331,14 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('clamp(1.45rem, 1.1rem + 1vw, 2.125rem)');
     expect(globalCss).toContain('clamp(0.9375rem, 0.89rem + 0.14vw, 1.0625rem)');
 
-    // Verify WCAG accessibility ratios for the public Copper / Warm Amber palette.
-    expect(calculateContrastRatio('#332F29', '#E5B97C')).toBeGreaterThanOrEqual(7.0);
-    expect(calculateContrastRatio('#984B1D', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
-    expect(calculateContrastRatio('#984B1D', '#F5F3EE')).toBeGreaterThanOrEqual(4.5);
-    expect(calculateContrastRatio('#E5B97C', '#1C1917')).toBeGreaterThanOrEqual(7.0);
+    // Verify WCAG accessibility ratios for the Clean Carbon + Engineering Blue 60-30-10 color system.
+    expect(calculateContrastRatio('#FFFFFF', '#1D4ED8')).toBeGreaterThanOrEqual(6.5);
+    expect(calculateContrastRatio('#FFFFFF', '#1E40AF')).toBeGreaterThanOrEqual(8.0);
+    expect(calculateContrastRatio('#1D4ED8', '#FFFFFF')).toBeGreaterThanOrEqual(6.5);
+    expect(calculateContrastRatio('#1D4ED8', '#F4F6F9')).toBeGreaterThanOrEqual(6.0);
+    expect(calculateContrastRatio('#1D4ED8', '#EFF6FF')).toBeGreaterThanOrEqual(6.0);
+    expect(calculateContrastRatio('#60A5FA', '#111315')).toBeGreaterThanOrEqual(7.0);
+    expect(calculateContrastRatio('#111315', '#FFFFFF')).toBeGreaterThanOrEqual(15.0);
 
     const sectionHeader = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/SectionHeader.astro'), 'utf8');
     expect(sectionHeader).toContain('text-[var(--brand-eucalyptus)]');
@@ -501,6 +523,41 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     // SKU appears only once in the metadata row, never duplicated inside the media placeholder.
     expect((prodHtml.match(/DMO-X2500-DSP/g) ?? []).length).toBe(1);
     expect(prodHtml).toContain('<svg');
+
+    const prodListHtml = await container.renderToString(ProductCard, {
+      props: {
+        product: {
+          id: 'prod-test-2',
+          slug: 'dmo-r4800-dante',
+          skuCode: 'DMO-R4800-DANTE',
+          name: '1U 4-Channel Dante Rack Amplifier',
+          shortTagline: 'Redundant Dante & 70V/100V rack amp.',
+          categorySlug: 'rack-amplifiers',
+          categoryName: 'Rack Amplifiers',
+          heroMediaId: null,
+          heroWidth: null,
+          heroHeight: null,
+          applicationTags: ['commercial', 'live'],
+          isFeatured: true,
+          datasheetId: '60000000-0000-4000-8000-000000000002',
+          documentCount: 2,
+          highlights: [
+            { key: 'power', label: 'Output Power', value: '4 × 1200', unit: 'W' },
+            { key: 'dsp', label: 'DSP', value: '96', unit: 'kHz' },
+            { key: 'psu', label: 'Mains Input', value: '85–265', unit: 'VAC' },
+            { key: 'form', label: 'Form Factor', value: '1U', unit: '' },
+          ],
+          matrixSpecs: [],
+        },
+        locale: 'en',
+        layout: 'list',
+      },
+    });
+    expect(prodListHtml).toContain('DMO-R4800-DANTE');
+    expect(prodListHtml).toContain('Commercial Audio');
+    expect(prodListHtml).toContain('4 × 1200 W');
+    expect(prodListHtml).toContain('/api/downloads/60000000-0000-4000-8000-000000000002');
+    expect(prodListHtml).toContain('Request Quote');
 
     const artHtml = await container.renderToString(ArticleCard, {
       props: {

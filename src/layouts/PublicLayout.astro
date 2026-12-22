@@ -58,13 +58,15 @@ const currentYear = new Date().getUTCFullYear();
 ---
 
 <!doctype html>
-<html lang={locale} data-public-theme="copper">
+<html lang={locale} data-public-theme="carbon-blue">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonicalHref} />
     <link rel="alternate" hreflang="en" href={enHref} />
     <link rel="alternate" hreflang="id" href={idHref} />
@@ -118,15 +120,15 @@ const currentYear = new Date().getUTCFullYear();
           href={localePath(locale, '/')}
           aria-label="DMOS Engineering — Home"
           title="DMOS Engineering"
-          class="inline-flex shrink-0 items-center gap-2 justify-self-start whitespace-nowrap text-[var(--nav-fg)] transition-opacity hover:opacity-85"
+          class="inline-flex shrink-0 items-center gap-2.5 justify-self-start whitespace-nowrap text-[var(--nav-fg)] transition-opacity hover:opacity-85"
         >
           <img
-            src="/images/dmo-logo.webp"
+            src="/images/dmo-logo-light.webp"
             alt=""
-            width="27"
-            height="28"
+            width="36"
+            height="36"
             decoding="async"
-            class="h-7 w-auto object-contain"
+            class="h-9 w-9 shrink-0 object-contain"
           />
           <span class="font-display text-[14.5px] font-medium tracking-[-0.01em] text-[var(--nav-fg)]/90">
             {shell.company.brandName}
@@ -457,13 +459,13 @@ const currentYear = new Date().getUTCFullYear();
           <div class="space-y-4">
             <div class="font-display inline-flex items-center gap-2.5 text-[15px] font-medium tracking-[0.04em] text-white/90">
               <img
-                src="/images/dmo-logo.webp"
+                src="/images/dmo-logo-light.webp"
                 alt=""
-                width="31"
-                height="32"
+                width="36"
+                height="36"
                 loading="lazy"
                 decoding="async"
-                class="h-8 w-auto object-contain"
+                class="h-9 w-9 shrink-0 object-contain"
               />
               <span>{shell.company.brandName.toUpperCase()}</span>
             </div>
@@ -539,7 +541,7 @@ const currentYear = new Date().getUTCFullYear();
                 href="https://www.kodingus.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="font-medium text-white/90 underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--brand-accent)] hover:decoration-[var(--brand-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                class="font-medium text-white/90 underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--brand-accent-on-dark)] hover:decoration-[var(--brand-accent-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)]"
               >
                 kodingus
               </a>
