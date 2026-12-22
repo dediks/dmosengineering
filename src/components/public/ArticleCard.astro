@@ -63,16 +63,16 @@ const mediaBoxClass = isFeatured
     : 'aspect-[16/9]';
 
 const bodyPadClass = isFeatured
-  ? `p-7 lg:p-9 ${solo ? 'lg:col-span-5' : ''}`.trim()
+  ? `p-6 lg:p-8 ${solo ? 'lg:col-span-5' : ''}`.trim()
   : isCompact
-    ? 'p-6 lg:p-7'
-    : 'p-7';
+    ? 'p-5 lg:p-6'
+    : 'p-6';
 
 const titleClass = isFeatured
-  ? 'mt-2.5 text-xl font-semibold leading-snug tracking-[-0.018em] text-[var(--foreground)] lg:text-[1.6rem]'
+  ? 'mt-2.5 text-lg font-semibold leading-snug tracking-[-0.018em] text-[var(--foreground)] lg:text-[1.35rem]'
   : isCompact
-    ? `mt-2 font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] ${horizontal ? 'text-base' : 'text-lg'}`
-    : 'mt-2.5 text-[17.5px] font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]';
+    ? `mt-2 font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)] ${horizontal ? 'text-[15px]' : 'text-base'}`
+    : 'mt-2.5 text-base font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]';
 
 const footerClass = isFeatured
   ? 'mt-auto flex items-center justify-between gap-4 border-t border-[var(--surface-hairline)] pt-5'

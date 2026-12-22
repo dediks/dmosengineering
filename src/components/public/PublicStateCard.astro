@@ -66,12 +66,12 @@ const badgeVariant = variant === 'not-found' ? 'jade' : variant === 'unavailable
     (headingLevel === 'h1' ? (
       <h1 class="dmo-display-2 mt-4 text-balance text-[var(--foreground)]">{title}</h1>
     ) : (
-      <h2 class="mt-4 text-xl font-semibold tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
+      <h2 class="mt-4 text-lg font-semibold tracking-[-0.015em] text-[var(--foreground)] sm:text-xl">
         {title}
       </h2>
     ))}
 
-  <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-base">
+  <p class="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-[15px]">
     {message}
   </p>
 
@@ -85,10 +85,9 @@ const badgeVariant = variant === 'not-found' ? 'jade' : variant === 'unavailable
       {secondaryHref && secondaryLabel && (
         <Button
           href={secondaryHref}
-          variant="outline"
+          variant="surface"
           shape="pill"
           size="cta"
-          class="border-[rgb(51_47_41/14%)] bg-[var(--card)] hover:border-[var(--brand-eucalyptus)]/40"
         >
           {secondaryLabel}
         </Button>

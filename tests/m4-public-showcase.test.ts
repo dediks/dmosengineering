@@ -27,6 +27,7 @@ import {
   getSitemapEntries,
 } from '../src/lib/public/queries.ts';
 import { sanitizeSearchQuery, searchPublicCatalog } from '../src/lib/public/search.ts';
+import { calculateContrastRatio } from '../src/lib/theme/tokens.ts';
 import SolutionCard from '../src/components/public/SolutionCard.astro';
 import ProductCard from '../src/components/public/ProductCard.astro';
 import ArticleCard from '../src/components/public/ArticleCard.astro';
@@ -200,7 +201,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
       const content = fs.readFileSync(file, 'utf8');
       expect(content, rel).not.toMatch(/#CDE0D4|#6BC48E|#3A403E|#383E3C|#4A524F|#323836|#2E2B26|#D9D5CE/);
       expect(content, rel).not.toMatch(/text-\[10px\]|text-\[10\.5px\]|text-\[11px\]/);
-      expect(content, rel).not.toMatch(/variant="sage"|variant="mist"/);
+      expect(content, rel).not.toMatch(/variant="sage"|variant="mist"|variant="outline-sage"/);
       expect(content, rel).not.toContain('DMOS //');
       expect(content, rel).not.toContain('TECH NOTE');
     }
@@ -222,8 +223,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).not.toContain('quoteCite');
     expect(homeSource).not.toContain('Regional Pro-Audio Manufacturer');
     expect(homeSource).not.toContain('border-t-2 border-t-[var(--brand-accent)]');
-    expect(homeSource).toContain('pb-12 pt-20 lg:pb-16 lg:pt-28');
+    expect(homeSource).toContain('pb-10 pt-16 lg:pb-14 lg:pt-24');
     expect(homeSource).toContain('aspect-[4/3] w-full object-cover object-center');
+    expect(homeSource).toContain('variant="obsidian"');
+    expect(homeSource).toContain('variant="surface"');
     expect(homeSource).toContain('variant="charcoal"');
     expect(homeSource).not.toContain('Repeatable Batch QA');
     expect(homeSource).not.toContain('catalog taxonomy');
@@ -269,17 +272,30 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
 
     const publicLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'), 'utf8');
     expect(publicLayout).toContain('footerTopSpacing = true');
+    expect(publicLayout).toContain('data-public-theme="copper"');
     // Desktop navbar places Products before Partnering to match mobile & visitor intent.
     expect(publicLayout.indexOf('data-mega-menu="products"')).toBeLessThan(
       publicLayout.indexOf('data-mega-menu="partnering"'),
     );
 
+    // Admin CMS intentionally remains untouched on Soft Green (:root), without the public copper override.
+    const adminLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/AdminLayout.astro'), 'utf8');
+    expect(adminLayout).not.toContain('data-public-theme="copper"');
+
     const globalCss = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/global.css'), 'utf8');
     const placeholderMatch = globalCss.match(/\.dmo-media-placeholder\s*\{[^}]*\}/);
     expect(placeholderMatch?.[0]).not.toContain('background-size: 24px 24px');
-    expect(globalCss).toContain('--surface-charcoal: #1B1E1C;');
+    expect(globalCss).toContain("html[data-public-theme='copper']");
+    expect(globalCss).toContain('--brand-accent: #E5B97C;');
+    expect(globalCss).toContain('--brand-eucalyptus: #984B1D;');
+    expect(globalCss).toContain('--brand-jade: #C7BDB0;');
+    expect(globalCss).toContain('--brand-sage: #7A6F64;');
+    expect(globalCss).toContain('--surface-charcoal: #1C1917;');
     expect(globalCss).toContain('--surface-stone: #F5F3EE;');
     expect(globalCss).not.toContain('.dmo-page-hero::before');
+    expect(globalCss).not.toContain('rgb(163 217 177');
+    expect(globalCss).not.toContain('rgb(74 99 83');
+    expect(globalCss).not.toContain('#242C28');
     expect(globalCss).toContain('.dmo-panel');
     expect(globalCss).toContain('.dmo-card-interactive');
     expect(globalCss).toContain('.dmo-editorial-tile');
@@ -287,6 +303,17 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toMatch(/@utility dmo-page-title\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-display-2\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-eyebrow\s*\{[^}]*font-weight:\s*500/);
+    // Keep laptop-calibrated display caps (prevent regression back to oversized 72px/50px/46px caps).
+    expect(globalCss).toContain('clamp(2.125rem, 1.35rem + 2.2vw, 3.625rem)');
+    expect(globalCss).toContain('clamp(1.625rem, 1.15rem + 1.35vw, 2.5rem)');
+    expect(globalCss).toContain('clamp(1.45rem, 1.1rem + 1vw, 2.125rem)');
+    expect(globalCss).toContain('clamp(0.9375rem, 0.89rem + 0.14vw, 1.0625rem)');
+
+    // Verify WCAG accessibility ratios for the public Copper / Warm Amber palette.
+    expect(calculateContrastRatio('#332F29', '#E5B97C')).toBeGreaterThanOrEqual(7.0);
+    expect(calculateContrastRatio('#984B1D', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(calculateContrastRatio('#984B1D', '#F5F3EE')).toBeGreaterThanOrEqual(4.5);
+    expect(calculateContrastRatio('#E5B97C', '#1C1917')).toBeGreaterThanOrEqual(7.0);
 
     const sectionHeader = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/SectionHeader.astro'), 'utf8');
     expect(sectionHeader).toContain('text-[var(--brand-eucalyptus)]');
@@ -297,6 +324,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).toContain('IntersectionObserver');
     expect(navScript).toContain('initSearchToolbars');
     expect(navScript).not.toContain('setInterval');
+    // Hero carousel loops continuously and never pauses on hover or focus — only explicit stop / offscreen.
+    expect(navScript).not.toContain("addEventListener('mouseenter'");
+    expect(navScript).not.toContain("addEventListener('mouseleave'");
+    expect(navScript).not.toContain("addEventListener('focusin'");
   });
 
   it('renders reusable public primitives (PageSection, PublicStateCard, FilterChipRail, SearchToolbar, TechnicalDocumentsTable, PartnershipStepper, ClosingCtaSection)', async () => {

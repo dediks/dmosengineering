@@ -2,27 +2,33 @@
 export type ButtonVariant =
   | 'primary'
   | 'secondary'
+  | 'obsidian'
+  | 'charcoal'
+  | 'surface'
   | 'outline'
+  | 'outline-accent'
   | 'ghost'
   | 'destructive'
-  | 'sage'
-  | 'mist'
   | 'light'
-  | 'outline-sage'
   | 'outline-dark'
   | 'ghost-dark'
-  | 'charcoal'
-  | 'nav';
+  | 'nav'
+  // Deprecated legacy aliases retained for backward compatibility with older call sites:
+  | 'sage'
+  | 'mist'
+  | 'outline-sage';
 
 export type ButtonSize = 'xs' | 'sm' | 'compact' | 'md' | 'cta' | 'hero' | 'lg';
 export type ButtonShape = 'rounded' | 'pill';
 export type ButtonArrow = 'none' | 'chevron' | 'right' | 'down';
+export type ButtonArrowTone = 'inherit' | 'accent';
 
 export interface Props {
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: ButtonShape;
   arrow?: ButtonArrow;
+  arrowTone?: ButtonArrowTone;
   href?: string;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
@@ -46,6 +52,7 @@ const {
   size = 'md',
   shape = 'rounded',
   arrow = 'none',
+  arrowTone,
   href,
   type = 'button',
   disabled = false,
@@ -65,7 +72,7 @@ const {
 } = Astro.props;
 
 const baseClasses =
-  'group inline-flex items-center justify-center gap-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer';
+  'group inline-flex items-center justify-center gap-2 transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer';
 
 const shapeClasses: Record<ButtonShape, string> = {
   rounded: 'rounded-lg',
@@ -77,36 +84,41 @@ const variantClasses: Record<ButtonVariant, string> = {
     'btn-primary bg-[var(--brand-accent)] text-[#332F29] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold shadow-xs focus-visible:outline-[var(--brand-accent)]',
   secondary:
     'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--brand-accent)]',
+  obsidian:
+    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-white/10 hover:border-[var(--brand-accent)]/35 font-semibold shadow-[0_8px_20px_rgb(28_25_23/14%)] hover:shadow-[0_10px_24px_rgb(28_25_23/20%)] focus-visible:outline-[var(--surface-charcoal)]',
+  charcoal:
+    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-transparent font-semibold focus-visible:outline-[var(--surface-charcoal)]',
+  surface:
+    'bg-[var(--card)] text-[var(--foreground)] border border-[rgb(51_47_41/14%)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   outline:
     'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--brand-paper)] font-semibold focus-visible:outline-[var(--brand-accent)]',
+  'outline-accent':
+    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[var(--primary-foreground)] font-medium focus-visible:outline-[var(--brand-accent)]',
   ghost:
     'bg-transparent text-[var(--foreground-muted)] border border-transparent hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   destructive:
     'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--destructive)]',
-  // `sage` and `mist` are kept as aliases so existing call sites keep working, but both now resolve
-  // to the single official brand accent (#A3D9B1) instead of off-palette greens.
-  sage:
-    'bg-[var(--brand-accent)] text-[var(--primary-foreground)] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold focus-visible:outline-[var(--brand-accent)]',
-  mist:
-    'bg-[var(--brand-accent)] text-[var(--primary-foreground)] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold focus-visible:outline-white',
   light:
-    'bg-white text-[#262B29] hover:bg-[#EBF0EE] border border-transparent font-semibold focus-visible:outline-white',
-  'outline-sage':
-    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[var(--primary-foreground)] font-medium focus-visible:outline-[var(--brand-accent)]',
+    'bg-white text-[#26221E] hover:bg-[#F3EEE7] border border-transparent font-semibold focus-visible:outline-white',
   'outline-dark':
     'bg-transparent text-white border border-white/25 hover:bg-white/10 font-semibold focus-visible:outline-white',
   'ghost-dark':
     'bg-transparent text-white/90 border border-transparent hover:text-white font-semibold focus-visible:outline-white',
-  charcoal:
-    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-transparent font-semibold focus-visible:outline-[var(--surface-charcoal)]',
   nav:
     'border border-[var(--nav-cta-border)] bg-[var(--nav-cta-bg)] text-[var(--nav-cta-fg)] hover:border-[var(--nav-cta-hover-border)] hover:bg-[var(--nav-cta-hover)] font-semibold focus-visible:outline-[var(--nav-cta-focus)]',
+  // Legacy aliases kept for backward compatibility (resolve to official tokens)
+  sage:
+    'bg-[var(--brand-accent)] text-[var(--primary-foreground)] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold focus-visible:outline-[var(--brand-accent)]',
+  mist:
+    'bg-[var(--brand-accent)] text-[var(--primary-foreground)] hover:bg-[var(--brand-accent-hover)] border border-transparent font-semibold focus-visible:outline-white',
+  'outline-sage':
+    'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[var(--primary-foreground)] font-medium focus-visible:outline-[var(--brand-accent)]',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
   xs: 'h-8 px-3.5 text-[11px]',
   sm: 'h-9 px-3.5 text-xs tracking-wide',
-  compact: 'h-10 px-5 text-xs',
+  compact: 'h-10 px-5 text-[13px]',
   md: 'h-10.5 px-5 text-sm tracking-wide',
   cta: 'h-11 px-6 text-sm',
   hero: 'h-12 px-7 text-sm',
@@ -117,6 +129,9 @@ const labelClasses =
   variant === 'ghost-dark'
     ? 'underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-white/50'
     : undefined;
+
+const resolvedArrowTone: ButtonArrowTone = arrowTone ?? (variant === 'obsidian' ? 'accent' : 'inherit');
+const arrowToneClass = resolvedArrowTone === 'accent' ? 'text-[var(--brand-accent)]' : '';
 
 const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], sizeClasses[size], className]
   .filter(Boolean)
@@ -144,7 +159,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       )}
       {arrow === 'chevron' && (
         <svg
-          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          class={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${arrowToneClass}`.trim()}
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -156,7 +171,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       )}
       {arrow === 'right' && (
         <svg
-          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          class={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${arrowToneClass}`.trim()}
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -169,7 +184,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       {arrow === 'down' && (
         <span
           aria-hidden="true"
-          class="inline-block transition-transform duration-200 group-hover:translate-y-0.5"
+          class={`inline-block transition-transform duration-200 group-hover:translate-y-0.5 ${arrowToneClass}`.trim()}
         >
           ↓
         </span>
@@ -209,7 +224,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       )}
       {arrow === 'chevron' && (
         <svg
-          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          class={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${arrowToneClass}`.trim()}
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -221,7 +236,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       )}
       {arrow === 'right' && (
         <svg
-          class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          class={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${arrowToneClass}`.trim()}
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
@@ -234,7 +249,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       {arrow === 'down' && (
         <span
           aria-hidden="true"
-          class="inline-block transition-transform duration-200 group-hover:translate-y-0.5"
+          class={`inline-block transition-transform duration-200 group-hover:translate-y-0.5 ${arrowToneClass}`.trim()}
         >
           ↓
         </span>

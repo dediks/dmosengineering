@@ -326,11 +326,10 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
           <Button
             slot="action"
             href={localePath(locale, '/downloads')}
-            variant="outline"
+            variant="surface"
             shape="pill"
             size="compact"
             arrow="right"
-            class="border-[rgb(51_47_41/14%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
           >
             {copy.nav.downloadsCenter}
           </Button>
@@ -364,7 +363,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
               <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
                 {isId ? 'Aplikasi & Kemitraan' : 'Applications & Partnerships'}
               </p>
-              <h2 class="mt-2 text-xl font-semibold tracking-[-0.015em] text-[var(--foreground)] sm:text-2xl">
+              <h2 class="mt-2 text-lg font-semibold tracking-[-0.015em] text-[var(--foreground)] sm:text-xl">
                 {isId ? 'Solusi Terkait' : 'Related Solutions'}
               </h2>
             </div>
@@ -372,11 +371,10 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
               {product.relatedSolutions.map((sol) => (
                 <Button
                   href={localePath(locale, `/solutions/${sol.slug}`)}
-                  variant="outline"
+                  variant="surface"
                   shape="pill"
                   size="compact"
                   arrow="right"
-                  class="border-[rgb(51_47_41/14%)] bg-[var(--card)] hover:border-[var(--brand-eucalyptus)]/40"
                 >
                   {sol.title}
                 </Button>

@@ -22,7 +22,7 @@ const {
 const hasAction = Astro.slots.has('action');
 const wrapperClass =
   align === 'split'
-    ? `mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-14 ${className}`.trim()
+    ? `mb-10 flex flex-wrap items-end justify-between gap-6 lg:mb-12 ${className}`.trim()
     : `max-w-3xl ${className}`.trim();
 const isDark = tone === 'dark';
 const eyebrowClass = isDark
@@ -31,7 +31,7 @@ const eyebrowClass = isDark
 const headingClass = `${eyebrow ? 'mt-2.5 ' : ''}dmo-display-2 max-w-3xl text-balance ${
   isDark ? 'text-white' : 'text-[var(--foreground)]'
 }`.trim();
-const descClass = `mt-4 max-w-2xl text-base leading-relaxed sm:mt-5 sm:text-[17px] ${
+const descClass = `mt-3.5 max-w-2xl text-[15px] leading-relaxed sm:mt-4 sm:text-base ${
   isDark ? 'text-white/88' : 'text-[var(--foreground-muted)]'
 }`;
 ---

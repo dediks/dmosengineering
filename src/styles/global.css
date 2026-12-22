@@ -130,6 +130,38 @@
   --backdrop-scrim: rgb(0 0 0 / 68%);
 }
 
+/* Public Showcase Brand Theme — Soft Warm Copper (#E5B97C + #984B1D) & Warm Obsidian (#1C1917)
+ * Scoped exclusively to PublicLayout (`data-public-theme="copper"`) so Admin CMS retains Soft Green.
+ * CTA Contrast: #332F29 on #E5B97C = 7.32:1 (WCAG AAA); #984B1D on #FFFFFF = 6.25:1 (WCAG AA+).
+ */
+html[data-public-theme='copper'] {
+  --brand-accent: #E5B97C;
+  --primary: #E5B97C;
+  --primary-foreground: #332F29;
+  --brand-accent-hover: #D8A462;
+  --brand-accent-soft: #F8EFE2;
+
+  --brand-jade: #C7BDB0;
+  --secondary: #C7BDB0;
+  --brand-jade-foreground: #332F29;
+
+  --brand-sage: #7A6F64;
+  --brand-eucalyptus: #984B1D;
+
+  --surface-charcoal: #1C1917;
+  --surface-charcoal-deep: #141210;
+  --surface-stone: #F5F3EE;
+  --surface-stone-deep: #ECE7DF;
+  --surface-hairline: rgb(51 47 41 / 8%);
+  --on-dark: #F7F4F0;
+  --on-dark-muted: #D5CEC6;
+
+  --shadow-panel: 0 14px 28px rgb(28 25 23 / 7%);
+  --shadow-card: 0 2px 10px rgb(51 47 41 / 4%), 0 1px 2px rgb(51 47 41 / 3%);
+  --shadow-card-hover: 0 20px 42px rgb(28 25 23 / 11%), 0 4px 12px rgb(51 47 41 / 5%);
+  --backdrop-scrim: rgb(28 25 23 / 46%);
+}
+
 @theme inline {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: 'Space Grotesk', 'Manrope', ui-sans-serif, system-ui, sans-serif;
@@ -233,30 +265,30 @@
   }
 }
 
-/* Premium editorial type scale (fluid, clear 700 display vs 500 eyebrow vs 400 body contrast) */
+/* Laptop-calibrated editorial type scale (fluid, 700 display vs 500 eyebrow vs 400 body contrast) */
 @utility dmo-display-1 {
-  font-size: clamp(2.5rem, 1.55rem + 3.4vw, 4.5rem);
+  font-size: clamp(2.125rem, 1.35rem + 2.2vw, 3.625rem);
   font-weight: 700;
-  line-height: 1.03;
-  letter-spacing: -0.038em;
+  line-height: 1.06;
+  letter-spacing: -0.034em;
 }
 
 @utility dmo-page-title {
-  font-size: clamp(2rem, 1.4rem + 2.1vw, 3.125rem);
+  font-size: clamp(1.625rem, 1.15rem + 1.35vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.032em;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
 }
 
 @utility dmo-display-2 {
-  font-size: clamp(1.875rem, 1.35rem + 1.7vw, 2.875rem);
+  font-size: clamp(1.45rem, 1.1rem + 1vw, 2.125rem);
   font-weight: 700;
-  line-height: 1.09;
-  letter-spacing: -0.03em;
+  line-height: 1.14;
+  letter-spacing: -0.026em;
 }
 
 @utility dmo-lead {
-  font-size: clamp(1rem, 0.94rem + 0.28vw, 1.1875rem);
+  font-size: clamp(0.9375rem, 0.89rem + 0.14vw, 1.0625rem);
   font-weight: 400;
   line-height: 1.65;
 }
@@ -265,7 +297,7 @@
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -303,28 +335,28 @@
 }
 
 dialog.dmo-impact-dialog::backdrop {
-  background-color: rgb(30 34 33 / 44%);
+  background-color: rgb(28 25 23 / 46%);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
-/* Crisp frosted light glass utility for command-palette Global Search (Ctrl+K) */
+/* Crisp frosted warm-ivory glass utility for command-palette Global Search (Ctrl+K) */
 .dmo-glass-light {
-  background-color: rgb(255 255 255 / 97%);
+  background-color: rgb(255 254 252 / 97%);
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .dmo-glass-light {
     background: linear-gradient(
       180deg,
-      rgb(255 255 255 / 94%) 0%,
-      rgb(248 250 249 / 90%) 100%
+      rgb(255 254 252 / 95%) 0%,
+      rgb(249 246 241 / 91%) 100%
     );
     -webkit-backdrop-filter: blur(28px) saturate(165%);
     backdrop-filter: blur(28px) saturate(165%);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 92%),
-      0 24px 56px rgb(20 24 23 / 22%);
+      0 24px 56px rgb(28 24 20 / 22%);
   }
 }
 
@@ -377,7 +409,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
 .dmo-prose {
   color: var(--foreground);
   line-height: 1.72;
-  font-size: 0.98rem;
+  font-size: 0.9375rem;
 }
 .dmo-prose h1,
 .dmo-prose h2,
@@ -387,17 +419,17 @@ progress.dmo-progress-bar::-moz-progress-bar {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
-  margin-top: 1.8em;
-  margin-bottom: 0.6em;
+  margin-top: 1.75em;
+  margin-bottom: 0.55em;
   scroll-margin-top: 5.5rem;
 }
 .dmo-prose h2 {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.35rem;
 }
 .dmo-prose h3 {
-  font-size: 1.2rem;
+  font-size: 1.125rem;
 }
 .dmo-prose p,
 .dmo-prose ul,
@@ -514,7 +546,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
 }
 
 .dmo-card-interactive:hover {
-  border-color: rgb(74 99 83 / 25%);
+  border-color: rgb(152 75 29 / 28%);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -534,14 +566,14 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
 .dmo-editorial-tile {
   border-radius: 1rem;
-  box-shadow: 0 14px 32px rgb(20 24 23 / 14%);
+  box-shadow: 0 14px 32px rgb(28 22 18 / 15%);
   transition:
     transform 300ms ease-out,
     box-shadow 300ms ease-out;
 }
 
 .dmo-editorial-tile:hover {
-  box-shadow: 0 24px 48px rgb(20 24 23 / 24%);
+  box-shadow: 0 24px 48px rgb(28 22 18 / 26%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -564,17 +596,17 @@ progress.dmo-progress-bar::-moz-progress-bar {
     linear-gradient(to bottom, rgb(244 244 244 / 4%) 1px, transparent 1px);
 }
 
-/* Deep Obsidian-Forest Editorial Dark Band & Sub-Page Hero (zero wireframe grid overlay) */
+/* Deep Warm-Obsidian & Burnished Copper Editorial Dark Band & Sub-Page Hero */
 .dmo-page-hero {
   position: relative;
   overflow: hidden;
-  background-color: #1B1E1C;
+  background-color: #1C1917;
   background-image:
-    radial-gradient(ellipse 62% 95% at 88% -8%, rgb(163 217 177 / 14%) 0%, transparent 60%),
-    radial-gradient(ellipse 52% 85% at 8% 108%, rgb(74 99 83 / 24%) 0%, transparent 56%),
-    linear-gradient(128deg, #141715 0%, #1B1E1C 52%, #242C28 100%);
+    radial-gradient(ellipse 62% 95% at 88% -8%, rgb(229 185 124 / 15%) 0%, transparent 60%),
+    radial-gradient(ellipse 52% 85% at 8% 108%, rgb(152 75 29 / 22%) 0%, transparent 56%),
+    linear-gradient(128deg, #141210 0%, #1C1917 52%, #29221C 100%);
   box-shadow: inset 0 -1px 0 rgb(255 255 255 / 7%);
-  color: #f4f6f4;
+  color: #f7f4f0;
 }
 
 .dmo-page-hero > * {
@@ -582,15 +614,15 @@ progress.dmo-progress-bar::-moz-progress-bar {
   z-index: 1;
 }
 
-/* Warm mineral-stone editorial band (harmonizes with warm #332F29 ink and hero tones) */
+/* Warm mineral-sand editorial band (harmonizes with #332F29 ink and copper accents, zero green cast) */
 .dmo-solutions-band {
   position: relative;
   overflow: hidden;
-  background-color: #F2EFE9;
+  background-color: #F4EFE8;
   background-image:
-    radial-gradient(ellipse 66% 90% at 88% 8%, rgb(163 217 177 / 15%) 0%, transparent 60%),
-    radial-gradient(ellipse 58% 85% at 10% 96%, rgb(208 199 182 / 26%) 0%, transparent 58%),
-    linear-gradient(135deg, #ECE8E0 0%, #F5F3EE 52%, #F1F2EC 100%);
+    radial-gradient(ellipse 66% 90% at 88% 8%, rgb(229 185 124 / 16%) 0%, transparent 60%),
+    radial-gradient(ellipse 58% 85% at 10% 96%, rgb(199 189 176 / 26%) 0%, transparent 58%),
+    linear-gradient(135deg, #ECE6DD 0%, #F5F1EB 52%, #F3EFE9 100%);
   color: var(--foreground);
 }
 
@@ -603,38 +635,38 @@ progress.dmo-progress-bar::-moz-progress-bar {
   transform: rotate(180deg);
 }
 
-/* Warm stone-sage architectural surface for cards without cover images (zero wireframe grid) */
+/* Warm sand-copper architectural surface for cards without cover images (zero wireframe grid) */
 .dmo-media-placeholder {
-  background-color: #ECE9E2;
+  background-color: #EFEAE2;
   background-image:
-    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(163 217 177 / 18%) 0%, transparent 62%),
-    radial-gradient(ellipse 65% 80% at 15% 92%, rgb(184 192 169 / 22%) 0%, transparent 60%),
-    linear-gradient(145deg, #F3F1EC 0%, #EBE8E1 55%, #E3E5DF 100%);
+    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(229 185 124 / 18%) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 80% at 15% 92%, rgb(199 189 176 / 24%) 0%, transparent 60%),
+    linear-gradient(145deg, #F5F1EB 0%, #ECE7DF 55%, #E6DFD5 100%);
 }
 
 .dark .dmo-media-placeholder {
-  background-color: #171816;
+  background-color: #171614;
   background-image:
-    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(163 217 177 / 10%) 0%, transparent 62%),
-    linear-gradient(145deg, #1b1d1a 0%, #161815 55%, #121311 100%);
+    radial-gradient(ellipse 75% 85% at 80% 18%, rgb(229 185 124 / 10%) 0%, transparent 62%),
+    linear-gradient(145deg, #1d1a17 0%, #171513 55%, #12110f 100%);
 }
 
 /* Deep editorial overlay & fallback canvas for full-bleed portrait/bento tiles */
 .dmo-editorial-fallback {
-  background-color: #1B1E1C;
+  background-color: #1C1917;
   background-image:
-    radial-gradient(ellipse 80% 75% at 82% 14%, rgb(163 217 177 / 18%) 0%, transparent 60%),
-    radial-gradient(ellipse 70% 80% at 10% 96%, rgb(74 99 83 / 28%) 0%, transparent 58%),
-    linear-gradient(155deg, #2B332F 0%, #1E2320 52%, #151816 100%);
+    radial-gradient(ellipse 80% 75% at 82% 14%, rgb(229 185 124 / 18%) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 80% at 10% 96%, rgb(152 75 29 / 26%) 0%, transparent 58%),
+    linear-gradient(155deg, #2D251F 0%, #1F1B18 52%, #151210 100%);
 }
 
 .dmo-editorial-scrim {
   background: linear-gradient(
     to top,
-    rgb(18 21 19 / 93%) 0%,
-    rgb(18 21 19 / 60%) 44%,
-    rgb(18 21 19 / 16%) 76%,
-    rgb(18 21 19 / 12%) 100%
+    rgb(20 17 15 / 93%) 0%,
+    rgb(20 17 15 / 60%) 44%,
+    rgb(20 17 15 / 16%) 76%,
+    rgb(20 17 15 / 12%) 100%
   );
 }
 
@@ -658,64 +690,64 @@ progress.dmo-progress-bar::-moz-progress-bar {
   }
 }
 
-/* Signature DMOS Engineering Unified Obsidian-Forest Frosted-Glass Header:
+/* Signature DMOS Engineering Unified Warm-Obsidian Frosted-Glass Header:
  * - Transparent at y=0 over both the Home hero carousel and sub-page .dmo-page-hero
- * - Transitions smoothly into obsidian-forest frosted glass (#141614–#242C28) when scrolled or mega-menu opens
+ * - Transitions smoothly into warm obsidian frosted glass (#141210–#29221C) when scrolled or mega-menu opens
  * - Zero color-inversion flash when opening mega-menu at the top of any page
  */
 .dmo-site-header {
-  --nav-fg: #f4f7f5;
-  --nav-fg-muted: rgb(236 242 239 / 76%);
+  --nav-fg: #f7f4f0;
+  --nav-fg-muted: rgb(243 236 228 / 76%);
   --nav-hover-bg: rgb(255 255 255 / 10%);
   --nav-active-bg: rgb(255 255 255 / 15%);
   --nav-control-bg: rgb(255 255 255 / 10%);
   --nav-control-border: rgb(255 255 255 / 20%);
   --nav-control-hover: rgb(255 255 255 / 18%);
   --nav-cta-bg: #ffffff;
-  --nav-cta-fg: #262b29;
+  --nav-cta-fg: #26221e;
   --nav-cta-border: transparent;
-  --nav-cta-hover: #ebf0ee;
+  --nav-cta-hover: #f3eee7;
   --nav-cta-hover-border: transparent;
   --nav-cta-focus: #ffffff;
 
   background: linear-gradient(
     100deg,
-    rgb(22 25 23 / 96%) 0%,
-    rgb(27 30 28 / 96%) 52%,
-    rgb(34 42 38 / 96%) 100%
+    rgb(22 19 17 / 96%) 0%,
+    rgb(28 25 23 / 96%) 52%,
+    rgb(41 34 28 / 96%) 100%
   );
   border-bottom: 1px solid rgb(255 255 255 / 9%);
-  box-shadow: 0 12px 28px rgb(15 18 16 / 20%);
+  box-shadow: 0 12px 28px rgb(18 15 12 / 22%);
   color: var(--nav-fg);
   transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, color 220ms ease;
 }
 
 .dmo-site-header[data-scrolled='true'] {
   background:
-    radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 19 17 / 96%) 0%, rgb(24 30 27 / 0%) 100%),
-    linear-gradient(135deg, rgb(20 23 21 / 96%) 0%, rgb(27 34 30 / 94%) 52%, rgb(35 47 41 / 92%) 100%);
+    radial-gradient(ellipse 68% 180% at 0% 0%, rgb(18 16 14 / 96%) 0%, rgb(28 24 20 / 0%) 100%),
+    linear-gradient(135deg, rgb(20 18 16 / 96%) 0%, rgb(30 26 22 / 94%) 52%, rgb(44 35 28 / 92%) 100%);
   border-bottom-color: transparent;
-  box-shadow: 0 14px 32px rgb(12 15 13 / 24%);
+  box-shadow: 0 14px 32px rgb(14 12 10 / 26%);
 }
 
-/* Unified fused deep obsidian-forest diagonal gradient mega-menu surface */
+/* Unified fused warm-obsidian diagonal gradient mega-menu surface */
 .dmo-mega-surface {
   background: linear-gradient(
     125deg,
-    rgb(22 25 23 / 97%) 0%,
-    rgb(29 34 31 / 97%) 54%,
-    rgb(38 48 43 / 98%) 100%
+    rgb(22 19 17 / 97%) 0%,
+    rgb(30 26 22 / 97%) 54%,
+    rgb(43 35 28 / 98%) 100%
   );
   border-bottom: 1px solid rgb(255 255 255 / 10%);
-  box-shadow: 0 24px 52px rgb(12 15 13 / 28%);
+  box-shadow: 0 24px 52px rgb(14 12 10 / 30%);
 }
 
 .dmo-site-header[data-mega-open='true'] {
   background: linear-gradient(
     100deg,
-    rgb(22 25 23 / 97%) 0%,
-    rgb(29 34 31 / 97%) 54%,
-    rgb(38 48 43 / 97%) 100%
+    rgb(22 19 17 / 97%) 0%,
+    rgb(30 26 22 / 97%) 54%,
+    rgb(43 35 28 / 97%) 100%
   );
   border-bottom-color: transparent;
   box-shadow: none;
@@ -725,13 +757,13 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-site-header {
     background: linear-gradient(
       100deg,
-      rgb(22 25 23 / 90%) 0%,
-      rgb(27 30 28 / 88%) 52%,
-      rgb(34 42 38 / 88%) 100%
+      rgb(22 19 17 / 90%) 0%,
+      rgb(28 25 23 / 88%) 52%,
+      rgb(41 34 28 / 88%) 100%
     );
     border-bottom-color: rgb(255 255 255 / 11%);
     box-shadow:
-      0 12px 32px rgb(15 18 16 / 20%),
+      0 12px 32px rgb(18 15 12 / 22%),
       inset 0 -1px 0 rgb(255 255 255 / 8%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     backdrop-filter: blur(24px) saturate(160%);
@@ -739,10 +771,10 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
   .dmo-site-header[data-scrolled='true'] {
     background:
-      radial-gradient(ellipse 68% 180% at 0% 0%, rgb(16 19 17 / 86%) 0%, rgb(24 30 27 / 0%) 100%),
-      linear-gradient(135deg, rgb(20 23 21 / 86%) 0%, rgb(27 34 30 / 80%) 52%, rgb(35 47 41 / 78%) 100%);
+      radial-gradient(ellipse 68% 180% at 0% 0%, rgb(18 16 14 / 86%) 0%, rgb(28 24 20 / 0%) 100%),
+      linear-gradient(135deg, rgb(20 18 16 / 86%) 0%, rgb(30 26 22 / 80%) 52%, rgb(44 35 28 / 78%) 100%);
     border-bottom-color: transparent;
-    box-shadow: 0 16px 38px rgb(12 15 13 / 24%);
+    box-shadow: 0 16px 38px rgb(14 12 10 / 26%);
     -webkit-backdrop-filter: blur(28px) saturate(185%);
     backdrop-filter: blur(28px) saturate(185%);
   }
@@ -750,13 +782,13 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-mega-surface {
     background: linear-gradient(
       125deg,
-      rgb(22 25 23 / 95%) 0%,
-      rgb(29 34 31 / 96%) 54%,
-      rgb(38 48 43 / 96%) 100%
+      rgb(22 19 17 / 95%) 0%,
+      rgb(30 26 22 / 96%) 54%,
+      rgb(43 35 28 / 96%) 100%
     );
     border-bottom-color: rgb(255 255 255 / 10%);
     box-shadow:
-      0 24px 52px rgb(12 15 13 / 28%),
+      0 24px 52px rgb(14 12 10 / 30%),
       inset 0 -1px 0 rgb(255 255 255 / 7%);
     -webkit-backdrop-filter: blur(28px) saturate(155%);
     backdrop-filter: blur(28px) saturate(155%);
@@ -765,9 +797,9 @@ progress.dmo-progress-bar::-moz-progress-bar {
   .dmo-site-header[data-mega-open='true'] {
     background: linear-gradient(
       100deg,
-      rgb(22 25 23 / 95%) 0%,
-      rgb(29 34 31 / 95%) 54%,
-      rgb(38 48 43 / 95%) 100%
+      rgb(22 19 17 / 95%) 0%,
+      rgb(30 26 22 / 95%) 54%,
+      rgb(43 35 28 / 95%) 100%
     );
     border-bottom-color: transparent;
     box-shadow: none;
@@ -776,13 +808,13 @@ progress.dmo-progress-bar::-moz-progress-bar {
   }
 }
 
-/* Full-height mobile navigation drawer matching header obsidian-forest gradient */
+/* Full-height mobile navigation drawer matching header warm-obsidian gradient */
 .dmo-site-header[data-mobile-open='true'] {
   background: linear-gradient(
     100deg,
-    rgb(22 25 23 / 98%) 0%,
-    rgb(29 34 31 / 98%) 55%,
-    rgb(36 44 40 / 98%) 100%
+    rgb(22 19 17 / 98%) 0%,
+    rgb(30 26 22 / 98%) 55%,
+    rgb(41 34 28 / 98%) 100%
   );
   border-bottom-color: transparent;
   box-shadow: none;
@@ -790,8 +822,8 @@ progress.dmo-progress-bar::-moz-progress-bar {
 
 .dmo-mobile-drawer {
   background:
-    radial-gradient(ellipse 90% 55% at 100% 0%, rgb(163 217 177 / 12%) 0%, transparent 60%),
-    linear-gradient(165deg, rgb(22 25 23 / 98%) 0%, rgb(29 34 31 / 98%) 55%, rgb(20 23 21 / 99%) 100%);
+    radial-gradient(ellipse 90% 55% at 100% 0%, rgb(229 185 124 / 13%) 0%, transparent 60%),
+    linear-gradient(165deg, rgb(22 19 17 / 98%) 0%, rgb(30 26 22 / 98%) 55%, rgb(20 18 16 / 99%) 100%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
 }

@@ -410,7 +410,7 @@ const siteOrigin = (
 ).replace(/\/$/, '');
 const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
 
-const heroTitleClass = 'dmo-display-1 mt-5 text-white';
+const heroTitleClass = 'dmo-display-1 mt-4 text-white';
 const heroControls = isId
   ? { pause: 'Jeda tayangan slide', play: 'Putar tayangan slide' }
   : { pause: 'Pause slideshow', play: 'Play slideshow' };
@@ -435,7 +435,7 @@ const heroControls = isId
     aria-label={isId ? 'Sorotan DMOS Engineering' : 'DMOS Engineering Highlights'}
     class="dmo-hero-canvas relative overflow-hidden text-white"
   >
-    <div class="grid min-h-[40rem] lg:min-h-[100svh] lg:max-h-[52rem]">
+    <div class="grid min-h-[38rem] lg:min-h-[max(44rem,94svh)] lg:max-h-[54rem]">
       {heroSlides.map((slide, idx) => (
         <article
           id={`hero-slide-${slide.id}`}
@@ -457,8 +457,8 @@ const heroControls = isId
           <div class="dmo-hero-scrim absolute inset-0" aria-hidden="true"></div>
           <div class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-40" aria-hidden="true"></div>
 
-          <div class="dmo-container relative z-10 pb-28 pt-[calc(4rem+72px)] lg:pb-28 lg:pt-[calc(3.5rem+72px)]">
-            <div class="max-w-[58rem]">
+          <div class="dmo-container relative z-10 pb-28 pt-[calc(3.5rem+72px)] lg:pb-36 lg:pt-[calc(2.5rem+72px)]">
+            <div class="max-w-[46rem]">
               <p data-hero-reveal="1" class="dmo-eyebrow text-[var(--brand-accent)]/90">
                 {slide.eyebrow}
               </p>
@@ -476,16 +476,16 @@ const heroControls = isId
                 </p>
               )}
 
-              <p data-hero-reveal="3" class="dmo-lead mt-6 max-w-xl text-white/80">
+              <p data-hero-reveal="3" class="dmo-lead mt-5 max-w-xl text-white/80">
                 {slide.body}
               </p>
 
-              <div data-hero-reveal="4" class="mt-9 flex flex-wrap items-center gap-3">
+              <div data-hero-reveal="4" class="mt-7 flex flex-wrap items-center gap-3">
                 <Button
                   href={slide.primaryHref}
                   variant="primary"
                   shape="pill"
-                  size="hero"
+                  size="cta"
                   arrow="chevron"
                   tabindex={idx === 0 ? undefined : -1}
                 >
@@ -495,7 +495,7 @@ const heroControls = isId
                   href={slide.secondaryHref}
                   variant="outline-dark"
                   shape="pill"
-                  size="hero"
+                  size="cta"
                   arrow="chevron"
                   tabindex={idx === 0 ? undefined : -1}
                   class="backdrop-blur-sm"
@@ -567,15 +567,15 @@ const heroControls = isId
     spacing="none"
     borderBottom={true}
     ariaLabel={isId ? 'Ringkasan spesifikasi platform' : 'Platform specifications summary'}
-    containerClass="py-8 lg:py-10"
+    containerClass="py-7 lg:py-8"
   >
-    <dl class="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4 lg:gap-x-10">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4 lg:gap-x-10">
       {heroMetrics.map((metric, idx) => (
         <div class={idx > 0 ? 'lg:border-l lg:border-[var(--surface-hairline)] lg:pl-8' : ''}>
-          <dt class="tabular-specs text-[clamp(1.5rem,1.1rem+1.15vw,2rem)] font-bold leading-none tracking-[-0.03em] text-[var(--foreground)]">
+          <dt class="tabular-specs text-[clamp(1.25rem,1.02rem+0.65vw,1.625rem)] font-bold leading-none tracking-[-0.025em] text-[var(--foreground)]">
             {metric.value}
           </dt>
-          <dd class="mt-2 text-xs font-normal text-[var(--foreground-muted)] sm:text-[13px]">
+          <dd class="mt-1.5 text-xs font-normal text-[var(--foreground-muted)] sm:text-[13px]">
             {metric.label}
           </dd>
         </div>
@@ -593,10 +593,10 @@ const heroControls = isId
       <Button
         slot="action"
         href={localePath(locale, '/products')}
-        variant="primary"
+        variant="obsidian"
         shape="pill"
         size="compact"
-        arrow="chevron"
+        arrow="right"
       >
         {t.ctaPrimary}
       </Button>
@@ -620,7 +620,7 @@ const heroControls = isId
 
           if (isHeroTile) {
             return (
-              <article class="dmo-editorial-fallback dmo-editorial-tile group relative flex min-h-[20rem] flex-col justify-end overflow-hidden text-white sm:col-span-2 lg:col-span-7 lg:min-h-[24rem]">
+              <article class="dmo-editorial-fallback dmo-editorial-tile group relative flex min-h-[18rem] flex-col justify-end overflow-hidden text-white sm:col-span-2 lg:col-span-7 lg:min-h-[21.5rem]">
                 {cat.coverMediaId ? (
                   <img
                     src={`/api/media/${cat.coverMediaId}`}
@@ -640,11 +640,11 @@ const heroControls = isId
                   </div>
                 )}
                 <div class="dmo-editorial-scrim absolute inset-0" aria-hidden="true"></div>
-                <div class="relative z-10 p-7 lg:p-10">
+                <div class="relative z-10 p-6 lg:p-8">
                   <span class="tabular-specs inline-flex rounded-full bg-black/30 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
                     {seriesText}
                   </span>
-                  <h3 class="mt-4 text-2xl font-semibold leading-tight tracking-[-0.02em] text-white lg:text-[1.85rem]">
+                  <h3 class="mt-3.5 text-xl font-semibold leading-tight tracking-[-0.02em] text-white lg:text-2xl">
                     <a
                       href={localePath(locale, `/products/${cat.slug}`)}
                       class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
@@ -653,11 +653,11 @@ const heroControls = isId
                     </a>
                   </h3>
                   {cat.tagline && (
-                    <p class="mt-2 max-w-lg text-sm leading-relaxed text-white/80 sm:text-[15px]">
+                    <p class="mt-2 max-w-lg text-sm leading-relaxed text-white/80">
                       {cat.tagline}
                     </p>
                   )}
-                  <div aria-hidden="true" class="mt-6 flex items-center justify-between border-t border-white/14 pt-4">
+                  <div aria-hidden="true" class="mt-5 flex items-center justify-between border-t border-white/14 pt-4">
                     <span class="text-xs font-medium tracking-[0.04em] text-white/85 group-hover:text-white">
                       {isId ? 'Lihat seri & perbandingan' : 'View series & matrix'}
                     </span>
@@ -671,7 +671,7 @@ const heroControls = isId
           if (isWideSplit) {
             return (
               <article class="dmo-card-interactive group relative flex flex-col overflow-hidden sm:col-span-2 sm:grid sm:grid-cols-[46%_1fr] lg:col-span-7">
-                <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden sm:aspect-auto sm:min-h-[16rem]">
+                <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden sm:aspect-auto sm:min-h-[15rem]">
                   {cat.coverMediaId ? (
                     <img
                       src={`/api/media/${cat.coverMediaId}`}
@@ -696,11 +696,11 @@ const heroControls = isId
                     </div>
                   )}
                 </div>
-                <div class="flex flex-1 flex-col p-7 lg:p-9">
+                <div class="flex flex-1 flex-col p-6 lg:p-8">
                   <span class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
                     {seriesText}
                   </span>
-                  <h3 class="mt-2.5 text-xl font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
+                  <h3 class="mt-2.5 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
                     <a
                       href={localePath(locale, `/products/${cat.slug}`)}
                       class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
@@ -708,8 +708,8 @@ const heroControls = isId
                       {cat.name}
                     </a>
                   </h3>
-                  {cat.tagline && <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
-                  <div aria-hidden="true" class="mt-auto flex items-center justify-between pt-6">
+                  {cat.tagline && <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
+                  <div aria-hidden="true" class="mt-auto flex items-center justify-between pt-5">
                     <span class="text-xs font-semibold text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--foreground)]">
                       {isId ? 'Jelajahi kategori' : 'Explore category'}
                     </span>
@@ -749,11 +749,11 @@ const heroControls = isId
                   </div>
                 )}
               </div>
-              <div class="flex flex-1 flex-col p-7">
+              <div class="flex flex-1 flex-col p-6">
                 <span class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
                   {seriesText}
                 </span>
-                <h3 class="mt-2.5 text-[17.5px] font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
+                <h3 class="mt-2.5 text-base font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
                   <a
                     href={localePath(locale, `/products/${cat.slug}`)}
                     class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
@@ -784,7 +784,7 @@ const heroControls = isId
                   class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
               </div>
-              <div class="flex flex-1 flex-col p-7">
+              <div class="flex flex-1 flex-col p-6">
                 <div class="flex items-center justify-between gap-2">
                   <span class="truncate text-xs font-medium uppercase tracking-[0.11em] text-[var(--brand-eucalyptus)]">
                     {item.categoryLabel}
@@ -793,7 +793,7 @@ const heroControls = isId
                     {item.code}
                   </span>
                 </div>
-                <h3 class="mt-2.5 text-[17.5px] font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
+                <h3 class="mt-2.5 text-base font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
                   <a
                     href={item.href}
                     class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
@@ -826,7 +826,7 @@ const heroControls = isId
             </Button>
             <Button
               href={localePath(locale, '/downloads')}
-              variant="outline"
+              variant="surface"
               shape="pill"
               size="compact"
             >
@@ -848,7 +848,7 @@ const heroControls = isId
   </PageSection>
 
   <!-- 3. Where Our Amplifiers Power Sound (Signature Warm Mineral-Stone Band) -->
-  <PageSection surface="mineral" spacing="none" containerClass="py-24 lg:py-32">
+  <PageSection surface="mineral" spacing="none" containerClass="py-20 lg:py-24">
     <SectionHeader
       eyebrow={t.solEyebrow}
       heading={t.solHeading}
@@ -857,11 +857,10 @@ const heroControls = isId
       <Button
         slot="action"
         href={localePath(locale, '/solutions')}
-        variant="outline"
+        variant="surface"
         shape="pill"
         size="compact"
         arrow="right"
-        class="border-[rgb(51_47_41/14%)] bg-white/85 shadow-xs backdrop-blur-xs hover:border-[var(--brand-eucalyptus)]/40 hover:bg-white"
       >
         {isId ? 'Semua Solusi' : 'All Solutions'}
       </Button>
@@ -886,7 +885,7 @@ const heroControls = isId
   <PageSection
     surface="white"
     spacing="none"
-    containerClass="py-20 lg:py-24"
+    containerClass="py-16 lg:py-22"
     ariaLabelledby="home-intro-heading"
   >
     <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12 xl:gap-16">
@@ -900,13 +899,13 @@ const heroControls = isId
         >
           {t.introHeading}
         </h2>
-        <p class="dmo-lead mt-5 max-w-xl text-[var(--foreground-muted)]">
+        <p class="dmo-lead mt-4 max-w-xl text-[var(--foreground-muted)]">
           {t.introBody1}
         </p>
-        <p class="mt-3.5 max-w-xl text-[15px] leading-relaxed text-[var(--foreground-muted)]/90 sm:text-base">
+        <p class="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--foreground-muted)]/90">
           {t.introBody2}
         </p>
-        <div class="mt-8 flex flex-wrap items-center gap-6">
+        <div class="mt-7 flex flex-wrap items-center gap-6">
           <Button
             href={localePath(locale, '/about')}
             variant="charcoal"
@@ -926,7 +925,7 @@ const heroControls = isId
       </div>
 
       <div class="lg:col-span-6">
-        <div class="overflow-hidden rounded-2xl bg-[#1E211F] shadow-[var(--shadow-card-hover)]">
+        <div class="overflow-hidden rounded-2xl bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
           <img
             src="/images/about-engineering.webp"
             alt={
@@ -979,7 +978,7 @@ const heroControls = isId
               </svg>
             )}
           </div>
-          <dt class="mt-4 text-[15.5px] font-semibold tracking-[-0.012em] text-[var(--foreground)]">
+          <dt class="mt-4 text-[15px] font-semibold tracking-[-0.012em] text-[var(--foreground)]">
             {pillar.title}
           </dt>
           <dd class="mt-1.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
@@ -1008,11 +1007,10 @@ const heroControls = isId
       <Button
         slot="action"
         href={localePath(locale, '/solutions/how-we-partner')}
-        variant="outline"
+        variant="surface"
         shape="pill"
         size="compact"
         arrow="right"
-        class="border-[rgb(51_47_41/14%)] bg-[var(--card)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40"
       >
         {isId ? 'Pelajari Alur Kerja' : 'Partnership Guide'}
       </Button>
@@ -1021,11 +1019,11 @@ const heroControls = isId
     <PartnershipStepper items={shell.partnerships} locale={locale} />
   </PageSection>
 
-  <!-- 6. Quality & Validation Commitment (Deep Obsidian-Forest Editorial Pause — zero wireframe grid) -->
+  <!-- 6. Quality & Validation Commitment (Deep Obsidian Editorial Pause — zero wireframe grid) -->
   <PageSection
     surface="dark"
     spacing="none"
-    containerClass="py-24 lg:py-32"
+    containerClass="py-20 lg:py-24"
     ariaLabelledby="home-quality-heading"
   >
     <div class="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
@@ -1039,10 +1037,10 @@ const heroControls = isId
         >
           {t.qualityHeading}
         </h2>
-        <p class="dmo-lead mt-5 text-white/75">
+        <p class="dmo-lead mt-4 text-white/75">
           {t.qualityBody}
         </p>
-        <div class="mt-8">
+        <div class="mt-7">
           <Button
             href={localePath(locale, '/policies/iso-quality-compliance')}
             variant="outline-dark"
@@ -1057,15 +1055,15 @@ const heroControls = isId
 
       <ol class="divide-y divide-white/10 border-y border-white/10 lg:col-span-7">
         {qualityProtocols.map((item) => (
-          <li class="grid gap-3 py-8 sm:grid-cols-[3.5rem_1fr] sm:items-baseline sm:gap-6">
+          <li class="grid gap-2.5 py-6 sm:grid-cols-[3.25rem_1fr] sm:items-baseline sm:gap-5">
             <span class="tabular-specs text-xs font-bold tracking-[0.12em] text-[var(--brand-accent)]">
               {item.index}
             </span>
             <div>
-              <h3 class="text-lg font-semibold leading-snug tracking-[-0.015em] text-white">
+              <h3 class="text-base font-semibold leading-snug tracking-[-0.015em] text-white sm:text-[17px]">
                 {item.title}
               </h3>
-              <p class="mt-2 text-sm leading-relaxed text-white/75 sm:text-[15px]">
+              <p class="mt-1.5 text-sm leading-relaxed text-white/75">
                 {item.detail}
               </p>
             </div>
@@ -1077,7 +1075,7 @@ const heroControls = isId
 
   <!-- 7. Latest Knowledge & Insights (Pure White — tightened bottom margin into closing CTA) -->
   {shell.latestArticles.length > 0 && (
-    <PageSection surface="white" spacing="none" containerClass="pb-12 pt-20 lg:pb-16 lg:pt-28">
+    <PageSection surface="white" spacing="none" containerClass="pb-10 pt-16 lg:pb-14 lg:pt-24">
       <SectionHeader
         eyebrow={isId ? 'Catatan Teknis' : 'Engineering Journal'}
         heading={t.insHeading}
@@ -1086,11 +1084,10 @@ const heroControls = isId
         <Button
           slot="action"
           href={localePath(locale, '/insights')}
-          variant="outline"
+          variant="surface"
           shape="pill"
           size="compact"
           arrow="right"
-          class="border-[rgb(51_47_41/16%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
         >
           {isId ? 'Semua Artikel' : 'All Insights'}
         </Button>

@@ -58,7 +58,7 @@ const currentYear = new Date().getUTCFullYear();
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-public-theme="copper">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -128,7 +128,7 @@ const currentYear = new Date().getUTCFullYear();
             decoding="async"
             class="h-7 w-auto object-contain"
           />
-          <span class="font-display text-[15px] font-medium tracking-[-0.01em] text-[var(--nav-fg)]/90">
+          <span class="font-display text-[14.5px] font-medium tracking-[-0.01em] text-[var(--nav-fg)]/90">
             {shell.company.brandName}
           </span>
         </a>
@@ -141,7 +141,7 @@ const currentYear = new Date().getUTCFullYear();
               type="button"
               data-mega-trigger="true"
               aria-expanded="false"
-              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14.5px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
             >
               <span>{copy.nav.products}</span>
               <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -151,7 +151,7 @@ const currentYear = new Date().getUTCFullYear();
             <div
               data-mega-panel="true"
               hidden
-              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#F4F7F5]"
+              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[var(--on-dark)]"
             >
               <div class="dmo-container border-t border-white/10 py-9">
                 <div class="grid grid-cols-12 gap-8">
@@ -185,7 +185,7 @@ const currentYear = new Date().getUTCFullYear();
                     <ul class="space-y-1">
                       {navApplications.map((app) => (
                         <li>
-                          <a href={localePath(locale, `/solutions/${app.slug}`)} class="block rounded-lg px-3 py-2 text-sm text-[#DCE3E1] transition-colors hover:bg-white/[0.07] hover:text-white">
+                          <a href={localePath(locale, `/solutions/${app.slug}`)} class="block rounded-lg px-3 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
                             {app.title}
                           </a>
                         </li>
@@ -194,7 +194,7 @@ const currentYear = new Date().getUTCFullYear();
                   </div>
 
                   <div class="col-span-4 flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-6">
-                    <p class="text-xs leading-relaxed text-[#DCE3E1]">{copy.nav.datasheetCallout}</p>
+                    <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.nav.datasheetCallout}</p>
                     <div class="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-4">
                       <a href={localePath(locale, '/downloads')} class="text-sm font-semibold text-white underline decoration-white/35 decoration-1 underline-offset-4 transition-colors hover:decoration-white">
                         {copy.nav.downloadsCenter} →
@@ -215,7 +215,7 @@ const currentYear = new Date().getUTCFullYear();
               type="button"
               data-mega-trigger="true"
               aria-expanded="false"
-              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14.5px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
             >
               <span>{locale === 'id' ? 'Bermitra dengan Kami' : 'Partnering with Us'}</span>
               <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -225,7 +225,7 @@ const currentYear = new Date().getUTCFullYear();
             <div
               data-mega-panel="true"
               hidden
-              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#F4F7F5]"
+              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[var(--on-dark)]"
             >
               <div class="dmo-container border-t border-white/10 py-9">
                 <div class="grid grid-cols-12 gap-8">
@@ -235,11 +235,11 @@ const currentYear = new Date().getUTCFullYear();
                     </p>
                     <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
                       <span class="block text-sm font-semibold text-white">{copy.nav.customSolutions}</span>
-                      <span class="mt-1 block text-xs leading-relaxed text-[#DCE3E1]">{copy.nav.customSolutionsDesc}</span>
+                      <span class="mt-1 block text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.nav.customSolutionsDesc}</span>
                     </a>
                     <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
                       <span class="block text-sm font-semibold text-white">{copy.nav.oem}</span>
-                      <span class="mt-1 block text-xs leading-relaxed text-[#DCE3E1]">{copy.nav.oemDesc}</span>
+                      <span class="mt-1 block text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.nav.oemDesc}</span>
                     </a>
                   </div>
                   <div class="col-span-3 space-y-1.5 border-l border-white/10 pl-8">
@@ -249,15 +249,15 @@ const currentYear = new Date().getUTCFullYear();
                     <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-lg px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
                       {copy.nav.howWePartner}
                     </a>
-                    <a href={localePath(locale, '/solutions')} class="block rounded-lg px-2.5 py-2 text-sm text-[#DCE3E1] transition-colors hover:bg-white/[0.07] hover:text-white">
+                    <a href={localePath(locale, '/solutions')} class="block rounded-lg px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
                       {copy.nav.byApplication}
                     </a>
-                    <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-lg px-2.5 py-2 text-sm text-[#DCE3E1] transition-colors hover:bg-white/[0.07] hover:text-white">
+                    <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-lg px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
                       {copy.nav.qualityAndTesting}
                     </a>
                   </div>
                   <div class="col-span-4 flex flex-col justify-between rounded-xl border border-white/12 bg-white/[0.05] p-6 text-white">
-                    <p class="text-sm font-medium leading-relaxed text-[#F4F7F5]">{copy.nav.promptText}</p>
+                    <p class="text-sm font-medium leading-relaxed text-[var(--on-dark)]">{copy.nav.promptText}</p>
                     <Button
                       href={localePath(locale, '/contact?type=oem_custom_project')}
                       variant="light"
@@ -280,7 +280,7 @@ const currentYear = new Date().getUTCFullYear();
               type="button"
               data-mega-trigger="true"
               aria-expanded="false"
-              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14.5px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
             >
               <span>{locale === 'id' ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}</span>
               <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -290,7 +290,7 @@ const currentYear = new Date().getUTCFullYear();
             <div
               data-mega-panel="true"
               hidden
-              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[#F4F7F5]"
+              class="dmo-mega-surface absolute inset-x-0 top-full w-full text-[var(--on-dark)]"
             >
               <div class="dmo-container border-t border-white/10 py-9">
                 <div class="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
@@ -305,7 +305,7 @@ const currentYear = new Date().getUTCFullYear();
                   {shell.latestArticles.map((art) => (
                     <a href={localePath(locale, `/insights/${art.slug}`)} class="block rounded-xl border border-white/10 bg-white/[0.04] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.08]">
                       <span class="block text-sm font-semibold leading-snug text-white">{art.title}</span>
-                      <span class="tabular-specs mt-2 block text-xs font-normal text-[#D4DCD9]">
+                      <span class="tabular-specs mt-2 block text-xs font-normal text-[var(--on-dark-muted)]">
                         {art.readingMinutes} {copy.common.minRead}
                       </span>
                     </a>
@@ -322,7 +322,7 @@ const currentYear = new Date().getUTCFullYear();
 
           <a
             href={localePath(locale, '/about')}
-            class="inline-flex items-center whitespace-nowrap rounded-full px-4 py-2 text-[14.5px] font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)]"
+            class="inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)]"
           >
             {copy.nav.about}
           </a>
@@ -391,12 +391,12 @@ const currentYear = new Date().getUTCFullYear();
         </div>
       </div>
 
-      <!-- Full-Height Mobile Navigation Drawer (Dark Charcoal-Sage Glass) -->
+      <!-- Full-Height Mobile Navigation Drawer (Warm Obsidian Glass) -->
       <div
         id="mobile-nav-drawer"
         data-mobile-nav-drawer="true"
         hidden
-        class="dmo-mobile-drawer h-[calc(100dvh-72px)] overflow-y-auto border-t border-white/10 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6 text-[#F4F7F5] lg:hidden"
+        class="dmo-mobile-drawer h-[calc(100dvh-72px)] overflow-y-auto border-t border-white/10 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6 text-[var(--on-dark)] lg:hidden"
       >
         <nav aria-label="Mobile navigation" class="flex min-h-full flex-col justify-between gap-8 text-sm">
           <div class="space-y-6">
@@ -405,7 +405,7 @@ const currentYear = new Date().getUTCFullYear();
               <div class="grid gap-1">
                 <a href={localePath(locale, '/products')} class="rounded-lg px-2.5 py-2.5 font-semibold text-white hover:bg-white/[0.07]">{copy.nav.viewAllProducts}</a>
                 {shell.categories.map((cat) => (
-                  <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-lg px-2.5 py-2 text-[#DCE3E1] hover:bg-white/[0.07] hover:text-white">
+                  <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-lg px-2.5 py-2 text-[var(--on-dark-muted)] hover:bg-white/[0.07] hover:text-white">
                     {cat.name}
                   </a>
                 ))}
@@ -414,7 +414,7 @@ const currentYear = new Date().getUTCFullYear();
 
             <div class="border-t border-white/10 pt-5">
               <p class="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.nav.partnering}</p>
-              <div class="grid gap-1 font-medium text-[#E4ECE8]">
+              <div class="grid gap-1 font-medium text-[var(--on-dark)]/90">
                 <a href={localePath(locale, '/solutions')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.partnering}</a>
                 <a href={localePath(locale, '/downloads')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.downloadsCenter}</a>
                 <a href={localePath(locale, '/insights')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.insights}</a>
@@ -425,7 +425,7 @@ const currentYear = new Date().getUTCFullYear();
 
           <div class="mt-auto space-y-4 border-t border-white/10 pt-5">
             <div class="flex items-center justify-between gap-3 text-xs">
-              <span class="text-[#D4DCD9]">{locale === 'id' ? 'Bahasa' : 'Language'}</span>
+              <span class="text-[var(--on-dark-muted)]">{locale === 'id' ? 'Bahasa' : 'Language'}</span>
               <a
                 href={switchTargetHref}
                 aria-label={switchAriaLabel}
@@ -470,8 +470,8 @@ const currentYear = new Date().getUTCFullYear();
               />
               <span>{shell.company.brandName.toUpperCase()}</span>
             </div>
-            <p class="text-xs leading-relaxed text-[#DCE3E1]">{copy.footer.tagline}</p>
-            <p class="text-xs leading-relaxed text-[#C6CECB]">{shell.company.headquarters}</p>
+            <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.footer.tagline}</p>
+            <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]/80">{shell.company.headquarters}</p>
           </div>
 
           <div>
@@ -515,14 +515,14 @@ const currentYear = new Date().getUTCFullYear();
           </div>
         </div>
 
-        <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#D4DCD9]">
+        <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[var(--on-dark-muted)]">
           <p>© {currentYear} {shell.company.legalName}. {copy.footer.rights}</p>
           <div class="flex flex-wrap items-center gap-5">
             <nav aria-label={locale === 'id' ? 'Pilih bahasa' : 'Language switcher'} class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em]">
               <a
                 href={enSwitchHref}
                 aria-current={locale === 'en' ? 'page' : undefined}
-                class={locale === 'en' ? 'font-semibold text-white' : 'text-[#C6CECB] transition-colors hover:text-white'}
+                class={locale === 'en' ? 'font-semibold text-white' : 'text-[var(--on-dark-muted)]/80 transition-colors hover:text-white'}
               >
                 EN
               </a>
@@ -530,7 +530,7 @@ const currentYear = new Date().getUTCFullYear();
               <a
                 href={idSwitchHref}
                 aria-current={locale === 'id' ? 'page' : undefined}
-                class={locale === 'id' ? 'font-semibold text-white' : 'text-[#C6CECB] transition-colors hover:text-white'}
+                class={locale === 'id' ? 'font-semibold text-white' : 'text-[var(--on-dark-muted)]/80 transition-colors hover:text-white'}
               >
                 ID
               </a>

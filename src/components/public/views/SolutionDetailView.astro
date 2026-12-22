@@ -115,7 +115,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
                   <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
                     {isId ? 'Konteks & Kebutuhan' : 'Context & Requirements'}
                   </p>
-                  <h2 class="mt-2.5 text-2xl font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)] sm:text-[1.75rem]">
+                  <h2 class="mt-2.5 text-xl font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)] sm:text-2xl">
                     {isId ? 'Tantangan Teknis' : 'Engineering Challenge'}
                   </h2>
                   <div class="mt-5">
@@ -128,7 +128,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
                   <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
                     {isId ? 'Arsitektur Solusi' : 'Solution Architecture'}
                   </p>
-                  <h2 class="mt-2.5 text-2xl font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)] sm:text-[1.75rem]">
+                  <h2 class="mt-2.5 text-xl font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)] sm:text-2xl">
                     {isId ? 'Pendekatan DMOS Engineering' : 'Our Engineering Approach'}
                   </h2>
                   <div class="mt-5">
@@ -173,11 +173,10 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
             <Button
               slot="action"
               href={localePath(locale, '/products')}
-              variant="outline"
+              variant="surface"
               shape="pill"
               size="compact"
               arrow="right"
-              class="border-[rgb(51_47_41/14%)] bg-[var(--card)] shadow-xs hover:border-[var(--brand-eucalyptus)]/40"
             >
               {copy.nav.viewAllProducts}
             </Button>

@@ -342,12 +342,13 @@ function initHeroCarousel(): void {
   const toggle = carousel.querySelector<HTMLButtonElement>('[data-hero-toggle]');
   if (slides.length <= 1 || segments.length !== slides.length) return;
 
-  // Auto-advance is driven by the CSS progress animation itself (`animationend`), so the visual
-  // progress fill and the slide change can never drift apart when the carousel is paused/resumed.
-  // Under prefers-reduced-motion the animation is disabled in CSS, so autoplay stops naturally.
+  // Auto-advance loops continuously driven by the CSS progress animation (`animationend`), so
+  // the visual progress bar and slide transitions stay in sync. Hovering or clicking a slide tab
+  // never pauses playback; it pauses only when explicitly stopped via the Pause/Play button or
+  // while scrolled out of view. Under prefers-reduced-motion, CSS stops the animation naturally.
   const PROGRESS_ANIMATION = 'dmo-hero-progress';
   let current = 0;
-  const pauseReasons = new Set<'hover' | 'focus' | 'offscreen' | 'user'>();
+  const pauseReasons = new Set<'offscreen' | 'user'>();
 
   const syncPaused = (): void => {
     carousel.dataset.heroPaused = pauseReasons.size > 0 ? 'true' : 'false';
@@ -360,12 +361,12 @@ function initHeroCarousel(): void {
     }
   };
 
-  const pause = (reason: 'hover' | 'focus' | 'offscreen' | 'user'): void => {
+  const pause = (reason: 'offscreen' | 'user'): void => {
     pauseReasons.add(reason);
     syncPaused();
   };
 
-  const resume = (reason: 'hover' | 'focus' | 'offscreen' | 'user'): void => {
+  const resume = (reason: 'offscreen' | 'user'): void => {
     pauseReasons.delete(reason);
     syncPaused();
   };
@@ -414,14 +415,6 @@ function initHeroCarousel(): void {
     } else {
       pause('user');
     }
-  });
-
-  carousel.addEventListener('mouseenter', () => pause('hover'));
-  carousel.addEventListener('mouseleave', () => resume('hover'));
-  carousel.addEventListener('focusin', () => pause('focus'));
-  carousel.addEventListener('focusout', (event) => {
-    if (event.relatedTarget instanceof Node && carousel.contains(event.relatedTarget)) return;
-    resume('focus');
   });
 
   // Tablist keyboard pattern: arrows / Home / End move between tabs and keep focus on the tab row.

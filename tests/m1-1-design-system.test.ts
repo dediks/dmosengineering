@@ -171,6 +171,27 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     });
     expect(charcoalHtml).toContain('bg-[var(--surface-charcoal)]');
     expect(charcoalHtml).toContain('text-white');
+
+    const obsidianHtml = await container.renderToString(Button, {
+      props: { variant: 'obsidian', shape: 'pill', size: 'compact', arrow: 'right', href: '/products' },
+      slots: { default: 'Explore Product Catalog' },
+    });
+    expect(obsidianHtml).toContain('bg-[var(--surface-charcoal)]');
+    expect(obsidianHtml).toContain('hover:border-[var(--brand-accent)]/35');
+    expect(obsidianHtml).toContain('text-[var(--brand-accent)]');
+
+    const surfaceHtml = await container.renderToString(Button, {
+      props: { variant: 'surface', shape: 'pill', size: 'compact', arrow: 'right', href: '/solutions' },
+      slots: { default: 'All Solutions' },
+    });
+    expect(surfaceHtml).toContain('bg-[var(--card)]');
+    expect(surfaceHtml).toContain('hover:border-[var(--brand-eucalyptus)]/40');
+
+    const outlineAccentHtml = await container.renderToString(Button, {
+      props: { variant: 'outline-accent', shape: 'pill', size: 'sm', href: '/api/downloads/1' },
+      slots: { default: 'Download' },
+    });
+    expect(outlineAccentHtml).toContain('hover:bg-[var(--brand-accent)]');
   });
 
   it('renders shared public primitives (FilterChip, SelectField, PageHero, CtaBand, SectionHeader)', async () => {

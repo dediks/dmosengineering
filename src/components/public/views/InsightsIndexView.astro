@@ -127,10 +127,9 @@ const typeQuery = typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : '';
         {data.page > 1 ? (
           <Button
             href={localePath(locale, `/insights?page=${data.page - 1}${typeQuery}`)}
-            variant="outline"
+            variant="surface"
             shape="pill"
             size="compact"
-            class="border-[rgb(51_47_41/14%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
           >
             ← {isId ? 'Sebelumnya' : 'Previous'}
           </Button>
@@ -143,10 +142,9 @@ const typeQuery = typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : '';
         {data.page < data.lastPage ? (
           <Button
             href={localePath(locale, `/insights?page=${data.page + 1}${typeQuery}`)}
-            variant="outline"
+            variant="surface"
             shape="pill"
             size="compact"
-            class="border-[rgb(51_47_41/14%)] hover:border-[var(--brand-eucalyptus)]/40 hover:bg-[var(--surface-stone)]"
           >
             {isId ? 'Berikutnya' : 'Next'} →
           </Button>
