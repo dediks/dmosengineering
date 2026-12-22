@@ -188,6 +188,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('role="tabpanel"');
     expect(homeSource).toContain('aria-controls={`hero-slide-${slide.id}`}');
     expect(homeSource).toContain('data-hero-toggle="true"');
+    expect(homeSource).toContain('dmo-hero-nameplate');
     expect(homeSource).toContain('dmo-display-1');
     expect(homeSource).toContain('dmo-lead');
 
@@ -202,6 +203,8 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
       expect(content, rel).not.toMatch(/#CDE0D4|#6BC48E|#3A403E|#383E3C|#4A524F|#323836|#2E2B26|#D9D5CE/);
       expect(content, rel).not.toMatch(/text-\[10px\]|text-\[10\.5px\]|text-\[11px\]/);
       expect(content, rel).not.toMatch(/variant="sage"|variant="mist"|variant="outline-sage"/);
+      expect(content, rel).not.toMatch(/rounded-(xl|2xl|3xl)/);
+      expect(content, rel).not.toContain('shape="pill"');
       expect(content, rel).not.toContain('DMOS //');
       expect(content, rel).not.toContain('TECH NOTE');
     }

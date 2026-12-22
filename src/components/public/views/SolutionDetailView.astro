@@ -64,7 +64,6 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
       <PageHero
         locale={locale}
         maxWidth="4xl"
-        eyebrow={formatSolutionKind(solution.solutionKind, locale)}
         title={solution.title}
         subtitle={solution.subtitle || undefined}
         fallbackLabel={solution.isFallbackUsed ? copy.common.fallbackNotice : undefined}
@@ -78,7 +77,6 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
           <Button
             href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
             variant="primary"
-            shape="pill"
             size="cta"
             arrow="chevron"
           >
@@ -87,7 +85,6 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
           <Button
             href={localePath(locale, '/products')}
             variant="outline-dark"
-            shape="pill"
             size="cta"
             arrow="right"
           >
@@ -99,7 +96,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
       <PageSection surface="white" spacing="compact">
         <div class="space-y-12 lg:space-y-14">
           {solution.heroMediaId && (
-            <div class="overflow-hidden rounded-2xl bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
+            <div class="overflow-hidden rounded-lg bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
               <img
                 src={`/api/media/${solution.heroMediaId}`}
                 alt={solution.title}
@@ -140,7 +137,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
 
             {solution.highlights.length > 0 && (
               <aside class="lg:col-span-4">
-                <div class="rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-7 shadow-[var(--shadow-card)] lg:sticky lg:top-24">
+                <div class="rounded-lg border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-7 shadow-[var(--shadow-card)] lg:sticky lg:top-24">
                   <h2 class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
                     {isId ? 'Keunggulan Utama' : 'Key Advantages'}
                   </h2>
@@ -174,7 +171,6 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
               slot="action"
               href={localePath(locale, '/products')}
               variant="surface"
-              shape="pill"
               size="compact"
               arrow="right"
             >

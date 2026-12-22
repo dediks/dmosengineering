@@ -57,7 +57,6 @@ const typeQuery = typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : '';
 >
   <PageHero
     locale={locale}
-    eyebrow={isId ? 'Catatan Teknis' : 'Engineering Journal'}
     title={isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}
     subtitle={
       isId
@@ -128,7 +127,6 @@ const typeQuery = typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : '';
           <Button
             href={localePath(locale, `/insights?page=${data.page - 1}${typeQuery}`)}
             variant="surface"
-            shape="pill"
             size="compact"
           >
             ← {isId ? 'Sebelumnya' : 'Previous'}
@@ -143,7 +141,6 @@ const typeQuery = typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : '';
           <Button
             href={localePath(locale, `/insights?page=${data.page + 1}${typeQuery}`)}
             variant="surface"
-            shape="pill"
             size="compact"
           >
             {isId ? 'Berikutnya' : 'Next'} →

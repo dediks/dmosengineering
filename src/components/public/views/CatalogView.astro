@@ -95,15 +95,6 @@ const showMatrix = !loadFailed && catalog.matrixColumns.length > 0 && catalog.pr
   <PageHero
     locale={locale}
     maxWidth="4xl"
-    eyebrow={
-      catalog.activeCategory
-        ? isId
-          ? 'Katalog Produk'
-          : 'Product Catalog'
-        : isId
-          ? 'Lini Produk B2B & OEM'
-          : 'B2B & OEM Product Lineup'
-    }
     title={catalog.activeCategory ? catalog.activeCategory.name : isId ? 'Semua Produk & Platform' : 'All Products & Platforms'}
     subtitle={catalog.activeCategory?.tagline || catalog.activeCategory?.description || pageDesc}
     breadcrumbs={

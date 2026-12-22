@@ -36,7 +36,7 @@ const quickLinks = isId
   data-msg-empty={copy.empty}
   data-msg-min={copy.minChars}
   data-msg-error={copy.error}
-  class="dmo-impact-dialog dmo-glass-light mx-auto mt-[10vh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-[rgb(51_47_41/12%)] p-0 text-[var(--foreground)]"
+  class="dmo-impact-dialog dmo-glass-light mx-auto mt-[10vh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-lg border border-[rgb(51_47_41/12%)] p-0 text-[var(--foreground)]"
 >
   <div data-search-panel="true" class="flex flex-col">
     <h2 id="dmo-search-title" class="sr-only">{copy.title}</h2>
@@ -99,7 +99,7 @@ const quickLinks = isId
             <li>
               <a
                 href={localePath(locale, item.href)}
-                class="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                class="group flex items-center justify-between gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
               >
                 <span class="min-w-0">
                   <span class="block text-sm font-semibold text-[var(--foreground)]">

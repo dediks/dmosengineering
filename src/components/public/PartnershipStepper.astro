@@ -137,7 +137,7 @@ const resolvedModels =
         <li class="flex flex-col">
           <div class="relative z-10 mb-5 flex items-center gap-3">
             <span
-              class={`tabular-specs inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${nodeClass}`}
+              class={`tabular-specs inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xs font-bold ${nodeClass}`}
             >
               0{idx + 1}
             </span>
@@ -149,7 +149,7 @@ const resolvedModels =
 
           <article class="dmo-card-interactive group relative flex h-full flex-col p-6 lg:p-7">
             <div class="flex items-center justify-between gap-3">
-              <span class={`tabular-specs inline-flex rounded-full px-3 py-1 text-xs font-semibold tracking-[0.08em] ${tierClass}`}>
+              <span class={`tabular-specs inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold tracking-[0.08em] ${tierClass}`}>
                 {model.tier}
               </span>
               <CardArrowBadge />
@@ -158,7 +158,7 @@ const resolvedModels =
             <h3 class="mt-5 text-[17px] font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
               <a
                 href={localePath(locale, `/solutions/${model.slug}`)}
-                class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
               >
                 {model.title}
               </a>
@@ -191,7 +191,7 @@ const resolvedModels =
             <div aria-hidden="true" class="mt-auto flex items-center gap-1.5 pt-5">
               {[0, 1, 2].map((bar) => (
                 <span
-                  class={`h-1 flex-1 rounded-full ${
+                  class={`h-1 flex-1 rounded-xs ${
                     bar <= idx ? 'bg-[var(--brand-eucalyptus)]' : 'bg-[var(--surface-stone-deep)]'
                   }`}
                 ></span>

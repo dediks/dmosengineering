@@ -141,7 +141,7 @@ const currentYear = new Date().getUTCFullYear();
               type="button"
               data-mega-trigger="true"
               aria-expanded="false"
-              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
             >
               <span>{copy.nav.products}</span>
               <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -163,14 +163,14 @@ const currentYear = new Date().getUTCFullYear();
                       {shell.categories.length > 0 ? (
                         shell.categories.map((cat) => (
                           <li>
-                            <a href={localePath(locale, `/products/${cat.slug}`)} class="block rounded-lg px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
+                            <a href={localePath(locale, `/products/${cat.slug}`)} class="block rounded-md px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
                               {cat.name}
                             </a>
                           </li>
                         ))
                       ) : (
                         <li>
-                          <a href={localePath(locale, '/products')} class="block rounded-lg px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
+                          <a href={localePath(locale, '/products')} class="block rounded-md px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
                             {copy.nav.viewAllProducts}
                           </a>
                         </li>
@@ -185,7 +185,7 @@ const currentYear = new Date().getUTCFullYear();
                     <ul class="space-y-1">
                       {navApplications.map((app) => (
                         <li>
-                          <a href={localePath(locale, `/solutions/${app.slug}`)} class="block rounded-lg px-3 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
+                          <a href={localePath(locale, `/solutions/${app.slug}`)} class="block rounded-md px-3 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
                             {app.title}
                           </a>
                         </li>
@@ -193,7 +193,7 @@ const currentYear = new Date().getUTCFullYear();
                     </ul>
                   </div>
 
-                  <div class="col-span-4 flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.04] p-6">
+                  <div class="col-span-4 flex flex-col justify-between rounded-md border border-white/10 bg-white/[0.04] p-6">
                     <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.nav.datasheetCallout}</p>
                     <div class="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-4">
                       <a href={localePath(locale, '/downloads')} class="text-sm font-semibold text-white underline decoration-white/35 decoration-1 underline-offset-4 transition-colors hover:decoration-white">
@@ -215,7 +215,7 @@ const currentYear = new Date().getUTCFullYear();
               type="button"
               data-mega-trigger="true"
               aria-expanded="false"
-              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
             >
               <span>{locale === 'id' ? 'Bermitra dengan Kami' : 'Partnering with Us'}</span>
               <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -233,11 +233,11 @@ const currentYear = new Date().getUTCFullYear();
                     <p class="text-xs font-medium uppercase tracking-[0.14em] text-white/60">
                       {copy.nav.waysToWork}
                     </p>
-                    <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
+                    <a href={localePath(locale, '/solutions/custom-solutions')} class="block rounded-md border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
                       <span class="block text-sm font-semibold text-white">{copy.nav.customSolutions}</span>
                       <span class="mt-1 block text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.nav.customSolutionsDesc}</span>
                     </a>
-                    <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-xl border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
+                    <a href={localePath(locale, '/solutions/standard-oem')} class="block rounded-md border border-white/8 bg-white/[0.03] p-3.5 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
                       <span class="block text-sm font-semibold text-white">{copy.nav.oem}</span>
                       <span class="mt-1 block text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.nav.oemDesc}</span>
                     </a>
@@ -246,22 +246,21 @@ const currentYear = new Date().getUTCFullYear();
                     <p class="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-white/60">
                       {copy.nav.howItWorks}
                     </p>
-                    <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-lg px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
+                    <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-md px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
                       {copy.nav.howWePartner}
                     </a>
-                    <a href={localePath(locale, '/solutions')} class="block rounded-lg px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
+                    <a href={localePath(locale, '/solutions')} class="block rounded-md px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
                       {copy.nav.byApplication}
                     </a>
-                    <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-lg px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
+                    <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-md px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
                       {copy.nav.qualityAndTesting}
                     </a>
                   </div>
-                  <div class="col-span-4 flex flex-col justify-between rounded-xl border border-white/12 bg-white/[0.05] p-6 text-white">
+                  <div class="col-span-4 flex flex-col justify-between rounded-md border border-white/12 bg-white/[0.05] p-6 text-white">
                     <p class="text-sm font-medium leading-relaxed text-[var(--on-dark)]">{copy.nav.promptText}</p>
                     <Button
                       href={localePath(locale, '/contact?type=oem_custom_project')}
                       variant="light"
-                      shape="pill"
                       size="compact"
                       arrow="chevron"
                       class="mt-5 w-fit"
@@ -280,7 +279,7 @@ const currentYear = new Date().getUTCFullYear();
               type="button"
               data-mega-trigger="true"
               aria-expanded="false"
-              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)] aria-expanded:bg-[var(--nav-active-bg)]"
             >
               <span>{locale === 'id' ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}</span>
               <svg class="dmo-mega-chevron h-3.5 w-3.5 text-[var(--nav-fg-muted)]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -303,7 +302,7 @@ const currentYear = new Date().getUTCFullYear();
                 </div>
                 <div class="grid grid-cols-3 gap-4">
                   {shell.latestArticles.map((art) => (
-                    <a href={localePath(locale, `/insights/${art.slug}`)} class="block rounded-xl border border-white/10 bg-white/[0.04] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.08]">
+                    <a href={localePath(locale, `/insights/${art.slug}`)} class="block rounded-md border border-white/10 bg-white/[0.04] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.08]">
                       <span class="block text-sm font-semibold leading-snug text-white">{art.title}</span>
                       <span class="tabular-specs mt-2 block text-xs font-normal text-[var(--on-dark-muted)]">
                         {art.readingMinutes} {copy.common.minRead}
@@ -311,7 +310,7 @@ const currentYear = new Date().getUTCFullYear();
                     </a>
                   ))}
                   {shell.latestArticles.length === 0 && (
-                    <a href={localePath(locale, '/insights')} class="block rounded-xl p-3 text-sm font-semibold text-white hover:bg-white/[0.07]">
+                    <a href={localePath(locale, '/insights')} class="block rounded-md p-3 text-sm font-semibold text-white hover:bg-white/[0.07]">
                       {copy.nav.allInsights} →
                     </a>
                   )}
@@ -322,20 +321,20 @@ const currentYear = new Date().getUTCFullYear();
 
           <a
             href={localePath(locale, '/about')}
-            class="inline-flex items-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)]"
+            class="inline-flex items-center whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium tracking-[-0.005em] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-hover-bg)]"
           >
             {copy.nav.about}
           </a>
         </nav>
 
-        <!-- Zone 3 (Right): Utility Controls (Borderless Search Icon + White Pill CTA) -->
+        <!-- Zone 3 (Right): Utility Controls (Search Icon + Precision Chamfered CTA) -->
         <div class="flex shrink-0 items-center justify-self-end gap-2.5">
           <button
             type="button"
             data-open-global-search="true"
             aria-label={`${copy.search.title} (Ctrl+K)`}
             title={`${copy.search.title} (Ctrl+K)`}
-            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[var(--nav-fg)]/85 transition-colors hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-[var(--nav-fg)]/85 transition-colors hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <svg class="h-[17px] w-[17px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <circle cx="7" cy="7" r="4.5" />
@@ -347,7 +346,6 @@ const currentYear = new Date().getUTCFullYear();
             <Button
               href={localePath(locale, '/contact')}
               variant="nav"
-              shape="pill"
               size="compact"
               arrow="chevron"
               class="whitespace-nowrap text-sm"
@@ -362,7 +360,7 @@ const currentYear = new Date().getUTCFullYear();
             aria-expanded="false"
             aria-controls="mobile-nav-drawer"
             aria-label={locale === 'id' ? 'Buka menu navigasi' : 'Toggle navigation menu'}
-            class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-3.5 text-xs font-semibold text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-control-hover)] lg:hidden"
+            class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-3.5 text-xs font-semibold text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-control-hover)] lg:hidden"
           >
             <svg
               data-mobile-nav-icon="menu"
@@ -403,9 +401,9 @@ const currentYear = new Date().getUTCFullYear();
             <div>
               <p class="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.nav.products}</p>
               <div class="grid gap-1">
-                <a href={localePath(locale, '/products')} class="rounded-lg px-2.5 py-2.5 font-semibold text-white hover:bg-white/[0.07]">{copy.nav.viewAllProducts}</a>
+                <a href={localePath(locale, '/products')} class="rounded-md px-2.5 py-2.5 font-semibold text-white hover:bg-white/[0.07]">{copy.nav.viewAllProducts}</a>
                 {shell.categories.map((cat) => (
-                  <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-lg px-2.5 py-2 text-[var(--on-dark-muted)] hover:bg-white/[0.07] hover:text-white">
+                  <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-md px-2.5 py-2 text-[var(--on-dark-muted)] hover:bg-white/[0.07] hover:text-white">
                     {cat.name}
                   </a>
                 ))}
@@ -415,10 +413,10 @@ const currentYear = new Date().getUTCFullYear();
             <div class="border-t border-white/10 pt-5">
               <p class="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.nav.partnering}</p>
               <div class="grid gap-1 font-medium text-[var(--on-dark)]/90">
-                <a href={localePath(locale, '/solutions')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.partnering}</a>
-                <a href={localePath(locale, '/downloads')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.downloadsCenter}</a>
-                <a href={localePath(locale, '/insights')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.insights}</a>
-                <a href={localePath(locale, '/about')} class="rounded-lg px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.about}</a>
+                <a href={localePath(locale, '/solutions')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.partnering}</a>
+                <a href={localePath(locale, '/downloads')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.downloadsCenter}</a>
+                <a href={localePath(locale, '/insights')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.insights}</a>
+                <a href={localePath(locale, '/about')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.about}</a>
               </div>
             </div>
           </div>
@@ -429,7 +427,7 @@ const currentYear = new Date().getUTCFullYear();
               <a
                 href={switchTargetHref}
                 aria-label={switchAriaLabel}
-                class="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/[0.14]"
+                class="rounded-md border border-white/15 bg-white/[0.06] px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/[0.14]"
               >
                 {locale === 'en' ? 'EN → ID' : 'ID → EN'} ({switchTargetLabel})
               </a>
@@ -438,7 +436,6 @@ const currentYear = new Date().getUTCFullYear();
             <Button
               href={localePath(locale, '/contact')}
               variant="light"
-              shape="pill"
               size="cta"
               arrow="chevron"
               class="w-full"
@@ -536,7 +533,17 @@ const currentYear = new Date().getUTCFullYear();
               </a>
             </nav>
             <span class="text-white/20" aria-hidden="true">·</span>
-            <span>Designed by <strong class="font-medium text-white/90">kodingus</strong></span>
+            <span>
+              Designed by{' '}
+              <a
+                href="https://www.kodingus.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-white/90 underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--brand-accent)] hover:decoration-[var(--brand-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+              >
+                kodingus
+              </a>
+            </span>
           </div>
         </div>
       </div>

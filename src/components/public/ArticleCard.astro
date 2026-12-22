@@ -96,7 +96,7 @@ const footerClass = isFeatured
     ) : (
       <div
         aria-hidden="true"
-        class={`flex items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent)] ${
+        class={`flex items-center justify-center rounded-md bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent)] ${
           isFeatured ? 'h-16 w-16' : isCompact ? 'h-12 w-12' : 'h-14 w-14'
         }`}
       >
@@ -126,7 +126,7 @@ const footerClass = isFeatured
     <h3 class={titleClass}>
       <a
         href={href}
-        class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+        class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
       >
         {title}
       </a>

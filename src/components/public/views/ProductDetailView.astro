@@ -109,7 +109,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
       >
         <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
           <div class="space-y-4 lg:col-span-6" data-product-gallery="true">
-            <figure class="overflow-hidden rounded-2xl border border-white/12 bg-[var(--surface-charcoal)] shadow-[0_24px_56px_rgb(8_12_10/36%)]">
+            <figure class="overflow-hidden rounded-lg border border-white/12 bg-[var(--surface-charcoal)] shadow-[0_24px_56px_rgb(8_12_10/36%)]">
               <div class="flex aspect-[16/10] items-center justify-center overflow-hidden bg-[var(--surface-charcoal-deep)]">
                 {product.heroMediaId ? (
                   <img
@@ -171,7 +171,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                       data-gallery-width={item.width ?? ''}
                       data-gallery-height={item.height ?? ''}
                       aria-pressed={idx === 0 ? 'true' : 'false'}
-                      class="cursor-pointer overflow-hidden rounded-xl border border-white/12 bg-[var(--surface-charcoal)] text-left transition-colors hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-pressed:border-[var(--brand-accent)] aria-pressed:ring-2 aria-pressed:ring-[var(--brand-accent)]/30"
+                      class="cursor-pointer overflow-hidden rounded-md border border-white/12 bg-[var(--surface-charcoal)] text-left transition-colors hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-pressed:border-[var(--brand-accent)] aria-pressed:ring-2 aria-pressed:ring-[var(--brand-accent)]/30"
                     >
                       <img
                         src={`/api/media/${item.mediaId}`}
@@ -192,16 +192,18 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
           </div>
 
           <div class="space-y-5 lg:col-span-6">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="dmo-eyebrow text-[var(--brand-accent)]/90">{product.categoryName}</span>
-              <span aria-hidden="true" class="text-white/25">·</span>
-              <span class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-white/70">
-                {product.skuCode}
-              </span>
-              {product.isFallbackUsed && <Badge variant="dark-glass">{copy.common.fallbackNotice}</Badge>}
-            </div>
+            {product.isFallbackUsed && (
+              <div class="flex flex-wrap items-center gap-3">
+                <Badge variant="dark-glass">{copy.common.fallbackNotice}</Badge>
+              </div>
+            )}
 
-            <h1 class="dmo-page-title text-balance text-white">{product.name}</h1>
+            <div class="space-y-2">
+              <h1 class="dmo-page-title text-balance text-white">{product.name}</h1>
+              <p class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-white/70">
+                {product.skuCode}
+              </p>
+            </div>
             {product.shortTagline && <p class="dmo-lead text-white/85">{product.shortTagline}</p>}
             {product.summary && <p class="text-sm leading-relaxed text-white/75 sm:text-[15px]">{product.summary}</p>}
 
@@ -209,7 +211,6 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
               <Button
                 href={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
                 variant="primary"
-                shape="pill"
                 size="cta"
                 arrow="chevron"
               >
@@ -219,7 +220,6 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                 <Button
                   href="#technical-downloads"
                   variant="outline-dark"
-                  shape="pill"
                   size="cta"
                   arrow="down"
                 >
@@ -229,7 +229,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
             </div>
 
             {product.keyFeatures.length > 0 && (
-              <div class="rounded-2xl border border-white/12 bg-white/[0.04] p-6 backdrop-blur-xs">
+              <div class="rounded-lg border border-white/12 bg-white/[0.04] p-6 backdrop-blur-xs">
                 <h2 class="dmo-eyebrow mb-3.5 text-[var(--brand-accent)]/90">
                   {isId ? 'Fitur Utama' : 'Key Features'}
                 </h2>
@@ -327,7 +327,6 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
             slot="action"
             href={localePath(locale, '/downloads')}
             variant="surface"
-            shape="pill"
             size="compact"
             arrow="right"
           >
@@ -372,7 +371,6 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                 <Button
                   href={localePath(locale, `/solutions/${sol.slug}`)}
                   variant="surface"
-                  shape="pill"
                   size="compact"
                   arrow="right"
                 >

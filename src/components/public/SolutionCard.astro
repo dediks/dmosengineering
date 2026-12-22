@@ -68,7 +68,7 @@ const resolvedCtaLabel =
       />
     ) : (
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center pb-16">
-        <div class="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 text-[var(--brand-accent)] backdrop-blur-xs transition-transform duration-500 group-hover:scale-105">
+        <div class="flex h-20 w-20 items-center justify-center rounded-lg bg-white/10 text-[var(--brand-accent)] backdrop-blur-xs transition-transform duration-500 group-hover:scale-105">
           {iconVariant === 'residential' && (
             <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 10.5L12 3l9 7.5" />
@@ -102,7 +102,7 @@ const resolvedCtaLabel =
     <div class="dmo-editorial-scrim absolute inset-0" aria-hidden="true"></div>
 
     <div class="relative z-10 p-6 lg:p-7">
-      <span class="inline-flex rounded-full bg-black/30 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
+      <span class="inline-flex rounded-sm bg-black/30 px-2.5 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
         {kindLabel}
       </span>
     </div>
@@ -111,7 +111,7 @@ const resolvedCtaLabel =
       <h3 class="text-lg font-semibold leading-snug tracking-[-0.018em] text-white lg:text-xl">
         <a
           href={href}
-          class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
+          class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
         >
           {title}
         </a>
@@ -153,7 +153,7 @@ const resolvedCtaLabel =
       ) : (
         <div
           aria-hidden="true"
-          class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent)]"
+          class="flex h-14 w-14 items-center justify-center rounded-md bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent)]"
         >
           {iconVariant === 'residential' && (
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -195,7 +195,7 @@ const resolvedCtaLabel =
       <h3 class="mt-2.5 text-base font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
         <a
           href={href}
-          class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+          class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
         >
           {title}
         </a>

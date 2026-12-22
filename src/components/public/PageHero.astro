@@ -7,7 +7,6 @@ export interface Props {
   breadcrumbs: readonly BreadcrumbItem[];
   locale: SupportedLocale;
   variant?: 'editorial' | 'showcase';
-  eyebrow?: string;
   title?: string;
   subtitle?: string;
   maxWidth?: '3xl' | '4xl';
@@ -18,7 +17,6 @@ const {
   breadcrumbs,
   locale,
   variant = 'editorial',
-  eyebrow,
   title,
   subtitle,
   maxWidth = '3xl',
@@ -34,14 +32,9 @@ const titleWidthClass = maxWidth === '4xl' ? 'max-w-4xl' : 'max-w-3xl';
       <slot />
     ) : (
       <>
-        {(eyebrow || fallbackLabel) && (
+        {fallbackLabel && (
           <div class="mb-3.5 flex flex-wrap items-center gap-3">
-            {eyebrow && (
-              <p class="dmo-eyebrow text-[var(--brand-accent)]/90">{eyebrow}</p>
-            )}
-            {fallbackLabel && (
-              <Badge variant="dark-glass">{fallbackLabel}</Badge>
-            )}
+            <Badge variant="dark-glass">{fallbackLabel}</Badge>
           </div>
         )}
         {title && (

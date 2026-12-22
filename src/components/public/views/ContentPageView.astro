@@ -61,15 +61,6 @@ const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: '
     <>
       <PageHero
         locale={locale}
-        eyebrow={
-          page.slug !== 'about'
-            ? isId
-              ? 'Kebijakan & Kepatuhan'
-              : 'Policies & Compliance'
-            : isId
-              ? 'Profil Perusahaan'
-              : 'Company Profile'
-        }
         title={page.title}
         subtitle={page.subtitle || undefined}
         fallbackLabel={page.isFallbackUsed ? copy.common.fallbackNotice : undefined}

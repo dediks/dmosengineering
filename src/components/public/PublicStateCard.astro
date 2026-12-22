@@ -37,11 +37,11 @@ const badgeVariant = variant === 'not-found' ? 'jade' : variant === 'unavailable
 
 <div
   role={role}
-  class={`mx-auto max-w-2xl rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)]/75 px-6 py-12 text-center shadow-[var(--shadow-card)] sm:px-10 sm:py-16 ${className}`.trim()}
+  class={`mx-auto max-w-2xl rounded-lg border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)]/75 px-6 py-12 text-center shadow-[var(--shadow-card)] sm:px-10 sm:py-16 ${className}`.trim()}
 >
   <div
     aria-hidden="true"
-    class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--card)] text-[var(--brand-eucalyptus)] shadow-xs"
+    class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-md bg-[var(--card)] text-[var(--brand-eucalyptus)] shadow-xs"
   >
     {isErrorLike ? (
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -78,7 +78,7 @@ const badgeVariant = variant === 'not-found' ? 'jade' : variant === 'unavailable
   {(actionHref && actionLabel) || (secondaryHref && secondaryLabel) ? (
     <div class="mt-7 flex flex-wrap justify-center gap-3">
       {actionHref && actionLabel && (
-        <Button href={actionHref} variant="primary" shape="pill" size="cta" arrow="chevron">
+        <Button href={actionHref} variant="primary" size="cta" arrow="chevron">
           {actionLabel}
         </Button>
       )}
@@ -86,7 +86,6 @@ const badgeVariant = variant === 'not-found' ? 'jade' : variant === 'unavailable
         <Button
           href={secondaryHref}
           variant="surface"
-          shape="pill"
           size="cta"
         >
           {secondaryLabel}

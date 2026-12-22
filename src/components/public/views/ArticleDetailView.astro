@@ -10,7 +10,7 @@ import PageSection from '../PageSection.astro';
 import ProductCard from '../ProductCard.astro';
 import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
-import { PUBLIC_COPY, formatArticleType, localePath } from '../../../lib/public/i18n';
+import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import { renderSafeMarkdown } from '../../../lib/security/markdown';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -97,7 +97,6 @@ const hasRelated = Boolean(article && article.relatedProducts.length > 0);
       <PageHero
         locale={locale}
         maxWidth="4xl"
-        eyebrow={formatArticleType(article.articleType, locale)}
         title={article.title}
         subtitle={article.excerpt || undefined}
         fallbackLabel={article.isFallbackUsed ? copy.common.fallbackNotice : undefined}
@@ -122,7 +121,7 @@ const hasRelated = Boolean(article && article.relatedProducts.length > 0);
 
       <PageSection as="article" surface="white" spacing="compact">
         {article.coverMediaId && (
-          <div class="mb-12 overflow-hidden rounded-2xl bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
+          <div class="mb-12 overflow-hidden rounded-lg bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
             <img src={`/api/media/${article.coverMediaId}`} alt={article.title} class="max-h-[28rem] w-full object-cover" />
           </div>
         )}
@@ -136,7 +135,7 @@ const hasRelated = Boolean(article && article.relatedProducts.length > 0);
             <aside class="lg:col-span-4">
               <nav
                 aria-label={isId ? 'Daftar isi' : 'Table of contents'}
-                class="rounded-2xl border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-6 shadow-[var(--shadow-card)] lg:sticky lg:top-24"
+                class="rounded-lg border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-6 shadow-[var(--shadow-card)] lg:sticky lg:top-24"
               >
                 <h2 class="dmo-eyebrow mb-4 text-[var(--brand-eucalyptus)]">
                   {isId ? 'Daftar Isi' : 'On This Page'}
@@ -174,7 +173,6 @@ const hasRelated = Boolean(article && article.relatedProducts.length > 0);
               slot="action"
               href={localePath(locale, '/products')}
               variant="surface"
-              shape="pill"
               size="compact"
               arrow="right"
             >

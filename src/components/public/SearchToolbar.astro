@@ -56,7 +56,7 @@ const hasDrawerFilters = drawerFilterCount > 0;
       <button
         type="submit"
         aria-label={searchSubmitAriaLabel ?? inputLabel}
-        class="ml-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-stone)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)]"
+        class="ml-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-stone)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)]"
       >
         <svg
           class="h-4 w-4"
@@ -89,7 +89,7 @@ const hasDrawerFilters = drawerFilterCount > 0;
         data-toolbar-filter-toggle="true"
         aria-expanded={hasDrawerFilters ? 'true' : 'false'}
         aria-controls={drawerId}
-        class={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-expanded:border-transparent aria-expanded:bg-[var(--surface-charcoal)] aria-expanded:text-white sm:hidden ${
+        class={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-expanded:border-transparent aria-expanded:bg-[var(--surface-charcoal)] aria-expanded:text-white sm:hidden ${
           hasDrawerFilters
             ? 'border-transparent bg-[var(--surface-charcoal)] text-white'
             : 'border-[rgb(51_47_41/14%)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--surface-stone)]'
@@ -107,7 +107,7 @@ const hasDrawerFilters = drawerFilterCount > 0;
         </svg>
         <span>{filterToggleLabel}</span>
         {drawerFilterCount > 0 && (
-          <span class="tabular-specs rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
+          <span class="tabular-specs rounded-sm bg-white/20 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
             {drawerFilterCount}
           </span>
         )}
@@ -127,11 +127,11 @@ const hasDrawerFilters = drawerFilterCount > 0;
 
       <div class="mt-3 flex items-center gap-2 sm:mt-0 sm:gap-1.5 sm:pl-1.5">
         {hasActiveFilters && resetHref && (
-          <Button href={resetHref} variant="ghost" shape="pill" size="compact" class="px-4 sm:px-3.5">
+          <Button href={resetHref} variant="ghost" size="compact" class="px-4 sm:px-3.5">
             {resetLabel}
           </Button>
         )}
-        <Button type="submit" variant="charcoal" shape="pill" size="compact" class="flex-1 sm:flex-initial">
+        <Button type="submit" variant="charcoal" size="compact" class="flex-1 sm:flex-initial">
           {submitLabel}
         </Button>
       </div>
@@ -139,11 +139,11 @@ const hasDrawerFilters = drawerFilterCount > 0;
   ) : (
     <div class="mt-2 flex items-center gap-1.5 sm:mt-0 sm:pl-1.5">
       {hasActiveFilters && resetHref && (
-        <Button href={resetHref} variant="ghost" shape="pill" size="compact" class="px-3.5">
+        <Button href={resetHref} variant="ghost" size="compact" class="px-3.5">
           {resetLabel}
         </Button>
       )}
-      <Button type="submit" variant="charcoal" shape="pill" size="compact" class="flex-1 sm:flex-initial">
+      <Button type="submit" variant="charcoal" size="compact" class="flex-1 sm:flex-initial">
         {submitLabel}
       </Button>
     </div>

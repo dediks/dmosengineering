@@ -122,6 +122,7 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     });
     expect(primaryHtml).toContain('type="button"');
     expect(primaryHtml).toContain('btn-primary');
+    expect(primaryHtml).toContain('rounded-md');
     expect(primaryHtml).toContain('Request Quote');
     expect(primaryHtml).toContain('2/5');
     expect(primaryHtml).not.toContain('animate-spin');
@@ -222,7 +223,6 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     const heroHtml = await container.renderToString(PageHero, {
       props: {
         locale: 'en',
-        eyebrow: 'B2B Product Lineup',
         title: 'Product Catalog',
         subtitle: 'Class-D amplifier platforms.',
         breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Products' }],
@@ -230,7 +230,7 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     });
     expect(heroHtml).toContain('dmo-page-hero');
     expect(heroHtml).toContain('dmo-page-title');
-    expect(heroHtml).toContain('B2B Product Lineup');
+    expect(heroHtml).not.toContain('dmo-eyebrow');
     expect(heroHtml).toContain('bg-[var(--surface-stone)]');
     expect(heroHtml).toContain('aria-label="Breadcrumb"');
     expect(heroHtml).toContain('Product Catalog');

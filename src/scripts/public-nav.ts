@@ -240,7 +240,7 @@ function initGlobalSearch(): void {
       const li = document.createElement('li');
       const link = document.createElement('a');
       link.href = item.href;
-      link.className = 'group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
+      link.className = 'group flex items-center justify-between gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]';
 
       const name = document.createElement('span');
       name.className = 'min-w-0 truncate font-semibold text-[var(--foreground)]';
