@@ -34,6 +34,10 @@ import {
   resolveSafeMediaPath,
   resolveSolutionHeroImage,
 } from '../src/lib/public/page-heroes.ts';
+import {
+  getPartneringFallbackMetadata,
+  getPartneringShowcase,
+} from '../src/lib/public/partnering-showcase.ts';
 import { parseSafeCatalogUrl } from '../src/scripts/catalog-live.ts';
 import { calculateContrastRatio } from '../src/lib/theme/tokens.ts';
 import SolutionCard from '../src/components/public/SolutionCard.astro';
@@ -140,6 +144,21 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
     expect(getSoftwareShowcase('en').benefits.length).toBe(5);
     expect(getSoftwareShowcase('en').suites.length).toBe(3);
     expect(getSoftwareShowcase('id').suites.length).toBe(3);
+
+    // Partnering 4-page showcase configs & distinct studio hero images exist in EN + ID
+    const partneringSlugs = ['custom-solutions', 'standard-oem', 'how-we-partner', 'pricing'] as const;
+    const partneringHeroes = partneringSlugs.map((s) => resolveSolutionHeroImage(s, null));
+    expect(new Set(partneringHeroes).size).toBe(4);
+    for (const heroPath of partneringHeroes) {
+      expect(heroPath).not.toBeNull();
+      expect(fs.existsSync(path.join(ROOT_DIR, 'public', heroPath!)), heroPath!).toBe(true);
+    }
+    for (const pSlug of partneringSlugs) {
+      expect(getPartneringShowcase(pSlug, 'en')).not.toBeNull();
+      expect(getPartneringShowcase(pSlug, 'id')).not.toBeNull();
+      expect(getPartneringFallbackMetadata(pSlug, 'en')?.slug).toBe(pSlug);
+      expect(getPartneringFallbackMetadata(pSlug, 'id')?.slug).toBe(pSlug);
+    }
   });
 });
 
@@ -228,6 +247,10 @@ describe('M4 — Seeded Public Showcase Queries & Global Search (PostgreSQL PGli
 
     const sol = await getPublicSolutionBySlug(db, 'custom-solutions', 'en');
     expect(sol?.solutionKind).toBe('partnership_model');
+
+    const pricingSol = await getPublicSolutionBySlug(db, 'pricing', 'id');
+    expect(pricingSol?.solutionKind).toBe('partnership_model');
+    expect(pricingSol?.title).toContain('Harga');
 
     const art = await getPublicArticleBySlug(db, 'dante-aes67-oem-integration', 'id');
     expect(art?.bodyMarkdown.length).toBeGreaterThan(0);
@@ -405,6 +428,11 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(publicLayout.indexOf('data-mega-menu="products"')).toBeLessThan(
       publicLayout.indexOf('data-mega-menu="partnering"'),
     );
+    // Partnering mega menu + mobile drawer + footer expose all 4 core partnering pages including Pricing.
+    expect(publicLayout).toContain('/solutions/custom-solutions');
+    expect(publicLayout).toContain('/solutions/standard-oem');
+    expect(publicLayout).toContain('/solutions/how-we-partner');
+    expect(publicLayout).toContain('/solutions/pricing');
 
     // Admin CMS intentionally remains untouched on Soft Green (:root), without the public theme override.
     const adminLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/AdminLayout.astro'), 'utf8');
@@ -674,6 +702,37 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(appDetailHtml).toContain('Corporate Spaces');
     expect(appDetailHtml).toContain('Retail &amp; Public Venues');
     expect(appDetailHtml).toContain('/products?app=commercial');
+
+    // Partnering 4 pages render rich structured editorial sections in EN & ID (and pricing works even via fallback)
+    const customHtml = await container.renderToString(SolutionDetailView, {
+      props: { slug: 'custom-solutions', locale: 'en', solution: null },
+    });
+    expect(customHtml).toContain('ODM+');
+    expect(customHtml).toContain('Joint Development Manufacturing');
+    expect(customHtml).toContain('The level of customization changes.');
+
+    const oemHtml = await container.renderToString(SolutionDetailView, {
+      props: { slug: 'standard-oem', locale: 'en', solution: null },
+    });
+    expect(oemHtml).toContain('High-Density Class-D Amplification Stage');
+    expect(oemHtml).toContain('85–265 VAC');
+    expect(oemHtml).toContain('Built-in Hardware Protection');
+    expect(oemHtml).toContain('X-Pro Series');
+
+    const modelHtml = await container.renderToString(SolutionDetailView, {
+      props: { slug: 'how-we-partner', locale: 'en', solution: null },
+    });
+    expect(modelHtml).toContain('Four structured milestones');
+    expect(modelHtml).toContain('Automated End-of-Line Verification');
+    expect(modelHtml).toContain('/solutions/pricing');
+
+    const pricingIdHtml = await container.renderToString(SolutionDetailView, {
+      props: { slug: 'pricing', locale: 'id', solution: null },
+    });
+    expect(pricingIdHtml).toContain('Struktur Harga B2B Transparan');
+    expect(pricingIdHtml).toContain('Kolaborasi Target Biaya');
+    expect(pricingIdHtml).toContain('Tanpa Asumsi Tersembunyi');
+    expect(pricingIdHtml).toContain('/id/contact?solution=pricing&amp;type=request_quote');
   });
 
   it('renders clean SVG fallback emblems with zero wireframe labels when card media is missing', async () => {

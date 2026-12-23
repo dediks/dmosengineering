@@ -98,6 +98,7 @@ export interface PublicUiStrings {
     readonly oemDesc: string;
     readonly howItWorks: string;
     readonly howWePartner: string;
+    readonly pricing: string;
     readonly promptText: string;
     readonly byType: string;
     readonly byApplication: string;
@@ -193,6 +194,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       oemDesc: 'Field-proven Class-D power modules ready for fast integration.',
       howItWorks: 'How It Works',
       howWePartner: 'How We Partner',
+      pricing: 'Pricing',
       promptText: 'Not sure which model fits your platform?',
       byType: 'By Product Type',
       byApplication: 'By Application',
@@ -304,6 +306,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       oemDesc: 'Modul daya Class-D teruji yang siap diintegrasikan cepat ke lini produksi.',
       howItWorks: 'Alur Kemitraan',
       howWePartner: 'Cara Kami Bermitra',
+      pricing: 'Struktur Harga',
       promptText: 'Belum yakin model mana yang paling sesuai?',
       byType: 'Berdasarkan Jenis Produk',
       byApplication: 'Berdasarkan Aplikasi',

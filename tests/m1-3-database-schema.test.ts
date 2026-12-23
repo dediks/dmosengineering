@@ -135,7 +135,7 @@ describe('M1.3 — Drizzle 25-Table Migration, Bilingual Seeder & Real PostgreSQ
       const allSolutions = await db.query.solutions.findMany({
         with: { translations: true, productLinks: true },
       });
-      expect(allSolutions).toHaveLength(6);
+      expect(allSolutions).toHaveLength(7);
       for (const solution of allSolutions) {
         expect(solution.translations.map((t) => t.locale).sort()).toEqual(['en', 'id']);
       }

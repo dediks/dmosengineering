@@ -5,6 +5,7 @@ import SafeMarkdown from '../../ui/SafeMarkdown.astro';
 import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageHero from '../PageHero.astro';
 import PageSection from '../PageSection.astro';
+import PartneringShowcaseSections from '../PartneringShowcaseSections.astro';
 import ProductCard from '../ProductCard.astro';
 import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
@@ -13,6 +14,10 @@ import {
   getApplicationShowcase,
   resolveSolutionHeroImage,
 } from '../../../lib/public/page-heroes';
+import {
+  getPartneringFallbackMetadata,
+  getPartneringShowcase,
+} from '../../../lib/public/partnering-showcase';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -26,21 +31,51 @@ const { slug, locale, solution: preloadedSolution } = Astro.props;
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 
-const solution =
+const dbSolution =
   preloadedSolution !== undefined
     ? preloadedSolution
     : await publicRuntime.getSolution(slug, locale).catch(() => null);
+
+// Allow official partnering pages (e.g. `/solutions/pricing` before a DB re-seed) to render
+// seamlessly from curated bilingual metadata while always preferring CMS records when present.
+const partneringFallback = !dbSolution ? getPartneringFallbackMetadata(slug, locale) : null;
+const solution =
+  dbSolution ??
+  (partneringFallback
+    ? {
+        id: `fallback-${partneringFallback.slug}`,
+        slug: partneringFallback.slug,
+        solutionKind: 'partnership_model' as const,
+        heroMediaId: null,
+        title: partneringFallback.title,
+        subtitle: partneringFallback.subtitle,
+        challengeMarkdown: partneringFallback.challengeMarkdown,
+        approachMarkdown: partneringFallback.approachMarkdown,
+        highlights: [...partneringFallback.highlights],
+        seoTitle: partneringFallback.seoTitle,
+        seoDescription: partneringFallback.seoDescription,
+        recommendedProducts: [],
+        isFallbackUsed: false,
+      }
+    : null);
+
 if (!solution) {
   Astro.response.status = 404;
 }
 
 const isApplication = solution?.solutionKind === 'application';
 const appShowcase = solution && isApplication ? getApplicationShowcase(solution.slug, locale) : null;
+const partneringShowcase = solution && !isApplication ? getPartneringShowcase(solution.slug, locale) : null;
+const hasStructuredShowcase = Boolean(appShowcase || partneringShowcase);
 const heroImage = solution ? resolveSolutionHeroImage(solution.slug, solution.heroMediaId) : null;
 const hasRecommended = Boolean(solution && solution.recommendedProducts.length > 0);
 const catalogFilteredHref = appShowcase
   ? localePath(locale, `/products?app=${appShowcase.catalogAppTag}`)
-  : localePath(locale, '/products');
+  : partneringShowcase?.kind === 'pricing'
+    ? localePath(locale, '/solutions/how-we-partner')
+    : localePath(locale, '/products');
+
+const inquiryTypeParam = partneringShowcase?.kind === 'pricing' ? 'request_quote' : 'oem_custom_project';
 
 const hasEditorialBody = Boolean(
   solution &&
@@ -93,27 +128,37 @@ const hasEditorialBody = Boolean(
       >
         <div slot="actions" class="mt-7 flex flex-wrap gap-3">
           <Button
-            href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
+            href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=${inquiryTypeParam}`)}
             variant="primary"
             size="cta"
             icon="quote"
           >
-            {copy.common.requestQuote}
+            {partneringShowcase?.kind === 'pricing'
+              ? isId
+                ? 'Diskusikan Target Biaya'
+                : 'Request Feasibility & Quote'
+              : copy.common.requestQuote}
           </Button>
           <Button
             href={catalogFilteredHref}
             variant="outline-dark"
             size="cta"
-            icon="catalog"
+            icon={partneringShowcase?.kind === 'pricing' ? 'layers' : 'catalog'}
           >
             {appShowcase
               ? isId
                 ? 'Lihat Produk untuk Aplikasi Ini'
                 : 'Filter Matching Hardware'
-              : copy.common.backToCatalog}
+              : partneringShowcase?.kind === 'pricing'
+                ? copy.nav.howWePartner
+                : copy.common.backToCatalog}
           </Button>
         </div>
       </PageHero>
+
+      {partneringShowcase && (
+        <PartneringShowcaseSections showcase={partneringShowcase} locale={locale} />
+      )}
 
       {appShowcase && (
         <PageSection
@@ -248,7 +293,7 @@ const hasEditorialBody = Boolean(
         <PageSection
           surface={appShowcase ? 'stone' : 'white'}
           spacing="default"
-          borderTop={Boolean(appShowcase)}
+          borderTop={Boolean(hasStructuredShowcase)}
         >
           <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div class="space-y-10 lg:col-span-8">
@@ -352,7 +397,7 @@ const hasEditorialBody = Boolean(
             ? 'Bagikan target daya, dimensi kabinet, serta estimasi volume proyek Anda kepada tim rekayasa kami.'
             : 'Share your power targets, mechanical envelope, and project volume with our engineering team.'
         }
-        primaryHref={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
+        primaryHref={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=${inquiryTypeParam}`)}
         primaryLabel={copy.common.requestQuote}
         secondaryHref={localePath(locale, '/solutions')}
         secondaryLabel={isId ? 'Semua Solusi' : 'All Solutions'}

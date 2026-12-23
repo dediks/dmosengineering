@@ -73,6 +73,7 @@ const SEED_IDS = {
     customSolutions: '70000000-0000-4000-8000-000000000004',
     standardOem: '70000000-0000-4000-8000-000000000005',
     howWePartner: '70000000-0000-4000-8000-000000000006',
+    pricing: '70000000-0000-4000-8000-000000000007',
   },
   pages: {
     about: '80000000-0000-4000-8000-000000000001',
@@ -1102,6 +1103,14 @@ export async function seedDatabase(
       sortOrder: 3,
       isPublished: true,
     },
+    {
+      id: SEED_IDS.solutions.pricing,
+      solutionKind: 'partnership_model' as const,
+      slug: 'pricing',
+      heroMediaId: SEED_IDS.media.customOemHero,
+      sortOrder: 4,
+      isPublished: true,
+    },
   ];
   await db.insert(schema.solutions).values(solutionRows).onConflictDoNothing();
 
@@ -1264,6 +1273,44 @@ export async function seedDatabase(
         seoTitle: 'Cara Kami Bermitra | DMOS Engineering',
         seoDescription: 'Pelajari alur kerja 4 tahap kemitraan OEM & Co-Development DMOS Engineering.',
       },
+      {
+        solutionId: SEED_IDS.solutions.pricing,
+        locale: 'en',
+        title: 'Pricing & Commercial Approach',
+        subtitle:
+          'Transparent B2B quoting anchored to your power specifications, target cost, engineering scope, and multi-year volume.',
+        challengeMarkdown:
+          'Fixed e-commerce price sheets rarely reflect real cabinet thermal limits, certification scope, or multi-year OEM volume commitments.',
+        approachMarkdown:
+          'Bring your target cost and application brief early — we validate technical feasibility transparently and map volume tiers with zero hidden assumptions.',
+        highlightsJson: [
+          'Target cost feasibility review up front',
+          'Scope-driven NRE (OEM vs ODM+ vs JDM)',
+          'Transparent multi-year volume pricing tiers',
+        ],
+        seoTitle: 'OEM & Custom Solutions Pricing | DMOS Engineering',
+        seoDescription:
+          'Learn how DMOS Engineering structures transparent B2B pricing for OEM modules and custom audio platforms.',
+      },
+      {
+        solutionId: SEED_IDS.solutions.pricing,
+        locale: 'id',
+        title: 'Struktur Harga & Pendekatan Komersial',
+        subtitle:
+          'Penawaran B2B transparan berbasis spesifikasi daya, target biaya, ruang lingkup rekayasa, dan volume multi-tahun.',
+        challengeMarkdown:
+          'Daftar harga e-commerce statis tidak mencerminkan batasan termal kabinet, cakupan sertifikasi, maupun komitmen volume OEM multi-tahun.',
+        approachMarkdown:
+          'Bawa target biaya dan spesifikasi aplikasi Anda sejak awal — kami memvalidasi kelayakan teknis secara terbuka dan memetakan tier volume tanpa asumsi tersembunyi.',
+        highlightsJson: [
+          'Uji kelayakan target biaya sejak awal',
+          'NRE terukur sesuai ruang lingkup (OEM / ODM+ / JDM)',
+          'Tingkatan harga volume multi-tahun transparan',
+        ],
+        seoTitle: 'Struktur Harga OEM & Solusi Kustom | DMOS Engineering',
+        seoDescription:
+          'Pelajari cara DMOS Engineering menyusun struktur harga B2B yang transparan untuk modul OEM dan platform audio kustom.',
+      },
     ])
     .onConflictDoNothing();
 
@@ -1279,6 +1326,11 @@ export async function seedDatabase(
       { solutionId: SEED_IDS.solutions.residentialAudio, productId: SEED_IDS.products.m800Sub, sortOrder: 1 },
       { solutionId: SEED_IDS.solutions.residentialAudio, productId: SEED_IDS.products.c88Dsp, sortOrder: 2 },
       { solutionId: SEED_IDS.solutions.standardOem, productId: SEED_IDS.products.x2500Dsp, sortOrder: 1 },
+      { solutionId: SEED_IDS.solutions.standardOem, productId: SEED_IDS.products.x1200Pfc, sortOrder: 2 },
+      { solutionId: SEED_IDS.solutions.standardOem, productId: SEED_IDS.products.m800Sub, sortOrder: 3 },
+      { solutionId: SEED_IDS.solutions.customSolutions, productId: SEED_IDS.products.x2500Dsp, sortOrder: 1 },
+      { solutionId: SEED_IDS.solutions.customSolutions, productId: SEED_IDS.products.r4800Dante, sortOrder: 2 },
+      { solutionId: SEED_IDS.solutions.customSolutions, productId: SEED_IDS.products.c88Dsp, sortOrder: 3 },
     ])
     .onConflictDoNothing();
 

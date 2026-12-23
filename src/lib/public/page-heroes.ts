@@ -41,6 +41,7 @@ export const SOLUTION_HERO_FALLBACKS: Readonly<Record<string, string>> = {
   'custom-solutions': '/images/hero-lab-dark.webp',
   'standard-oem': '/images/hero-all-products.webp',
   'how-we-partner': '/images/hero-global-reach.webp',
+  pricing: '/images/hero-lab-daylight.webp',
 };
 
 export function resolveSafeMediaPath(raw: string | null | undefined): string | null {

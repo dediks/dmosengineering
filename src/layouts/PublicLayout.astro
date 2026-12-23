@@ -256,8 +256,8 @@ const brandSecondary = brandSecondaryParts.join(' ');
                     <a href={localePath(locale, '/solutions/how-we-partner')} class="block rounded-md px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
                       {copy.nav.howWePartner}
                     </a>
-                    <a href={localePath(locale, '/solutions')} class="block rounded-md px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
-                      {copy.nav.byApplication}
+                    <a href={localePath(locale, '/solutions/pricing')} class="block rounded-md px-2.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.07]">
+                      {copy.nav.pricing}
                     </a>
                     <a href={localePath(locale, '/policies/iso-quality-compliance')} class="block rounded-md px-2.5 py-2 text-sm text-[var(--on-dark-muted)] transition-colors hover:bg-white/[0.07] hover:text-white">
                       {copy.nav.qualityAndTesting}
@@ -419,10 +419,18 @@ const brandSecondary = brandSecondaryParts.join(' ');
             <div class="border-t border-white/10 pt-5">
               <p class="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.nav.partnering}</p>
               <div class="grid gap-1 font-medium text-[var(--on-dark)]/90">
-                <a href={localePath(locale, '/solutions')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.partnering}</a>
-                <a href={localePath(locale, '/downloads')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.downloadsCenter}</a>
-                <a href={localePath(locale, '/insights')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.insights}</a>
-                <a href={localePath(locale, '/about')} class="rounded-md px-2.5 py-2.5 hover:bg-white/[0.07] hover:text-white">{copy.nav.about}</a>
+                <a href={localePath(locale, '/solutions/custom-solutions')} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.customSolutions}</a>
+                <a href={localePath(locale, '/solutions/standard-oem')} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.oem}</a>
+                <a href={localePath(locale, '/solutions/how-we-partner')} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.howWePartner}</a>
+                <a href={localePath(locale, '/solutions/pricing')} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.pricing}</a>
+              </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-5">
+              <div class="grid gap-1 font-medium text-[var(--on-dark)]/90">
+                <a href={localePath(locale, '/downloads')} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.downloadsCenter}</a>
+                <a href={localePath(locale, '/insights')} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.insights}</a>
+                <a href={localePath(locale, '/about')} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">{copy.nav.about}</a>
               </div>
             </div>
           </div>
@@ -499,6 +507,7 @@ const brandSecondary = brandSecondaryParts.join(' ');
               <li><a href={localePath(locale, '/solutions/custom-solutions')} class="transition-colors hover:text-white hover:underline">{copy.nav.customSolutions}</a></li>
               <li><a href={localePath(locale, '/solutions/standard-oem')} class="transition-colors hover:text-white hover:underline">{copy.nav.oem}</a></li>
               <li><a href={localePath(locale, '/solutions/how-we-partner')} class="transition-colors hover:text-white hover:underline">{copy.nav.howWePartner}</a></li>
+              <li><a href={localePath(locale, '/solutions/pricing')} class="transition-colors hover:text-white hover:underline">{copy.nav.pricing}</a></li>
               <li><a href={localePath(locale, '/insights')} class="transition-colors hover:text-white hover:underline">{copy.nav.insights}</a></li>
               <li><a href={localePath(locale, '/about')} class="transition-colors hover:text-white hover:underline">{copy.nav.about}</a></li>
             </ul>
