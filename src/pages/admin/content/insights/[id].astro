@@ -1,21 +1,21 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../components/admin/AdminCard.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import FormField from '../../../components/admin/FormField.astro';
-import SlugField from '../../../components/admin/SlugField.astro';
-import LocaleTabs from '../../../components/admin/LocaleTabs.astro';
-import Button from '../../../components/ui/Button.astro';
-import SafeMarkdown from '../../../components/ui/SafeMarkdown.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { contentRuntime } from '../../../lib/content/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
-import { flattenZodErrors, formString } from '../../../lib/catalog/schemas';
-import { emptyArticleTranslation, type ArticleDetail } from '../../../lib/content/articles';
-import { parseArticleForm } from '../../../lib/content/schemas';
-import type { MediaOption } from '../../../lib/catalog/products';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import SlugField from '../../../../components/admin/SlugField.astro';
+import LocaleTabs from '../../../../components/admin/LocaleTabs.astro';
+import Button from '../../../../components/ui/Button.astro';
+import SafeMarkdown from '../../../../components/ui/SafeMarkdown.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { contentRuntime } from '../../../../lib/content/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import { flattenZodErrors, formString } from '../../../../lib/catalog/schemas';
+import { emptyArticleTranslation, type ArticleDetail } from '../../../../lib/content/articles';
+import { parseArticleForm } from '../../../../lib/content/schemas';
+import type { MediaOption } from '../../../../lib/catalog/products';
 
 const user = Astro.locals.user;
 if (!user || user.role === 'sales') {
@@ -73,7 +73,7 @@ if (!loadError && Astro.request.method === 'POST') {
   if (formString(form, 'intent') === 'delete' && existing) {
     try {
       await contentRuntime.deleteArticle({ id: existing.id, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/insights?status=deleted', 303);
+      return Astro.redirect('/admin/content/insights?status=deleted', 303);
     } catch (err) {
       flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'Delete failed.' };
       Astro.response.status = err instanceof CatalogError ? err.status : 500;
@@ -105,7 +105,7 @@ if (!loadError && Astro.request.method === 'POST') {
       try {
         const saved = await contentRuntime.upsertArticle({ ...parsed.data, id: isNew ? null : routeId }, { userId: user.id, ipAddress });
         const q = saved.redirectsRecorded > 0 ? `?status=saved&redirects=${saved.redirectsRecorded}` : '?status=saved';
-        return Astro.redirect(`/admin/insights/${saved.id}${q}`, 303);
+        return Astro.redirect(`/admin/content/insights/${saved.id}${q}`, 303);
       } catch (err) {
         if (err instanceof CatalogError) {
           fieldErrors = err.fieldErrors;
@@ -128,7 +128,7 @@ if (!loadError && Astro.request.method === 'POST') {
 <AdminLayout title={isNew ? 'New Article' : `Edit ${existing?.en.title || 'Article'}`} sectionLabel="Content">
   <AdminPageHeader
     title={isNew ? 'New article' : `Edit: ${existing?.en.title || formValues.slug}`}
-    backHref="/admin/insights"
+    backHref="/admin/content/insights"
     backLabel="Back to insights"
   >
     {existing && (
@@ -152,7 +152,7 @@ if (!loadError && Astro.request.method === 'POST') {
     <>
       {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
-      <form method="POST" action={`/admin/insights/${isNew ? 'new' : routeId}`} class="space-y-8">
+      <form method="POST" action={`/admin/content/insights/${isNew ? 'new' : routeId}`} class="space-y-8">
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
@@ -270,7 +270,7 @@ if (!loadError && Astro.request.method === 'POST') {
         )}
 
         <div class="flex justify-end gap-3">
-          <Button href="/admin/insights" variant="outline" size="md">Cancel</Button>
+          <Button href="/admin/content/insights" variant="outline" size="md">Cancel</Button>
           <Button type="submit" variant="primary" size="md">{isNew ? 'Create article' : 'Save changes'}</Button>
         </div>
       </form>
@@ -284,7 +284,7 @@ if (!loadError && Astro.request.method === 'POST') {
           impacts={[{ relation: 'Article translations', count: existing.id_.title ? 2 : 1, detail: 'Permanently removed.' }]}
           confirmLabel="Delete permanently"
           cancelLabel="Keep article"
-          formAction={`/admin/insights/${existing.id}`}
+          formAction={`/admin/content/insights/${existing.id}`}
           csrfToken={csrfToken}
           targetInputName="intent"
           targetInputValue="delete"
@@ -294,6 +294,6 @@ if (!loadError && Astro.request.method === 'POST') {
   )}
 
   <script>
-    import '../../../scripts/catalog-admin';
+    import '../../../../scripts/catalog-admin';
   </script>
 </AdminLayout>

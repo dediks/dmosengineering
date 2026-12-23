@@ -1,21 +1,21 @@
 ---
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import Button from '../../components/ui/Button.astro';
-import Badge from '../../components/ui/Badge.astro';
-import SelectField from '../../components/ui/SelectField.astro';
-import FilterChip from '../../components/public/FilterChip.astro';
-import Table from '../../components/ui/Table.astro';
-import ProgressTrack from '../../components/ui/ProgressTrack.astro';
-import LinearActivityBar from '../../components/ui/LinearActivityBar.astro';
-import ImpactModal from '../../components/admin/ImpactModal.astro';
-import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/admin/AdminCard.astro';
-import FlashBanner from '../../components/admin/FlashBanner.astro';
-import FormField from '../../components/admin/FormField.astro';
-import SlugField from '../../components/admin/SlugField.astro';
-import Pagination from '../../components/admin/Pagination.astro';
-import EmptyState from '../../components/admin/EmptyState.astro';
-import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../../lib/theme/tokens';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Button from '../../../components/ui/Button.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import SelectField from '../../../components/ui/SelectField.astro';
+import FilterChip from '../../../components/public/FilterChip.astro';
+import Table from '../../../components/ui/Table.astro';
+import ProgressTrack from '../../../components/ui/ProgressTrack.astro';
+import LinearActivityBar from '../../../components/ui/LinearActivityBar.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import SlugField from '../../../components/admin/SlugField.astro';
+import Pagination from '../../../components/admin/Pagination.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
+import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../../../lib/theme/tokens';
 
 // Access control: `/admin/*` is guarded centrally by src/middleware.ts (session + RBAC, all roles allowed here).
 
@@ -78,7 +78,7 @@ const sampleImpacts = [
 ] as const;
 ---
 
-<AdminLayout title="Living Design System & UI Kit" sectionLabel="M1.1 Living UI Kit">
+<AdminLayout title="Living Design System & UI Kit" sectionLabel="System">
   <div class="space-y-12">
     <!-- Hero Intro -->
     <section
@@ -482,7 +482,7 @@ const sampleImpacts = [
         </div>
 
         <EmptyState variant="dashed" message="Sample empty state for tables or repeater lists." />
-        <Pagination page={2} lastPage={5} basePath="/admin/ui-kit" class="mt-0" />
+        <Pagination page={2} lastPage={5} basePath="/admin/system/ui-kit" class="mt-0" />
       </AdminCard>
     </section>
   </div>

@@ -1,0 +1,21 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminErrorState from '../../components/admin/AdminErrorState.astro';
+import { ADMIN_ROUTES } from '../../lib/admin/navigation';
+
+const user = Astro.locals.user;
+if (!user) {
+  return Astro.redirect(ADMIN_ROUTES.login, 302);
+}
+
+Astro.response.status = 404;
+---
+
+<AdminLayout title="Page Not Found" breadcrumbTitle="Not Found">
+  <AdminErrorState
+    code={404}
+    title="Admin route not found"
+    description="The admin page you requested does not exist or may have moved to another functional group in the sidebar."
+    requestedPath={Astro.url.pathname}
+  />
+</AdminLayout>

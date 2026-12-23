@@ -1,0 +1,20 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminErrorState from '../../components/admin/AdminErrorState.astro';
+import { ADMIN_ROUTES } from '../../lib/admin/navigation';
+
+const user = Astro.locals.user;
+if (!user) {
+  return Astro.redirect(ADMIN_ROUTES.login, 302);
+}
+
+Astro.response.status = 403;
+---
+
+<AdminLayout title="Access Restricted" breadcrumbTitle="Access Restricted">
+  <AdminErrorState
+    code={403}
+    title="You do not have permission to access this module"
+    description={`Your account role (${user.role.replace('_', ' ')}) is not authorized for the requested admin area. Return to the dashboard or contact a Super Admin if you need expanded access.`}
+  />
+</AdminLayout>

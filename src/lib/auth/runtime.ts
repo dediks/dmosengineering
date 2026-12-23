@@ -1,5 +1,10 @@
 import { getDb } from '../../db/index.ts';
-import { getDashboardStats, type DashboardStats } from '../admin/dashboard.ts';
+import {
+  getDashboardStats,
+  getSidebarBadges,
+  type AdminSidebarBadges,
+  type DashboardStats,
+} from '../admin/dashboard.ts';
 import { globalRateLimiter } from '../security/rate-limiter.ts';
 import type { AdminRole } from './rbac.ts';
 import { authenticateAdmin, logoutAdmin, type LoginInput, type LoginResult } from './service.ts';
@@ -21,5 +26,8 @@ export const authRuntime = {
   },
   dashboard(role: AdminRole): Promise<DashboardStats> {
     return getDashboardStats(getDb(), role);
+  },
+  sidebarBadges(role: AdminRole): Promise<AdminSidebarBadges> {
+    return getSidebarBadges(getDb(), role);
   },
 };

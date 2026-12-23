@@ -22,11 +22,11 @@ const runtime = vi.hoisted(() => ({
 
 vi.mock('../src/lib/catalog/runtime', () => ({ catalogRuntime: runtime }));
 
-import CategoriesPage from '../src/pages/admin/categories/index.astro';
-import CategoryEditPage from '../src/pages/admin/categories/[id].astro';
-import SpecGroupsPage from '../src/pages/admin/spec-groups.astro';
-import ProductsPage from '../src/pages/admin/products/index.astro';
-import ProductEditPage from '../src/pages/admin/products/[id].astro';
+import CategoriesPage from '../src/pages/admin/catalog/categories/index.astro';
+import CategoryEditPage from '../src/pages/admin/catalog/categories/[id].astro';
+import SpecGroupsPage from '../src/pages/admin/catalog/spec-groups.astro';
+import ProductsPage from '../src/pages/admin/catalog/products/index.astro';
+import ProductEditPage from '../src/pages/admin/catalog/products/[id].astro';
 import { CatalogError } from '../src/lib/catalog/errors';
 import { getNavItemsForRole } from '../src/lib/auth/rbac';
 
@@ -53,7 +53,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
   it('categories list & edit pages: block sales, render hierarchy, block-in-use modal, and validate POSTs', async () => {
     const container = await AstroContainer.create();
     const denied = await container.renderToResponse(CategoriesPage, {
-      request: new Request('http://127.0.0.1:4321/admin/categories'),
+      request: new Request('http://127.0.0.1:4321/admin/catalog/categories'),
       locals: { user: sales },
     });
     expect(denied.status).toBe(302);
@@ -67,7 +67,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
       },
     ]);
     const listRes = await container.renderToResponse(CategoriesPage, {
-      request: new Request('http://127.0.0.1:4321/admin/categories'),
+      request: new Request('http://127.0.0.1:4321/admin/catalog/categories'),
       locals: { user: editor, csrfToken: 'tok' },
     });
     expect(listRes.status).toBe(200);
@@ -80,7 +80,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
     // Invalid non-UUID edit route returns 404 without calling DB
     const badId = await container.renderToResponse(CategoryEditPage, {
       params: { id: 'not-a-uuid' },
-      request: new Request('http://127.0.0.1:4321/admin/categories/not-a-uuid'),
+      request: new Request('http://127.0.0.1:4321/admin/catalog/categories/not-a-uuid'),
       locals: { user: editor, csrfToken: 'tok' },
     });
     expect(badId.status).toBe(404);
@@ -92,7 +92,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
     runtime.upsertCategory.mockResolvedValue({ id: CAT_ID, slug: 'dsp-modules', redirectsRecorded: 0 });
     const createRes = await container.renderToResponse(CategoryEditPage, {
       params: { id: 'new' },
-      request: new Request('http://127.0.0.1:4321/admin/categories/new', {
+      request: new Request('http://127.0.0.1:4321/admin/catalog/categories/new', {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ slug: 'dsp-modules', 'en.name': 'DSP Modules', isActive: 'on' }),
@@ -100,7 +100,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
       locals: { user: editor, csrfToken: 'tok', clientIp: '10.0.0.1' },
     });
     expect(createRes.status).toBe(303);
-    expect(createRes.headers.get('Location')).toBe(`/admin/categories/${CAT_ID}?status=saved`);
+    expect(createRes.headers.get('Location')).toBe(`/admin/catalog/categories/${CAT_ID}?status=saved`);
   });
 
   it('spec-groups page: renders list, handles duplicate error cleanly, and enforces impact modal', async () => {
@@ -113,7 +113,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
     ]);
     const container = await AstroContainer.create();
     const res = await container.renderToResponse(SpecGroupsPage, {
-      request: new Request('http://127.0.0.1:4321/admin/spec-groups'),
+      request: new Request('http://127.0.0.1:4321/admin/catalog/spec-groups'),
       locals: { user: editor, csrfToken: 'tok' },
     });
     expect(res.status).toBe(200);
@@ -125,7 +125,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
       new CatalogError('DUPLICATE', 'A specification group with this code already exists.', { code: 'Code is already in use.' }),
     );
     const dupRes = await container.renderToResponse(SpecGroupsPage, {
-      request: new Request('http://127.0.0.1:4321/admin/spec-groups', {
+      request: new Request('http://127.0.0.1:4321/admin/catalog/spec-groups', {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ code: 'power', nameEn: 'Power Dup' }),
@@ -152,7 +152,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
 
     const container = await AstroContainer.create();
     const listRes = await container.renderToResponse(ProductsPage, {
-      request: new Request('http://127.0.0.1:4321/admin/products'),
+      request: new Request('http://127.0.0.1:4321/admin/catalog/products'),
       locals: { user: editor, csrfToken: 'tok' },
     });
     expect(listRes.status).toBe(200);
@@ -168,7 +168,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
 
     const editRes = await container.renderToResponse(ProductEditPage, {
       params: { id: 'new' },
-      request: new Request('http://127.0.0.1:4321/admin/products/new'),
+      request: new Request('http://127.0.0.1:4321/admin/catalog/products/new'),
       locals: { user: editor, csrfToken: 'tok' },
     });
     expect(editRes.status).toBe(200);
@@ -183,7 +183,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
     runtime.upsertProduct.mockResolvedValue({ id: ID, slug: 'dmo-x2500', redirectsRecorded: 0 });
     const postRes = await container.renderToResponse(ProductEditPage, {
       params: { id: 'new' },
-      request: new Request('http://127.0.0.1:4321/admin/products/new', {
+      request: new Request('http://127.0.0.1:4321/admin/catalog/products/new', {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -203,7 +203,7 @@ describe('M2.3 — Admin Categories, Spec Groups & Products Pages', () => {
       locals: { user: editor, csrfToken: 'tok' },
     });
     expect(postRes.status).toBe(303);
-    expect(postRes.headers.get('Location')).toBe(`/admin/products/${ID}?status=saved`);
+    expect(postRes.headers.get('Location')).toBe(`/admin/catalog/products/${ID}?status=saved`);
     expect(runtime.upsertProduct).toHaveBeenCalledTimes(1);
     expect(runtime.upsertProduct.mock.calls[0]![0].specs).toEqual([
       {
@@ -234,11 +234,11 @@ describe('M2.3 — Static Security & Layering Checks', () => {
       'src/scripts/catalog-admin.ts',
       'src/components/admin/ProductSpecRow.astro',
       'src/components/admin/ProductGalleryRow.astro',
-      'src/pages/admin/categories/index.astro',
-      'src/pages/admin/categories/[id].astro',
-      'src/pages/admin/spec-groups.astro',
-      'src/pages/admin/products/index.astro',
-      'src/pages/admin/products/[id].astro',
+      'src/pages/admin/catalog/categories/index.astro',
+      'src/pages/admin/catalog/categories/[id].astro',
+      'src/pages/admin/catalog/spec-groups.astro',
+      'src/pages/admin/catalog/products/index.astro',
+      'src/pages/admin/catalog/products/[id].astro',
     ];
     for (const rel of files) {
       const code = readCode(rel);

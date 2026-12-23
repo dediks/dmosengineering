@@ -1,16 +1,16 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import EmptyState from '../../../components/admin/EmptyState.astro';
-import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
-import Table from '../../../components/ui/Table.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { contentRuntime } from '../../../lib/content/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
-import type { ContentPageListItem } from '../../../lib/content/pages';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import EmptyState from '../../../../components/admin/EmptyState.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import Button from '../../../../components/ui/Button.astro';
+import Table from '../../../../components/ui/Table.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { contentRuntime } from '../../../../lib/content/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import type { ContentPageListItem } from '../../../../lib/content/pages';
 
 const user = Astro.locals.user;
 if (!user || user.role === 'sales') {
@@ -30,7 +30,7 @@ if (Astro.request.method === 'POST') {
   } else {
     try {
       await contentRuntime.deletePage({ id: parsed.data.deleteId, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/pages?status=deleted', 303);
+      return Astro.redirect('/admin/content/pages?status=deleted', 303);
     } catch (err) {
       flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'The page could not be deleted.' };
       Astro.response.status = err instanceof CatalogError ? err.status : 500;
@@ -64,7 +64,7 @@ const headers = [
     title="Policy & Company Pages"
     subtitle="Manage About Us, OEM Warranty Policy, RMA Claim Procedure, ISO Quality Compliance, and Privacy Policy."
   >
-    <Button slot="actions" href="/admin/pages/new" variant="primary" size="md">+ New page</Button>
+    <Button slot="actions" href="/admin/content/pages/new" variant="primary" size="md">+ New page</Button>
   </AdminPageHeader>
 
   {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
@@ -80,7 +80,7 @@ const headers = [
         return (
           <tr>
             <td class="px-3.5 py-2.5">
-              <a href={`/admin/pages/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">{item.titleEn}</a>
+              <a href={`/admin/content/pages/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">{item.titleEn}</a>
             </td>
             <td class="px-3.5 py-2.5 text-xs uppercase font-bold text-[var(--foreground-muted)]">{item.pageGroup}</td>
             <td class="tabular-specs px-3.5 py-2.5 text-xs text-[var(--foreground-muted)]">{publicUrl}</td>
@@ -95,7 +95,7 @@ const headers = [
             </td>
             <td class="px-3.5 py-2.5">
               <div class="flex items-center justify-end gap-2">
-                <Button variant="outline" size="sm" href={`/admin/pages/${item.id}`}>Edit</Button>
+                <Button variant="outline" size="sm" href={`/admin/content/pages/${item.id}`}>Edit</Button>
                 <Button variant="destructive" size="sm" type="button" dataOpenImpactModal={`delete-page-${item.id}`} ariaHaspopup="dialog" ariaControls={`delete-page-${item.id}`}>
                   Delete…
                 </Button>
@@ -116,7 +116,7 @@ const headers = [
       impacts={[{ relation: 'Footer link slot', count: item.showInFooter ? 1 : 0, detail: 'Removed from site footer.' }]}
       confirmLabel="Delete permanently"
       cancelLabel="Keep page"
-      formAction="/admin/pages"
+      formAction="/admin/content/pages"
       csrfToken={csrfToken}
       targetInputName="deleteId"
       targetInputValue={item.id}

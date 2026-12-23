@@ -1,0 +1,47 @@
+---
+import AdminCard from './AdminCard.astro';
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import { ADMIN_ROUTES } from '../../lib/admin/navigation';
+
+export interface Props {
+  code: 403 | 404;
+  title: string;
+  description: string;
+  requestedPath?: string;
+}
+
+const { code, title, description, requestedPath } = Astro.props;
+---
+
+<section class="mx-auto max-w-xl py-10" aria-labelledby="admin-error-heading">
+  <AdminCard padding="lg" class="space-y-5">
+    <div class="flex items-center gap-2.5">
+      <Badge variant={code === 403 ? 'destructive' : 'paper'}>{`HTTP ${code}`}</Badge>
+      <Badge variant="jade">{code === 403 ? 'Access Restricted' : 'Route Not Found'}</Badge>
+    </div>
+
+    <div class="space-y-2">
+      <h1 id="admin-error-heading" class="text-2xl font-bold tracking-tight text-[var(--foreground)]">
+        {title}
+      </h1>
+      <p class="text-sm leading-relaxed text-[var(--foreground-muted)]">{description}</p>
+      {
+        requestedPath && (
+          <p class="tabular-specs rounded-lg border border-[var(--border)] bg-[var(--brand-paper)] px-3 py-2 text-xs text-[var(--foreground-muted)]">
+            {requestedPath}
+          </p>
+        )
+      }
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-1">
+      <Button href={ADMIN_ROUTES.dashboard} variant="primary" size="md">
+        Return to Dashboard
+      </Button>
+      <Button href="/" variant="outline" size="md">
+        Open Public Site
+      </Button>
+    </div>
+  </AdminCard>
+</section>

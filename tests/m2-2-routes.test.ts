@@ -23,8 +23,8 @@ vi.mock('../src/lib/admin/runtime', () => ({ adminRuntime: runtime }));
 import { GET as downloadGet } from '../src/pages/api/downloads/[id]';
 import { GET as mediaGet } from '../src/pages/api/media/[id]';
 import { POST as uploadPost } from '../src/pages/api/admin/upload';
-import MediaPage from '../src/pages/admin/media.astro';
-import DocumentsPage from '../src/pages/admin/documents.astro';
+import MediaPage from '../src/pages/admin/assets/media.astro';
+import DocumentsPage from '../src/pages/admin/assets/documents.astro';
 import { UploadError } from '../src/lib/uploads/errors';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
@@ -277,7 +277,7 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
     runtime.listMedia.mockResolvedValue({ items: [mediaItem], total: 1, page: 1 });
     const container = await AstroContainer.create();
     const res = await container.renderToResponse(MediaPage, {
-      request: new Request('http://127.0.0.1:4321/admin/media'),
+      request: new Request('http://127.0.0.1:4321/admin/assets/media'),
       locals: { cspNonce: 'n', csrfToken: 'tok.en', user: editor },
     });
     expect(res.status).toBe(200);
@@ -293,7 +293,7 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
     expect(html).toContain(`id="delete-media-${ID}"`);
     expect(html).toContain('Product hero images');
     expect(html).toContain('name="deleteId"');
-    expect(html).toContain('action="/admin/media"');
+    expect(html).toContain('action="/admin/assets/media"');
     expect(html).not.toContain('animate-spin');
   });
 
@@ -301,13 +301,13 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
     runtime.listMedia.mockRejectedValue(new Error('db down'));
     const container = await AstroContainer.create();
     const res = await container.renderToResponse(MediaPage, {
-      request: new Request('http://127.0.0.1:4321/admin/media'),
+      request: new Request('http://127.0.0.1:4321/admin/assets/media'),
       locals: { csrfToken: 't', user: editor },
     });
     expect(await res.text()).toContain('temporarily unavailable');
 
     const denied = await container.renderToResponse(MediaPage, {
-      request: new Request('http://127.0.0.1:4321/admin/media'),
+      request: new Request('http://127.0.0.1:4321/admin/assets/media'),
       locals: { user: sales },
     });
     expect(denied.status).toBe(302);
@@ -320,7 +320,7 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
     const container = await AstroContainer.create();
     const post = (value: string) =>
       container.renderToResponse(MediaPage, {
-        request: new Request('http://127.0.0.1:4321/admin/media', {
+        request: new Request('http://127.0.0.1:4321/admin/assets/media', {
           method: 'POST',
           headers: { 'content-type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams({ deleteId: value }),
@@ -333,7 +333,7 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
 
     const ok = await post(ID);
     expect(ok.status).toBe(303);
-    expect(ok.headers.get('Location')).toBe('/admin/media?status=deleted');
+    expect(ok.headers.get('Location')).toBe('/admin/assets/media?status=deleted');
     expect(runtime.deleteMedia).toHaveBeenCalledWith({ id: ID, actorUserId: 'u1', ipAddress: '10.0.0.8' });
   });
 
@@ -342,7 +342,7 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
     runtime.listProductOptions.mockResolvedValue([{ id: ID, skuCode: 'DMO-X2500' }]);
     const container = await AstroContainer.create();
     const res = await container.renderToResponse(DocumentsPage, {
-      request: new Request('http://127.0.0.1:4321/admin/documents'),
+      request: new Request('http://127.0.0.1:4321/admin/assets/documents'),
       locals: { cspNonce: 'n', csrfToken: 'tok.en', user: editor },
     });
     expect(res.status).toBe(200);
@@ -367,7 +367,7 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
     const container = await AstroContainer.create();
     const post = (params: Record<string, string>) =>
       container.renderToResponse(DocumentsPage, {
-        request: new Request('http://127.0.0.1:4321/admin/documents', {
+        request: new Request('http://127.0.0.1:4321/admin/assets/documents', {
           method: 'POST',
           headers: { 'content-type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams(params),
@@ -384,7 +384,7 @@ describe('M2.2 — Admin Media & Documents Pages', () => {
     expect(runtime.setDocumentPublished).toHaveBeenCalledWith({ id: ID, isPublished: false, actorUserId: 'u1', ipAddress: null });
 
     const deleted = await post({ deleteId: ID });
-    expect(deleted.headers.get('Location')).toBe('/admin/documents?status=deleted');
+    expect(deleted.headers.get('Location')).toBe('/admin/assets/documents?status=deleted');
     expect(runtime.deleteDocument).toHaveBeenCalledWith({ id: ID, actorUserId: 'u1', ipAddress: null });
   });
 });
@@ -416,7 +416,7 @@ describe('M2.2 — Static Security & UX Checks', () => {
 
   it('keeps storage credentials and DB access out of pages and client code', () => {
     for (const rel of [
-      'src/pages/admin/media.astro', 'src/pages/admin/documents.astro', 'src/components/admin/FileUploader.astro',
+      'src/pages/admin/assets/media.astro', 'src/pages/admin/assets/documents.astro', 'src/components/admin/FileUploader.astro',
       'src/scripts/uploader.ts', 'src/pages/api/admin/upload.ts', 'src/pages/api/media/[id].ts', 'src/pages/api/downloads/[id].ts',
     ]) {
       const code = read(rel);

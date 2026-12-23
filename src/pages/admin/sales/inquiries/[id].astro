@@ -1,18 +1,18 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../components/admin/AdminCard.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import FormField from '../../../components/admin/FormField.astro';
-import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { operationsRuntime } from '../../../lib/operations/runtime';
-import { inquiryUpdateSchema } from '../../../lib/operations/schemas';
-import { formString } from '../../../lib/catalog/schemas';
-import { CatalogError } from '../../../lib/catalog/errors';
-import type { InquiryDetail } from '../../../lib/operations/inquiries';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import Button from '../../../../components/ui/Button.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { operationsRuntime } from '../../../../lib/operations/runtime';
+import { inquiryUpdateSchema } from '../../../../lib/operations/schemas';
+import { formString } from '../../../../lib/catalog/schemas';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import type { InquiryDetail } from '../../../../lib/operations/inquiries';
 
 const user = Astro.locals.user;
 if (!user || user.role === 'editor') {
@@ -60,7 +60,7 @@ if (!loadError && detail && Astro.request.method === 'POST') {
   if (formString(form, 'intent') === 'delete') {
     try {
       await operationsRuntime.deleteInquiry({ id: detail.id, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/inquiries?deleted=1', 303);
+      return Astro.redirect('/admin/sales/inquiries?deleted=1', 303);
     } catch (err) {
       flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'Unable to delete inquiry.' };
       Astro.response.status = err instanceof CatalogError ? err.status : 500;
@@ -78,7 +78,7 @@ if (!loadError && detail && Astro.request.method === 'POST') {
     } else {
       try {
         await operationsRuntime.updateInquiry(parsed.data, { userId: user.id, ipAddress });
-        return Astro.redirect(`/admin/inquiries/${detail.id}?status=saved`, 303);
+        return Astro.redirect(`/admin/sales/inquiries/${detail.id}?status=saved`, 303);
       } catch (err) {
         flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'Unable to save changes.' };
         Astro.response.status = err instanceof CatalogError ? err.status : 500;
@@ -94,7 +94,7 @@ if (!loadError && detail && Astro.request.method === 'POST') {
 <AdminLayout title={detail ? `Inquiry ${detail.referenceNo}` : 'Inquiry Detail'} sectionLabel="Sales">
   <AdminPageHeader
     title={detail ? detail.referenceNo : 'Inquiry'}
-    backHref="/admin/inquiries"
+    backHref="/admin/sales/inquiries"
     backLabel="Back to inquiries"
   >
     {detail && (
@@ -146,7 +146,7 @@ if (!loadError && detail && Astro.request.method === 'POST') {
 
         <AdminCard>
           <h2 class="mb-4 text-lg font-bold text-[var(--foreground)]">Sales Workflow</h2>
-          <form method="POST" action={`/admin/inquiries/${detail.id}`} class="space-y-4">
+          <form method="POST" action={`/admin/sales/inquiries/${detail.id}`} class="space-y-4">
             <input type="hidden" name="csrf_token" value={csrfToken} />
 
             <FormField as="select" id="inq-wf-status" name="status" label="Status">
@@ -188,7 +188,7 @@ if (!loadError && detail && Astro.request.method === 'POST') {
         impacts={[{ relation: 'Lead record', count: 1, detail: 'Cannot be recovered after deletion.' }]}
         confirmLabel="Delete permanently"
         cancelLabel="Keep inquiry"
-        formAction={`/admin/inquiries/${detail.id}`}
+        formAction={`/admin/sales/inquiries/${detail.id}`}
         csrfToken={csrfToken}
         targetInputName="intent"
         targetInputValue="delete"

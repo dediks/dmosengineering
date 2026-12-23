@@ -1,20 +1,20 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../components/admin/AdminCard.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import FormField from '../../../components/admin/FormField.astro';
-import SlugField from '../../../components/admin/SlugField.astro';
-import LocaleTabs from '../../../components/admin/LocaleTabs.astro';
-import EmptyState from '../../../components/admin/EmptyState.astro';
-import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import ProductSpecRow from '../../../components/admin/ProductSpecRow.astro';
-import ProductGalleryRow from '../../../components/admin/ProductGalleryRow.astro';
-import { catalogRuntime } from '../../../lib/catalog/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import SlugField from '../../../../components/admin/SlugField.astro';
+import LocaleTabs from '../../../../components/admin/LocaleTabs.astro';
+import EmptyState from '../../../../components/admin/EmptyState.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import Button from '../../../../components/ui/Button.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import ProductSpecRow from '../../../../components/admin/ProductSpecRow.astro';
+import ProductGalleryRow from '../../../../components/admin/ProductGalleryRow.astro';
+import { catalogRuntime } from '../../../../lib/catalog/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
 import {
   emptyProductTranslation,
   type MediaOption,
@@ -22,15 +22,15 @@ import {
   type ProductDocumentOption,
   type ProductGalleryItem,
   type ProductSpecItem,
-} from '../../../lib/catalog/products';
-import type { CategoryOption } from '../../../lib/catalog/categories';
-import type { SpecGroupListItem } from '../../../lib/catalog/spec-groups';
+} from '../../../../lib/catalog/products';
+import type { CategoryOption } from '../../../../lib/catalog/categories';
+import type { SpecGroupListItem } from '../../../../lib/catalog/spec-groups';
 import {
   flattenZodErrors,
   formString,
   parseProductForm,
   readIndexedRows,
-} from '../../../lib/catalog/schemas';
+} from '../../../../lib/catalog/schemas';
 
 // Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
 const user = Astro.locals.user;
@@ -111,7 +111,7 @@ if (!loadError && Astro.request.method === 'POST') {
   if (intent === 'delete' && existing) {
     try {
       await catalogRuntime.deleteProduct({ id: existing.id, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/products?status=deleted', 303);
+      return Astro.redirect('/admin/catalog/products?status=deleted', 303);
     } catch (err) {
       flash = {
         tone: 'error',
@@ -180,7 +180,7 @@ if (!loadError && Astro.request.method === 'POST') {
           { userId: user.id, ipAddress },
         );
         const query = saved.redirectsRecorded > 0 ? `?status=saved&redirects=${saved.redirectsRecorded}` : '?status=saved';
-        return Astro.redirect(`/admin/products/${saved.id}${query}`, 303);
+        return Astro.redirect(`/admin/catalog/products/${saved.id}${query}`, 303);
       } catch (err) {
         if (err instanceof CatalogError) {
           fieldErrors = err.fieldErrors;
@@ -212,7 +212,7 @@ if (!loadError && Astro.request.method === 'POST') {
 >
   <AdminPageHeader
     title={isNew ? 'New product' : `Edit: ${existing?.en.name || formValues.skuCode}`}
-    backHref="/admin/products"
+    backHref="/admin/catalog/products"
     backLabel="Back to products"
   >
     {
@@ -241,7 +241,7 @@ if (!loadError && Astro.request.method === 'POST') {
           <FlashBanner tone={flash.tone} message={flash.text} errors={fieldErrors} />
         )}
 
-        <form method="POST" action={`/admin/products/${isNew ? 'new' : routeId}`} class="space-y-8">
+        <form method="POST" action={`/admin/catalog/products/${isNew ? 'new' : routeId}`} class="space-y-8">
           <input type="hidden" name="csrf_token" value={csrfToken} />
           <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
@@ -484,7 +484,7 @@ if (!loadError && Astro.request.method === 'POST') {
                   + Add specification
                 </button>
               ) : (
-                <a href="/admin/spec-groups" class="text-xs font-semibold text-[var(--destructive)] underline">
+                <a href="/admin/catalog/spec-groups" class="text-xs font-semibold text-[var(--destructive)] underline">
                   Create a specification group first →
                 </a>
               )}
@@ -522,7 +522,7 @@ if (!loadError && Astro.request.method === 'POST') {
                   Gallery & Diagrams <Badge variant="jade"><span data-repeater-count="true">{formValues.gallery.length}</span></Badge>
                 </h2>
                 <p class="mt-1 text-xs text-[var(--foreground-muted)]">
-                  Upload images in <a href="/admin/media" class="underline">Media Library</a> first, then assign gallery photos, dimension drawings, or block diagrams.
+                  Upload images in <a href="/admin/assets/media" class="underline">Media Library</a> first, then assign gallery photos, dimension drawings, or block diagrams.
                 </p>
               </div>
               {mediaOptions.length > 0 && (
@@ -561,7 +561,7 @@ if (!loadError && Astro.request.method === 'POST') {
             <div>
               <h2 class="text-lg font-bold text-[var(--foreground)]">Attached Technical Documents</h2>
               <p class="mt-1 text-xs text-[var(--foreground-muted)]">
-                Link PDF datasheets, manuals, CAD packages, or certificates uploaded in <a href="/admin/documents" class="underline">Documents</a>.
+                Link PDF datasheets, manuals, CAD packages, or certificates uploaded in <a href="/admin/assets/documents" class="underline">Technical Documents</a>.
               </p>
             </div>
 
@@ -619,7 +619,7 @@ if (!loadError && Astro.request.method === 'POST') {
           </AdminCard>
 
           <div class="flex flex-wrap items-center justify-end gap-3">
-            <Button href="/admin/products" variant="outline" size="md">Cancel</Button>
+            <Button href="/admin/catalog/products" variant="outline" size="md">Cancel</Button>
             <Button type="submit" variant="primary" size="md">
               {isNew ? 'Create product' : 'Save changes'}
             </Button>
@@ -637,7 +637,7 @@ if (!loadError && Astro.request.method === 'POST') {
             }
             confirmLabel="Delete permanently"
             cancelLabel="Keep product"
-            formAction={`/admin/products/${existing.id}`}
+            formAction={`/admin/catalog/products/${existing.id}`}
             csrfToken={csrfToken}
             targetInputName="intent"
             targetInputValue="delete"
@@ -648,6 +648,6 @@ if (!loadError && Astro.request.method === 'POST') {
   }
 
   <script>
-    import '../../../scripts/catalog-admin';
+    import '../../../../scripts/catalog-admin';
   </script>
 </AdminLayout>

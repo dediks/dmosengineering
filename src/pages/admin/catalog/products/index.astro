@@ -1,20 +1,20 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../components/admin/AdminCard.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import FormField from '../../../components/admin/FormField.astro';
-import EmptyState from '../../../components/admin/EmptyState.astro';
-import Pagination from '../../../components/admin/Pagination.astro';
-import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
-import Table from '../../../components/ui/Table.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { catalogRuntime } from '../../../lib/catalog/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
-import { PRODUCT_PAGE_SIZE, type ProductListItem } from '../../../lib/catalog/products';
-import type { CategoryOption } from '../../../lib/catalog/categories';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import EmptyState from '../../../../components/admin/EmptyState.astro';
+import Pagination from '../../../../components/admin/Pagination.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import Button from '../../../../components/ui/Button.astro';
+import Table from '../../../../components/ui/Table.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { catalogRuntime } from '../../../../lib/catalog/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import { PRODUCT_PAGE_SIZE, type ProductListItem } from '../../../../lib/catalog/products';
+import type { CategoryOption } from '../../../../lib/catalog/categories';
 
 // Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
 const user = Astro.locals.user;
@@ -39,7 +39,7 @@ if (Astro.request.method === 'POST') {
         actorUserId: user.id,
         ipAddress,
       });
-      return Astro.redirect('/admin/products?status=deleted', 303);
+      return Astro.redirect('/admin/catalog/products?status=deleted', 303);
     } catch (err) {
       flash = {
         tone: 'error',
@@ -100,7 +100,7 @@ const statusBadge = (status: ProductListItem['status']) =>
     title="Products"
     subtitle="Manage B2B engineering products, OEM modules, Dynamic Spec Builder tables, galleries, and datasheets."
   >
-    <Button slot="actions" href="/admin/products/new" variant="primary" size="md">
+    <Button slot="actions" href="/admin/catalog/products/new" variant="primary" size="md">
       + New product
     </Button>
   </AdminPageHeader>
@@ -111,7 +111,7 @@ const statusBadge = (status: ProductListItem['status']) =>
     as="form"
     padding="sm"
     method="GET"
-    action="/admin/products"
+    action="/admin/catalog/products"
     class="mb-6 flex flex-wrap items-end gap-3"
   >
     <FormField
@@ -169,7 +169,7 @@ const statusBadge = (status: ProductListItem['status']) =>
         {items.map((item) => (
           <tr>
             <td class="px-3.5 py-2.5">
-              <a href={`/admin/products/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">
+              <a href={`/admin/catalog/products/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">
                 {item.nameEn}
               </a>
               <p class="tabular-specs text-xs text-[var(--foreground-muted)]">
@@ -189,7 +189,7 @@ const statusBadge = (status: ProductListItem['status']) =>
             </td>
             <td class="px-3.5 py-2.5">
               <div class="flex items-center justify-end gap-2">
-                <Button variant="outline" size="sm" href={`/admin/products/${item.id}`}>Edit</Button>
+                <Button variant="outline" size="sm" href={`/admin/catalog/products/${item.id}`}>Edit</Button>
                 <Button
                   variant="destructive"
                   size="sm"
@@ -220,7 +220,7 @@ const statusBadge = (status: ProductListItem['status']) =>
         }
         confirmLabel="Delete permanently"
         cancelLabel="Keep product"
-        formAction="/admin/products"
+        formAction="/admin/catalog/products"
         csrfToken={csrfToken}
         targetInputName="deleteId"
         targetInputValue={item.id}
@@ -231,7 +231,7 @@ const statusBadge = (status: ProductListItem['status']) =>
   <Pagination
     page={page}
     lastPage={lastPage}
-    basePath="/admin/products"
+    basePath="/admin/catalog/products"
     params={{ q: query, statusFilter, categoryId }}
   />
 </AdminLayout>

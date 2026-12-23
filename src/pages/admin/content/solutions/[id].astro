@@ -1,21 +1,21 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../components/admin/AdminCard.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import FormField from '../../../components/admin/FormField.astro';
-import SlugField from '../../../components/admin/SlugField.astro';
-import LocaleTabs from '../../../components/admin/LocaleTabs.astro';
-import Button from '../../../components/ui/Button.astro';
-import SafeMarkdown from '../../../components/ui/SafeMarkdown.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { contentRuntime } from '../../../lib/content/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
-import { flattenZodErrors, formString } from '../../../lib/catalog/schemas';
-import { emptySolutionTranslation, type SolutionDetail } from '../../../lib/content/solutions';
-import { parseSolutionForm } from '../../../lib/content/schemas';
-import type { MediaOption } from '../../../lib/catalog/products';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import SlugField from '../../../../components/admin/SlugField.astro';
+import LocaleTabs from '../../../../components/admin/LocaleTabs.astro';
+import Button from '../../../../components/ui/Button.astro';
+import SafeMarkdown from '../../../../components/ui/SafeMarkdown.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { contentRuntime } from '../../../../lib/content/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import { flattenZodErrors, formString } from '../../../../lib/catalog/schemas';
+import { emptySolutionTranslation, type SolutionDetail } from '../../../../lib/content/solutions';
+import { parseSolutionForm } from '../../../../lib/content/schemas';
+import type { MediaOption } from '../../../../lib/catalog/products';
 
 const user = Astro.locals.user;
 if (!user || user.role === 'sales') {
@@ -82,7 +82,7 @@ if (!loadError && Astro.request.method === 'POST') {
   if (formString(form, 'intent') === 'delete' && existing) {
     try {
       await contentRuntime.deleteSolution({ id: existing.id, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/solutions?status=deleted', 303);
+      return Astro.redirect('/admin/content/solutions?status=deleted', 303);
     } catch (err) {
       flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'Delete failed.' };
       Astro.response.status = err instanceof CatalogError ? err.status : 500;
@@ -117,7 +117,7 @@ if (!loadError && Astro.request.method === 'POST') {
       try {
         const saved = await contentRuntime.upsertSolution({ ...parsed.data, id: isNew ? null : routeId }, { userId: user.id, ipAddress });
         const q = saved.redirectsRecorded > 0 ? `?status=saved&redirects=${saved.redirectsRecorded}` : '?status=saved';
-        return Astro.redirect(`/admin/solutions/${saved.id}${q}`, 303);
+        return Astro.redirect(`/admin/content/solutions/${saved.id}${q}`, 303);
       } catch (err) {
         if (err instanceof CatalogError) {
           fieldErrors = err.fieldErrors;
@@ -141,7 +141,7 @@ const selectedProducts = new Set(formValues.productIds);
 <AdminLayout title={isNew ? 'New Solution' : `Edit ${existing?.en.title || 'Solution'}`} sectionLabel="Content">
   <AdminPageHeader
     title={isNew ? 'New solution' : `Edit: ${existing?.en.title || formValues.slug}`}
-    backHref="/admin/solutions"
+    backHref="/admin/content/solutions"
     backLabel="Back to solutions"
   >
     {existing && (
@@ -165,7 +165,7 @@ const selectedProducts = new Set(formValues.productIds);
     <>
       {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
-      <form method="POST" action={`/admin/solutions/${isNew ? 'new' : routeId}`} class="space-y-8">
+      <form method="POST" action={`/admin/content/solutions/${isNew ? 'new' : routeId}`} class="space-y-8">
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
@@ -269,7 +269,7 @@ const selectedProducts = new Set(formValues.productIds);
         )}
 
         <div class="flex justify-end gap-3">
-          <Button href="/admin/solutions" variant="outline" size="md">Cancel</Button>
+          <Button href="/admin/content/solutions" variant="outline" size="md">Cancel</Button>
           <Button type="submit" variant="primary" size="md">{isNew ? 'Create solution' : 'Save changes'}</Button>
         </div>
       </form>
@@ -283,7 +283,7 @@ const selectedProducts = new Set(formValues.productIds);
           impacts={existing.impacts.length > 0 ? existing.impacts : [{ relation: 'No linked records', count: 0 }]}
           confirmLabel="Delete permanently"
           cancelLabel="Keep solution"
-          formAction={`/admin/solutions/${existing.id}`}
+          formAction={`/admin/content/solutions/${existing.id}`}
           csrfToken={csrfToken}
           targetInputName="intent"
           targetInputValue="delete"
@@ -293,6 +293,6 @@ const selectedProducts = new Set(formValues.productIds);
   )}
 
   <script>
-    import '../../../scripts/catalog-admin';
+    import '../../../../scripts/catalog-admin';
   </script>
 </AdminLayout>

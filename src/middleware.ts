@@ -31,6 +31,7 @@ import {
 } from './lib/security/redirects';
 import { resolveSecret } from './lib/security/secrets';
 import { registerDefaultDbSlugRedirects } from './db/slug-redirects';
+import { ADMIN_ROUTES, resolveAdminAliasRedirect } from './lib/admin/navigation';
 import { evaluateAdminAccess } from './lib/auth/rbac';
 import { authRuntime } from './lib/auth/runtime';
 import { SESSION_ABSOLUTE_TIMEOUT_SECONDS, type ResolvedSession } from './lib/auth/session';
@@ -279,6 +280,24 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
           'Authentication required.',
         );
       } else {
+        const accept = context.request.headers.get('accept') ?? '';
+        const wantsHtml =
+          !prefersJsonError(context.request, pathname) &&
+          accept.includes('text/html') &&
+          typeof context.rewrite === 'function' &&
+          pathname !== ADMIN_ROUTES.forbidden;
+
+        if (wantsHtml) {
+          const rewritten = await context.rewrite(ADMIN_ROUTES.forbidden);
+          const clonedHeaders = new Headers(rewritten.headers);
+          const html403 = new Response(rewritten.body, {
+            status: 403,
+            statusText: 'Forbidden',
+            headers: clonedHeaders,
+          });
+          return withOutgoingHeaders(html403, securityHeaderOptions, rateDecision);
+        }
+
         guarded = buildErrorResponse(
           context.request,
           pathname,
@@ -288,6 +307,22 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
         );
       }
       return withOutgoingHeaders(guarded, securityHeaderOptions, rateDecision);
+    }
+
+    // 4b-bis. Canonical Admin Domain Redirects (GET / HEAD only, strictly after auth + RBAC)
+    if ((method === 'GET' || method === 'HEAD') && context.locals.user) {
+      const canonicalAdminTarget = resolveAdminAliasRedirect(
+        pathname,
+        requestUrl.search,
+        context.locals.user.role,
+      );
+      if (canonicalAdminTarget) {
+        const aliasRedirect = new Response(null, {
+          status: 302,
+          headers: { Location: canonicalAdminTarget },
+        });
+        return withOutgoingHeaders(aliasRedirect, securityHeaderOptions, rateDecision);
+      }
     }
 
     // 4c. CSRF + Origin Enforcement

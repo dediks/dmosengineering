@@ -4,6 +4,10 @@ import type { APIContext } from 'astro';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import LoginPage from '../src/pages/admin/login.astro';
 import DashboardPage from '../src/pages/admin/index.astro';
+import ForbiddenPage from '../src/pages/admin/forbidden.astro';
+import AdminNotFoundPage from '../src/pages/admin/[...slug].astro';
+import AdminLayout from '../src/layouts/AdminLayout.astro';
+import { GET as logoutGet } from '../src/pages/admin/logout.ts';
 import { PGlite } from '@electric-sql/pglite';
 import { desc, eq, sql } from 'drizzle-orm';
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
@@ -14,16 +18,24 @@ import type { AppDatabase } from '../src/db/index.ts';
 import { AUDIT_ACTIONS, recordAuditLog } from '../src/lib/auth/audit.ts';
 import { hashPassword } from '../src/lib/auth/password.ts';
 import {
+  ADMIN_NAV_GROUPS,
   ADMIN_NAV_ITEMS,
   assertRole,
   canAccessAdminPath,
   evaluateAdminAccess,
   ForbiddenError,
+  getAdminNavGroupsForRole,
   getNavItemsForRole,
   isAdminSurfacePath,
   normalizeAdminPath,
   type AdminRole,
 } from '../src/lib/auth/rbac.ts';
+import {
+  ADMIN_ROUTES,
+  buildAdminBreadcrumbs,
+  getUserInitials,
+  resolveAdminAliasRedirect,
+} from '../src/lib/admin/navigation.ts';
 import { loginFormSchema, resolvePostLoginTarget } from '../src/lib/auth/schemas.ts';
 import { authenticateAdmin, logoutAdmin } from '../src/lib/auth/service.ts';
 import {
@@ -36,7 +48,7 @@ import {
   validateSession,
 } from '../src/lib/auth/session.ts';
 import { setUserActive } from '../src/lib/auth/users.ts';
-import { getDashboardStats } from '../src/lib/admin/dashboard.ts';
+import { getDashboardStats, getSidebarBadges } from '../src/lib/admin/dashboard.ts';
 import { clearEphemeralSecretsForTests } from '../src/lib/security/secrets.ts';
 import { SlidingWindowRateLimiter } from '../src/lib/security/rate-limiter.ts';
 import { resolveRouteRateLimitPolicy } from '../src/lib/security/rate-limiter.ts';
@@ -299,9 +311,32 @@ describe('M2.1 — Login Service (Argon2id, rate limit, rotation, audit)', () =>
   });
 });
 
-describe('M2.1 — RBAC Matrix (PRD §5.2 / §7)', () => {
+describe('M2.1 — RBAC Matrix (PRD §5.2 / §7 & Grouped Domain Routes)', () => {
   const expectations: ReadonlyArray<readonly [string, readonly AdminRole[]]> = [
     ['/admin', ['super_admin', 'editor', 'sales']],
+    ['/admin/dashboard', ['super_admin', 'editor', 'sales']],
+    ['/admin/forbidden', ['super_admin', 'editor', 'sales']],
+    ['/admin/catalog', ['super_admin', 'editor']],
+    ['/admin/catalog/products', ['super_admin', 'editor']],
+    ['/admin/catalog/products/123', ['super_admin', 'editor']],
+    ['/admin/catalog/categories', ['super_admin', 'editor']],
+    ['/admin/catalog/spec-groups', ['super_admin', 'editor']],
+    ['/admin/assets', ['super_admin', 'editor']],
+    ['/admin/assets/documents', ['super_admin', 'editor']],
+    ['/admin/assets/media', ['super_admin', 'editor']],
+    ['/admin/content', ['super_admin', 'editor']],
+    ['/admin/content/solutions', ['super_admin', 'editor']],
+    ['/admin/content/insights', ['super_admin', 'editor']],
+    ['/admin/content/pages', ['super_admin', 'editor']],
+    ['/admin/sales', ['super_admin', 'sales']],
+    ['/admin/sales/inquiries', ['super_admin', 'sales']],
+    ['/admin/sales/inquiries/abc', ['super_admin', 'sales']],
+    ['/admin/system', ['super_admin', 'editor', 'sales']],
+    ['/admin/system/users', ['super_admin']],
+    ['/admin/system/settings', ['super_admin']],
+    ['/admin/system/audit-logs', ['super_admin']],
+    ['/admin/system/ui-kit', ['super_admin', 'editor', 'sales']],
+    // Legacy flat aliases enforce identical RBAC before any canonical redirect
     ['/admin/ui-kit', ['super_admin', 'editor', 'sales']],
     ['/admin/products', ['super_admin', 'editor']],
     ['/admin/products/123', ['super_admin', 'editor']],
@@ -318,7 +353,10 @@ describe('M2.1 — RBAC Matrix (PRD §5.2 / §7)', () => {
     ['/admin/settings', ['super_admin']],
     ['/admin/audit-logs', ['super_admin']],
     ['/api/admin/upload', ['super_admin', 'editor']],
+    // Deny-by-default for unknown routes (including under domain prefixes)
     ['/admin/some-unknown-module', ['super_admin']],
+    ['/admin/system/unknown-tool', ['super_admin']],
+    ['/admin/catalog/unknown-module', ['super_admin']],
     ['/api/admin/anything-else', ['super_admin']],
   ];
 
@@ -352,15 +390,82 @@ describe('M2.1 — RBAC Matrix (PRD §5.2 / §7)', () => {
     expect(evaluateAdminAccess({ pathname: '/admin/users', method: 'GET', role: 'super_admin' })).toEqual({ kind: 'allow' });
   });
 
-  it('assertRole throws ForbiddenError for disallowed or missing roles; nav is role-filtered', () => {
+  it('assertRole throws ForbiddenError for disallowed or missing roles; grouped nav is role-filtered', () => {
     expect(() => assertRole('sales', ['super_admin', 'editor'])).toThrow(ForbiddenError);
     expect(() => assertRole(null, ['super_admin'])).toThrow(ForbiddenError);
     expect(() => assertRole('editor', ['editor'])).not.toThrow();
 
     const salesNav = getNavItemsForRole('sales').map((i) => i.label);
-    expect(salesNav).toEqual(['Dashboard', 'Inquiries', 'UI Kit']);
+    expect(salesNav).toEqual(['Dashboard', 'B2B Inquiries', 'UI Kit']);
     expect(getNavItemsForRole('super_admin')).toHaveLength(ADMIN_NAV_ITEMS.length);
-    expect(getNavItemsForRole('editor').map((i) => i.label)).not.toContain('Users');
+    expect(getNavItemsForRole('editor').map((i) => i.id)).not.toContain('users');
+
+    // Functional 6-group filtering omits empty domain groups per role
+    expect(ADMIN_NAV_GROUPS.map((g) => g.id)).toEqual([
+      'overview',
+      'catalog',
+      'assets',
+      'content',
+      'sales',
+      'system',
+    ]);
+    expect(getAdminNavGroupsForRole('super_admin').map((g) => g.id)).toEqual([
+      'overview',
+      'catalog',
+      'assets',
+      'content',
+      'sales',
+      'system',
+    ]);
+    expect(getAdminNavGroupsForRole('editor').map((g) => g.id)).toEqual([
+      'overview',
+      'catalog',
+      'assets',
+      'content',
+      'system',
+    ]);
+    expect(getAdminNavGroupsForRole('sales').map((g) => g.id)).toEqual([
+      'overview',
+      'sales',
+      'system',
+    ]);
+  });
+
+  it('resolves canonical group-landing and legacy flat alias redirects safely', () => {
+    expect(resolveAdminAliasRedirect('/admin/dashboard')).toBe('/admin');
+    expect(resolveAdminAliasRedirect('/admin/catalog', '', 'editor')).toBe('/admin/catalog/products');
+    expect(resolveAdminAliasRedirect('/admin/assets', '', 'editor')).toBe('/admin/assets/media');
+    expect(resolveAdminAliasRedirect('/admin/content', '', 'editor')).toBe('/admin/content/solutions');
+    expect(resolveAdminAliasRedirect('/admin/sales', '', 'sales')).toBe('/admin/sales/inquiries');
+    expect(resolveAdminAliasRedirect('/admin/system', '', 'super_admin')).toBe('/admin/system/users');
+    expect(resolveAdminAliasRedirect('/admin/system', '', 'editor')).toBe('/admin/system/ui-kit');
+    expect(resolveAdminAliasRedirect('/admin/products', '?page=2')).toBe('/admin/catalog/products?page=2');
+    expect(resolveAdminAliasRedirect('/admin/products/new')).toBe('/admin/catalog/products/new');
+    expect(resolveAdminAliasRedirect('/admin/inquiries/abc-123', '?status=saved')).toBe(
+      '/admin/sales/inquiries/abc-123?status=saved',
+    );
+    expect(resolveAdminAliasRedirect('/admin/catalog/products')).toBeNull();
+    // Blocks traversal / malformed encodings in legacy suffixes
+    expect(resolveAdminAliasRedirect('/admin/products/%2e%2e/system/users')).toBeNull();
+    expect(resolveAdminAliasRedirect('/admin/products/%E0%A4%A')).toBeNull();
+  });
+
+  it('builds dynamic breadcrumbs and user monogram initials cleanly', () => {
+    expect(buildAdminBreadcrumbs('/admin')).toEqual([
+      { label: 'Overview', href: '/admin' },
+      { label: 'Dashboard', current: true },
+    ]);
+    expect(buildAdminBreadcrumbs('/admin/catalog/products')).toEqual([
+      { label: 'Catalog', href: '/admin/catalog' },
+      { label: 'Products', current: true },
+    ]);
+    expect(buildAdminBreadcrumbs('/admin/catalog/products/new', 'New Product')).toEqual([
+      { label: 'Catalog', href: '/admin/catalog' },
+      { label: 'Products', href: '/admin/catalog/products' },
+      { label: 'New Product', current: true },
+    ]);
+    expect(getUserInitials('Sam Sales')).toBe('SS');
+    expect(getUserInitials('Admin')).toBe('AD');
   });
 });
 
@@ -374,9 +479,10 @@ describe('M2.1 — Login Form Schema & Redirect Safety', () => {
   });
 
   it('only honours in-admin, same-origin `next` targets', () => {
+    expect(resolvePostLoginTarget('/admin/catalog/products?page=2')).toBe('/admin/catalog/products?page=2');
     expect(resolvePostLoginTarget('/admin/products?page=2')).toBe('/admin/products?page=2');
     expect(resolvePostLoginTarget('/admin')).toBe('/admin');
-    for (const bad of ['//evil.example', 'https://evil.example', '/\\evil', '/products', '/admin/login', '/api/admin/upload', '', null, undefined, '/admin\r\nSet-Cookie: x=1']) {
+    for (const bad of ['//evil.example', 'https://evil.example', '/\\evil', '/products', '/admin/login', '/admin/forbidden', '/api/admin/upload', '', null, undefined, '/admin\r\nSet-Cookie: x=1']) {
       expect(resolvePostLoginTarget(bad as string | null | undefined)).toBe('/admin');
     }
   });
@@ -416,6 +522,11 @@ describe('M2.1 — Role-Scoped Dashboard Stats', () => {
     expect(sales.leads).not.toBeNull();
     expect(sales.recentAudit).toBeNull();
     expect(JSON.stringify(sales)).not.toContain('jane@acme.test');
+
+    // Role-scoped sidebar live badge counter
+    expect(await getSidebarBadges(db, 'super_admin')).toEqual({ inquiriesNew: 1 });
+    expect(await getSidebarBadges(db, 'sales')).toEqual({ inquiriesNew: 1 });
+    expect(await getSidebarBadges(db, 'editor')).toEqual({ inquiriesNew: 0 });
   });
 });
 
@@ -511,21 +622,40 @@ describe('M2.1 — Middleware Session + RBAC Integration', () => {
     expect(res.headers.get('Location')).toBe('/admin');
   });
 
-  it('enforces role access: editor blocked from /admin/users and /admin/inquiries, super_admin allowed', async () => {
+  it('enforces role access before canonical alias redirects: editor blocked from users/inquiries, authorized users pass or redirect', async () => {
     const run = async (role: AdminRole, url: string) => {
       const { context } = createContext({ url, cookies: { dmo_local_session: 'valid-token' } });
       const res = await middlewareFor(role)(context, next);
-      return { status: res.status, locals: context.locals };
+      return { status: res.status, location: res.headers.get('Location'), locals: context.locals };
     };
 
+    // Unauthorized roles receive 403 on BOTH canonical and legacy paths (never redirected before RBAC)
     expect((await run('editor', 'http://127.0.0.1:4321/admin/users')).status).toBe(403);
+    expect((await run('editor', 'http://127.0.0.1:4321/admin/system/users')).status).toBe(403);
     expect((await run('editor', 'http://127.0.0.1:4321/admin/inquiries')).status).toBe(403);
+    expect((await run('editor', 'http://127.0.0.1:4321/admin/sales/inquiries')).status).toBe(403);
     expect((await run('sales', 'http://127.0.0.1:4321/admin/products')).status).toBe(403);
-    expect((await run('sales', 'http://127.0.0.1:4321/admin/inquiries')).status).toBe(200);
-    const root = await run('super_admin', 'http://127.0.0.1:4321/admin/users');
+    expect((await run('sales', 'http://127.0.0.1:4321/admin/catalog/products')).status).toBe(403);
+
+    // Authorized roles on canonical domain-grouped routes reach downstream (200)
+    expect((await run('sales', 'http://127.0.0.1:4321/admin/sales/inquiries')).status).toBe(200);
+    const root = await run('super_admin', 'http://127.0.0.1:4321/admin/system/users');
     expect(root.status).toBe(200);
     expect(root.locals.user?.role).toBe('super_admin');
     expect(root.locals.session?.csrfSecret).toBe('a'.repeat(64));
+
+    // Authorized roles on legacy flat routes or group indices get 302 to canonical grouped URL
+    const legacySales = await run('sales', 'http://127.0.0.1:4321/admin/inquiries?status=new');
+    expect(legacySales.status).toBe(302);
+    expect(legacySales.location).toBe('/admin/sales/inquiries?status=new');
+
+    const groupRoot = await run('super_admin', 'http://127.0.0.1:4321/admin/system');
+    expect(groupRoot.status).toBe(302);
+    expect(groupRoot.location).toBe('/admin/system/users');
+
+    const groupEditor = await run('editor', 'http://127.0.0.1:4321/admin/system');
+    expect(groupEditor.status).toBe(302);
+    expect(groupEditor.location).toBe('/admin/system/ui-kit');
   });
 
   it('clears an invalid session cookie and never looks up sessions for static assets', async () => {
@@ -621,7 +751,32 @@ describe('M2.1 — Admin Page Rendering', () => {
     expect(html).not.toContain('evil.example');
   });
 
-  it('renders the role-filtered sidebar, user badge and CSRF-protected logout form for a signed-in user', async () => {
+  it('returns a graceful 503 banner on POST /admin/login when the database is unavailable (no raw 500 crash)', async () => {
+    const container = await AstroContainer.create();
+    const body = new URLSearchParams({ email: 'admin@dmo.test', password: 'valid-length-password' });
+    const res = await container.renderToResponse(LoginPage, {
+      request: new Request('http://127.0.0.1:4321/admin/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body,
+      }),
+      locals: {
+        cspNonce: 'n-503',
+        csrfToken: 'tok',
+        sessionCookie: {
+          name: 'dmo_local_session',
+          options: { httpOnly: true, secure: false, sameSite: 'lax', path: '/', maxAge: 43_200 },
+        },
+      },
+    });
+    expect(res.status).toBe(503);
+    const html = await res.text();
+    expect(html).toContain('Authentication service is temporarily unavailable.');
+    expect(html).not.toContain('DATABASE_URL');
+    expect(html).not.toContain('ECONNREFUSED');
+  });
+
+  it('renders the grouped role-filtered sidebar, breadcrumbs, user card, and CSRF-protected logout form', async () => {
     const container = await AstroContainer.create();
     const res = await container.renderToResponse(DashboardPage, {
       request: new Request('http://127.0.0.1:4321/admin'),
@@ -636,9 +791,77 @@ describe('M2.1 — Admin Page Rendering', () => {
     expect(html).toContain('Sam Sales');
     expect(html).toContain('action="/admin/logout"');
     expect(html).toContain('name="csrf_token" value="csrf.value"');
-    expect(html).toContain('Inquiries');
+    expect(html).toContain('data-nav-group="overview"');
+    expect(html).toContain('data-nav-group="sales"');
+    expect(html).toContain('data-nav-group="system"');
+    expect(html).not.toContain('data-nav-group="catalog"');
+    expect(html).not.toContain('data-nav-group="assets"');
+    expect(html).not.toContain('data-nav-group="content"');
+    expect(html).toContain('href="/admin/sales/inquiries"');
+    expect(html).toContain('B2B Inquiries');
+    expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).not.toContain('>Products<');
     expect(html).not.toContain('>Users<');
+    expect(html).not.toContain('animate-spin');
+
+    // Live inquiry badge renders for sales/super_admin with 99+ cap and active-state styling
+    const withBadge = await container.renderToResponse(AdminLayout, {
+      request: new Request('http://127.0.0.1:4321/admin/sales/inquiries'),
+      props: { title: 'B2B Inquiries', sidebarBadges: { inquiriesNew: 120 } },
+      locals: {
+        cspNonce: 'n-badge',
+        csrfToken: 'csrf.value',
+        user: { id: 'u1', email: 's@dmo.test', fullName: 'Sam Sales', role: 'sales' },
+      },
+    });
+    const badgeHtml = await withBadge.text();
+    expect(badgeHtml).toContain('data-sidebar-badge="inquiriesNew"');
+    expect(badgeHtml).toContain('99+');
+    expect(badgeHtml).toContain('aria-label="120 new inquiries"');
+    expect(badgeHtml).toContain('aria-current="page"');
+  });
+
+  it('renders dedicated Admin 403 and Admin 404 screens inside AdminLayout and keeps GET /admin/logout safe', async () => {
+    const container = await AstroContainer.create();
+    const editorUser = { id: 'u2', email: 'e@dmo.test', fullName: 'Ed Editor', role: 'editor' as const };
+
+    const res403 = await container.renderToResponse(ForbiddenPage, {
+      request: new Request('http://127.0.0.1:4321/admin/forbidden'),
+      locals: { cspNonce: 'n-403', csrfToken: 'tok', user: editorUser },
+    });
+    expect(res403.status).toBe(403);
+    const html403 = await res403.text();
+    expect(html403).toContain('HTTP 403');
+    expect(html403).toContain('Return to Dashboard');
+    expect(html403).toContain('data-nav-group="catalog"');
+    expect(html403).not.toContain('animate-spin');
+
+    const res404 = await container.renderToResponse(AdminNotFoundPage, {
+      params: { slug: 'catalog/does-not-exist' },
+      request: new Request('http://127.0.0.1:4321/admin/catalog/does-not-exist'),
+      locals: { cspNonce: 'n-404', csrfToken: 'tok', user: editorUser },
+    });
+    expect(res404.status).toBe(404);
+    const html404 = await res404.text();
+    expect(html404).toContain('HTTP 404');
+    expect(html404).toContain('/admin/catalog/does-not-exist');
+    expect(html404).toContain('Return to Dashboard');
+    expect(html404).not.toContain('animate-spin');
+
+    // GET /admin/logout never destroys session; redirects safely based on auth state
+    const getOutAuthed = await logoutGet({
+      locals: { user: editorUser },
+      redirect: (loc: string, status = 302) => new Response(null, { status, headers: { Location: loc } }),
+    } as unknown as APIContext);
+    expect(getOutAuthed.status).toBe(302);
+    expect(getOutAuthed.headers.get('Location')).toBe(ADMIN_ROUTES.dashboard);
+
+    const getOutAnon = await logoutGet({
+      locals: {},
+      redirect: (loc: string, status = 302) => new Response(null, { status, headers: { Location: loc } }),
+    } as unknown as APIContext);
+    expect(getOutAnon.status).toBe(302);
+    expect(getOutAnon.headers.get('Location')).toBe(ADMIN_ROUTES.login);
   });
 
   it('redirects to the login page when the dashboard is rendered without a user (defense in depth)', async () => {
@@ -656,7 +879,15 @@ describe('M2.1 — Page & Layering Static Checks', () => {
   const read = (rel: string) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
 
   it('keeps raw DB access out of .astro pages and layouts', () => {
-    for (const rel of ['src/pages/admin/login.astro', 'src/pages/admin/index.astro', 'src/layouts/AdminLayout.astro']) {
+    for (const rel of [
+      'src/pages/admin/login.astro',
+      'src/pages/admin/index.astro',
+      'src/pages/admin/forbidden.astro',
+      'src/pages/admin/[...slug].astro',
+      'src/layouts/AdminLayout.astro',
+      'src/components/admin/AdminNavIcon.astro',
+      'src/components/admin/AdminErrorState.astro',
+    ]) {
       const source = read(rel);
       expect(source).not.toMatch(/drizzle-orm|from ['"][^'"]*\/db\//);
       expect(source).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|set:html/);

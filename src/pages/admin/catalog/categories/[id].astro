@@ -1,19 +1,19 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../components/admin/AdminCard.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import FormField from '../../../components/admin/FormField.astro';
-import SlugField from '../../../components/admin/SlugField.astro';
-import LocaleTabs from '../../../components/admin/LocaleTabs.astro';
-import Button from '../../../components/ui/Button.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { catalogRuntime } from '../../../lib/catalog/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
-import { flattenZodErrors, formString, parseCategoryForm } from '../../../lib/catalog/schemas';
-import type { CategoryDetail, CategoryOption } from '../../../lib/catalog/categories';
-import type { MediaOption } from '../../../lib/catalog/products';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import SlugField from '../../../../components/admin/SlugField.astro';
+import LocaleTabs from '../../../../components/admin/LocaleTabs.astro';
+import Button from '../../../../components/ui/Button.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { catalogRuntime } from '../../../../lib/catalog/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import { flattenZodErrors, formString, parseCategoryForm } from '../../../../lib/catalog/schemas';
+import type { CategoryDetail, CategoryOption } from '../../../../lib/catalog/categories';
+import type { MediaOption } from '../../../../lib/catalog/products';
 
 // Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
 const user = Astro.locals.user;
@@ -78,7 +78,7 @@ if (!loadError && Astro.request.method === 'POST') {
   if (intent === 'delete' && existing) {
     try {
       await catalogRuntime.deleteCategory({ id: existing.id, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/categories?status=deleted', 303);
+      return Astro.redirect('/admin/catalog/categories?status=deleted', 303);
     } catch (err) {
       flash = {
         tone: 'error',
@@ -116,7 +116,7 @@ if (!loadError && Astro.request.method === 'POST') {
           { userId: user.id, ipAddress },
         );
         const query = saved.redirectsRecorded > 0 ? `?status=saved&redirects=${saved.redirectsRecorded}` : '?status=saved';
-        return Astro.redirect(`/admin/categories/${saved.id}${query}`, 303);
+        return Astro.redirect(`/admin/catalog/categories/${saved.id}${query}`, 303);
       } catch (err) {
         if (err instanceof CatalogError) {
           fieldErrors = err.fieldErrors;
@@ -148,7 +148,7 @@ if (!loadError && Astro.request.method === 'POST') {
 >
   <AdminPageHeader
     title={isNew ? 'New category' : `Edit: ${existing?.en.name || formValues.slug}`}
-    backHref="/admin/categories"
+    backHref="/admin/catalog/categories"
     backLabel="Back to categories"
   >
     {
@@ -175,7 +175,7 @@ if (!loadError && Astro.request.method === 'POST') {
       <>
         {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
-        <form method="POST" action={`/admin/categories/${isNew ? 'new' : routeId}`} class="space-y-8">
+        <form method="POST" action={`/admin/catalog/categories/${isNew ? 'new' : routeId}`} class="space-y-8">
           <input type="hidden" name="csrf_token" value={csrfToken} />
           <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
@@ -342,7 +342,7 @@ if (!loadError && Astro.request.method === 'POST') {
           </LocaleTabs>
 
           <div class="flex flex-wrap items-center justify-end gap-3">
-            <Button href="/admin/categories" variant="outline" size="md">Cancel</Button>
+            <Button href="/admin/catalog/categories" variant="outline" size="md">Cancel</Button>
             <Button type="submit" variant="primary" size="md">
               {isNew ? 'Create category' : 'Save changes'}
             </Button>
@@ -367,7 +367,7 @@ if (!loadError && Astro.request.method === 'POST') {
             confirmLabel={existing.blockedDelete ? 'Blocked' : 'Delete permanently'}
             cancelLabel="Keep category"
             severity={existing.blockedDelete ? 'warning' : 'destructive'}
-            formAction={existing.blockedDelete ? undefined : `/admin/categories/${existing.id}`}
+            formAction={existing.blockedDelete ? undefined : `/admin/catalog/categories/${existing.id}`}
             csrfToken={csrfToken}
             targetInputName="intent"
             targetInputValue="delete"
@@ -378,6 +378,6 @@ if (!loadError && Astro.request.method === 'POST') {
   }
 
   <script>
-    import '../../../scripts/catalog-admin';
+    import '../../../../scripts/catalog-admin';
   </script>
 </AdminLayout>

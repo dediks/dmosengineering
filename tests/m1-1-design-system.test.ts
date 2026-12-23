@@ -25,7 +25,7 @@ import EmptyState from '../src/components/admin/EmptyState.astro';
 import RepeaterRowActions from '../src/components/admin/RepeaterRowActions.astro';
 import HomeEnPage from '../src/pages/index.astro';
 import HomeIdPage from '../src/pages/id/index.astro';
-import UiKitAdminPage from '../src/pages/admin/ui-kit.astro';
+import UiKitAdminPage from '../src/pages/admin/system/ui-kit.astro';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
@@ -589,7 +589,7 @@ describe('M1.1 — Static Security & Localization Invariants Across Source Files
     expect(adminLayout).toContain('nonce={cspNonce}');
   });
 
-  it('SSR-renders /, /id, and /admin/ui-kit with proper headers, hreflang, and zero spinners', async () => {
+  it('SSR-renders /, /id, and /admin/system/ui-kit with proper headers, hreflang, and zero spinners', async () => {
     const container = await AstroContainer.create();
 
     const enRes = await container.renderToResponse(HomeEnPage, {
@@ -614,7 +614,7 @@ describe('M1.1 — Static Security & Localization Invariants Across Source Files
     expect(idHtml).toContain('nonce="test-nonce-456"');
 
     const uiKitRes = await container.renderToResponse(UiKitAdminPage, {
-      request: new Request('http://127.0.0.1:4321/admin/ui-kit'),
+      request: new Request('http://127.0.0.1:4321/admin/system/ui-kit'),
       locals: { cspNonce: 'admin-nonce-789' },
     });
     expect(uiKitRes.status).toBe(200);

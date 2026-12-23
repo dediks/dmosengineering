@@ -1,20 +1,20 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
-import FlashBanner from '../../components/admin/FlashBanner.astro';
-import FormField from '../../components/admin/FormField.astro';
-import EmptyState from '../../components/admin/EmptyState.astro';
-import Pagination from '../../components/admin/Pagination.astro';
-import FileUploader from '../../components/admin/FileUploader.astro';
-import Badge from '../../components/ui/Badge.astro';
-import Button from '../../components/ui/Button.astro';
-import ImpactModal from '../../components/admin/ImpactModal.astro';
-import { adminRuntime } from '../../lib/admin/runtime';
-import { MEDIA_PAGE_SIZE, type MediaListItem } from '../../lib/admin/media';
-import { formatBytes } from '../../lib/format';
-import { UploadError } from '../../lib/uploads/errors';
-import { resolveUploadLimits } from '../../lib/uploads/limits';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
+import Pagination from '../../../components/admin/Pagination.astro';
+import FileUploader from '../../../components/admin/FileUploader.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { adminRuntime } from '../../../lib/admin/runtime';
+import { MEDIA_PAGE_SIZE, type MediaListItem } from '../../../lib/admin/media';
+import { formatBytes } from '../../../lib/format';
+import { UploadError } from '../../../lib/uploads/errors';
+import { resolveUploadLimits } from '../../../lib/uploads/limits';
 
 // Access control: super_admin + editor only (enforced by src/middleware.ts RBAC; re-checked here).
 const user = Astro.locals.user;
@@ -40,7 +40,7 @@ if (Astro.request.method === 'POST') {
         actorUserId: user.id,
         ipAddress: Astro.locals.clientIp ?? null,
       });
-      return Astro.redirect('/admin/media?status=deleted', 303);
+      return Astro.redirect('/admin/assets/media?status=deleted', 303);
     } catch (err) {
       flash = {
         tone: 'error',
@@ -69,7 +69,7 @@ try {
 const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
 ---
 
-<AdminLayout title="Media Library" sectionLabel="Media">
+<AdminLayout title="Media Library" sectionLabel="Assets">
   <AdminPageHeader
     title="Media Library"
     subtitle={`PNG, JPEG or WebP up to ${Math.round(limits.maxImageBytes / (1024 * 1024))} MB. Images are converted to WebP (max 1920 px wide) with metadata removed.`}
@@ -149,7 +149,7 @@ const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
               impacts={item.impacts.length > 0 ? item.impacts : [{ relation: 'No linked records', count: 0 }]}
               confirmLabel="Delete permanently"
               cancelLabel="Keep asset"
-              formAction="/admin/media"
+              formAction="/admin/assets/media"
               csrfToken={csrfToken}
               targetInputName="deleteId"
               targetInputValue={item.id}
@@ -159,10 +159,10 @@ const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
       }
     </ul>
 
-    <Pagination page={page} lastPage={lastPage} basePath="/admin/media" />
+    <Pagination page={page} lastPage={lastPage} basePath="/admin/assets/media" />
   </section>
 
   <script>
-    import '../../scripts/uploader';
+    import '../../../scripts/uploader';
   </script>
 </AdminLayout>

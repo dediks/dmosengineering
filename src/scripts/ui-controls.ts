@@ -166,7 +166,63 @@ export function initImpactModals(): void {
   });
 }
 
+export function initAdminSidebar(): void {
+  const sidebar = document.querySelector<HTMLElement>('[data-admin-sidebar="true"]');
+  const backdrop = document.querySelector<HTMLElement>('[data-admin-sidebar-backdrop="true"]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-admin-sidebar-open="true"]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-admin-sidebar-close="true"]');
+
+  if (!sidebar || !openBtn) return;
+  if (sidebar.dataset.boundSidebar === 'true') return;
+  sidebar.dataset.boundSidebar = 'true';
+
+  const setOpen = (open: boolean): void => {
+    sidebar.classList.toggle('-translate-x-full', !open);
+    sidebar.classList.toggle('translate-x-0', open);
+    openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (backdrop) {
+      backdrop.classList.toggle('hidden', !open);
+    }
+    document.body.classList.toggle('overflow-hidden', open);
+    if (open && closeBtn) {
+      closeBtn.focus();
+    } else if (!open && document.activeElement && sidebar.contains(document.activeElement)) {
+      openBtn.focus();
+    }
+  };
+
+  openBtn.addEventListener('click', () => {
+    const isExpanded = openBtn.getAttribute('aria-expanded') === 'true';
+    setOpen(!isExpanded);
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => setOpen(false));
+  }
+
+  if (backdrop) {
+    backdrop.addEventListener('click', () => setOpen(false));
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openBtn.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+    }
+  });
+
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const desktopMq = window.matchMedia('(min-width: 1024px)');
+    const onBreakpointChange = (e: MediaQueryListEvent): void => {
+      if (e.matches && openBtn.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+      }
+    };
+    desktopMq.addEventListener('change', onBreakpointChange);
+  }
+}
+
 if (typeof document !== 'undefined') {
   initThemeToggles();
   initImpactModals();
+  initAdminSidebar();
 }

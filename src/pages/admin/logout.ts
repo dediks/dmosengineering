@@ -1,7 +1,16 @@
 import type { APIRoute } from 'astro';
+import { ADMIN_ROUTES } from '../../lib/admin/navigation';
 import { authRuntime } from '../../lib/auth/runtime';
 
 export const prerender = false;
+
+/**
+ * GET /admin/logout — never mutates session state (logout requires CSRF-protected POST).
+ * Redirects safely so direct browser navigation does not produce a broken 404.
+ */
+export const GET: APIRoute = ({ locals, redirect }) => {
+  return redirect(locals.user ? ADMIN_ROUTES.dashboard : ADMIN_ROUTES.login, 302);
+};
 
 /**
  * POST /admin/logout — full server-side invalidation of the current session.
@@ -23,5 +32,5 @@ export const POST: APIRoute = async ({ cookies, locals, redirect }) => {
     cookies.set(spec.name, '', { ...spec.options, maxAge: 0 });
   }
 
-  return redirect('/admin/login', 303);
+  return redirect(ADMIN_ROUTES.login, 303);
 };

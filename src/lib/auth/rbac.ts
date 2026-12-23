@@ -1,6 +1,17 @@
 import type { adminRoleEnum } from '../../db/schema/enums.ts';
+import {
+  ADMIN_NAV_GROUPS,
+  ADMIN_NAV_ITEMS,
+  ADMIN_ROUTES,
+  getAdminNavGroupsForRole,
+  getNavItemsForRole,
+  type AdminNavGroup,
+  type AdminNavItem,
+} from '../admin/navigation.ts';
 
 export type AdminRole = (typeof adminRoleEnum.enumValues)[number];
+export type { AdminNavGroup, AdminNavItem };
+export { ADMIN_NAV_GROUPS, ADMIN_NAV_ITEMS, getAdminNavGroupsForRole, getNavItemsForRole };
 
 export const ADMIN_ROLES = ['super_admin', 'editor', 'sales'] as const satisfies readonly AdminRole[];
 
@@ -10,7 +21,6 @@ export function isAdminRole(value: unknown): value is AdminRole {
 
 const ALL_ROLES: readonly AdminRole[] = ['super_admin', 'editor', 'sales'];
 const CONTENT_ROLES: readonly AdminRole[] = ['super_admin', 'editor'];
-const LEAD_ROLES: readonly AdminRole[] = ['super_admin', 'sales'];
 const SUPER_ONLY: readonly AdminRole[] = ['super_admin'];
 
 interface RouteRule {
@@ -21,27 +31,38 @@ interface RouteRule {
 }
 
 /**
- * Route -> role matrix derived from docs/PRD.md Section 5.2 (routes) and Section 7 (RBAC).
+ * Route -> role matrix derived directly from `ADMIN_NAV_GROUPS` / `ADMIN_NAV_ITEMS`
+ * (single source of truth matching docs/PRD.md Section 7 RBAC).
+ *
+ * Covers canonical domain-grouped paths (`/admin/catalog/products`, etc.), group landing
+ * indices (`/admin/catalog`, etc.), and legacy flat aliases (`/admin/products`, etc.) so RBAC
+ * ALWAYS executes before any canonical redirect.
+ *
  * Anything under `/admin` or `/api/admin` that is NOT listed here is denied to every role
  * except `super_admin` (deny-by-default).
  */
-export const ADMIN_ROUTE_RULES: readonly RouteRule[] = [
-  { path: '/admin', exact: true, roles: ALL_ROLES },
-  { path: '/admin/ui-kit', roles: ALL_ROLES },
-  { path: '/admin/categories', roles: CONTENT_ROLES },
-  { path: '/admin/products', roles: CONTENT_ROLES },
-  { path: '/admin/spec-groups', roles: CONTENT_ROLES },
-  { path: '/admin/documents', roles: CONTENT_ROLES },
-  { path: '/admin/media', roles: CONTENT_ROLES },
-  { path: '/admin/solutions', roles: CONTENT_ROLES },
-  { path: '/admin/insights', roles: CONTENT_ROLES },
-  { path: '/admin/pages', roles: CONTENT_ROLES },
-  { path: '/admin/inquiries', roles: LEAD_ROLES },
-  { path: '/admin/users', roles: SUPER_ONLY },
-  { path: '/admin/settings', roles: SUPER_ONLY },
-  { path: '/admin/audit-logs', roles: SUPER_ONLY },
-  { path: '/api/admin/upload', roles: CONTENT_ROLES },
-];
+function buildAdminRouteRules(): readonly RouteRule[] {
+  const rules: RouteRule[] = [
+    { path: ADMIN_ROUTES.forbidden, exact: true, roles: ALL_ROLES },
+    { path: ADMIN_ROUTES.uploadApi, roles: CONTENT_ROLES },
+  ];
+
+  for (const group of ADMIN_NAV_GROUPS) {
+    if (group.id !== 'overview') {
+      rules.push({ path: group.href, exact: true, roles: group.roles });
+    }
+    for (const item of group.items) {
+      rules.push({ path: item.href, exact: item.exact, roles: item.roles });
+      if (item.legacyHref) {
+        rules.push({ path: item.legacyHref, exact: item.exact, roles: item.roles });
+      }
+    }
+  }
+
+  return rules;
+}
+
+export const ADMIN_ROUTE_RULES: readonly RouteRule[] = buildAdminRouteRules();
 
 /** Admin paths reachable without a session (login form + idempotent logout). */
 const PUBLIC_ADMIN_PATHS = new Set(['/admin/login', '/admin/logout']);
@@ -164,33 +185,4 @@ export function evaluateAdminAccess(input: {
   }
 
   return canAccessAdminPath(input.role, input.pathname) ? { kind: 'allow' } : { kind: 'forbidden' };
-}
-
-export interface AdminNavItem {
-  readonly label: string;
-  readonly href: string;
-  readonly roles: readonly AdminRole[];
-  /** `false` -> module is scheduled for a later slice; rendered as disabled. */
-  readonly available: boolean;
-}
-
-export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
-  { label: 'Dashboard', href: '/admin', roles: ALL_ROLES, available: true },
-  { label: 'Categories', href: '/admin/categories', roles: CONTENT_ROLES, available: true },
-  { label: 'Products', href: '/admin/products', roles: CONTENT_ROLES, available: true },
-  { label: 'Spec Groups', href: '/admin/spec-groups', roles: CONTENT_ROLES, available: true },
-  { label: 'Documents', href: '/admin/documents', roles: CONTENT_ROLES, available: true },
-  { label: 'Media', href: '/admin/media', roles: CONTENT_ROLES, available: true },
-  { label: 'Solutions', href: '/admin/solutions', roles: CONTENT_ROLES, available: true },
-  { label: 'Insights', href: '/admin/insights', roles: CONTENT_ROLES, available: true },
-  { label: 'Pages', href: '/admin/pages', roles: CONTENT_ROLES, available: true },
-  { label: 'Inquiries', href: '/admin/inquiries', roles: LEAD_ROLES, available: true },
-  { label: 'Users', href: '/admin/users', roles: SUPER_ONLY, available: true },
-  { label: 'Settings', href: '/admin/settings', roles: SUPER_ONLY, available: true },
-  { label: 'Audit Logs', href: '/admin/audit-logs', roles: SUPER_ONLY, available: true },
-  { label: 'UI Kit', href: '/admin/ui-kit', roles: ALL_ROLES, available: true },
-];
-
-export function getNavItemsForRole(role: AdminRole): readonly AdminNavItem[] {
-  return ADMIN_NAV_ITEMS.filter((item) => item.roles.includes(role));
 }

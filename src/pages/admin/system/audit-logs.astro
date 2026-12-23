@@ -1,17 +1,17 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/admin/AdminCard.astro';
-import FlashBanner from '../../components/admin/FlashBanner.astro';
-import FormField from '../../components/admin/FormField.astro';
-import EmptyState from '../../components/admin/EmptyState.astro';
-import Pagination from '../../components/admin/Pagination.astro';
-import Badge from '../../components/ui/Badge.astro';
-import Button from '../../components/ui/Button.astro';
-import Table from '../../components/ui/Table.astro';
-import { operationsRuntime } from '../../lib/operations/runtime';
-import { AUDIT_PAGE_SIZE, type AuditLogListItem } from '../../lib/operations/audit-view';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
+import Pagination from '../../../components/admin/Pagination.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import { operationsRuntime } from '../../../lib/operations/runtime';
+import { AUDIT_PAGE_SIZE, type AuditLogListItem } from '../../../lib/operations/audit-view';
 
 const user = Astro.locals.user;
 if (!user || user.role !== 'super_admin') {
@@ -60,7 +60,7 @@ const headers = [
     as="form"
     padding="sm"
     method="GET"
-    action="/admin/audit-logs"
+    action="/admin/system/audit-logs"
     class="mb-6 flex flex-wrap items-end gap-3"
   >
     <FormField
@@ -126,7 +126,7 @@ const headers = [
   <Pagination
     page={page}
     lastPage={lastPage}
-    basePath="/admin/audit-logs"
+    basePath="/admin/system/audit-logs"
     params={{ action: actionFilter, entityType }}
   />
 </AdminLayout>

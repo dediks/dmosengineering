@@ -1,16 +1,16 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import EmptyState from '../../../components/admin/EmptyState.astro';
-import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
-import Table from '../../../components/ui/Table.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { contentRuntime } from '../../../lib/content/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
-import type { SolutionListItem } from '../../../lib/content/solutions';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import EmptyState from '../../../../components/admin/EmptyState.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import Button from '../../../../components/ui/Button.astro';
+import Table from '../../../../components/ui/Table.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { contentRuntime } from '../../../../lib/content/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import type { SolutionListItem } from '../../../../lib/content/solutions';
 
 const user = Astro.locals.user;
 if (!user || user.role === 'sales') {
@@ -30,7 +30,7 @@ if (Astro.request.method === 'POST') {
   } else {
     try {
       await contentRuntime.deleteSolution({ id: parsed.data.deleteId, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/solutions?status=deleted', 303);
+      return Astro.redirect('/admin/content/solutions?status=deleted', 303);
     } catch (err) {
       flash = { tone: 'error', text: err instanceof CatalogError ? err.message : 'The solution could not be deleted.' };
       Astro.response.status = err instanceof CatalogError ? err.status : 500;
@@ -64,7 +64,7 @@ const headers = [
     title="Solutions & Partnership"
     subtitle="Industry applications (Residential, Commercial, Live) and OEM/Custom partnership pages with recommended products."
   >
-    <Button slot="actions" href="/admin/solutions/new" variant="primary" size="md">+ New solution</Button>
+    <Button slot="actions" href="/admin/content/solutions/new" variant="primary" size="md">+ New solution</Button>
   </AdminPageHeader>
 
   {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
@@ -78,7 +78,7 @@ const headers = [
       {items.map((item) => (
         <tr>
           <td class="px-3.5 py-2.5">
-            <a href={`/admin/solutions/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">
+            <a href={`/admin/content/solutions/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">
               {item.titleEn}
             </a>
           </td>
@@ -101,7 +101,7 @@ const headers = [
           </td>
           <td class="px-3.5 py-2.5">
             <div class="flex items-center justify-end gap-2">
-              <Button variant="outline" size="sm" href={`/admin/solutions/${item.id}`}>Edit</Button>
+              <Button variant="outline" size="sm" href={`/admin/content/solutions/${item.id}`}>Edit</Button>
               <Button
                 variant="destructive"
                 size="sm"
@@ -128,7 +128,7 @@ const headers = [
       impacts={item.impacts.length > 0 ? item.impacts : [{ relation: 'No linked records', count: 0 }]}
       confirmLabel="Delete permanently"
       cancelLabel="Keep solution"
-      formAction="/admin/solutions"
+      formAction="/admin/content/solutions"
       csrfToken={csrfToken}
       targetInputName="deleteId"
       targetInputValue={item.id}

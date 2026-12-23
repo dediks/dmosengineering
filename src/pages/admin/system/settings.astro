@@ -1,19 +1,19 @@
 ---
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/admin/AdminCard.astro';
-import FlashBanner from '../../components/admin/FlashBanner.astro';
-import FormField from '../../components/admin/FormField.astro';
-import Button from '../../components/ui/Button.astro';
-import { operationsRuntime } from '../../lib/operations/runtime';
-import { DEFAULT_SITE_SETTINGS } from '../../lib/operations/settings';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import Button from '../../../components/ui/Button.astro';
+import { operationsRuntime } from '../../../lib/operations/runtime';
+import { DEFAULT_SITE_SETTINGS } from '../../../lib/operations/settings';
 import {
   companyProfileSettingSchema,
   inquiryRoutingSettingSchema,
   seoDefaultsSettingSchema,
   type AllSiteSettings,
-} from '../../lib/operations/schemas';
-import { formString } from '../../lib/catalog/schemas';
+} from '../../../lib/operations/schemas';
+import { formString } from '../../../lib/catalog/schemas';
 
 const user = Astro.locals.user;
 if (!user || user.role !== 'super_admin') {
@@ -43,7 +43,7 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.updateSettings({ companyProfile: parsed.data }, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/settings?status=saved', 303);
+        return Astro.redirect('/admin/system/settings?status=saved', 303);
       }
     } else if (section === 'seo') {
       const parsed = seoDefaultsSettingSchema.safeParse({
@@ -58,7 +58,7 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.updateSettings({ seoDefaults: parsed.data }, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/settings?status=saved', 303);
+        return Astro.redirect('/admin/system/settings?status=saved', 303);
       }
     } else if (section === 'routing') {
       const parsed = inquiryRoutingSettingSchema.safeParse({
@@ -72,7 +72,7 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.updateSettings({ inquiryRouting: parsed.data }, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/settings?status=saved', 303);
+        return Astro.redirect('/admin/system/settings?status=saved', 303);
       }
     }
   } catch {
@@ -101,7 +101,7 @@ try {
   {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
   <div class="space-y-8">
-    <AdminCard as="form" method="POST" action="/admin/settings" class="space-y-4">
+    <AdminCard as="form" method="POST" action="/admin/system/settings" class="space-y-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="company" />
       <h2 class="text-lg font-bold text-[var(--foreground)]">Company Profile</h2>
@@ -116,7 +116,7 @@ try {
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Company Profile</Button></div>
     </AdminCard>
 
-    <AdminCard as="form" method="POST" action="/admin/settings" class="space-y-4">
+    <AdminCard as="form" method="POST" action="/admin/system/settings" class="space-y-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="seo" />
       <h2 class="text-lg font-bold text-[var(--foreground)]">SEO Defaults</h2>
@@ -134,7 +134,7 @@ try {
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save SEO Defaults</Button></div>
     </AdminCard>
 
-    <AdminCard as="form" method="POST" action="/admin/settings" class="space-y-4">
+    <AdminCard as="form" method="POST" action="/admin/system/settings" class="space-y-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="routing" />
       <h2 class="text-lg font-bold text-[var(--foreground)]">Inquiry Routing</h2>

@@ -74,9 +74,9 @@ describe('M3.2 — Mailer Header Injection & Config Safety', () => {
 
   it('activates all remaining admin navigation links per role', () => {
     expect(getNavItemsForRole('super_admin').every((i) => i.available)).toBe(true);
-    expect(getNavItemsForRole('sales').find((i) => i.label === 'Inquiries')?.available).toBe(true);
-    expect(getNavItemsForRole('editor').find((i) => i.label === 'Inquiries')).toBeUndefined();
-    expect(getNavItemsForRole('sales').find((i) => i.label === 'Users')).toBeUndefined();
+    expect(getNavItemsForRole('sales').find((i) => i.id === 'inquiries')?.available).toBe(true);
+    expect(getNavItemsForRole('editor').find((i) => i.id === 'inquiries')).toBeUndefined();
+    expect(getNavItemsForRole('sales').find((i) => i.id === 'users')).toBeUndefined();
   });
 });
 

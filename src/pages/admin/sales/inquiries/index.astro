@@ -1,17 +1,17 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../components/admin/AdminCard.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import FormField from '../../../components/admin/FormField.astro';
-import EmptyState from '../../../components/admin/EmptyState.astro';
-import Pagination from '../../../components/admin/Pagination.astro';
-import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
-import Table from '../../../components/ui/Table.astro';
-import { operationsRuntime } from '../../../lib/operations/runtime';
-import { INQUIRY_PAGE_SIZE, type MaskedInquiryListItem } from '../../../lib/operations/inquiries';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import EmptyState from '../../../../components/admin/EmptyState.astro';
+import Pagination from '../../../../components/admin/Pagination.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import Button from '../../../../components/ui/Button.astro';
+import Table from '../../../../components/ui/Table.astro';
+import { operationsRuntime } from '../../../../lib/operations/runtime';
+import { INQUIRY_PAGE_SIZE, type MaskedInquiryListItem } from '../../../../lib/operations/inquiries';
 
 // Access control: super_admin + sales only (middleware enforces; re-checked defensively).
 const user = Astro.locals.user;
@@ -67,7 +67,7 @@ const badgeFor = (status: MaskedInquiryListItem['status']) =>
     as="form"
     padding="sm"
     method="GET"
-    action="/admin/inquiries"
+    action="/admin/sales/inquiries"
     class="mb-6 flex flex-wrap items-end gap-3"
   >
     <FormField as="select" id="inq-status" name="status" size="filter" labelTone="uppercase" label="Status">
@@ -101,10 +101,10 @@ const badgeFor = (status: MaskedInquiryListItem['status']) =>
       {items.map((item) => (
         <tr>
           <td class="tabular-specs px-3.5 py-2.5 text-xs font-bold">
-            <a href={`/admin/inquiries/${item.id}`} class="text-[var(--foreground)] hover:underline">{item.referenceNo}</a>
+            <a href={`/admin/sales/inquiries/${item.id}`} class="text-[var(--foreground)] hover:underline">{item.referenceNo}</a>
           </td>
           <td class="px-3.5 py-2.5">
-            <a href={`/admin/inquiries/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">{item.companyName}</a>
+            <a href={`/admin/sales/inquiries/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">{item.companyName}</a>
             <p class="text-xs text-[var(--foreground-muted)]">{item.fullName} · {item.inquiryType.replaceAll('_', ' ')}</p>
           </td>
           <td class="tabular-specs px-3.5 py-2.5 text-xs">{item.workEmailMasked}</td>
@@ -120,7 +120,7 @@ const badgeFor = (status: MaskedInquiryListItem['status']) =>
   <Pagination
     page={page}
     lastPage={lastPage}
-    basePath="/admin/inquiries"
+    basePath="/admin/sales/inquiries"
     params={{ status: statusFilter, type: typeFilter }}
   />
 </AdminLayout>

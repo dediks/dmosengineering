@@ -85,9 +85,9 @@ describe('M3.1 — Server-Side Markdown + DOMPurify XSS Security', () => {
     }
   });
 
-  it('enables Solutions, Insights, and Pages links for content roles', () => {
-    for (const label of ['Solutions', 'Insights', 'Pages']) {
-      expect(getNavItemsForRole('editor').find((i) => i.label === label)?.available).toBe(true);
+  it('enables Solutions, Insights, and Policy Pages links for content roles', () => {
+    for (const id of ['solutions', 'insights', 'pages']) {
+      expect(getNavItemsForRole('editor').find((i) => i.id === id)?.available).toBe(true);
     }
   });
 });

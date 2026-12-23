@@ -1,7 +1,11 @@
-import { count, desc, sql } from 'drizzle-orm';
+import { count, desc, eq, sql } from 'drizzle-orm';
 import type { AppDatabase } from '../../db/index.ts';
 import { auditLogs, inquiries, productDocuments, products } from '../../db/schema/index.ts';
 import { hasAnyRole, type AdminRole } from '../auth/rbac.ts';
+
+export interface AdminSidebarBadges {
+  readonly inquiriesNew: number;
+}
 
 export interface DashboardStats {
   readonly catalog: {
@@ -78,4 +82,26 @@ export async function getDashboardStats(db: AppDatabase, role: AdminRole): Promi
   }
 
   return { catalog, leads, recentAudit };
+}
+
+/**
+ * Lightweight role-scoped live badge counters for the Admin sidebar.
+ * Queries only aggregate counts (zero PII) and skips inquiry access entirely for `editor`.
+ */
+export async function getSidebarBadges(
+  db: AppDatabase,
+  role: AdminRole,
+): Promise<AdminSidebarBadges> {
+  if (!hasAnyRole(role, ['super_admin', 'sales'])) {
+    return { inquiriesNew: 0 };
+  }
+
+  const rows = await db
+    .select({ total: count() })
+    .from(inquiries)
+    .where(eq(inquiries.status, 'new'));
+
+  return {
+    inquiriesNew: Number(rows[0]?.total ?? 0),
+  };
 }

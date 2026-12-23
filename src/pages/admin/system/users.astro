@@ -1,19 +1,19 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../components/admin/AdminCard.astro';
-import FlashBanner from '../../components/admin/FlashBanner.astro';
-import FormField from '../../components/admin/FormField.astro';
-import Badge from '../../components/ui/Badge.astro';
-import Button from '../../components/ui/Button.astro';
-import Table from '../../components/ui/Table.astro';
-import ImpactModal from '../../components/admin/ImpactModal.astro';
-import { operationsRuntime } from '../../lib/operations/runtime';
-import { createUserSchema } from '../../lib/operations/schemas';
-import { flattenZodErrors, formString } from '../../lib/catalog/schemas';
-import { CatalogError } from '../../lib/catalog/errors';
-import type { MaskedUserListItem } from '../../lib/operations/users';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../../components/admin/AdminCard.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { operationsRuntime } from '../../../lib/operations/runtime';
+import { createUserSchema } from '../../../lib/operations/schemas';
+import { flattenZodErrors, formString } from '../../../lib/catalog/schemas';
+import { CatalogError } from '../../../lib/catalog/errors';
+import type { MaskedUserListItem } from '../../../lib/operations/users';
 
 // Access control: super_admin only (middleware enforces; re-checked defensively).
 const user = Astro.locals.user;
@@ -44,7 +44,7 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.createUser(parsed.data, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/users?status=created', 303);
+        return Astro.redirect('/admin/system/users?status=created', 303);
       }
     } else if (intent === 'toggleActive' || formString(form, 'deactivateUserId')) {
       const deactivateId = formString(form, 'deactivateUserId');
@@ -64,7 +64,7 @@ if (Astro.request.method === 'POST') {
           actorUserId: user.id,
           ipAddress,
         });
-        return Astro.redirect('/admin/users?status=updated', 303);
+        return Astro.redirect('/admin/system/users?status=updated', 303);
       }
     } else if (intent === 'changeRole') {
       const parsed = z
@@ -83,7 +83,7 @@ if (Astro.request.method === 'POST') {
           actorUserId: user.id,
           ipAddress,
         });
-        return Astro.redirect('/admin/users?status=updated', 303);
+        return Astro.redirect('/admin/system/users?status=updated', 303);
       }
     }
   } catch (err) {
@@ -130,7 +130,7 @@ const headers = [
 
   <AdminCard class="mb-10">
     <h2 class="mb-4 text-lg font-bold text-[var(--foreground)]">Create Admin Account</h2>
-    <form method="POST" action="/admin/users" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <form method="POST" action="/admin/system/users" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="intent" value="create" />
 
@@ -167,7 +167,7 @@ const headers = [
           <td class="px-3.5 py-2.5 font-bold text-[var(--foreground)]">{u.fullName}</td>
           <td class="tabular-specs px-3.5 py-2.5 text-xs">{u.emailMasked}</td>
           <td class="px-3.5 py-2.5">
-            <form method="POST" action="/admin/users" class="inline-flex items-center gap-1.5">
+            <form method="POST" action="/admin/system/users" class="inline-flex items-center gap-1.5">
               <input type="hidden" name="csrf_token" value={csrfToken} />
               <input type="hidden" name="intent" value="changeRole" />
               <input type="hidden" name="targetUserId" value={u.id} />
@@ -198,7 +198,7 @@ const headers = [
                 Deactivate…
               </Button>
             ) : (
-              <form method="POST" action="/admin/users" class="inline-flex">
+              <form method="POST" action="/admin/system/users" class="inline-flex">
                 <input type="hidden" name="csrf_token" value={csrfToken} />
                 <input type="hidden" name="intent" value="toggleActive" />
                 <input type="hidden" name="targetUserId" value={u.id} />
@@ -222,7 +222,7 @@ const headers = [
       confirmLabel="Deactivate & revoke sessions"
       cancelLabel="Keep active"
       severity="warning"
-      formAction="/admin/users"
+      formAction="/admin/system/users"
       csrfToken={csrfToken}
       targetInputName="deactivateUserId"
       targetInputValue={u.id}

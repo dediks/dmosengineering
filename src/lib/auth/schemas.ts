@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { ADMIN_ROUTES } from '../admin/navigation.ts';
 import { isSafeInternalRedirectPath } from '../security/redirects.ts';
 import { isAdminSurfacePath, isPublicAdminPath } from './rbac.ts';
 
@@ -17,11 +18,16 @@ export type LoginFormInput = z.infer<typeof loginFormSchema>;
  */
 export function resolvePostLoginTarget(next: string | null | undefined): string {
   if (typeof next !== 'string' || !isSafeInternalRedirectPath(next)) {
-    return '/admin';
+    return ADMIN_ROUTES.dashboard;
   }
   const pathname = next.split(/[?#]/, 1)[0] ?? '';
-  if (!isAdminSurfacePath(pathname) || isPublicAdminPath(pathname) || pathname.startsWith('/api/')) {
-    return '/admin';
+  if (
+    !isAdminSurfacePath(pathname) ||
+    isPublicAdminPath(pathname) ||
+    pathname.toLowerCase() === ADMIN_ROUTES.forbidden ||
+    pathname.startsWith('/api/')
+  ) {
+    return ADMIN_ROUTES.dashboard;
   }
   return next;
 }

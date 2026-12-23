@@ -32,27 +32,34 @@ if (Astro.request.method === 'POST') {
     Astro.response.status = 400;
   } else {
     const sessionCookie = Astro.locals.sessionCookie;
-    const result = await authRuntime.login({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      ipAddress: Astro.locals.clientIp ?? '127.0.0.1',
-      userAgent: Astro.request.headers.get('user-agent'),
-      previousRawToken: sessionCookie ? Astro.cookies.get(sessionCookie.name)?.value : null,
-    });
+    try {
+      const result = await authRuntime.login({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        ipAddress: Astro.locals.clientIp ?? '127.0.0.1',
+        userAgent: Astro.request.headers.get('user-agent'),
+        previousRawToken: sessionCookie ? Astro.cookies.get(sessionCookie.name)?.value : null,
+      });
 
-    if (result.ok && sessionCookie) {
-      Astro.cookies.set(sessionCookie.name, result.rawToken, sessionCookie.options);
-      return Astro.redirect(resolvePostLoginTarget(parsed.data.next), 303);
-    }
+      if (result.ok && sessionCookie) {
+        Astro.cookies.set(sessionCookie.name, result.rawToken, sessionCookie.options);
+        return Astro.redirect(resolvePostLoginTarget(parsed.data.next), 303);
+      }
 
-    if (!result.ok && result.reason === 'rate_limited') {
-      errorMessage = 'Too many failed attempts. Please wait before trying again.';
-      retryAfterSeconds = result.retryAfterSeconds;
-      Astro.response.status = 429;
-      Astro.response.headers.set('Retry-After', String(retryAfterSeconds));
-    } else {
-      errorMessage = 'Invalid email or password.';
-      Astro.response.status = 401;
+      if (!result.ok && result.reason === 'rate_limited') {
+        errorMessage = 'Too many failed attempts. Please wait before trying again.';
+        retryAfterSeconds = result.retryAfterSeconds;
+        Astro.response.status = 429;
+        Astro.response.headers.set('Retry-After', String(retryAfterSeconds));
+      } else {
+        errorMessage = 'Invalid email or password.';
+        Astro.response.status = 401;
+      }
+    } catch (err) {
+      const errorName = err instanceof Error ? err.name : 'UnhandledError';
+      console.error(`[auth] Login failed due to backend error: ${errorName}`);
+      errorMessage = 'Authentication service is temporarily unavailable. Please try again shortly.';
+      Astro.response.status = 503;
     }
   }
 }
@@ -63,7 +70,7 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
 ---
 
 <AdminLayout title="Sign in" sectionLabel="Back-Office">
-  <section class="mx-auto w-full max-w-md" aria-labelledby="login-heading">
+  <section class="w-full" aria-labelledby="login-heading">
     <AdminCard as="div" padding="lg" class="shadow-xs">
       <div class="mb-5 flex items-center gap-3">
         <img

@@ -1,16 +1,16 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
-import FlashBanner from '../../../components/admin/FlashBanner.astro';
-import EmptyState from '../../../components/admin/EmptyState.astro';
-import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
-import Table from '../../../components/ui/Table.astro';
-import ImpactModal from '../../../components/admin/ImpactModal.astro';
-import { catalogRuntime } from '../../../lib/catalog/runtime';
-import { CatalogError } from '../../../lib/catalog/errors';
-import type { CategoryListItem } from '../../../lib/catalog/categories';
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
+import FlashBanner from '../../../../components/admin/FlashBanner.astro';
+import EmptyState from '../../../../components/admin/EmptyState.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import Button from '../../../../components/ui/Button.astro';
+import Table from '../../../../components/ui/Table.astro';
+import ImpactModal from '../../../../components/admin/ImpactModal.astro';
+import { catalogRuntime } from '../../../../lib/catalog/runtime';
+import { CatalogError } from '../../../../lib/catalog/errors';
+import type { CategoryListItem } from '../../../../lib/catalog/categories';
 
 // Access control: super_admin + editor only (enforced by src/middleware.ts; re-checked defensively).
 const user = Astro.locals.user;
@@ -35,7 +35,7 @@ if (Astro.request.method === 'POST') {
         actorUserId: user.id,
         ipAddress,
       });
-      return Astro.redirect('/admin/categories?status=deleted', 303);
+      return Astro.redirect('/admin/catalog/categories?status=deleted', 303);
     } catch (err) {
       flash = {
         tone: 'error',
@@ -74,7 +74,7 @@ const headers = [
     title="Categories"
     subtitle="Parent-child engineering product hierarchy with EN/ID localization and automatic 301 redirects when slugs change."
   >
-    <Button slot="actions" href="/admin/categories/new" variant="primary" size="md">
+    <Button slot="actions" href="/admin/catalog/categories/new" variant="primary" size="md">
       + New category
     </Button>
   </AdminPageHeader>
@@ -93,7 +93,7 @@ const headers = [
             <tr>
               <td class="px-3.5 py-2.5">
                 <a
-                  href={`/admin/categories/${item.id}`}
+                  href={`/admin/catalog/categories/${item.id}`}
                   class="font-bold text-[var(--foreground)] hover:underline"
                 >
                   {item.depth > 0 ? `${'↳ '.repeat(item.depth)}` : ''}
@@ -123,7 +123,7 @@ const headers = [
               </td>
               <td class="px-3.5 py-2.5">
                 <div class="flex flex-wrap items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" href={`/admin/categories/${item.id}`}>
+                  <Button variant="outline" size="sm" href={`/admin/catalog/categories/${item.id}`}>
                     Edit
                   </Button>
                   <Button
@@ -164,7 +164,7 @@ const headers = [
         confirmLabel={item.blockedDelete ? 'Attempt Delete (Blocked)' : 'Delete permanently'}
         cancelLabel="Keep category"
         severity={item.blockedDelete ? 'warning' : 'destructive'}
-        formAction={item.blockedDelete ? undefined : '/admin/categories'}
+        formAction={item.blockedDelete ? undefined : '/admin/catalog/categories'}
         csrfToken={csrfToken}
         targetInputName="deleteId"
         targetInputValue={item.id}

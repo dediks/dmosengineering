@@ -1,21 +1,21 @@
 ---
 import { z } from 'astro/zod';
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
-import FlashBanner from '../../components/admin/FlashBanner.astro';
-import FormField from '../../components/admin/FormField.astro';
-import EmptyState from '../../components/admin/EmptyState.astro';
-import Pagination from '../../components/admin/Pagination.astro';
-import FileUploader from '../../components/admin/FileUploader.astro';
-import Badge from '../../components/ui/Badge.astro';
-import Button from '../../components/ui/Button.astro';
-import Table from '../../components/ui/Table.astro';
-import ImpactModal from '../../components/admin/ImpactModal.astro';
-import { adminRuntime } from '../../lib/admin/runtime';
-import { DOCUMENT_PAGE_SIZE, type DocumentListItem } from '../../lib/admin/documents';
-import { formatBytes } from '../../lib/format';
-import { UploadError } from '../../lib/uploads/errors';
-import { resolveUploadLimits } from '../../lib/uploads/limits';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
+import FlashBanner from '../../../components/admin/FlashBanner.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
+import Pagination from '../../../components/admin/Pagination.astro';
+import FileUploader from '../../../components/admin/FileUploader.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Table from '../../../components/ui/Table.astro';
+import ImpactModal from '../../../components/admin/ImpactModal.astro';
+import { adminRuntime } from '../../../lib/admin/runtime';
+import { DOCUMENT_PAGE_SIZE, type DocumentListItem } from '../../../lib/admin/documents';
+import { formatBytes } from '../../../lib/format';
+import { UploadError } from '../../../lib/uploads/errors';
+import { resolveUploadLimits } from '../../../lib/uploads/limits';
 
 // Access control: super_admin + editor only (enforced by src/middleware.ts RBAC; re-checked here).
 const user = Astro.locals.user;
@@ -51,7 +51,7 @@ if (Astro.request.method === 'POST') {
   try {
     if (deleteRequest.success) {
       await adminRuntime.deleteDocument({ id: deleteRequest.data.deleteId, actorUserId: user.id, ipAddress });
-      return Astro.redirect('/admin/documents?status=deleted', 303);
+      return Astro.redirect('/admin/assets/documents?status=deleted', 303);
     }
     if (publishRequest.success) {
       await adminRuntime.setDocumentPublished({
@@ -60,7 +60,7 @@ if (Astro.request.method === 'POST') {
         actorUserId: user.id,
         ipAddress,
       });
-      return Astro.redirect('/admin/documents?status=updated', 303);
+      return Astro.redirect('/admin/assets/documents?status=updated', 303);
     }
     flash = { tone: 'error', text: 'Invalid request.' };
     Astro.response.status = 400;
@@ -108,7 +108,7 @@ const headers = [
 ];
 ---
 
-<AdminLayout title="Technical Documents" sectionLabel="Documents">
+<AdminLayout title="Technical Documents" sectionLabel="Assets">
   <AdminPageHeader
     title="Technical Documents"
     subtitle={`PDF (datasheets, manuals, certificates) or ZIP (CAD / software) up to ${Math.round(limits.maxDocumentBytes / (1024 * 1024))} MB. Files are verified by content, not by name.`}
@@ -184,7 +184,7 @@ const headers = [
               <td class="px-3.5 py-2.5">
                 <div class="flex flex-wrap items-center justify-end gap-2">
                   <Button variant="outline" size="sm" href={`/api/downloads/${item.id}`}>Download</Button>
-                  <form method="POST" action="/admin/documents" class="inline-flex">
+                  <form method="POST" action="/admin/assets/documents" class="inline-flex">
                     <input type="hidden" name="csrf_token" value={csrfToken} />
                     <input type="hidden" name="publishId" value={item.id} />
                     <input type="hidden" name="publish" value={item.isPublished ? 'false' : 'true'} />
@@ -220,7 +220,7 @@ const headers = [
           impacts={item.impacts.filter((impact) => impact.count > 0).length > 0 ? item.impacts.filter((impact) => impact.count > 0) : [{ relation: 'No linked records', count: 0 }]}
           confirmLabel="Delete permanently"
           cancelLabel="Keep document"
-          formAction="/admin/documents"
+          formAction="/admin/assets/documents"
           csrfToken={csrfToken}
           targetInputName="deleteId"
           targetInputValue={item.id}
@@ -228,10 +228,10 @@ const headers = [
       ))
     }
 
-    <Pagination page={page} lastPage={lastPage} basePath="/admin/documents" />
+    <Pagination page={page} lastPage={lastPage} basePath="/admin/assets/documents" />
   </section>
 
   <script>
-    import '../../scripts/uploader';
+    import '../../../scripts/uploader';
   </script>
 </AdminLayout>
