@@ -1,0 +1,374 @@
+---
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+import Button from '../../ui/Button.astro';
+import ClosingCtaSection from '../ClosingCtaSection.astro';
+import PageHero from '../PageHero.astro';
+import PageSection from '../PageSection.astro';
+import ProductCard from '../ProductCard.astro';
+import SectionHeader from '../SectionHeader.astro';
+import TechnicalDocumentsTable from '../TechnicalDocumentsTable.astro';
+import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { getSoftwareShowcase, resolveCategoryHeroImage } from '../../../lib/public/page-heroes';
+import type { PublicProductCard } from '../../../lib/public/queries';
+import { publicRuntime } from '../../../lib/public/runtime';
+import type { SupportedLocale } from '../../../i18n/config';
+
+export interface Props {
+  locale: SupportedLocale;
+  category?: {
+    readonly slug: string;
+    readonly name: string;
+    readonly tagline: string;
+    readonly description: string;
+    readonly seoTitle: string;
+    readonly seoDescription: string;
+    readonly coverMediaId: string | null;
+  } | null;
+  products?: readonly PublicProductCard[];
+  siblingCategories?: readonly {
+    readonly slug: string;
+    readonly name: string;
+    readonly productCount: number;
+  }[];
+}
+
+const { locale, category = null, products = [], siblingCategories = [] } = Astro.props;
+const isId = locale === 'id';
+const copy = PUBLIC_COPY[locale];
+const content = getSoftwareShowcase(locale);
+
+let softwareDocs: Awaited<ReturnType<typeof publicRuntime.getDownloads>> = [];
+try {
+  softwareDocs = await publicRuntime.getDownloads(locale, { category: 'software' });
+} catch {
+  softwareDocs = [];
+}
+
+const heroTitle = category?.name || content.heroFallbackTitle;
+const heroSubtitle = category?.tagline || category?.description || content.heroFallbackSubtitle;
+const pageTitle = category?.seoTitle || `${heroTitle} — DMOS Engineering`;
+const pageDesc = category?.seoDescription || heroSubtitle;
+const heroImage = resolveCategoryHeroImage('software', category?.coverMediaId);
+const hardwareLinks = siblingCategories.filter((c) => c.slug !== 'software');
+
+const architectureStats = isId
+  ? [
+      { value: 'White-Label', label: 'Identitas Brand Penuh' },
+      { value: '96 kHz', label: 'Kontrol DSP FIR & IIR' },
+      { value: 'AES70 · Dante', label: 'Standar Jaringan Terbuka' },
+      { value: 'WebUI + SDK', label: 'Browser, Desktop & API' },
+    ]
+  : [
+      { value: 'White-Label', label: 'Full Brand Ownership' },
+      { value: '96 kHz', label: 'FIR & IIR DSP Control' },
+      { value: 'AES70 · Dante', label: 'Open Network Standards' },
+      { value: 'WebUI + SDK', label: 'Browser, Desktop & API' },
+    ];
+---
+
+<PublicLayout
+  title={pageTitle}
+  description={pageDesc}
+  locale={locale}
+  canonicalPath={localePath(locale, '/products/software')}
+  transparentAtTop={true}
+  footerTopSpacing={false}
+>
+  <PageHero
+    locale={locale}
+    density="cinematic"
+    maxWidth="4xl"
+    backgroundImage={heroImage}
+    title={heroTitle}
+    subtitle={heroSubtitle}
+    breadcrumbs={[
+      { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
+      { label: isId ? 'Produk' : 'Products', href: localePath(locale, '/products') },
+      { label: heroTitle },
+    ]}
+  >
+    <div slot="actions" class="mt-7 flex flex-wrap gap-3">
+      <Button
+        href={localePath(locale, '/contact?type=oem_custom_project')}
+        variant="primary"
+        size="cta"
+        icon="message"
+      >
+        {content.heroPrimaryCta}
+      </Button>
+      <Button
+        href={localePath(locale, '/downloads?category=software')}
+        variant="outline-dark"
+        size="cta"
+        icon="download"
+      >
+        {content.heroSecondaryCta}
+      </Button>
+    </div>
+  </PageHero>
+
+  <!-- Section 1: Why It Matters (White Surface) -->
+  <PageSection surface="white" spacing="editorial" ariaLabelledby="software-why-heading">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+      <div class="space-y-5 lg:col-span-7">
+        <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">{content.whyEyebrow}</p>
+        <h2
+          id="software-why-heading"
+          class="dmo-display-2 text-balance text-[var(--foreground)]"
+        >
+          {content.whyHeading}
+        </h2>
+        <div class="space-y-4 pt-1">
+          {content.whyParagraphs.map((paragraph, index) => (
+            <p
+              class={
+                index === 0
+                  ? 'dmo-lead text-[var(--foreground)]/85'
+                  : 'text-[15px] leading-relaxed text-[var(--foreground-muted)]'
+              }
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-lg border border-white/10 bg-[var(--surface-charcoal)] p-6 text-white shadow-[var(--shadow-card-hover)] sm:p-8">
+          <p class="dmo-eyebrow text-white/60">
+            {isId ? 'Arsitektur Platform' : 'Platform Architecture'}
+          </p>
+          <p class="mt-2.5 text-lg font-bold leading-snug tracking-[-0.018em] text-white">
+            {isId
+              ? 'Satu fondasi kontrol dari lini produksi hingga instalasi lapangan'
+              : 'One unified software layer from factory QC to live commissioning'}
+          </p>
+          <dl class="mt-6 grid grid-cols-2 gap-3.5 border-t border-white/10 pt-6">
+            {architectureStats.map((stat) => (
+              <div class="rounded-md border border-white/8 bg-white/[0.04] p-3.5">
+                <dt class="text-xs text-[var(--on-dark-muted)]">{stat.label}</dt>
+                <dd class="tabular-specs mt-1.5 text-sm font-bold text-white">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </PageSection>
+
+  <!-- Section 2: What You Get (Warm Stone Surface) -->
+  <PageSection
+    surface="stone"
+    spacing="editorial"
+    borderTop={true}
+    ariaLabelledby="software-benefits-heading"
+  >
+    <SectionHeader
+      eyebrow={content.whatEyebrow}
+      heading={content.whatHeading}
+      headingId="software-benefits-heading"
+      description={content.whatSubtitle}
+    />
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      {content.benefits.map((item) => (
+        <article class="dmo-panel flex flex-col justify-between p-6 sm:p-7">
+          <div>
+            <span class="tabular-specs inline-flex h-7 items-center rounded-sm bg-[var(--surface-stone)] px-2.5 text-xs font-bold text-[var(--foreground)]">
+              {item.code}
+            </span>
+            <h3 class="mt-4 text-lg font-bold leading-snug tracking-[-0.018em] text-[var(--foreground)]">
+              {item.title}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+              {item.description}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </PageSection>
+
+  <!-- Section 3: Software Suites by Application (Dark Obsidian Band) -->
+  <PageSection surface="dark" spacing="editorial" ariaLabelledby="software-suites-heading">
+    <div class="mb-10 flex flex-col gap-5 lg:mb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+      <div class="max-w-2xl">
+        <p class="dmo-eyebrow text-white/60">{content.suitesEyebrow}</p>
+        <h2 id="software-suites-heading" class="dmo-display-2 mt-2.5 text-balance text-white">
+          {content.suitesHeading}
+        </h2>
+      </div>
+      <p class="max-w-md text-sm leading-relaxed text-[var(--on-dark-muted)] sm:text-[15px]">
+        {content.suitesSubtitle}
+      </p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      {content.suites.map((suite) => (
+        <article class="flex flex-col justify-between rounded-lg border border-white/10 bg-white/[0.04] p-6 sm:p-7">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-white/90">
+                {suite.badge}
+              </span>
+              <a
+                href={localePath(locale, suite.applicationHref)}
+                class="text-xs font-semibold text-[var(--brand-accent-on-dark)] transition-colors hover:underline"
+              >
+                {suite.applicationLabel} →
+              </a>
+            </div>
+
+            <h3 class="mt-5 text-xl font-bold leading-snug tracking-[-0.02em] text-white">
+              {suite.name}
+            </h3>
+            <p class="mt-1.5 text-sm font-medium text-white/85">{suite.tagline}</p>
+            <p class="mt-3 text-sm leading-relaxed text-[var(--on-dark-muted)]">
+              {suite.description}
+            </p>
+
+            <ul class="mt-5 space-y-2.5 border-t border-white/10 pt-5 text-xs text-white/80">
+              {suite.capabilities.map((cap) => (
+                <li class="flex items-start gap-2.5">
+                  <span
+                    class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent-on-dark)]"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="leading-relaxed">{cap}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-7 pt-2">
+            <Button
+              href={localePath(locale, '/contact?type=oem_custom_project')}
+              variant="outline-dark"
+              size="compact"
+              icon="message"
+              class="w-full justify-center"
+            >
+              {suite.ctaLabel}
+            </Button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </PageSection>
+
+  <!-- Section 4 (Optional): CMS-Managed Software Products & Software Downloads -->
+  {(products.length > 0 || softwareDocs.length > 0) && (
+    <PageSection surface="white" spacing="default">
+      <div class="space-y-12">
+        {products.length > 0 && (
+          <div>
+            <SectionHeader
+              eyebrow={isId ? 'Daftar Paket' : 'Catalog Releases'}
+              heading={content.relatedProductsHeading}
+            />
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((prod) => <ProductCard product={prod} locale={locale} />)}
+            </div>
+          </div>
+        )}
+
+        {softwareDocs.length > 0 && (
+          <div>
+            <SectionHeader
+              eyebrow={content.downloadsEyebrow}
+              heading={content.downloadsHeading}
+              description={content.downloadsSubtitle}
+            >
+              <Button
+                slot="action"
+                href={localePath(locale, '/downloads')}
+                variant="surface"
+                size="compact"
+                icon="download"
+              >
+                {copy.nav.downloadsCenter}
+              </Button>
+            </SectionHeader>
+            <TechnicalDocumentsTable
+              documents={softwareDocs.map((d) => ({
+                id: d.id,
+                title: d.title,
+                docCategory: d.docCategory,
+                versionLabel: d.versionLabel,
+                originalFilename: d.originalFilename,
+                fileSizeBytes: d.fileSizeBytes,
+                sha256Hash: d.sha256Hash,
+                downloadCount: d.downloadCount,
+                productSku: d.productSku,
+                productHref: d.productHref,
+              }))}
+              locale={locale}
+              showProductLink={true}
+            />
+          </div>
+        )}
+      </div>
+    </PageSection>
+  )}
+
+  <!-- Quick Hardware Category Bridge -->
+  {hardwareLinks.length > 0 && (
+    <PageSection
+      surface={products.length > 0 || softwareDocs.length > 0 ? 'stone' : 'white'}
+      spacing="compact"
+      borderTop={true}
+      ariaLabelledby="software-hardware-bridge"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p id="software-hardware-bridge" class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
+            {isId ? 'Perangkat Keras Kompatibel' : 'Compatible Hardware Platforms'}
+          </p>
+          <p class="mt-1 text-sm text-[var(--foreground-muted)]">
+            {isId
+              ? 'Jelajahi lini modul amplifier, rak 1U, dan kontroler DSP yang terintegrasi dengan ekosistem perangkat lunak DMOS.'
+              : 'Explore the amplifier modules, 1U rack platforms, and DSP controllers powered by the DMOS software ecosystem.'}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {hardwareLinks.map((cat) => (
+            <Button
+              href={localePath(locale, `/products/${cat.slug}`)}
+              variant="surface"
+              size="compact"
+            >
+              {cat.name}
+            </Button>
+          ))}
+        </div>
+      </div>
+    </PageSection>
+  )}
+
+  <ClosingCtaSection
+    locale={locale}
+    surface={
+      hardwareLinks.length > 0
+        ? products.length > 0 || softwareDocs.length > 0
+          ? 'white'
+          : 'stone'
+        : 'stone'
+    }
+    spacing="closing"
+    eyebrow={isId ? 'Integrasi Software White-Label' : 'White-Label Software Integration'}
+    heading={
+      isId
+        ? 'Siap Memadukan Hardware & Software untuk Brand Anda?'
+        : 'Ready to Pair Hardware & White-Label Control?'
+    }
+    description={
+      isId
+        ? 'Jadwalkan sesi demo teknis ZoneCore atau ArrayLink bersama tim rekayasa firmware dan DSP kami.'
+        : 'Schedule a technical walkthrough of ZoneCore or ArrayLink with our firmware and DSP engineering desk.'
+    }
+    primaryHref={localePath(locale, '/contact?type=oem_custom_project')}
+    primaryLabel={content.heroPrimaryCta}
+    secondaryHref={localePath(locale, '/products')}
+    secondaryLabel={copy.nav.viewAllProducts}
+  />
+</PublicLayout>

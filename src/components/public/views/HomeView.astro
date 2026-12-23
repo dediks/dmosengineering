@@ -8,6 +8,7 @@ import CardArrowBadge from '../CardArrowBadge.astro';
 import PageSection from '../PageSection.astro';
 import SolutionCard from '../SolutionCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { resolveCategoryHeroImage } from '../../../lib/public/page-heroes';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SiteShellData } from '../../../lib/public/queries';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -282,7 +283,7 @@ const fallbackShowcase: readonly FallbackCollectionItem[] = isId
         slug: 'controllers',
         name: 'Kontroler Sistem & DSP',
         tagline: 'Prosesor matriks DSP, mesin crossover FIR 96 kHz, dan kontrol sistem terintegrasi.',
-        image: '/images/about-engineering.webp',
+        image: '/images/hero-controllers.webp',
         imageAlt: 'Platform pemrosesan DSP dan kontroler sistem DMOS Engineering',
         href: localePath(locale, '/products/controllers'),
       },
@@ -290,7 +291,7 @@ const fallbackShowcase: readonly FallbackCollectionItem[] = isId
         slug: 'software',
         name: 'Perangkat Lunak & Telemetri',
         tagline: 'Suite konfigurasi, preset penyetelan akustik, dan SDK monitoring untuk integrator serta lini produksi.',
-        image: '/images/hero-lab-daylight.webp',
+        image: '/images/hero-software.webp',
         imageAlt: 'Perangkat lunak kontrol dan validasi telemetri DMOS Engineering',
         href: localePath(locale, '/products/software'),
       },
@@ -316,7 +317,7 @@ const fallbackShowcase: readonly FallbackCollectionItem[] = isId
         slug: 'controllers',
         name: 'DSP & System Controllers',
         tagline: 'Dedicated matrix processors, 96 kHz FIR crossover engines, and intuitive multi-zone system controllers.',
-        image: '/images/about-engineering.webp',
+        image: '/images/hero-controllers.webp',
         imageAlt: 'DMOS Engineering DSP matrix and system controller electronics',
         href: localePath(locale, '/products/controllers'),
       },
@@ -324,7 +325,7 @@ const fallbackShowcase: readonly FallbackCollectionItem[] = isId
         slug: 'software',
         name: 'Control & Telemetry Software',
         tagline: 'Cross-platform tuning suites, preset authoring tools, and monitoring SDKs built for fast setup and long-term reliability.',
-        image: '/images/hero-lab-daylight.webp',
+        image: '/images/hero-software.webp',
         imageAlt: 'DMOS Engineering control software and verification workstation',
         href: localePath(locale, '/products/software'),
       },
@@ -726,40 +727,18 @@ const heroControls = isId
 
     {shell.categories.length > 0 ? (
       <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-        {shell.categories.map((cat) => (
+        {shell.categories.map((cat) => {
+          const catCardImg = resolveCategoryHeroImage(cat.slug, cat.coverMediaId);
+          return (
           <article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden p-3 sm:p-5 lg:p-6">
             <div class="dmo-media-placeholder aspect-[4/3] w-full overflow-hidden rounded-md">
-              {cat.coverMediaId ? (
-                <img
-                  src={`/api/media/${cat.coverMediaId}`}
-                  alt={cat.name}
-                  loading="lazy"
-                  decoding="async"
-                  class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-              ) : (
-                <div class="flex h-full items-center justify-center">
-                  <div
-                    aria-hidden="true"
-                    class="flex h-12 w-12 items-center justify-center rounded-md bg-white/90 text-[var(--foreground)]/70 shadow-xs transition-transform duration-300 group-hover:scale-105 sm:h-14 sm:w-14"
-                  >
-                    <svg
-                      class="h-5 w-5 sm:h-6 sm:w-6"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-                      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-                      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                    </svg>
-                  </div>
-                </div>
-              )}
+              <img
+                src={catCardImg}
+                alt={cat.name}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
             </div>
 
             <div class="mt-3 flex flex-1 flex-col sm:mt-4">
@@ -790,7 +769,8 @@ const heroControls = isId
               </div>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     ) : (
       <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">

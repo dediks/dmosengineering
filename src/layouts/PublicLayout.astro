@@ -432,6 +432,7 @@ const brandSecondary = brandSecondaryParts.join(' ');
               <span class="text-[var(--on-dark-muted)]">{locale === 'id' ? 'Bahasa' : 'Language'}</span>
               <a
                 href={switchTargetHref}
+                data-locale-switch="toggle"
                 aria-label={switchAriaLabel}
                 class="rounded-md border border-white/15 bg-white/[0.06] px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/[0.14]"
               >
@@ -528,6 +529,7 @@ const brandSecondary = brandSecondaryParts.join(' ');
             <nav aria-label={locale === 'id' ? 'Pilih bahasa' : 'Language switcher'} class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em]">
               <a
                 href={enSwitchHref}
+                data-locale-switch="en"
                 aria-current={locale === 'en' ? 'page' : undefined}
                 class={locale === 'en' ? 'font-semibold text-white' : 'text-[var(--on-dark-muted)]/80 transition-colors hover:text-white'}
               >
@@ -536,6 +538,7 @@ const brandSecondary = brandSecondaryParts.join(' ');
               <span class="text-white/25" aria-hidden="true">/</span>
               <a
                 href={idSwitchHref}
+                data-locale-switch="id"
                 aria-current={locale === 'id' ? 'page' : undefined}
                 class={locale === 'id' ? 'font-semibold text-white' : 'text-[var(--on-dark-muted)]/80 transition-colors hover:text-white'}
               >

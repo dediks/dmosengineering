@@ -4,6 +4,8 @@ import { publicRuntime } from '../../../lib/public/runtime';
 
 const categorySlug = Astro.params.categorySlug ?? '';
 const appFilter = (Astro.url.searchParams.get('app') ?? '').trim().toLowerCase();
+const rawCh = (Astro.url.searchParams.get('ch') ?? '').trim();
+const chFilter = /^\d{1,2}$/.test(rawCh) ? rawCh : '';
 const queryFilter = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
 const rawSort = (Astro.url.searchParams.get('sort') ?? '').trim().toLowerCase();
 const sortFilter = rawSort === 'name' || rawSort === 'sku' ? rawSort : 'default';
@@ -14,6 +16,7 @@ try {
   initialCatalog = await publicRuntime.getCatalog('en', {
     categorySlug: categorySlug || undefined,
     app: appFilter || undefined,
+    ch: chFilter || undefined,
     q: queryFilter || undefined,
     sort: sortFilter,
   });

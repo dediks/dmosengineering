@@ -1,6 +1,7 @@
 ---
 import CardArrowBadge from './CardArrowBadge.astro';
 import { localePath } from '../../lib/public/i18n';
+import { resolveSolutionHeroImage } from '../../lib/public/page-heroes';
 import type { SupportedLocale } from '../../i18n/config';
 
 export interface Props {
@@ -45,6 +46,7 @@ const iconVariant =
       : slug.includes('live') || slug.includes('tour')
         ? 'live'
         : 'commercial';
+const resolvedImage = resolveSolutionHeroImage(slug, heroMediaId);
 const resolvedCtaLabel =
   ctaLabel ??
   (kind === 'partnership_model'
@@ -58,9 +60,9 @@ const resolvedCtaLabel =
 
 {variant === 'editorial' ? (
   <article class="dmo-editorial-fallback dmo-editorial-tile group relative flex aspect-[4/5] snap-start flex-col overflow-hidden text-white">
-    {heroMediaId ? (
+    {resolvedImage ? (
       <img
-        src={`/api/media/${heroMediaId}`}
+        src={resolvedImage}
         alt={title}
         loading="lazy"
         decoding="async"
@@ -153,9 +155,9 @@ const resolvedCtaLabel =
 ) : (
   <article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden">
     <div class="dmo-media-placeholder relative flex aspect-[16/10] items-center justify-center overflow-hidden">
-      {heroMediaId ? (
+      {resolvedImage ? (
         <img
-          src={`/api/media/${heroMediaId}`}
+          src={resolvedImage}
           alt={title}
           loading="lazy"
           decoding="async"

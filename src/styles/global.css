@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Self-Hosted Typography — Manrope Variable (200–800), Michroma (400 brand wordmark), Space Grotesk Variable (300–700) & JetBrains Mono (400, 600) */
+/* Self-Hosted Typography — 2 UI fonts: Manrope Variable (200–800) & JetBrains Mono (400, 600 technical specs/SKUs) + 1 Brand wordmark font: Michroma (400) */
 @font-face {
   font-family: 'Michroma';
   font-style: normal;
@@ -17,14 +17,6 @@
   font-weight: 200 800;
   font-display: swap;
   src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
 }
 
 @font-face {
@@ -140,10 +132,10 @@
   --backdrop-scrim: rgb(0 0 0 / 68%);
 }
 
-/* Public Showcase Brand Theme — Architectural Monochrome (#1D1D1F / #FFFFFF / #F5F5F7) + Apple Action Blue (#0071E3)
+/* Public Showcase Brand Theme — Architectural Monochrome (#1D1D1F / #FFFFFF / #ECECEF) + Apple Action Blue (#0071E3)
  * Scoped exclusively to PublicLayout (`data-public-theme="monochrome-blue"`) so Admin CMS retains Soft Green.
  * Disciplined Apple Pro Hardware / Pascal Audio System:
- *   95% Pure Neutral Monochrome Surfaces (#FFFFFF, #F5F5F7, #E8E8ED, #1D1D1F, #121213) — ZERO blue glows or tinted panels
+ *   95% Pure Neutral Monochrome Surfaces (#FFFFFF, #ECECEF, #E0E0E5, #1D1D1F, #121213) — ZERO blue glows or tinted panels
  *    5% Surgical Apple Soft Action Blue exclusively for primary CTAs, active controls & interactive links:
  *       #0071E3 Primary Action (#FFFFFF text 4.70:1 AA), #0066CC Hover & Light Link (5.56:1 AA+), #2997FF Dark Accent (6.22:1 AA+)
  */
@@ -152,8 +144,8 @@ html[data-public-theme='monochrome-blue'] {
   --foreground: #1D1D1F;
   --foreground-muted: #5C5C60;
 
-  --brand-paper: #F5F5F7;
-  --background-muted: #F5F5F7;
+  --brand-paper: #ECECEF;
+  --background-muted: #ECECEF;
   --background: #FFFFFF;
   --card: #FFFFFF;
 
@@ -161,11 +153,11 @@ html[data-public-theme='monochrome-blue'] {
   --primary: #0071E3;
   --primary-foreground: #FFFFFF;
   --brand-accent-hover: #0066CC;
-  --brand-accent-soft: #F5F5F7;
+  --brand-accent-soft: #ECECEF;
   --brand-accent-on-dark: #2997FF;
 
-  --brand-jade: #E8E8ED;
-  --secondary: #E8E8ED;
+  --brand-jade: #E0E0E5;
+  --secondary: #E0E0E5;
   --brand-jade-foreground: #1D1D1F;
 
   --brand-sage: #6E6E73;
@@ -173,13 +165,13 @@ html[data-public-theme='monochrome-blue'] {
 
   --surface-charcoal: #121213;
   --surface-charcoal-deep: #09090A;
-  --surface-stone: #F5F5F7;
-  --surface-stone-deep: #E8E8ED;
+  --surface-stone: #ECECEF;
+  --surface-stone-deep: #E0E0E5;
   --surface-hairline: rgb(29 29 31 / 8%);
   --on-dark: #F5F5F7;
   --on-dark-muted: #A1A1A6;
 
-  --border: #E2E2E6;
+  --border: #DCDCE1;
   --shadow-panel: 0 14px 28px rgb(0 0 0 / 6%);
   --shadow-card: 0 1px 3px rgb(0 0 0 / 4%), 0 1px 2px rgb(0 0 0 / 3%);
   --shadow-card-hover: 0 18px 38px rgb(0 0 0 / 9%), 0 4px 12px rgb(0 0 0 / 4%);
@@ -204,8 +196,7 @@ html[data-public-theme='monochrome-blue'] .dmo-btn {
 
 @theme inline {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-brand: 'Michroma', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'Michroma', 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
@@ -586,7 +577,13 @@ progress.dmo-progress-bar::-moz-progress-bar {
     transform 240ms ease-out;
 }
 
-.dmo-card-interactive:hover {
+/* Public monochrome theme: flat, crisp cards at rest; subtle elevation shadow appears only on hover */
+html[data-public-theme='monochrome-blue'] .dmo-card-interactive {
+  box-shadow: none;
+}
+
+.dmo-card-interactive:hover,
+html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   border-color: rgb(29 29 31 / 24%);
   box-shadow: var(--shadow-card-hover);
 }
@@ -649,19 +646,57 @@ progress.dmo-progress-bar::-moz-progress-bar {
   color: #f5f5f7;
 }
 
-.dmo-page-hero > * {
+.dmo-page-hero > :not(.dmo-page-hero-bg) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
-/* Pure Neutral Studio Architectural Band (#F5F5F7, zero color cast) */
+.dmo-page-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Neutral monochrome directional scrim ensuring WCAG AAA text contrast over per-category/application hero photography */
+.dmo-page-hero-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(9 9 10 / 72%) 0%,
+      rgb(9 9 10 / 34%) 32%,
+      rgb(9 9 10 / 76%) 68%,
+      rgb(9 9 10 / 94%) 100%
+    );
+}
+
+@media (min-width: 1024px) {
+  .dmo-page-hero-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgb(9 9 10 / 64%) 0%,
+        rgb(9 9 10 / 0%) 34%,
+        rgb(9 9 10 / 48%) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgb(9 9 10 / 94%) 0%,
+        rgb(9 9 10 / 82%) 38%,
+        rgb(9 9 10 / 42%) 68%,
+        rgb(9 9 10 / 16%) 100%
+      );
+  }
+}
+
+/* Pure Neutral Studio Architectural Band (#ECECEF, zero color cast) */
 .dmo-solutions-band {
   position: relative;
   overflow: hidden;
-  background-color: #F5F5F7;
+  background-color: #ECECEF;
   background-image:
-    radial-gradient(ellipse 66% 90% at 88% 8%, rgb(255 255 255 / 60%) 0%, transparent 60%),
-    linear-gradient(135deg, #F2F2F5 0%, #F5F5F7 52%, #EFEFF2 100%);
+    radial-gradient(ellipse 66% 90% at 88% 8%, rgb(255 255 255 / 55%) 0%, transparent 60%),
+    linear-gradient(135deg, #E9E9ED 0%, #ECECEF 52%, #E5E5E9 100%);
   color: var(--foreground);
 }
 

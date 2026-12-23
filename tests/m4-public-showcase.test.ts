@@ -27,6 +27,14 @@ import {
   getSitemapEntries,
 } from '../src/lib/public/queries.ts';
 import { sanitizeSearchQuery, searchPublicCatalog } from '../src/lib/public/search.ts';
+import {
+  getApplicationShowcase,
+  getSoftwareShowcase,
+  resolveCategoryHeroImage,
+  resolveSafeMediaPath,
+  resolveSolutionHeroImage,
+} from '../src/lib/public/page-heroes.ts';
+import { parseSafeCatalogUrl } from '../src/scripts/catalog-live.ts';
 import { calculateContrastRatio } from '../src/lib/theme/tokens.ts';
 import SolutionCard from '../src/components/public/SolutionCard.astro';
 import ProductCard from '../src/components/public/ProductCard.astro';
@@ -39,6 +47,8 @@ import SearchToolbar from '../src/components/public/SearchToolbar.astro';
 import TechnicalDocumentsTable from '../src/components/public/TechnicalDocumentsTable.astro';
 import PartnershipStepper from '../src/components/public/PartnershipStepper.astro';
 import ClosingCtaSection from '../src/components/public/ClosingCtaSection.astro';
+import SoftwareShowcaseView from '../src/components/public/views/SoftwareShowcaseView.astro';
+import SolutionDetailView from '../src/components/public/views/SolutionDetailView.astro';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
@@ -67,6 +77,69 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
     expect(formatSolutionKind('partnership_model', 'en')).toBe('Partnership Model');
     expect(formatSolutionKind('partnership_model', 'id')).toBe('Model Kemitraan');
     expect(formatSolutionKind('application', 'id')).toBe('Aplikasi Industri');
+
+    // Catalog live-filter URL allow-list strictly accepts same-origin catalog routes only.
+    const origin = 'https://dmosengineering.com';
+    expect(parseSafeCatalogUrl('/products', origin)?.pathname).toBe('/products');
+    expect(parseSafeCatalogUrl('/products/amplifier-modules?app=live&sort=sku', origin)?.search).toBe(
+      '?app=live&sort=sku',
+    );
+    expect(parseSafeCatalogUrl('/id/products/x-pro-series?view=list', origin)?.pathname).toBe(
+      '/id/products/x-pro-series',
+    );
+    // Rejects product detail routes (2 segments), external origins, non-http schemes, and non-catalog routes.
+    expect(parseSafeCatalogUrl('/products/x-pro-series/dmo-x2500-dsp', origin)).toBeNull();
+    expect(parseSafeCatalogUrl('https://evil.example/products', origin)).toBeNull();
+    expect(parseSafeCatalogUrl('javascript:alert(1)', origin)).toBeNull();
+    expect(parseSafeCatalogUrl('/admin/products', origin)).toBeNull();
+    expect(parseSafeCatalogUrl('/api/downloads/123', origin)).toBeNull();
+    expect(parseSafeCatalogUrl('/', origin)).toBeNull();
+
+    // Per-category & per-application hero media resolver + strict path allow-list
+    expect(resolveSafeMediaPath('/images/hero-software.webp')).toBe('/images/hero-software.webp');
+    expect(resolveSafeMediaPath('/api/media/99999999-0000-4000-8000-000000000001')).toBe(
+      '/api/media/99999999-0000-4000-8000-000000000001',
+    );
+    expect(resolveSafeMediaPath('https://evil.example/a.webp')).toBeNull();
+    expect(resolveSafeMediaPath('javascript:alert(1)')).toBeNull();
+    expect(resolveSafeMediaPath('/images/../secret.webp')).toBeNull();
+
+    // Distinct default heroes exist on disk for every category & application
+    const catHeroMap = [
+      resolveCategoryHeroImage(null, null),
+      resolveCategoryHeroImage('amplifier-modules', null),
+      resolveCategoryHeroImage('rack-amplifiers', null),
+      resolveCategoryHeroImage('controllers', null),
+      resolveCategoryHeroImage('software', null),
+    ];
+    expect(new Set(catHeroMap).size).toBe(5);
+    for (const heroPath of catHeroMap) {
+      expect(fs.existsSync(path.join(ROOT_DIR, 'public', heroPath)), heroPath).toBe(true);
+    }
+
+    const customUuid = '99999999-1111-4222-8333-444444444444';
+    expect(resolveCategoryHeroImage('controllers', customUuid)).toBe(`/api/media/${customUuid}`);
+    expect(resolveSolutionHeroImage('residential-audio', customUuid)).toBe(`/api/media/${customUuid}`);
+
+    const appHeroMap = [
+      resolveSolutionHeroImage('residential-audio', null),
+      resolveSolutionHeroImage('commercial-audio', null),
+      resolveSolutionHeroImage('live-performance', null),
+    ];
+    expect(new Set(appHeroMap).size).toBe(3);
+    for (const heroPath of appHeroMap) {
+      expect(heroPath).not.toBeNull();
+      expect(fs.existsSync(path.join(ROOT_DIR, 'public', heroPath!)), heroPath!).toBe(true);
+    }
+
+    // Application 4-space showcases & software editorial showcase data exist in EN + ID
+    for (const appSlug of ['residential-audio', 'commercial-audio', 'live-performance'] as const) {
+      expect(getApplicationShowcase(appSlug, 'en')?.spaces.length).toBe(4);
+      expect(getApplicationShowcase(appSlug, 'id')?.spaces.length).toBe(4);
+    }
+    expect(getSoftwareShowcase('en').benefits.length).toBe(5);
+    expect(getSoftwareShowcase('en').suites.length).toBe(3);
+    expect(getSoftwareShowcase('id').suites.length).toBe(3);
   });
 });
 
@@ -128,9 +201,19 @@ describe('M4 — Seeded Public Showcase Queries & Global Search (PostgreSQL PGli
 
     const byParent = await getCatalogProducts(db, 'en', { categorySlug: 'amplifier-modules' });
     expect(byParent.activeCategory?.slug).toBe('amplifier-modules');
+    expect(byParent.activeCategory?.coverMediaId).toBeTruthy();
     expect(byParent.products.length).toBeGreaterThanOrEqual(2);
     expect(byParent.applicationCounts.all).toBe(byParent.products.length);
+    expect(byParent.channelCounts.some((c) => c.value === '2' && c.count >= 2)).toBe(true);
     expect(byParent.matrixColumns.length).toBeGreaterThan(0);
+
+    // Technical channel facet filtering + injection-safe validation
+    const byTwoCh = await getCatalogProducts(db, 'en', { ch: '2' });
+    expect(byTwoCh.products.length).toBeGreaterThanOrEqual(2);
+    expect(byTwoCh.products.every((p) => p.highlights.some((h) => h.key === 'channels' && h.value === '2'))).toBe(true);
+
+    const byInvalidCh = await getCatalogProducts(db, 'en', { ch: "2' OR 1=1--" });
+    expect(byInvalidCh.products.length).toBe(all.products.length);
 
     const byUnknown = await getCatalogProducts(db, 'en', { categorySlug: 'does-not-exist' });
     expect(byUnknown.activeCategory).toBeNull();
@@ -175,6 +258,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
   it('keeps zero innerHTML/alert/spinner/DB-queries across public components and client scripts', () => {
     const files = [
       path.join(ROOT_DIR, 'src/scripts/public-nav.ts'),
+      path.join(ROOT_DIR, 'src/scripts/catalog-live.ts'),
       path.join(ROOT_DIR, 'src/scripts/amp-3d-viewer.ts'),
       path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'),
       ...walk(path.join(ROOT_DIR, 'src/components/public')),
@@ -265,12 +349,24 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     // Sub-pages share the exact same reusable primitives with zero inline toolbar scripts.
     const catalogView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/CatalogView.astro'), 'utf8');
     expect(catalogView).toContain('<PageSection');
+    expect(catalogView).toContain('surface="stone"');
     expect(catalogView).toContain('<aside');
     expect(catalogView).toContain('lg:col-span-3');
     expect(catalogView).toContain('lg:col-span-9');
+    expect(catalogView).toContain('activeParentSlug');
+    expect(catalogView).toContain('data-catalog-root="true"');
+    expect(catalogView).toContain('data-catalog-controls="true"');
+    expect(catalogView).toContain('data-catalog-progress="true"');
+    // Top command bar search sits above the 12-column sidebar + product grid.
+    expect(catalogView.indexOf('data-catalog-search-form="true"')).toBeLessThan(
+      catalogView.indexOf('<aside'),
+    );
+    expect(catalogView).toContain('dmo-linear-scanner-bar');
+    expect(catalogView).toContain("hasFacetQueryParams ? 'noindex, follow' : 'index, follow'");
     expect(catalogView).toContain('data-search-toolbar-form="true"');
     expect(catalogView).toContain('data-auto-submit-select="true"');
-    expect(catalogView).toContain('headerTone="obsidian"');
+    expect(catalogView).toContain('aria-expanded="false"');
+    expect(catalogView).not.toContain('series-matrix-heading');
     expect(catalogView).toContain('layout="list"');
     expect(catalogView).not.toContain('dmo-filter-console');
     expect(catalogView).toContain('<PublicStateCard');
@@ -320,12 +416,12 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain("html[data-public-theme='monochrome-blue']");
     expect(globalCss).toContain('--brand-accent: #0071E3;');
     expect(globalCss).toContain('--brand-accent-hover: #0066CC;');
-    expect(globalCss).toContain('--brand-accent-soft: #F5F5F7;');
+    expect(globalCss).toContain('--brand-accent-soft: #ECECEF;');
     expect(globalCss).toContain('--brand-accent-on-dark: #2997FF;');
     expect(globalCss).toContain('--brand-eucalyptus: #5C5C60;');
     expect(globalCss).toContain('--primary-foreground: #FFFFFF;');
     expect(globalCss).toContain('--surface-charcoal: #121213;');
-    expect(globalCss).toContain('--surface-stone: #F5F5F7;');
+    expect(globalCss).toContain('--surface-stone: #ECECEF;');
     expect(globalCss).toContain('--radius: 1.25rem;');
     expect(globalCss).toContain('--radius-sm: 0.75rem;');
     expect(globalCss).toContain('--radius-md: 1rem;');
@@ -357,10 +453,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(calculateContrastRatio('#FFFFFF', '#0071E3')).toBeGreaterThanOrEqual(4.5);
     expect(calculateContrastRatio('#FFFFFF', '#0066CC')).toBeGreaterThanOrEqual(5.5);
     expect(calculateContrastRatio('#0066CC', '#FFFFFF')).toBeGreaterThanOrEqual(5.5);
-    expect(calculateContrastRatio('#0066CC', '#F5F5F7')).toBeGreaterThanOrEqual(5.0);
+    expect(calculateContrastRatio('#0066CC', '#ECECEF')).toBeGreaterThanOrEqual(4.5);
     expect(calculateContrastRatio('#2997FF', '#121213')).toBeGreaterThanOrEqual(6.0);
     expect(calculateContrastRatio('#1D1D1F', '#FFFFFF')).toBeGreaterThanOrEqual(16.0);
-    expect(calculateContrastRatio('#5C5C60', '#F5F5F7')).toBeGreaterThanOrEqual(6.0);
+    expect(calculateContrastRatio('#5C5C60', '#ECECEF')).toBeGreaterThanOrEqual(5.5);
 
     const sectionHeader = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/SectionHeader.astro'), 'utf8');
     expect(sectionHeader).toContain('text-[var(--brand-eucalyptus)]');
@@ -519,6 +615,65 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(amp3dHtml).toContain('Exploded View');
     expect(amp3dHtml).toContain('/images/about-engineering.webp');
     expect(amp3dHtml).toContain('aspect-[4/3]');
+
+    // Dedicated Software Showcase renders editorial sections (Why It Matters, What You Get, Suites) with cinematic hero
+    const softwareHtml = await container.renderToString(SoftwareShowcaseView, {
+      props: {
+        locale: 'en',
+        category: {
+          slug: 'software',
+          name: 'Control & Telemetry Software',
+          tagline: 'Cross-platform firmware suites and monitoring SDKs.',
+          description: '',
+          seoTitle: 'Software — DMOS Engineering',
+          seoDescription: '',
+          coverMediaId: null,
+        },
+        products: [],
+        siblingCategories: [
+          { slug: 'amplifier-modules', name: 'OEM Amplifier Modules', productCount: 3 },
+          { slug: 'software', name: 'Control & Telemetry Software', productCount: 0 },
+        ],
+      },
+    });
+    expect(softwareHtml).toContain('src="/images/hero-software.webp"');
+    expect(softwareHtml).toContain('data-hero-density="cinematic"');
+    expect(softwareHtml).toContain('Why It Matters');
+    expect(softwareHtml).toContain('What You Get');
+    expect(softwareHtml).toContain('DMOS ZoneCore WebUI');
+    expect(softwareHtml).toContain('DMOS ArrayLink Control Suite');
+    expect(softwareHtml).not.toContain('No matching platforms');
+
+    // By-Application page renders cinematic contextual hero + 4-space "Designed for Every Space" grid + recommended hardware
+    const appDetailHtml = await container.renderToString(SolutionDetailView, {
+      props: {
+        slug: 'commercial-audio',
+        locale: 'en',
+        solution: {
+          id: '70000000-0000-4000-8000-000000000001',
+          slug: 'commercial-audio',
+          solutionKind: 'application',
+          heroMediaId: null,
+          title: 'Commercial Audio Installations',
+          subtitle: '24/7 operational uptime for venues.',
+          challengeMarkdown: 'Commercial venues need thermal reliability.',
+          approachMarkdown: 'Networked 1U rack platforms simplify zoning.',
+          highlights: ['70V/100V direct drive', 'Dual redundant Dante/AES67'],
+          seoTitle: 'Commercial Audio — DMOS Engineering',
+          seoDescription: '',
+          recommendedProducts: [],
+          isFallbackUsed: false,
+        },
+      },
+    });
+    expect(appDetailHtml).toContain('src="/images/hero-r4800-dark.webp"');
+    expect(appDetailHtml).toContain('data-hero-density="cinematic"');
+    expect(appDetailHtml).toContain('Designed for Every Space');
+    expect(appDetailHtml).toContain('Hospitality');
+    expect(appDetailHtml).toContain('Leisure &amp; Wellness');
+    expect(appDetailHtml).toContain('Corporate Spaces');
+    expect(appDetailHtml).toContain('Retail &amp; Public Venues');
+    expect(appDetailHtml).toContain('/products?app=commercial');
   });
 
   it('renders clean SVG fallback emblems with zero wireframe labels when card media is missing', async () => {

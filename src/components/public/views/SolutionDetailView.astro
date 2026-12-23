@@ -9,6 +9,10 @@ import ProductCard from '../ProductCard.astro';
 import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { PUBLIC_COPY, formatSolutionKind, localePath } from '../../../lib/public/i18n';
+import {
+  getApplicationShowcase,
+  resolveSolutionHeroImage,
+} from '../../../lib/public/page-heroes';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -29,7 +33,19 @@ const solution =
 if (!solution) {
   Astro.response.status = 404;
 }
+
+const isApplication = solution?.solutionKind === 'application';
+const appShowcase = solution && isApplication ? getApplicationShowcase(solution.slug, locale) : null;
+const heroImage = solution ? resolveSolutionHeroImage(solution.slug, solution.heroMediaId) : null;
 const hasRecommended = Boolean(solution && solution.recommendedProducts.length > 0);
+const catalogFilteredHref = appShowcase
+  ? localePath(locale, `/products?app=${appShowcase.catalogAppTag}`)
+  : localePath(locale, '/products');
+
+const hasEditorialBody = Boolean(
+  solution &&
+    (solution.challengeMarkdown || solution.approachMarkdown || solution.highlights.length > 0),
+);
 ---
 
 <PublicLayout
@@ -63,7 +79,9 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
     <>
       <PageHero
         locale={locale}
+        density="cinematic"
         maxWidth="4xl"
+        backgroundImage={heroImage}
         title={solution.title}
         subtitle={solution.subtitle || undefined}
         fallbackLabel={solution.isFallbackUsed ? copy.common.fallbackNotice : undefined}
@@ -83,28 +101,155 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
             {copy.common.requestQuote}
           </Button>
           <Button
-            href={localePath(locale, '/products')}
+            href={catalogFilteredHref}
             variant="outline-dark"
             size="cta"
             icon="catalog"
           >
-            {copy.common.backToCatalog}
+            {appShowcase
+              ? isId
+                ? 'Lihat Produk untuk Aplikasi Ini'
+                : 'Filter Matching Hardware'
+              : copy.common.backToCatalog}
           </Button>
         </div>
       </PageHero>
 
-      <PageSection surface="white" spacing="compact">
-        <div class="space-y-12 lg:space-y-14">
-          {solution.heroMediaId && (
-            <div class="overflow-hidden rounded-lg bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
-              <img
-                src={`/api/media/${solution.heroMediaId}`}
-                alt={solution.title}
-                class="max-h-[28rem] w-full object-cover"
-              />
-            </div>
-          )}
+      {appShowcase && (
+        <PageSection
+          surface="white"
+          spacing="editorial"
+          ariaLabelledby="solution-spaces-heading"
+        >
+          <SectionHeader
+            eyebrow={appShowcase.spacesEyebrow}
+            heading={appShowcase.spacesHeading}
+            headingId="solution-spaces-heading"
+            description={appShowcase.spacesIntro}
+          >
+            <Button
+              slot="action"
+              href={catalogFilteredHref}
+              variant="surface"
+              size="compact"
+              icon="catalog"
+            >
+              {isId ? 'Filter Katalog' : 'Filter Catalog'}
+            </Button>
+          </SectionHeader>
 
+          <div class="grid gap-5 md:grid-cols-2 lg:gap-6">
+            {appShowcase.spaces.map((space) => (
+              <article class="flex flex-col justify-between rounded-lg border border-[rgb(29_29_31/8%)] bg-[var(--surface-stone)] p-6 transition-colors hover:border-[rgb(29_29_31/18%)] sm:p-7">
+                <div>
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-md bg-[var(--card)] text-[var(--foreground)] shadow-xs">
+                      {space.icon === 'home' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 10.5L12 3l9 7.5" />
+                          <path d="M5.5 9.5V20h13V9.5" />
+                          <path d="M9.5 20v-5.5h5V20" />
+                        </svg>
+                      )}
+                      {space.icon === 'cinema' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="12" rx="2" />
+                          <path d="M8 20h8M12 17v3" />
+                        </svg>
+                      )}
+                      {space.icon === 'outdoor' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="4" />
+                          <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                        </svg>
+                      )}
+                      {space.icon === 'speaker' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="5" y="3" width="14" height="18" rx="2" />
+                          <circle cx="12" cy="8" r="1.5" />
+                          <circle cx="12" cy="14.5" r="3" />
+                        </svg>
+                      )}
+                      {space.icon === 'hospitality' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 11h16M6 11v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7" />
+                          <path d="M9 11V7a3 3 0 0 1 6 0v4" />
+                        </svg>
+                      )}
+                      {space.icon === 'leisure' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 12h3l2.5-6 4 12 2.5-6H21" />
+                        </svg>
+                      )}
+                      {space.icon === 'corporate' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="4" y="3.5" width="16" height="17" rx="2" />
+                          <path d="M8.5 8h2M13.5 8h2M8.5 12h2M13.5 12h2M9.5 20.5v-4h5v4" />
+                        </svg>
+                      )}
+                      {space.icon === 'retail' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 9l1.5-5h13L20 9" />
+                          <path d="M4 9h16v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V9z" />
+                          <path d="M9.5 13a2.5 2.5 0 0 0 5 0" />
+                        </svg>
+                      )}
+                      {space.icon === 'stage' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 18h16M6 18V7l6-3 6 3v11" />
+                          <path d="M9.5 11.5L12 9l2.5 2.5M12 9v6" />
+                        </svg>
+                      )}
+                      {space.icon === 'venue' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 20h18M5 20V9l7-5 7 5v11" />
+                          <path d="M9 20v-6h6v6" />
+                        </svg>
+                      )}
+                      {space.icon === 'studio' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 6v12M8 9v6M12 4v16M16 8v8M20 10v4" />
+                        </svg>
+                      )}
+                      {space.icon === 'portable' && (
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="6" y="4" width="12" height="16" rx="2" />
+                          <circle cx="12" cy="14" r="2.75" />
+                          <path d="M9.5 8h5" />
+                        </svg>
+                      )}
+                    </div>
+                    <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">
+                      {space.code}
+                    </span>
+                  </div>
+
+                  <h3 class="mt-5 text-lg font-bold leading-snug tracking-[-0.018em] text-[var(--foreground)]">
+                    {space.title}
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
+                    {space.description}
+                  </p>
+                </div>
+
+                <div class="mt-5 border-t border-[var(--surface-hairline)] pt-4">
+                  <span class="tabular-specs inline-flex items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                    <span>{space.specBadge}</span>
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </PageSection>
+      )}
+
+      {hasEditorialBody && (
+        <PageSection
+          surface={appShowcase ? 'stone' : 'white'}
+          spacing="default"
+          borderTop={Boolean(appShowcase)}
+        >
           <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div class="space-y-10 lg:col-span-8">
               {solution.challengeMarkdown && (
@@ -137,14 +282,18 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
 
             {solution.highlights.length > 0 && (
               <aside class="lg:col-span-4">
-                <div class="rounded-lg border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] p-7 shadow-[var(--shadow-card)] lg:sticky lg:top-24">
+                <div
+                  class={`rounded-lg border border-[rgb(29_29_31/8%)] p-7 shadow-[var(--shadow-card)] lg:sticky lg:top-24 ${
+                    appShowcase ? 'bg-[var(--card)]' : 'bg-[var(--surface-stone)]'
+                  }`}
+                >
                   <h2 class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
                     {isId ? 'Keunggulan Utama' : 'Key Advantages'}
                   </h2>
                   <ul class="mt-5 divide-y divide-[var(--surface-hairline)] text-sm">
                     {solution.highlights.map((h) => (
                       <li class="flex items-start gap-2.5 py-3.5 first:pt-0 last:pb-0">
-                        <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-eucalyptus)]" aria-hidden="true"></span>
+                        <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
                         <span class="leading-relaxed text-[var(--foreground)]">{h}</span>
                       </li>
                     ))}
@@ -153,23 +302,27 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
               </aside>
             )}
           </div>
-        </div>
-      </PageSection>
+        </PageSection>
+      )}
 
       {hasRecommended && (
-        <PageSection surface="stone" spacing="default" borderTop={true}>
+        <PageSection
+          surface={appShowcase ? 'white' : 'stone'}
+          spacing="default"
+          borderTop={true}
+        >
           <SectionHeader
-            eyebrow={isId ? 'Perangkat Keras Terkait' : 'Recommended Hardware'}
-            heading={isId ? 'Produk yang Direkomendasikan' : 'Recommended Platforms'}
+            eyebrow={isId ? 'Perangkat Keras Unggulan' : 'Highlighted Products'}
+            heading={isId ? 'Platform yang Direkomendasikan' : 'Recommended Platforms'}
             description={
               isId
-                ? 'Modul dan amplifier rak yang telah teruji untuk kebutuhan solusi ini.'
-                : 'Field-proven modules and rack amplifiers aligned with this solution architecture.'
+                ? 'Modul amplifier, rak 1U, dan kontroler yang telah teruji untuk kebutuhan aplikasi ini.'
+                : 'Field-proven modules, 1U rack platforms, and controllers aligned with this architecture.'
             }
           >
             <Button
               slot="action"
-              href={localePath(locale, '/products')}
+              href={catalogFilteredHref}
               variant="surface"
               size="compact"
               icon="catalog"
@@ -186,7 +339,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
 
       <ClosingCtaSection
         locale={locale}
-        surface="white"
+        surface={appShowcase && hasRecommended ? 'stone' : 'white'}
         spacing={hasRecommended ? 'default' : 'closing'}
         eyebrow={formatSolutionKind(solution.solutionKind, locale)}
         heading={

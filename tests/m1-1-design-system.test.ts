@@ -89,13 +89,16 @@ describe('M1.1 — Pascal Audio + Soft Green Design Tokens & Self-Hosted Fonts',
   });
 
   it('serves genuine self-hosted WOFF2 binaries from public/fonts without external font CDNs', () => {
+    // Strictly 2 UI fonts (Manrope + JetBrains Mono) + 1 Brand wordmark font (Michroma).
     const expectedFonts = [
       'manrope-latin-wght-normal.woff2',
       'michroma-latin-400-normal.woff2',
-      'space-grotesk-latin-wght-normal.woff2',
       'jetbrains-mono-latin-400-normal.woff2',
       'jetbrains-mono-latin-600-normal.woff2',
     ];
+
+    const actualFonts = fs.readdirSync(path.join(ROOT_DIR, 'public/fonts')).sort();
+    expect(actualFonts).toEqual([...expectedFonts].sort());
 
     for (const fileName of expectedFonts) {
       const fontPath = path.join(ROOT_DIR, 'public/fonts', fileName);
@@ -259,6 +262,34 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     expect(heroHtml).toContain('bg-[var(--surface-stone)]');
     expect(heroHtml).toContain('aria-label="Breadcrumb"');
     expect(heroHtml).toContain('Product Catalog');
+    expect(heroHtml).toContain('data-hero-has-media="false"');
+
+    const mediaHeroHtml = await container.renderToString(PageHero, {
+      props: {
+        locale: 'en',
+        density: 'cinematic',
+        backgroundImage: '/images/hero-software.webp',
+        title: 'Control & Telemetry Software',
+        subtitle: 'Turnkey DSP commissioning suites.',
+        breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Software' }],
+      },
+    });
+    expect(mediaHeroHtml).toContain('data-hero-has-media="true"');
+    expect(mediaHeroHtml).toContain('data-hero-density="cinematic"');
+    expect(mediaHeroHtml).toContain('src="/images/hero-software.webp"');
+    expect(mediaHeroHtml).toContain('dmo-page-hero-scrim');
+
+    // Untrusted external or script hero image URLs must be rejected cleanly.
+    const unsafeHeroHtml = await container.renderToString(PageHero, {
+      props: {
+        locale: 'en',
+        backgroundImage: 'javascript:alert(1)',
+        title: 'Unsafe Hero Test',
+        breadcrumbs: [{ label: 'Home', href: '/' }],
+      },
+    });
+    expect(unsafeHeroHtml).toContain('data-hero-has-media="false"');
+    expect(unsafeHeroHtml).not.toContain('javascript:');
 
     const ctaHtml = await container.renderToString(CtaBand, {
       props: { eyebrow: 'OEM Desk', heading: 'Start a Project', description: 'Talk to engineers.' },

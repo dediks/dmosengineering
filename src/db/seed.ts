@@ -890,6 +890,44 @@ export async function seedDatabase(
       en: { label: 'Dimensions (1U Rack)', value: '482 x 360 x 44' },
       idLoc: { label: 'Dimensi (Rak 1U)', value: '482 x 360 x 44' },
     },
+    // DMO-M800-SUB
+    {
+      id: makeSpecId(13),
+      productId: SEED_IDS.products.m800Sub,
+      specGroupId: SEED_IDS.specGroups.outputPower,
+      specKey: 'channels',
+      unit: 'ch',
+      isHighlight: true,
+      showInMatrix: true,
+      sortOrder: 1,
+      en: { label: 'Output Channels', value: '1' },
+      idLoc: { label: 'Jumlah Kanal Keluaran', value: '1' },
+    },
+    {
+      id: makeSpecId(14),
+      productId: SEED_IDS.products.m800Sub,
+      specGroupId: SEED_IDS.specGroups.outputPower,
+      specKey: 'max_output_power_4ohm',
+      unit: 'W',
+      isHighlight: true,
+      showInMatrix: true,
+      sortOrder: 2,
+      en: { label: 'Max Output Power @ 4Ω', value: '1 x 800' },
+      idLoc: { label: 'Daya Keluaran Maks @ 4Ω', value: '1 x 800' },
+    },
+    // DMO-C88-DSP
+    {
+      id: makeSpecId(15),
+      productId: SEED_IDS.products.c88Dsp,
+      specGroupId: SEED_IDS.specGroups.outputPower,
+      specKey: 'channels',
+      unit: 'ch',
+      isHighlight: true,
+      showInMatrix: true,
+      sortOrder: 1,
+      en: { label: 'Matrix I/O Channels', value: '8' },
+      idLoc: { label: 'Kanal I/O Matriks', value: '8' },
+    },
   ];
 
   await db
@@ -1234,9 +1272,12 @@ export async function seedDatabase(
     .values([
       { solutionId: SEED_IDS.solutions.livePerformance, productId: SEED_IDS.products.x2500Dsp, sortOrder: 1 },
       { solutionId: SEED_IDS.solutions.livePerformance, productId: SEED_IDS.products.x1200Pfc, sortOrder: 2 },
+      { solutionId: SEED_IDS.solutions.livePerformance, productId: SEED_IDS.products.r4800Dante, sortOrder: 3 },
       { solutionId: SEED_IDS.solutions.commercialAudio, productId: SEED_IDS.products.r4800Dante, sortOrder: 1 },
       { solutionId: SEED_IDS.solutions.commercialAudio, productId: SEED_IDS.products.c88Dsp, sortOrder: 2 },
+      { solutionId: SEED_IDS.solutions.commercialAudio, productId: SEED_IDS.products.x1200Pfc, sortOrder: 3 },
       { solutionId: SEED_IDS.solutions.residentialAudio, productId: SEED_IDS.products.m800Sub, sortOrder: 1 },
+      { solutionId: SEED_IDS.solutions.residentialAudio, productId: SEED_IDS.products.c88Dsp, sortOrder: 2 },
       { solutionId: SEED_IDS.solutions.standardOem, productId: SEED_IDS.products.x2500Dsp, sortOrder: 1 },
     ])
     .onConflictDoNothing();

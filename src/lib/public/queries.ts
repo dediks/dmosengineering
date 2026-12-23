@@ -298,6 +298,7 @@ export async function getCatalogProducts(
   filter: {
     readonly categorySlug?: string;
     readonly app?: string;
+    readonly ch?: string;
     readonly q?: string;
     readonly sort?: CatalogSortOption;
   } = {},
@@ -316,9 +317,15 @@ export async function getCatalogProducts(
     readonly commercial: number;
     readonly live: number;
   };
+  readonly channelCounts: readonly {
+    readonly value: string;
+    readonly count: number;
+  }[];
   readonly activeCategory: {
     readonly id: string;
     readonly slug: string;
+    readonly parentSlug: string | null;
+    readonly coverMediaId: string | null;
     readonly name: string;
     readonly tagline: string;
     readonly description: string;
@@ -327,7 +334,7 @@ export async function getCatalogProducts(
   } | null;
   readonly matrixColumns: readonly { readonly key: string; readonly label: string; readonly unit: string }[];
 }> {
-  const [allCats, catTr, allPublished] = await Promise.all([
+  const [allCats, catTr, allPublished, channelSpecRows] = await Promise.all([
     db.select().from(productCategories).where(eq(productCategories.isActive, true)).orderBy(asc(productCategories.sortOrder)),
     db.select().from(productCategoryTranslations),
     db
@@ -338,12 +345,39 @@ export async function getCatalogProducts(
       })
       .from(products)
       .where(eq(products.status, 'published')),
+    db
+      .select({
+        productId: productSpecifications.productId,
+        value: productSpecTranslations.value,
+        locale: productSpecTranslations.locale,
+      })
+      .from(productSpecifications)
+      .innerJoin(
+        productSpecTranslations,
+        eq(productSpecTranslations.specificationId, productSpecifications.id),
+      )
+      .where(eq(productSpecifications.specKey, 'channels')),
   ]);
   const catById = new Map(allCats.map((c) => [c.id, c]));
+
+  // Map each product to its normalized numeric channel count (e.g., "1", "2", "4", "8")
+  const channelsByProduct = new Map<string, string>();
+  for (const row of channelSpecRows) {
+    if (channelsByProduct.has(row.productId) && row.locale !== 'en') continue;
+    const match = row.value.trim().match(/^(\d{1,2})\b/);
+    if (match?.[1]) {
+      channelsByProduct.set(row.productId, match[1]);
+    }
+  }
+
+  const rawCh = (filter.ch ?? '').trim();
+  const chFilter = /^\d{1,2}$/.test(rawCh) ? rawCh : '';
 
   let activeCategory: {
     id: string;
     slug: string;
+    parentSlug: string | null;
+    coverMediaId: string | null;
     name: string;
     tagline: string;
     description: string;
@@ -359,6 +393,8 @@ export async function getCatalogProducts(
       activeCategory = {
         id: matched.id,
         slug: matched.slug,
+        parentSlug: matched.parentId ? (catById.get(matched.parentId)?.slug ?? null) : null,
+        coverMediaId: matched.coverMediaId,
         name: tr?.name ?? matched.slug,
         tagline: tr?.tagline ?? '',
         description: tr?.description ?? '',
@@ -395,10 +431,12 @@ export async function getCatalogProducts(
     : allPublished;
 
   // Cross-faceted counts:
-  // 1) Category counts reflect active `app` + `q` so engineers see live availability per category.
-  const rowsForCategoryCounts = filter.app
-    ? baseAfterText.filter((p) => p.applicationTags.includes(filter.app!))
-    : baseAfterText;
+  // 1) Category counts reflect active `app` + `ch` + `q` so engineers see live availability per category.
+  const rowsForCategoryCounts = baseAfterText.filter((p) => {
+    if (filter.app && !p.applicationTags.includes(filter.app)) return false;
+    if (chFilter && channelsByProduct.get(p.id) !== chFilter) return false;
+    return true;
+  });
 
   const directCountByCatId = new Map<string, number>();
   for (const row of rowsForCategoryCounts) {
@@ -413,11 +451,15 @@ export async function getCatalogProducts(
     return own + childSum;
   };
 
-  // 2) Application counts reflect active `category` + `q` so engineers see which apps apply to this series.
-  const rowsForAppCounts =
+  const rowsInCategory =
     targetCatIds === null
       ? baseAfterText
       : baseAfterText.filter((p) => targetCatIds.has(p.categoryId));
+
+  // 2) Application counts reflect active `category` + `ch` + `q`.
+  const rowsForAppCounts = chFilter
+    ? rowsInCategory.filter((p) => channelsByProduct.get(p.id) === chFilter)
+    : rowsInCategory;
 
   const applicationCounts = {
     all: rowsForAppCounts.length,
@@ -426,8 +468,26 @@ export async function getCatalogProducts(
     live: rowsForAppCounts.filter((p) => p.applicationTags.includes('live')).length,
   };
 
+  // 3) Channel counts reflect active `category` + `app` + `q`.
+  const rowsForChannelCounts = filter.app
+    ? rowsInCategory.filter((p) => p.applicationTags.includes(filter.app!))
+    : rowsInCategory;
+
+  const chCountMap = new Map<string, number>();
+  for (const row of rowsForChannelCounts) {
+    const chVal = channelsByProduct.get(row.id);
+    if (chVal) {
+      chCountMap.set(chVal, (chCountMap.get(chVal) ?? 0) + 1);
+    }
+  }
+  const channelCounts = [...chCountMap.entries()]
+    .sort((a, b) => Number(a[0]) - Number(b[0]))
+    .map(([value, count]) => ({ value, count }));
+
   const candidateIds = (
-    filter.app ? rowsForAppCounts.filter((p) => p.applicationTags.includes(filter.app!)) : rowsForAppCounts
+    chFilter
+      ? rowsForChannelCounts.filter((p) => channelsByProduct.get(p.id) === chFilter)
+      : rowsForChannelCounts
   ).map((p) => p.id);
 
   const hydrated = await hydrateProductCards(db, candidateIds, locale);
@@ -461,6 +521,7 @@ export async function getCatalogProducts(
     }),
     totalMatchingAllCategories: rowsForCategoryCounts.length,
     applicationCounts,
+    channelCounts,
     activeCategory,
     matrixColumns: [...colMap.values()],
   };

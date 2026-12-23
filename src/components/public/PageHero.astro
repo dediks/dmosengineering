@@ -1,12 +1,15 @@
 ---
 import Badge from '../ui/Badge.astro';
 import Breadcrumb, { type BreadcrumbItem } from './Breadcrumb.astro';
+import { resolveSafeMediaPath } from '../../lib/public/page-heroes';
 import type { SupportedLocale } from '../../i18n/config';
 
 export interface Props {
   breadcrumbs: readonly BreadcrumbItem[];
   locale: SupportedLocale;
   variant?: 'editorial' | 'showcase';
+  density?: 'compact' | 'cinematic';
+  backgroundImage?: string | null;
   title?: string;
   subtitle?: string;
   maxWidth?: '3xl' | '4xl';
@@ -17,17 +20,45 @@ const {
   breadcrumbs,
   locale,
   variant = 'editorial',
+  density = 'compact',
+  backgroundImage,
   title,
   subtitle,
   maxWidth = '3xl',
   fallbackLabel,
 } = Astro.props;
 
+const safeBgImage = resolveSafeMediaPath(backgroundImage);
 const titleWidthClass = maxWidth === '4xl' ? 'max-w-4xl' : 'max-w-3xl';
+
+const containerSpacingClass =
+  density === 'cinematic'
+    ? 'flex min-h-[24rem] flex-col justify-end pt-[calc(4rem+72px)] pb-14 lg:min-h-[30rem] lg:pt-[calc(5.5rem+72px)] lg:pb-20'
+    : safeBgImage
+      ? 'flex min-h-[16.5rem] flex-col justify-end pt-[calc(2.75rem+72px)] pb-11 lg:min-h-[20rem] lg:pt-[calc(3.5rem+72px)] lg:pb-14'
+      : 'pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16';
 ---
 
-<section class="dmo-page-hero">
-  <div class="dmo-container pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16">
+<section
+  class="dmo-page-hero"
+  data-hero-has-media={safeBgImage ? 'true' : 'false'}
+  data-hero-density={density}
+>
+  {safeBgImage && (
+    <div class="dmo-page-hero-bg" aria-hidden="true">
+      <img
+        src={safeBgImage}
+        alt=""
+        loading="eager"
+        decoding="sync"
+        fetchpriority="high"
+        class="h-full w-full object-cover object-[68%_center] lg:object-center"
+      />
+      <div class="dmo-page-hero-scrim absolute inset-0" data-density={density}></div>
+    </div>
+  )}
+
+  <div class={`dmo-container ${containerSpacingClass}`}>
     {variant === 'showcase' ? (
       <slot />
     ) : (
@@ -44,7 +75,7 @@ const titleWidthClass = maxWidth === '4xl' ? 'max-w-4xl' : 'max-w-3xl';
         )}
         {subtitle && (
           <p
-            class={`${maxWidth === '4xl' ? 'max-w-3xl' : 'max-w-2xl'} mt-3.5 text-sm leading-relaxed text-white/80 sm:text-[15px]`}
+            class={`${maxWidth === '4xl' ? 'max-w-2xl' : 'max-w-xl'} mt-3.5 text-sm leading-relaxed text-white/85 sm:text-[15px]`}
           >
             {subtitle}
           </p>

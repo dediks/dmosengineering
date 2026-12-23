@@ -38,7 +38,7 @@ export const publicRuntime = {
     getFeaturedProducts(getDb(), locale, limit),
   getCatalog: (
     locale: SupportedLocale,
-    filter?: { categorySlug?: string; app?: string; q?: string; sort?: CatalogSortOption },
+    filter?: { categorySlug?: string; app?: string; ch?: string; q?: string; sort?: CatalogSortOption },
   ) => getCatalogProducts(getDb(), locale, filter),
   getProductDetail: (categorySlug: string, productSlug: string, locale: SupportedLocale) =>
     getPublicProductDetail(getDb(), categorySlug, productSlug, locale),

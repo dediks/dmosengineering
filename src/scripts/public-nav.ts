@@ -24,6 +24,8 @@ function isSafeRelativeHref(raw: string): boolean {
   return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\');
 }
 
+import { initCatalogLiveFilter } from './catalog-live';
+
 function initMegaMenus(): void {
   const header = document.querySelector<HTMLElement>('.dmo-site-header');
   const menus = Array.from(document.querySelectorAll<HTMLElement>('[data-mega-menu]'));
@@ -489,6 +491,7 @@ function initSearchToolbars(): void {
 function initAutoSubmitSelects(): void {
   const selects = document.querySelectorAll<HTMLSelectElement>('[data-auto-submit-select]');
   selects.forEach((select) => {
+    if (select.closest('[data-catalog-root="true"]')) return;
     if (select.dataset.boundAutoSubmit === 'true') return;
     select.dataset.boundAutoSubmit = 'true';
 
@@ -544,6 +547,7 @@ if (typeof document !== 'undefined') {
   initGlobalSearch();
   initSearchToolbars();
   initAutoSubmitSelects();
+  initCatalogLiveFilter();
   initProductGallery();
   initHeroCarousel();
   initAmp3DLoaders();
