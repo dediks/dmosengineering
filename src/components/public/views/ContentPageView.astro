@@ -1,4 +1,5 @@
 ---
+import { publicDateFormatter } from '../../../lib/format';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
 import ClosingCtaSection from '../ClosingCtaSection.astro';
@@ -27,7 +28,7 @@ const page =
 if (!page) {
   Astro.response.status = 404;
 }
-const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const dateFmt = publicDateFormatter(locale, 'medium');
 ---
 
 <PublicLayout

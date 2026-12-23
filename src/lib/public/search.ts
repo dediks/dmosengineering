@@ -11,12 +11,9 @@ import {
   solutionTranslations,
   solutions,
 } from '../../db/schema/index.ts';
-import { pickTranslation, type SupportedLocale } from '../../i18n/config.ts';
-function pickRow<T extends { readonly locale: SupportedLocale }>(rows: readonly T[], locale: SupportedLocale): T | undefined {
-  const { active, fallbackEn } = pickTranslation(rows, locale);
-  return active ?? fallbackEn;
-}
+import { pickLocalizedRow, type SupportedLocale } from '../../i18n/config.ts';
 
+import { likeContains } from '../sql.ts';
 import { formatArticleType, localePath } from './i18n.ts';
 
 export const SEARCH_MAX_PER_GROUP = 5;
@@ -40,10 +37,6 @@ export function sanitizeSearchQuery(raw: string | null | undefined): string {
   return (raw ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 80);
 }
 
-function escapeLike(raw: string): string {
-  return raw.replace(/[%_\\]/g, '\\$&');
-}
-
 /**
  * Parameterized global search across published products, technical documents, solutions,
  * and articles (`PRD §10.1`: max 5 items per group, query length 2–80 chars).
@@ -58,7 +51,7 @@ export async function searchPublicCatalog(
     return { query, locale, products: [], documents: [], solutions: [], articles: [] };
   }
 
-  const pattern = `%${escapeLike(query)}%`;
+  const pattern = likeContains(query);
 
   // 1. Products (SKU / slug / translated name / tagline)
   const matchedProdIds = await db
@@ -96,7 +89,7 @@ export async function searchPublicCatalog(
     ]);
 
     prodResults = prodRows.map((p) => {
-      const tr = pickRow(trRows.filter((t) => t.productId === p.id), locale);
+      const tr = pickLocalizedRow(trRows.filter((t) => t.productId === p.id), locale);
       return {
         title: tr?.name ?? p.skuCode,
         subtitle: p.skuCode,
@@ -137,7 +130,7 @@ export async function searchPublicCatalog(
       db.select().from(productDocumentTranslations).where(inArray(productDocumentTranslations.documentId, ids)),
     ]);
     docResults = docRows.map((d) => {
-      const tr = pickRow(trRows.filter((t) => t.documentId === d.id), locale);
+      const tr = pickLocalizedRow(trRows.filter((t) => t.documentId === d.id), locale);
       return {
         title: tr?.title ?? d.originalFilename,
         subtitle: `${d.docCategory.replaceAll('_', ' ')} · v${d.versionLabel}`,
@@ -174,7 +167,7 @@ export async function searchPublicCatalog(
       db.select().from(solutionTranslations).where(inArray(solutionTranslations.solutionId, ids)),
     ]);
     solResults = solRows.map((s) => {
-      const tr = pickRow(trRows.filter((t) => t.solutionId === s.id), locale);
+      const tr = pickLocalizedRow(trRows.filter((t) => t.solutionId === s.id), locale);
       return {
         title: tr?.title ?? s.slug,
         subtitle: s.solutionKind === 'partnership_model' ? 'Partnership' : 'Application',
@@ -212,7 +205,7 @@ export async function searchPublicCatalog(
       db.select().from(articleTranslations).where(inArray(articleTranslations.articleId, ids)),
     ]);
     artResults = artRows.map((a) => {
-      const tr = pickRow(trRows.filter((t) => t.articleId === a.id), locale);
+      const tr = pickLocalizedRow(trRows.filter((t) => t.articleId === a.id), locale);
       return {
         title: tr?.title ?? a.slug,
         subtitle: formatArticleType(a.articleType, locale),

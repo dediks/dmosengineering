@@ -1,4 +1,5 @@
 ---
+import { adminDateTimeFormatter } from '../../lib/format';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/admin/AdminCard.astro';
@@ -24,11 +25,7 @@ try {
 }
 
 const numberFormat = new Intl.NumberFormat('en-US');
-const dateFormat = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'UTC',
-});
+const dateFormat = adminDateTimeFormatter('short');
 
 interface StatCard {
   label: string;

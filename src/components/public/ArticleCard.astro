@@ -1,4 +1,5 @@
 ---
+import { publicDateFormatter } from '../../lib/format';
 import CardArrowBadge from './CardArrowBadge.astro';
 import { PUBLIC_COPY, formatArticleType, localePath } from '../../lib/public/i18n';
 import type { SupportedLocale } from '../../i18n/config';
@@ -35,10 +36,7 @@ const {
 
 const copy = PUBLIC_COPY[locale];
 const href = localePath(locale, `/insights/${slug}`);
-const dateFmt = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
-  dateStyle: 'medium',
-  timeZone: 'UTC',
-});
+const dateFmt = publicDateFormatter(locale, 'medium');
 const typeLabel = formatArticleType(articleType, locale);
 
 const isFeatured = variant === 'featured';

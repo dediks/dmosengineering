@@ -2,6 +2,7 @@ import { and, count, desc, eq, ilike } from 'drizzle-orm';
 import type { AppDatabase } from '../../db/index.ts';
 import { auditLogs, users } from '../../db/schema/index.ts';
 import { maskEmail } from '../security/pii-masker.ts';
+import { likeContains } from '../sql.ts';
 
 export const AUDIT_PAGE_SIZE = 40;
 
@@ -26,8 +27,7 @@ export async function listAuditLogs(
 
   const actionFilter = (options.actionFilter ?? '').trim();
   if (actionFilter) {
-    const escaped = actionFilter.replace(/[%_\\]/g, '\\$&');
-    filters.push(ilike(auditLogs.action, `%${escaped}%`));
+    filters.push(ilike(auditLogs.action, likeContains(actionFilter)));
   }
   const entityType = (options.entityType ?? '').trim();
   if (entityType) {

@@ -1,4 +1,5 @@
 ---
+import { adminDateTimeFormatter } from '../../../../lib/format';
 import { z } from 'astro/zod';
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
@@ -41,7 +42,7 @@ try {
 
 const flashStatus = Astro.url.searchParams.get('deleted');
 const lastPage = Math.max(1, Math.ceil(total / INQUIRY_PAGE_SIZE));
-const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const dateFormat = adminDateTimeFormatter('short');
 const headers = [
   { label: 'Ref', mono: true },
   { label: 'Company / Contact' },

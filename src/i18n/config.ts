@@ -30,6 +30,15 @@ export function pickTranslation<T extends { readonly locale: SupportedLocale }>(
   };
 }
 
+/** Returns the active-locale row, gracefully falling back to the canonical `'en'` row. */
+export function pickLocalizedRow<T extends { readonly locale: SupportedLocale }>(
+  rows: readonly T[],
+  locale: SupportedLocale,
+): T | undefined {
+  const { active, fallbackEn } = pickTranslation(rows, locale);
+  return active ?? fallbackEn;
+}
+
 /**
  * Resolves a localized string field with graceful fallback to English (`en`)
  * whenever the localized value is null, undefined, or whitespace-only.

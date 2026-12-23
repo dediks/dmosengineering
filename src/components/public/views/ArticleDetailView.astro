@@ -1,4 +1,5 @@
 ---
+import { publicDateFormatter } from '../../../lib/format';
 import JsonLd from '../../ui/JsonLd.astro';
 import { buildBreadcrumbJsonLd, buildTechArticleJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
@@ -34,7 +35,7 @@ if (!article) {
 }
 
 const toc = article ? renderSafeMarkdown(article.bodyMarkdown).toc : [];
-const dateFmt = new Intl.DateTimeFormat(isId ? 'id-ID' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const dateFmt = publicDateFormatter(locale, 'long');
 const siteOrigin = (
   process.env.PUBLIC_SITE_URL ||
   import.meta.env.PUBLIC_SITE_URL ||

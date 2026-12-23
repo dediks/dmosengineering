@@ -7,16 +7,7 @@
  * - Zero `alert()`, `confirm()`, `prompt()`, or Web Storage usage.
  */
 
-function toSlug(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 160)
-    .replace(/-+$/g, '');
-}
+import { slugify } from '../lib/catalog/slug';
 
 function initLocaleTabs(): void {
   const groups = document.querySelectorAll<HTMLElement>('[data-locale-tabs]');
@@ -67,7 +58,7 @@ function initSlugGenerators(): void {
       const source = document.getElementById(sourceId);
       const target = document.getElementById(targetId);
       if (!(source instanceof HTMLInputElement) || !(target instanceof HTMLInputElement)) return;
-      const generated = toSlug(source.value);
+      const generated = slugify(source.value);
       if (!generated) return;
       target.value = generated;
       target.focus();

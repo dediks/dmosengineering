@@ -1,4 +1,5 @@
 import type { SupportedLocale } from '../../i18n/config.ts';
+import { APPLICATION_ORDER, getApplicationFallbackMetadata } from './application-showcase.ts';
 
 export function localePath(locale: SupportedLocale, rawPath: string): string {
   const path = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
@@ -76,7 +77,14 @@ export function formatDocCategory(docCategory: string, locale: SupportedLocale):
   return DOC_CATEGORY_LABELS[locale][key] ?? key.replaceAll('_', ' ');
 }
 
-const APP_TAG_LABELS: Readonly<Record<SupportedLocale, Readonly<Record<string, string>>>> = {
+interface ApplicationLabelMap {
+  readonly residential: string;
+  readonly commercial: string;
+  readonly live: string;
+}
+
+/** Single source of truth for application display names (catalog filters, product cards, tags). */
+const APP_TAG_LABELS: Readonly<Record<SupportedLocale, ApplicationLabelMap>> = {
   en: {
     residential: 'Residential Audio',
     commercial: 'Commercial Audio',
@@ -89,9 +97,23 @@ const APP_TAG_LABELS: Readonly<Record<SupportedLocale, Readonly<Record<string, s
   },
 };
 
+function buildFallbackApps(locale: SupportedLocale): PublicUiStrings['fallbackApps'] {
+  return APPLICATION_ORDER.map((slug) => {
+    const meta = getApplicationFallbackMetadata(slug, locale);
+    return {
+      slug,
+      kind: 'application' as const,
+      title: meta?.title ?? slug,
+      subtitle: meta?.subtitle ?? '',
+      heroMediaId: null,
+    };
+  });
+}
+
 export function formatApplicationTag(tag: string, locale: SupportedLocale): string {
   const key = tag.trim().toLowerCase();
-  return APP_TAG_LABELS[locale][key] ?? key.replaceAll('_', ' ');
+  const labels = APP_TAG_LABELS[locale];
+  return (Object.hasOwn(labels, key) ? labels[key as keyof ApplicationLabelMap] : undefined) ?? key.replaceAll('_', ' ');
 }
 
 export function formatSolutionKind(kind: 'application' | 'partnership_model', locale: SupportedLocale): string {
@@ -265,11 +287,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       seriesWord: 'series',
       categoryWord: 'Category',
       modelsWord: 'models',
-      appLabels: {
-        residential: 'Residential Audio',
-        commercial: 'Commercial Audio',
-        live: 'Live Performance',
-      },
+      appLabels: APP_TAG_LABELS.en,
     },
     contact: {
       directTitle: 'Direct Engineering Desk',
@@ -281,29 +299,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       responseValue: '1–2 business days',
       resourcesLabel: 'Helpful Resources',
     },
-    fallbackApps: [
-      {
-        slug: 'residential-audio',
-        kind: 'application',
-        title: 'Residential Audio',
-        subtitle: 'Silent fanless OEM modules, indoor/outdoor 1U racks, and multi-zone DSP for modern living.',
-        heroMediaId: null,
-      },
-      {
-        slug: 'commercial-audio',
-        kind: 'application',
-        title: 'Commercial Audio',
-        subtitle: '24/7 networked 1U Dante racks, DSP matrices, and Class-D OEM cores for business venues.',
-        heroMediaId: null,
-      },
-      {
-        slug: 'live-performance',
-        kind: 'application',
-        title: 'Live Performance',
-        subtitle: 'High-headroom Class-D OEM modules and 1U networked racks for touring, venues, studios, and PA.',
-        heroMediaId: null,
-      },
-    ],
+    fallbackApps: buildFallbackApps('en'),
     fallbackPolicies: [
       { href: '/policies/oem-warranty-policy', title: 'OEM Warranty Policy' },
       { href: '/policies/rma-claim-procedure', title: 'RMA Claim Procedure' },
@@ -378,11 +374,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       seriesWord: 'seri',
       categoryWord: 'Kategori',
       modelsWord: 'model',
-      appLabels: {
-        residential: 'Audio Residensial',
-        commercial: 'Audio Komersial',
-        live: 'Pertunjukan Langsung',
-      },
+      appLabels: APP_TAG_LABELS.id,
     },
     contact: {
       directTitle: 'Meja Rekayasa Langsung',
@@ -394,29 +386,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       responseValue: '1–2 hari kerja',
       resourcesLabel: 'Dokumen & Referensi',
     },
-    fallbackApps: [
-      {
-        slug: 'residential-audio',
-        kind: 'application',
-        title: 'Audio Residensial',
-        subtitle: 'Modul OEM tanpa kipas, rak 1U indoor/outdoor, dan DSP multi-zona untuk hunian modern.',
-        heroMediaId: null,
-      },
-      {
-        slug: 'commercial-audio',
-        kind: 'application',
-        title: 'Audio Komersial',
-        subtitle: 'Rak 1U Dante multi-zona 24/7, matriks DSP, dan modul OEM Kelas-D untuk ruang bisnis.',
-        heroMediaId: null,
-      },
-      {
-        slug: 'live-performance',
-        kind: 'application',
-        title: 'Pertunjukan Langsung',
-        subtitle: 'Modul OEM Kelas-D headroom tinggi dan rak jaringan 1U untuk tur, teater, studio, dan PA.',
-        heroMediaId: null,
-      },
-    ],
+    fallbackApps: buildFallbackApps('id'),
     fallbackPolicies: [
       { href: '/policies/oem-warranty-policy', title: 'Kebijakan Garansi OEM' },
       { href: '/policies/rma-claim-procedure', title: 'Prosedur Klaim RMA' },

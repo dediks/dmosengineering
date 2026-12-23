@@ -1,4 +1,5 @@
 import type { SupportedLocale } from '../../i18n/config.ts';
+import { UUID_V4_PATTERN, UUID_V4_RE } from '../uuid.ts';
 
 /**
  * Strict allow-list for hero/card image paths rendered into `<img src>`.
@@ -6,16 +7,16 @@ import type { SupportedLocale } from '../../i18n/config.ts';
  * UUID v4 media endpoints (`/api/media/<uuid>`). Rejects external origins,
  * schemes (`javascript:`, `data:`), and traversal sequences.
  */
-const SAFE_MEDIA_PATH_RE =
-  /^\/(images\/[a-zA-Z0-9._-]+\.(?:webp|png|jpe?g)|api\/media\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
-
-const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SAFE_MEDIA_PATH_RE = new RegExp(
+  `^/(images/[a-zA-Z0-9._-]+\\.(?:webp|png|jpe?g)|api/media/${UUID_V4_PATTERN})$`,
+  'i',
+);
 
 /**
  * Legacy seed media IDs reused across multiple unrelated categories/solutions in early
  * seed runs. Any newly uploaded/assigned admin media UUID takes immediate precedence.
  */
-const LEGACY_SHARED_SEED_MEDIA_IDS = new Set([
+export const LEGACY_SHARED_SEED_MEDIA_IDS = new Set([
   '20000000-0000-4000-8000-000000000001',
   '20000000-0000-4000-8000-000000000002',
   '20000000-0000-4000-8000-000000000003',
@@ -53,6 +54,34 @@ export function resolveSafeMediaPath(raw: string | null | undefined): string | n
   return trimmed;
 }
 
+function normalizeMediaId(raw: string | null | undefined): string | null {
+  const id = (raw ?? '').trim().toLowerCase();
+  return id && UUID_V4_RE.test(id) ? id : null;
+}
+
+/**
+ * Resolves a CMS-uploaded media UUID to its `/api/media/<uuid>` endpoint.
+ * Returns `null` for malformed IDs and for legacy seed IDs that were shared across unrelated entities.
+ */
+export function resolveCmsMediaPath(mediaId: string | null | undefined): string | null {
+  const id = normalizeMediaId(mediaId);
+  if (!id || LEGACY_SHARED_SEED_MEDIA_IDS.has(id)) return null;
+  return `/api/media/${id}`;
+}
+
+/**
+ * Shared hero resolver: admin-uploaded media wins over the curated studio visual, except for
+ * legacy shared seed IDs which defer to the curated image whenever one exists.
+ */
+function resolveMediaOrCurated(
+  curated: string | undefined,
+  mediaId: string | null | undefined,
+): string | null {
+  const id = normalizeMediaId(mediaId);
+  if (id && !(curated && LEGACY_SHARED_SEED_MEDIA_IDS.has(id))) return `/api/media/${id}`;
+  return curated ?? null;
+}
+
 /**
  * Resolves the distinct hero or card visual for a product category (`By Type`).
  * Custom admin-uploaded media assets override the curated studio visual automatically.
@@ -62,16 +91,7 @@ export function resolveCategoryHeroImage(
   coverMediaId: string | null | undefined,
 ): string {
   const slug = (categorySlug ?? '').trim().toLowerCase();
-  const id = (coverMediaId ?? '').trim().toLowerCase();
-  const hasValidMediaId = Boolean(id && UUID_V4_RE.test(id));
-  const curated = slug ? CATEGORY_HERO_FALLBACKS[slug] : undefined;
-
-  if (hasValidMediaId && (!curated || !LEGACY_SHARED_SEED_MEDIA_IDS.has(id))) {
-    return `/api/media/${id}`;
-  }
-  if (curated) return curated;
-  if (hasValidMediaId) return `/api/media/${id}`;
-  return DEFAULT_CATALOG_HERO;
+  return resolveMediaOrCurated(slug ? CATEGORY_HERO_FALLBACKS[slug] : undefined, coverMediaId) ?? DEFAULT_CATALOG_HERO;
 }
 
 /**
@@ -83,16 +103,7 @@ export function resolveSolutionHeroImage(
   heroMediaId: string | null | undefined,
 ): string | null {
   const normalizedSlug = (slug ?? '').trim().toLowerCase();
-  const id = (heroMediaId ?? '').trim().toLowerCase();
-  const hasValidMediaId = Boolean(id && UUID_V4_RE.test(id));
-  const curated = normalizedSlug ? SOLUTION_HERO_FALLBACKS[normalizedSlug] : undefined;
-
-  if (hasValidMediaId && (!curated || !LEGACY_SHARED_SEED_MEDIA_IDS.has(id))) {
-    return `/api/media/${id}`;
-  }
-  if (curated) return curated;
-  if (hasValidMediaId) return `/api/media/${id}`;
-  return null;
+  return resolveMediaOrCurated(normalizedSlug ? SOLUTION_HERO_FALLBACKS[normalizedSlug] : undefined, heroMediaId);
 }
 
 export {

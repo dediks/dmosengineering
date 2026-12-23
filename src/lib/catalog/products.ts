@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
 import type { AppDatabase } from '../../db/index.ts';
+import { likeContains } from '../sql.ts';
 import {
   inquiries,
   mediaAssets,
@@ -268,8 +269,7 @@ export async function listProducts(
   }
   const q = (options.query ?? '').trim();
   if (q) {
-    const escaped = q.replace(/[%_\\]/g, '\\$&');
-    const pattern = `%${escaped}%`;
+    const pattern = likeContains(q);
     filters.push(or(ilike(products.skuCode, pattern), ilike(products.slug, pattern)));
   }
 

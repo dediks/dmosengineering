@@ -13,7 +13,7 @@ import SectionHeader from '../src/components/public/SectionHeader.astro';
 import Table from '../src/components/ui/Table.astro';
 import ProgressTrack from '../src/components/ui/ProgressTrack.astro';
 import LinearActivityBar from '../src/components/ui/LinearActivityBar.astro';
-import ImpactModal from '../src/components/admin/ImpactModal.astro';
+import ImpactModal from '../src/components/ui/ImpactModal.astro';
 import AdminPageHeader from '../src/components/admin/AdminPageHeader.astro';
 import AdminCard from '../src/components/admin/AdminCard.astro';
 import FlashBanner from '../src/components/admin/FlashBanner.astro';

@@ -21,12 +21,9 @@ import {
   specGroupTranslations,
   specGroups,
 } from '../../db/schema/index.ts';
-import { pickTranslation, type SupportedLocale } from '../../i18n/config.ts';
-function pickRow<T extends { readonly locale: SupportedLocale }>(rows: readonly T[], locale: SupportedLocale): T | undefined {
-  const { active, fallbackEn } = pickTranslation(rows, locale);
-  return active ?? fallbackEn;
-}
+import { pickLocalizedRow, type SupportedLocale } from '../../i18n/config.ts';
 
+import { likeContains } from '../sql.ts';
 import { DEFAULT_SITE_SETTINGS, getSiteSettings } from '../operations/settings.ts';
 import type { CompanyProfileSetting } from '../operations/schemas.ts';
 
@@ -96,7 +93,7 @@ export async function getSiteShellData(db: AppDatabase, locale: SupportedLocale)
     getSiteSettings(db),
   ]);
 
-  const catName = (id: string) => pickRow(catTr.filter((t) => t.categoryId === id), locale);
+  const catName = (id: string) => pickLocalizedRow(catTr.filter((t) => t.categoryId === id), locale);
   const topCats = cats.filter((c) => !c.parentId);
   const categories: NavCategoryItem[] = topCats.map((c) => {
     const tr = catName(c.id);
@@ -113,7 +110,7 @@ export async function getSiteShellData(db: AppDatabase, locale: SupportedLocale)
   });
 
   const mappedSolutions: NavSolutionItem[] = sols.map((s) => {
-    const tr = pickRow(solTr.filter((t) => t.solutionId === s.id), locale);
+    const tr = pickLocalizedRow(solTr.filter((t) => t.solutionId === s.id), locale);
     return {
       slug: s.slug,
       kind: s.solutionKind,
@@ -124,7 +121,7 @@ export async function getSiteShellData(db: AppDatabase, locale: SupportedLocale)
   });
 
   const latestArticles: NavArticleItem[] = arts.map((a) => {
-    const tr = pickRow(artTr.filter((t) => t.articleId === a.id), locale);
+    const tr = pickLocalizedRow(artTr.filter((t) => t.articleId === a.id), locale);
     return {
       slug: a.slug,
       articleType: a.articleType,
@@ -137,7 +134,7 @@ export async function getSiteShellData(db: AppDatabase, locale: SupportedLocale)
   });
 
   const footerPolicies: FooterPolicyItem[] = pgs.map((p) => {
-    const tr = pickRow(pgTr.filter((t) => t.pageId === p.id), locale);
+    const tr = pickLocalizedRow(pgTr.filter((t) => t.pageId === p.id), locale);
     return {
       slug: p.slug,
       pageGroup: p.pageGroup,
@@ -247,12 +244,12 @@ async function hydrateProductCards(
   }
 
   return rows.map((p) => {
-    const tr = pickRow(trRows.filter((t) => t.productId === p.id), locale);
-    const cTr = pickRow(catTrRows.filter((t) => t.categoryId === p.categoryId), locale);
+    const tr = pickLocalizedRow(trRows.filter((t) => t.productId === p.id), locale);
+    const cTr = pickLocalizedRow(catTrRows.filter((t) => t.categoryId === p.categoryId), locale);
     const pSpecs = specRows.filter((s) => s.productId === p.id);
     const docStats = docStatsByProduct.get(p.id);
     const toSpec = (s: typeof pSpecs[number]) => {
-      const sTr = pickRow(specTrRows.filter((t) => t.specificationId === s.id), locale);
+      const sTr = pickLocalizedRow(specTrRows.filter((t) => t.specificationId === s.id), locale);
       return {
         key: s.specKey,
         label: sTr?.label ?? s.specKey,
@@ -389,7 +386,7 @@ export async function getCatalogProducts(
   if (filter.categorySlug) {
     const matched = allCats.find((c) => c.slug === filter.categorySlug);
     if (matched) {
-      const tr = pickRow(catTr.filter((t) => t.categoryId === matched.id), locale);
+      const tr = pickLocalizedRow(catTr.filter((t) => t.categoryId === matched.id), locale);
       activeCategory = {
         id: matched.id,
         slug: matched.slug,
@@ -412,7 +409,7 @@ export async function getCatalogProducts(
   const q = (filter.q ?? '').trim();
   let textMatchedIds: Set<string> | null = null;
   if (q) {
-    const pattern = `%${q.replace(/[%_\\]/g, '\\$&')}%`;
+    const pattern = likeContains(q);
     const matchedByText = await db
       .selectDistinct({ id: products.id })
       .from(products)
@@ -511,7 +508,7 @@ export async function getCatalogProducts(
   return {
     products: hydrated,
     categories: allCats.map((c) => {
-      const tr = pickRow(catTr.filter((t) => t.categoryId === c.id), locale);
+      const tr = pickLocalizedRow(catTr.filter((t) => t.categoryId === c.id), locale);
       return {
         slug: c.slug,
         name: tr?.name ?? c.slug,
@@ -630,20 +627,20 @@ export async function getPublicProductDetail(
     solIds.length === 0 ? [] : db.select().from(solutionTranslations).where(inArray(solutionTranslations.solutionId, solIds)),
   ]);
 
-  const tr = pickRow(trRows, locale);
-  const catTr = pickRow(catTrRows, locale);
+  const tr = pickLocalizedRow(trRows, locale);
+  const catTr = pickLocalizedRow(catTrRows, locale);
   const isFallbackUsed = locale === 'id' && !trRows.some((t) => t.locale === 'id');
 
   const grouped = groupRows
     .map((g) => {
       const gSpecs = specRows.filter((s) => s.specGroupId === g.id);
       if (gSpecs.length === 0) return null;
-      const gTr = pickRow(groupTrRows.filter((t) => t.specGroupId === g.id), locale);
+      const gTr = pickLocalizedRow(groupTrRows.filter((t) => t.specGroupId === g.id), locale);
       return {
         code: g.code,
         name: gTr?.name ?? g.code,
         specs: gSpecs.map((s) => {
-          const sTr = pickRow(specTrRows.filter((t) => t.specificationId === s.id), locale);
+          const sTr = pickLocalizedRow(specTrRows.filter((t) => t.specificationId === s.id), locale);
           return {
             key: s.specKey,
             label: sTr?.label ?? s.specKey,
@@ -682,7 +679,7 @@ export async function getPublicProductDetail(
     })),
     specGroups: grouped,
     documents: docRows.map((d) => {
-      const dTr = pickRow(docTrRows.filter((t) => t.documentId === d.id), locale);
+      const dTr = pickLocalizedRow(docTrRows.filter((t) => t.documentId === d.id), locale);
       return {
         id: d.id,
         title: dTr?.title ?? d.originalFilename,
@@ -695,7 +692,7 @@ export async function getPublicProductDetail(
       };
     }),
     relatedSolutions: solLinks.map((s) => {
-      const sTr = pickRow(solTrRows.filter((t) => t.solutionId === s.solutionId), locale);
+      const sTr = pickLocalizedRow(solTrRows.filter((t) => t.solutionId === s.solutionId), locale);
       return { slug: s.slug, title: sTr?.title ?? s.slug };
     }),
     isFallbackUsed,
@@ -711,7 +708,7 @@ export async function getPublicSolutionBySlug(db: AppDatabase, slug: string, loc
     db.select().from(solutionTranslations).where(eq(solutionTranslations.solutionId, row.id)),
     db.select({ productId: solutionProducts.productId }).from(solutionProducts).where(eq(solutionProducts.solutionId, row.id)).orderBy(asc(solutionProducts.sortOrder)),
   ]);
-  const tr = pickRow(trRows, locale);
+  const tr = pickLocalizedRow(trRows, locale);
   const orderedIds = prodLinks.map((p) => p.productId);
   const hydrated = await hydrateProductCards(db, orderedIds, locale);
   const rankById = new Map(orderedIds.map((id, index) => [id, index]));
@@ -742,7 +739,7 @@ export async function getPublicSolutionsList(db: AppDatabase, locale: SupportedL
     db.select().from(solutionTranslations),
   ]);
   return rows.map((row) => {
-    const tr = pickRow(trRows.filter((t) => t.solutionId === row.id), locale);
+    const tr = pickLocalizedRow(trRows.filter((t) => t.solutionId === row.id), locale);
     return {
       id: row.id,
       slug: row.slug,
@@ -780,7 +777,7 @@ export async function getPublicArticlesList(
     page,
     lastPage: Math.max(1, Math.ceil(total / pageSize)),
     items: slice.map((a) => {
-      const tr = pickRow(trRows.filter((t) => t.articleId === a.id), locale);
+      const tr = pickLocalizedRow(trRows.filter((t) => t.articleId === a.id), locale);
       return {
         id: a.id,
         slug: a.slug,
@@ -799,7 +796,7 @@ export async function getPublicArticleBySlug(db: AppDatabase, slug: string, loca
   const [row] = await db.select().from(articles).where(and(eq(articles.slug, slug), eq(articles.status, 'published'))).limit(1);
   if (!row) return null;
   const trRows = await db.select().from(articleTranslations).where(eq(articleTranslations.articleId, row.id));
-  const tr = pickRow(trRows, locale);
+  const tr = pickLocalizedRow(trRows, locale);
   const featuredProducts = await getFeaturedProducts(db, locale, 3);
   return {
     id: row.id,
@@ -823,7 +820,7 @@ export async function getPublicPageBySlug(db: AppDatabase, slug: string, locale:
   const [row] = await db.select().from(contentPages).where(and(eq(contentPages.slug, slug), eq(contentPages.isPublished, true))).limit(1);
   if (!row) return null;
   const trRows = await db.select().from(contentPageTranslations).where(eq(contentPageTranslations.pageId, row.id));
-  const tr = pickRow(trRows, locale);
+  const tr = pickLocalizedRow(trRows, locale);
   return {
     id: row.id,
     slug: row.slug,
@@ -867,7 +864,7 @@ export async function getPublicDownloadsCenter(
 
   return docs
     .map((d) => {
-      const tr = pickRow(docTr.filter((t) => t.documentId === d.id), locale);
+      const tr = pickLocalizedRow(docTr.filter((t) => t.documentId === d.id), locale);
       const prod = d.productId ? prodMap.get(d.productId) : undefined;
       return {
         id: d.id,
@@ -908,7 +905,7 @@ export async function getContactPrefillOptions(db: AppDatabase, locale: Supporte
     solutions: sols.map((s) => ({
       id: s.id,
       slug: s.slug,
-      title: pickRow(solTr.filter((t) => t.solutionId === s.id), locale)?.title ?? s.slug,
+      title: pickLocalizedRow(solTr.filter((t) => t.solutionId === s.id), locale)?.title ?? s.slug,
     })),
   };
 }

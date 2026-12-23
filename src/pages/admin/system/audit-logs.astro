@@ -1,4 +1,5 @@
 ---
+import { adminDateTimeFormatter } from '../../../lib/format';
 import { z } from 'astro/zod';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
@@ -39,7 +40,7 @@ try {
 }
 
 const lastPage = Math.max(1, Math.ceil(total / AUDIT_PAGE_SIZE));
-const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' });
+const dateFormat = adminDateTimeFormatter('medium');
 const headers = [
   { label: 'Timestamp (UTC)', mono: true },
   { label: 'Action', mono: true },
