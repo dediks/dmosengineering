@@ -8,7 +8,7 @@ import CardArrowBadge from '../CardArrowBadge.astro';
 import PageSection from '../PageSection.astro';
 import SolutionCard from '../SolutionCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
-import { resolveCategoryHeroImage } from '../../../lib/public/page-heroes';
+import { resolveCategoryHeroImage, sortApplicationsByOrder } from '../../../lib/public/page-heroes';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SiteShellData } from '../../../lib/public/queries';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -25,15 +25,8 @@ const copy = PUBLIC_COPY[locale];
 const shell: SiteShellData = await publicRuntime.getSiteShell(locale);
 
 // Order the 3 industry applications identically to pascal-audio.com: Residential -> Commercial -> Live.
-const appOrder = ['residential-audio', 'commercial-audio', 'live-performance'];
 const rawApps = shell.applications.length > 0 ? shell.applications : copy.fallbackApps;
-const homeApps = [...rawApps]
-  .sort((a, b) => {
-    const ai = appOrder.indexOf(a.slug);
-    const bi = appOrder.indexOf(b.slug);
-    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-  })
-  .slice(0, 3);
+const homeApps = sortApplicationsByOrder(rawApps).slice(0, 3);
 
 interface HeroSlide {
   readonly id: string;

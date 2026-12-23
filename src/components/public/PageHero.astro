@@ -10,6 +10,7 @@ export interface Props {
   variant?: 'editorial' | 'showcase';
   density?: 'compact' | 'cinematic';
   backgroundImage?: string | null;
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
   maxWidth?: '3xl' | '4xl';
@@ -22,6 +23,7 @@ const {
   variant = 'editorial',
   density = 'compact',
   backgroundImage,
+  eyebrow,
   title,
   subtitle,
   maxWidth = '3xl',
@@ -67,6 +69,12 @@ const containerSpacingClass =
           <div class="mb-3.5 flex flex-wrap items-center gap-3">
             <Badge variant="dark-glass">{fallbackLabel}</Badge>
           </div>
+        )}
+        {eyebrow && (
+          <p class="mb-3 inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white/85">
+            <span class="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent-on-dark)]" aria-hidden="true"></span>
+            <span>{eyebrow}</span>
+          </p>
         )}
         {title && (
           <h1 class={`${titleWidthClass} dmo-page-title text-balance text-white`}>

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import GlobalSearchModal from '../components/public/GlobalSearchModal.astro';
 import Button from '../components/ui/Button.astro';
 import { PUBLIC_COPY, formatTelHref, localePath, stripLocalePrefix } from '../lib/public/i18n';
+import { sortApplicationsByOrder } from '../lib/public/page-heroes';
 import { publicRuntime } from '../lib/public/runtime';
 import type { SiteShellData } from '../lib/public/queries';
 
@@ -53,7 +54,9 @@ const copy = PUBLIC_COPY[locale];
 
 const shell = providedShell ?? (await publicRuntime.getSiteShell(locale));
 const policyLinks = shell.footerPolicies.filter((p) => p.slug !== 'about');
-const navApplications = shell.applications.length > 0 ? shell.applications : copy.fallbackApps;
+const navApplications = sortApplicationsByOrder(
+  shell.applications.length > 0 ? shell.applications : copy.fallbackApps,
+);
 const currentYear = new Date().getUTCFullYear();
 const [brandPrimary, ...brandSecondaryParts] = shell.company.brandName.trim().split(/\s+/);
 const brandSecondary = brandSecondaryParts.join(' ');
@@ -413,6 +416,17 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
                 {shell.categories.map((cat) => (
                   <a href={localePath(locale, `/products/${cat.slug}`)} class="rounded-md px-2.5 py-2 text-[var(--on-dark-muted)] hover:bg-white/[0.07] hover:text-white">
                     {cat.name}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-5">
+              <p class="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.nav.byApplication}</p>
+              <div class="grid gap-1 font-medium text-[var(--on-dark)]/90">
+                {navApplications.map((app) => (
+                  <a href={localePath(locale, `/solutions/${app.slug}`)} class="rounded-md px-2.5 py-2 hover:bg-white/[0.07] hover:text-white">
+                    {app.title}
                   </a>
                 ))}
               </div>

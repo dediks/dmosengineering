@@ -9,6 +9,7 @@ import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
 import SolutionCard from '../SolutionCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { sortApplicationsByOrder } from '../../../lib/public/page-heroes';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -32,16 +33,18 @@ const applications = items.filter((i) => i.solutionKind === 'application');
 const partnerships = items.filter((i) => i.solutionKind === 'partnership_model');
 const displayApplications =
   applications.length > 0
-    ? applications
+    ? sortApplicationsByOrder(applications)
     : !loadFailed
-      ? copy.fallbackApps.map((app) => ({
-          slug: app.slug,
-          solutionKind: app.kind,
-          title: app.title,
-          subtitle: app.subtitle,
-          heroMediaId: app.heroMediaId,
-          highlights: [] as readonly string[],
-        }))
+      ? sortApplicationsByOrder(
+          copy.fallbackApps.map((app) => ({
+            slug: app.slug,
+            solutionKind: app.kind,
+            title: app.title,
+            subtitle: app.subtitle,
+            heroMediaId: app.heroMediaId,
+            highlights: [] as readonly string[],
+          })),
+        )
       : [];
 ---
 

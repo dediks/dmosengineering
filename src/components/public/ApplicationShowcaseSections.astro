@@ -1,0 +1,263 @@
+---
+import Button from '../ui/Button.astro';
+import CardArrowBadge from './CardArrowBadge.astro';
+import PageSection from './PageSection.astro';
+import { localePath } from '../../lib/public/i18n';
+import { resolveSafeMediaPath, type ApplicationShowcaseConfig } from '../../lib/public/page-heroes';
+import type { PublicProductCard } from '../../lib/public/queries';
+import type { SupportedLocale } from '../../i18n/config';
+
+export interface Props {
+  showcase: ApplicationShowcaseConfig;
+  locale: SupportedLocale;
+  recommendedProducts?: readonly PublicProductCard[];
+}
+
+const { showcase, locale, recommendedProducts = [] } = Astro.props;
+const isId = locale === 'id';
+const catalogFilteredHref = localePath(locale, `/products?app=${showcase.catalogAppTag}`);
+
+const LEGACY_SHARED_SEED_MEDIA_IDS = new Set([
+  '20000000-0000-4000-8000-000000000001',
+  '20000000-0000-4000-8000-000000000002',
+  '20000000-0000-4000-8000-000000000003',
+  '20000000-0000-4000-8000-000000000004',
+  '20000000-0000-4000-8000-000000000005',
+]);
+
+interface DisplayProductCard {
+  readonly slug: string;
+  readonly name: string;
+  readonly specLine: string;
+  readonly image: string | null;
+  readonly imageAlt: string;
+  readonly href: string;
+}
+
+const dbBySlug = new Map(recommendedProducts.map((p) => [p.slug, p]));
+const curatedSlugs = new Set(showcase.highlightedProducts.map((p) => p.slug));
+
+// Prefer live CMS-uploaded media & category routes when present while preserving Pascal's crisp 1-line dot specs.
+const mergedCurated: DisplayProductCard[] = showcase.highlightedProducts.map((item) => {
+  const dbMatch = dbBySlug.get(item.slug);
+  const customMediaPath =
+    dbMatch?.heroMediaId && !LEGACY_SHARED_SEED_MEDIA_IDS.has(dbMatch.heroMediaId.toLowerCase())
+      ? resolveSafeMediaPath(`/api/media/${dbMatch.heroMediaId}`)
+      : null;
+
+  return {
+    slug: item.slug,
+    name: item.name,
+    specLine: item.specLine,
+    image: customMediaPath ?? resolveSafeMediaPath(item.image),
+    imageAlt: item.imageAlt,
+    href: dbMatch ? `/products/${dbMatch.categorySlug}/${dbMatch.slug}` : item.href,
+  };
+});
+
+// Include any additional products newly linked via Admin CMS (`/admin/solutions`) ahead of fallback software cards.
+const extraCmsCards: DisplayProductCard[] = recommendedProducts
+  .filter((p) => !curatedSlugs.has(p.slug))
+  .map((p) => {
+    const specParts = p.highlights
+      .slice(0, 3)
+      .map((h) => `${h.value}${h.unit ? ` ${h.unit}` : ''}`.trim())
+      .filter(Boolean);
+    const mediaPath =
+      p.heroMediaId && !LEGACY_SHARED_SEED_MEDIA_IDS.has(p.heroMediaId.toLowerCase())
+        ? resolveSafeMediaPath(`/api/media/${p.heroMediaId}`)
+        : resolveSafeMediaPath('/images/hero-all-products.webp');
+
+    return {
+      slug: p.slug,
+      name: p.skuCode,
+      specLine: specParts.join(' • ') || p.shortTagline,
+      image: mediaPath,
+      imageAlt: p.name,
+      href: `/products/${p.categorySlug}/${p.slug}`,
+    };
+  });
+
+const displayProducts: readonly DisplayProductCard[] = [...extraCmsCards, ...mergedCurated].slice(0, 4);
+---
+
+<!-- Block 2: Designed for Every Space — 4 Clean Storytelling Cards (White) -->
+<PageSection
+  surface="white"
+  spacing="editorial"
+  ariaLabelledby="solution-spaces-heading"
+>
+  <h2
+    id="solution-spaces-heading"
+    class="dmo-display-2 text-balance text-[var(--foreground)]"
+  >
+    {showcase.spacesHeading}
+  </h2>
+
+  <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-6">
+    {showcase.spaces.map((space) => (
+      <article class="flex flex-col rounded-lg border border-[rgb(29_29_31/8%)] bg-[var(--surface-stone)] p-6 sm:p-7">
+        <div class="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--card)] text-[var(--foreground)] shadow-2xs">
+          {space.icon === 'home' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5.5 9.5V20h13V9.5" />
+              <path d="M9.5 20v-5.5h5V20" />
+            </svg>
+          )}
+          {space.icon === 'cinema' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="12" rx="2" />
+              <path d="M8 20h8M12 17v3" />
+            </svg>
+          )}
+          {space.icon === 'outdoor' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          )}
+          {space.icon === 'speaker' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <circle cx="12" cy="8" r="1.5" />
+              <circle cx="12" cy="14.5" r="3" />
+            </svg>
+          )}
+          {space.icon === 'hospitality' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11h16M6 11v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7" />
+              <path d="M9 11V7a3 3 0 0 1 6 0v4" />
+            </svg>
+          )}
+          {space.icon === 'leisure' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12h3l2.5-6 4 12 2.5-6H21" />
+            </svg>
+          )}
+          {space.icon === 'corporate' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="3.5" width="16" height="17" rx="2" />
+              <path d="M8.5 8h2M13.5 8h2M8.5 12h2M13.5 12h2M9.5 20.5v-4h5v4" />
+            </svg>
+          )}
+          {space.icon === 'retail' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9l1.5-5h13L20 9" />
+              <path d="M4 9h16v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V9z" />
+              <path d="M9.5 13a2.5 2.5 0 0 0 5 0" />
+            </svg>
+          )}
+          {space.icon === 'stage' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 18h16M6 18V7l6-3 6 3v11" />
+              <path d="M9.5 11.5L12 9l2.5 2.5M12 9v6" />
+            </svg>
+          )}
+          {space.icon === 'venue' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 20h18M5 20V9l7-5 7 5v11" />
+              <path d="M9 20v-6h6v6" />
+            </svg>
+          )}
+          {space.icon === 'studio' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6v12M8 9v6M12 4v16M16 8v8M20 10v4" />
+            </svg>
+          )}
+          {space.icon === 'portable' && (
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="12" height="16" rx="2" />
+              <circle cx="12" cy="14" r="2.75" />
+              <path d="M9.5 8h5" />
+            </svg>
+          )}
+        </div>
+
+        <h3 class="mt-5 text-lg font-bold leading-snug tracking-[-0.018em] text-[var(--foreground)]">
+          {space.title}
+        </h3>
+        <p class="mt-2.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
+          {space.description}
+        </p>
+      </article>
+    ))}
+  </div>
+</PageSection>
+
+<!-- Block 3: Highlighted Products + View All (Stone with crisp white cards -> flows directly into Dark Enterprise Footer) -->
+<PageSection
+  surface="stone"
+  spacing="editorial"
+  borderTop={true}
+  ariaLabelledby="app-highlighted-products-heading"
+>
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4 lg:mb-12">
+    <h2
+      id="app-highlighted-products-heading"
+      class="dmo-display-2 text-balance text-[var(--foreground)]"
+    >
+      {showcase.productsHeading}
+    </h2>
+    <Button
+      href={catalogFilteredHref}
+      variant="link"
+      size="compact"
+      arrow="right"
+    >
+      {showcase.viewAllLabel}
+    </Button>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+    {displayProducts.map((item) => (
+      <article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden p-3.5 sm:p-5">
+        <div class="dmo-media-placeholder aspect-[4/3] w-full overflow-hidden rounded-md">
+          {item.image && (
+            <img
+              src={item.image}
+              alt={item.imageAlt}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            />
+          )}
+        </div>
+
+        <div class="mt-4 flex flex-1 flex-col">
+          <h3 class="text-base font-bold leading-snug tracking-[-0.016em] text-[var(--foreground)] sm:text-lg">
+            <a
+              href={localePath(locale, item.href)}
+              class="transition-colors duration-200 after:absolute after:inset-0 after:z-10 group-hover:text-[var(--brand-accent-hover)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+            >
+              {item.name}
+            </a>
+          </h3>
+
+          <p class="tabular-specs mt-1.5 text-xs leading-relaxed text-[var(--foreground-muted)] sm:text-[13px]">
+            {item.specLine}
+          </p>
+
+          <div aria-hidden="true" class="mt-auto flex items-center justify-between gap-2 pt-5">
+            <span class="text-xs font-semibold text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--foreground)]">
+              {isId ? 'Lihat detail' : 'View details'}
+            </span>
+            <CardArrowBadge size="sm" />
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="mt-8 flex justify-center sm:hidden">
+    <Button
+      href={catalogFilteredHref}
+      variant="surface"
+      size="cta"
+      arrow="right"
+      class="w-full justify-center"
+    >
+      {showcase.viewAllLabel}
+    </Button>
+  </div>
+</PageSection>

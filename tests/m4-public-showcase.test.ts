@@ -30,11 +30,13 @@ import {
 } from '../src/lib/public/queries.ts';
 import { sanitizeSearchQuery, searchPublicCatalog } from '../src/lib/public/search.ts';
 import {
+  getApplicationFallbackMetadata,
   getApplicationShowcase,
   getSoftwareShowcase,
   resolveCategoryHeroImage,
   resolveSafeMediaPath,
   resolveSolutionHeroImage,
+  sortApplicationsByOrder,
 } from '../src/lib/public/page-heroes.ts';
 import {
   getPartneringFallbackMetadata,
@@ -146,10 +148,42 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
       expect(fs.existsSync(path.join(ROOT_DIR, 'public', heroPath!)), heroPath!).toBe(true);
     }
 
-    // Application 4-space showcases & software editorial showcase data exist in EN + ID
+    // Canonical Pascal-aligned ordering: Residential -> Commercial -> Live Performance
+    expect(
+      sortApplicationsByOrder([
+        { slug: 'live-performance' },
+        { slug: 'residential-audio' },
+        { slug: 'commercial-audio' },
+      ]).map((a) => a.slug),
+    ).toEqual(['residential-audio', 'commercial-audio', 'live-performance']);
+
+    // Application 4-block Pascal showcases (Hero + Highlight Card -> 1-Sentence Intro -> 4 Spaces -> 4 Highlighted Products)
     for (const appSlug of ['residential-audio', 'commercial-audio', 'live-performance'] as const) {
-      expect(getApplicationShowcase(appSlug, 'en')?.spaces.length).toBe(4);
-      expect(getApplicationShowcase(appSlug, 'id')?.spaces.length).toBe(4);
+      for (const loc of ['en', 'id'] as const) {
+        const cfg = getApplicationShowcase(appSlug, loc);
+        expect(cfg, `${appSlug}:${loc}`).not.toBeNull();
+        expect(cfg!.highlight.title.length).toBeGreaterThan(5);
+        expect(cfg!.highlight.description.length).toBeGreaterThan(10);
+        expect(cfg!.highlight.href.startsWith('/products/')).toBe(true);
+        expect(cfg!.introHeading.length).toBeGreaterThan(5);
+        expect(cfg!.introLead.length).toBeGreaterThan(20);
+        expect(cfg!.spaces.length).toBe(4);
+        expect(cfg!.highlightedProducts.length).toBe(4);
+        for (const prod of cfg!.highlightedProducts) {
+          expect(prod.specLine).toContain('•');
+          expect(prod.href.startsWith('/products/')).toBe(true);
+        }
+        // Every referenced showcase image must be allow-listed and exist under public/
+        const assetPaths = [
+          cfg!.highlight.image,
+          ...cfg!.highlightedProducts.map((p) => p.image),
+        ];
+        for (const imgPath of assetPaths) {
+          expect(resolveSafeMediaPath(imgPath), imgPath).toBe(imgPath);
+          expect(fs.existsSync(path.join(ROOT_DIR, 'public', imgPath)), imgPath).toBe(true);
+        }
+        expect(getApplicationFallbackMetadata(appSlug, loc)?.slug).toBe(appSlug);
+      }
     }
     expect(getSoftwareShowcase('en').benefits.length).toBe(5);
     expect(getSoftwareShowcase('en').suites.length).toBe(3);
@@ -261,6 +295,19 @@ describe('M4 — Seeded Public Showcase Queries & Global Search (PostgreSQL PGli
     const pricingSol = await getPublicSolutionBySlug(db, 'pricing', 'id');
     expect(pricingSol?.solutionKind).toBe('partnership_model');
     expect(pricingSol?.title).toContain('Harga');
+
+    // Every promoted category + application filter pair on By-Application pages resolves matching hardware
+    const resRacks = await getCatalogProducts(db, 'en', { categorySlug: 'rack-amplifiers', app: 'residential' });
+    expect(resRacks.products.some((p) => p.skuCode === 'DMO-R4800-DANTE')).toBe(true);
+    const liveControllers = await getCatalogProducts(db, 'en', { categorySlug: 'controllers', app: 'live' });
+    expect(liveControllers.products.some((p) => p.skuCode === 'DMO-C88-DSP')).toBe(true);
+    const resSol = await getPublicSolutionBySlug(db, 'residential-audio', 'en');
+    expect(resSol?.title).toBe('Residential Audio');
+    expect(resSol?.recommendedProducts.map((p) => p.skuCode)).toEqual([
+      'DMO-M800-SUB',
+      'DMO-C88-DSP',
+      'DMO-R4800-DANTE',
+    ]);
 
     const art = await getPublicArticleBySlug(db, 'dante-aes67-oem-integration', 'id');
     expect(art?.bodyMarkdown.length).toBeGreaterThan(0);
@@ -691,7 +738,27 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(softwareHtml).toContain('DMOS ArrayLink Control Suite');
     expect(softwareHtml).not.toContain('No matching platforms');
 
-    // By-Application page renders cinematic contextual hero + 4-space "Designed for Every Space" grid + recommended hardware
+    // By-Application pages (Residential, Commercial, Live Performance) render Pascal's concise 4-block structure in EN & ID
+    const residentialHtml = await container.renderToString(SolutionDetailView, {
+      props: { slug: 'residential-audio', locale: 'en', solution: null },
+    });
+    expect(residentialHtml).toContain('src="/images/solution-residential-audio.webp"');
+    expect(residentialHtml).toContain('Meet the DMO-M800-SUB');
+    expect(residentialHtml).toContain('Residential Audio');
+    expect(residentialHtml).toContain('Audio Designed for Your Everyday');
+    expect(residentialHtml).toContain('Designed for Every Space');
+    expect(residentialHtml).toContain('Everyday Living');
+    expect(residentialHtml).toContain('Home Cinema');
+    expect(residentialHtml).toContain('Outdoor Living');
+    expect(residentialHtml).toContain('Active Speakers');
+    expect(residentialHtml).toContain('Highlighted Products');
+    expect(residentialHtml).toContain('View All');
+    expect(residentialHtml).toContain('DMO-M800-SUB');
+    expect(residentialHtml).toContain('ZoneCore WebUI');
+    expect(residentialHtml).toContain('/products?app=residential');
+    expect(residentialHtml).not.toContain('Explore Categories');
+    expect(residentialHtml).not.toContain('Engineering Challenge');
+
     const appDetailHtml = await container.renderToString(SolutionDetailView, {
       props: {
         slug: 'commercial-audio',
@@ -701,7 +768,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
           slug: 'commercial-audio',
           solutionKind: 'application',
           heroMediaId: null,
-          title: 'Commercial Audio Installations',
+          title: 'Commercial Audio',
           subtitle: '24/7 operational uptime for venues.',
           challengeMarkdown: 'Commercial venues need thermal reliability.',
           approachMarkdown: 'Networked 1U rack platforms simplify zoning.',
@@ -715,12 +782,44 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     });
     expect(appDetailHtml).toContain('src="/images/solution-commercial-audio.webp"');
     expect(appDetailHtml).toContain('data-hero-density="cinematic"');
+    expect(appDetailHtml).toContain('Introducing DMO-R4800-DANTE');
+    expect(appDetailHtml).toContain('Commercial Audio');
+    expect(appDetailHtml).toContain('Audio Built for Business');
     expect(appDetailHtml).toContain('Designed for Every Space');
     expect(appDetailHtml).toContain('Hospitality');
     expect(appDetailHtml).toContain('Leisure &amp; Wellness');
     expect(appDetailHtml).toContain('Corporate Spaces');
     expect(appDetailHtml).toContain('Retail &amp; Public Venues');
+    expect(appDetailHtml).toContain('Highlighted Products');
+    expect(appDetailHtml).toContain('DMO-R4800-DANTE');
+    expect(appDetailHtml).toContain('ZoneCore Desktop &amp; API');
     expect(appDetailHtml).toContain('/products?app=commercial');
+    expect(appDetailHtml).not.toContain('Explore Categories');
+    expect(appDetailHtml).not.toContain('Engineering Challenge');
+
+    const liveIdHtml = await container.renderToString(SolutionDetailView, {
+      props: { slug: 'live-performance', locale: 'id', solution: null },
+    });
+    expect(liveIdHtml).toContain('src="/images/solution-live-performance.webp"');
+    expect(liveIdHtml).toContain('Kenali DMO-X2500-DSP');
+    expect(liveIdHtml).toContain('Pertunjukan Langsung');
+    expect(liveIdHtml).toContain('Menghidupkan Setiap Panggung &amp; Pertunjukan');
+    expect(liveIdHtml).toContain('Dirancang untuk Setiap Ruang');
+    expect(liveIdHtml).toContain('Konser &amp; Tur Langsung');
+    expect(liveIdHtml).toContain('Teater &amp; Gedung Pertunjukan');
+    expect(liveIdHtml).toContain('Studio &amp; Monitor Referensi');
+    expect(liveIdHtml).toContain('Sistem PA Portabel');
+    expect(liveIdHtml).toContain('Produk Unggulan');
+    expect(liveIdHtml).toContain('Lihat Semua');
+    expect(liveIdHtml).toContain('DMO-X2500-DSP');
+    expect(liveIdHtml).toContain('ArrayLink Suite');
+    expect(liveIdHtml).toContain('/id/products?app=live');
+    expect(liveIdHtml).not.toContain('Jelajahi Kategori Produk');
+
+    const contactSource = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/ContactView.astro'), 'utf8');
+    expect(contactSource).toContain('briefPlaceholder');
+    expect(contactSource).toContain('Selected context:');
+    expect(contactSource).toContain('Konteks diskusi:');
 
     // Partnering 4 pages render rich structured editorial sections in EN & ID (and pricing works even via fallback)
     const customHtml = await container.renderToString(SolutionDetailView, {

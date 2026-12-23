@@ -508,7 +508,7 @@ export async function seedDatabase(
       skuCode: 'DMO-R4800-DANTE',
       slug: 'dmo-r4800-dante',
       heroMediaId: SEED_IDS.media.r4800Hero,
-      applicationTags: ['commercial', 'live'],
+      applicationTags: ['commercial', 'live', 'residential'],
       status: 'published' as const,
       isFeatured: true,
       sortOrder: 1,
@@ -520,7 +520,7 @@ export async function seedDatabase(
       skuCode: 'DMO-C88-DSP',
       slug: 'dmo-c88-dsp',
       heroMediaId: SEED_IDS.media.x2500Diagram,
-      applicationTags: ['commercial', 'residential'],
+      applicationTags: ['commercial', 'residential', 'live'],
       status: 'published' as const,
       isFeatured: false,
       sortOrder: 1,
@@ -1056,11 +1056,19 @@ export async function seedDatabase(
   // 8. Solutions & Partnership Models (`solutions` + `solution_translations` + `solution_products`)
   const solutionRows = [
     {
+      id: SEED_IDS.solutions.residentialAudio,
+      solutionKind: 'application' as const,
+      slug: 'residential-audio',
+      heroMediaId: SEED_IDS.media.ampModulesCover,
+      sortOrder: 1,
+      isPublished: true,
+    },
+    {
       id: SEED_IDS.solutions.commercialAudio,
       solutionKind: 'application' as const,
       slug: 'commercial-audio',
       heroMediaId: SEED_IDS.media.r4800Hero,
-      sortOrder: 1,
+      sortOrder: 2,
       isPublished: true,
     },
     {
@@ -1068,14 +1076,6 @@ export async function seedDatabase(
       solutionKind: 'application' as const,
       slug: 'live-performance',
       heroMediaId: SEED_IDS.media.x2500Hero,
-      sortOrder: 2,
-      isPublished: true,
-    },
-    {
-      id: SEED_IDS.solutions.residentialAudio,
-      solutionKind: 'application' as const,
-      slug: 'residential-audio',
-      heroMediaId: SEED_IDS.media.ampModulesCover,
       sortOrder: 3,
       isPublished: true,
     },
@@ -1120,80 +1120,92 @@ export async function seedDatabase(
       {
         solutionId: SEED_IDS.solutions.commercialAudio,
         locale: 'en',
-        title: 'Commercial Audio Installations',
-        subtitle: '24/7 operational uptime for airports, hospitality, and multi-zone venues.',
+        title: 'Commercial Audio',
+        subtitle:
+          '24/7 networked 1U Dante racks, open-API DSP matrices, and high-efficiency Class-D OEM cores for hospitality, wellness, corporate, and retail.',
         challengeMarkdown:
           'Commercial venues demand continuous thermal reliability, 70V/100V flexibility, and remote fault monitoring.',
         approachMarkdown:
           'Our networked rack platforms and PFC modules eliminate transformer bulk while meeting strict energy standby regulations.',
         highlightsJson: ['70V/100V direct drive', 'Dual redundant Dante/AES67', 'ErP standby compliance'],
         seoTitle: 'Commercial Audio Solutions | DMOS Engineering',
-        seoDescription: 'Amplification platforms engineered for commercial venues and multi-zone audio.',
+        seoDescription:
+          'Networked 1U rack amplifiers, DSP matrices, and Class-D OEM platforms built for hospitality, leisure, corporate, and retail venues.',
       },
       {
         solutionId: SEED_IDS.solutions.commercialAudio,
         locale: 'id',
-        title: 'Instalasi Audio Komersial',
-        subtitle: 'Keandalan operasi 24/7 untuk bandara, perhotelan, dan gedung multi-zona.',
+        title: 'Audio Komersial',
+        subtitle:
+          'Rak 1U Dante multi-zona 24/7, matriks DSP ber-API terbuka, dan inti daya OEM Kelas-D untuk perhotelan, wellness, korporat, dan ritel.',
         challengeMarkdown:
           'Gedung komersial menuntut ketahanan termal kontinu, fleksibilitas jalur 70V/100V, serta pemantauan gangguan jarak jauh.',
         approachMarkdown:
           'Platform rak berjaringan dan modul PFC kami menghilangkan trafo berat sekaligus memenuhi regulasi efisiensi daya siaga.',
         highlightsJson: ['Penggerak langsung 70V/100V', 'Dante/AES67 redundan ganda', 'Kepatuhan siaga ErP'],
         seoTitle: 'Solusi Audio Komersial | DMOS Engineering',
-        seoDescription: 'Platform amplifikasi untuk gedung komersial dan sistem audio multi-zona.',
+        seoDescription:
+          'Amplifier rak jaringan 1U, matriks DSP, dan modul OEM Kelas-D untuk perhotelan, kebugaran, perkantoran, dan ritel.',
       },
       {
         solutionId: SEED_IDS.solutions.livePerformance,
         locale: 'en',
-        title: 'Live Performance & Touring',
-        subtitle: 'Maximum SPL headroom and mechanical resilience on global tours.',
+        title: 'Live Performance',
+        subtitle:
+          'High-headroom Class-D OEM modules, 96 kHz FIR protection DSP, and redundant 1U networked racks for touring, theatres, studios, and portable PA.',
         challengeMarkdown:
           'Touring systems face unstable generator mains, high ambient heat, and demanding crest factors.',
         approachMarkdown:
           'Universal active PFC and precision thermal limiting keep line arrays consistent from 85 VAC to 265 VAC.',
         highlightsJson: ['85–265 VAC universal mains', '96 kHz FIR DSP protection', 'High peak voltage swing'],
-        seoTitle: 'Live Performance & Touring Audio | DMOS Engineering',
-        seoDescription: 'High-density amplifier modules for touring line arrays and stage monitors.',
+        seoTitle: 'Live Performance & Pro Audio Solutions | DMOS Engineering',
+        seoDescription:
+          'High-density Class-D OEM amplifier modules, 1U networked venue racks, and ArrayLink live control software for touring, theatres, studios, and portable PA.',
       },
       {
         solutionId: SEED_IDS.solutions.livePerformance,
         locale: 'id',
-        title: 'Pertunjukan Langsung & Tur',
-        subtitle: 'Headroom SPL maksimal dan ketangguhan mekanis di panggung global.',
+        title: 'Pertunjukan Langsung',
+        subtitle:
+          'Modul OEM Kelas-D ber-headroom tinggi, DSP proteksi FIR 96 kHz, dan rak jaringan 1U redundan untuk konser tur, teater, studio, dan PA portabel.',
         challengeMarkdown:
           'Sistem tur menghadapi tegangan generator tidak stabil, suhu lingkungan tinggi, dan beban dinamis ekstrem.',
         approachMarkdown:
           'PFC aktif universal serta pembatas termal presisi menjaga konsistensi line-array dari 85 VAC hingga 265 VAC.',
         highlightsJson: ['Jala universal 85–265 VAC', 'Proteksi DSP FIR 96 kHz', 'Ayunan tegangan puncak tinggi'],
-        seoTitle: 'Solusi Audio Tur & Pertunjukan | DMOS Engineering',
-        seoDescription: 'Modul amplifier berdensitas tinggi untuk line-array dan monitor panggung.',
+        seoTitle: 'Solusi Pertunjukan Langsung & Pro Audio | DMOS Engineering',
+        seoDescription:
+          'Modul amplifier OEM Kelas-D berdensitas tinggi, rak jaringan 1U, dan perangkat lunak ArrayLink untuk konser tur, teater, studio, dan PA portabel.',
       },
       {
         solutionId: SEED_IDS.solutions.residentialAudio,
         locale: 'en',
-        title: 'Residential & Architectural Audio',
-        subtitle: 'Silent fanless amplification with reference-grade noise floor.',
+        title: 'Residential Audio',
+        subtitle:
+          'Silent fanless OEM modules, hybrid indoor/outdoor 1U racks, and browser-based multi-zone DSP for modern living and private cinema.',
         challengeMarkdown:
           'Architectural subwoofers and home theaters require zero mechanical fan noise inside tight wall cavities.',
         approachMarkdown:
           'High-efficiency passive-convection topologies deliver clean low-frequency control without audible artifacts.',
         highlightsJson: ['Fanless silent cooling', '> 119 dBA dynamic range', 'Compact sealed enclosure fit'],
         seoTitle: 'Residential Audio Solutions | DMOS Engineering',
-        seoDescription: 'Fanless high-efficiency OEM modules for residential and architectural audio.',
+        seoDescription:
+          'Fanless Class-D OEM amplifier modules, hybrid 1U multi-zone racks, and ZoneCore WebUI for residential audio and home cinema.',
       },
       {
         solutionId: SEED_IDS.solutions.residentialAudio,
         locale: 'id',
-        title: 'Audio Residensial & Arsitektural',
-        subtitle: 'Amplifikasi senyap tanpa kipas dengan tingkat derau referensi.',
+        title: 'Audio Residensial',
+        subtitle:
+          'Modul OEM senyap tanpa kipas, rak 1U hibrida indoor/outdoor, dan kontrol DSP multi-zona berbasis browser untuk hunian modern dan home cinema.',
         challengeMarkdown:
           'Subwoofer arsitektural dan ruang teater rumah mensyaratkan nol kebisingan kipas di dalam rongga dinding sempit.',
         approachMarkdown:
           'Topologi konveksi pasif efisiensi tinggi menghadirkan kontrol bas bersih tanpa gangguan akustik.',
         highlightsJson: ['Pendinginan pasif tanpa kipas', 'Jangkauan dinamis > 119 dBA', 'Ringkas untuk kabinet tertutup'],
         seoTitle: 'Solusi Audio Residensial | DMOS Engineering',
-        seoDescription: 'Modul OEM efisiensi tinggi tanpa kipas untuk audio residensial dan arsitektural.',
+        seoDescription:
+          'Modul amplifier OEM Kelas-D tanpa kipas, rak 1U multi-zona, dan ZoneCore WebUI untuk audio residensial dan home cinema.',
       },
       {
         solutionId: SEED_IDS.solutions.customSolutions,
@@ -1325,6 +1337,7 @@ export async function seedDatabase(
       { solutionId: SEED_IDS.solutions.commercialAudio, productId: SEED_IDS.products.x1200Pfc, sortOrder: 3 },
       { solutionId: SEED_IDS.solutions.residentialAudio, productId: SEED_IDS.products.m800Sub, sortOrder: 1 },
       { solutionId: SEED_IDS.solutions.residentialAudio, productId: SEED_IDS.products.c88Dsp, sortOrder: 2 },
+      { solutionId: SEED_IDS.solutions.residentialAudio, productId: SEED_IDS.products.r4800Dante, sortOrder: 3 },
       { solutionId: SEED_IDS.solutions.standardOem, productId: SEED_IDS.products.x2500Dsp, sortOrder: 1 },
       { solutionId: SEED_IDS.solutions.standardOem, productId: SEED_IDS.products.x1200Pfc, sortOrder: 2 },
       { solutionId: SEED_IDS.solutions.standardOem, productId: SEED_IDS.products.m800Sub, sortOrder: 3 },

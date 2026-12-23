@@ -712,7 +712,12 @@ export async function getPublicSolutionBySlug(db: AppDatabase, slug: string, loc
     db.select({ productId: solutionProducts.productId }).from(solutionProducts).where(eq(solutionProducts.solutionId, row.id)).orderBy(asc(solutionProducts.sortOrder)),
   ]);
   const tr = pickRow(trRows, locale);
-  const recommendedProducts = await hydrateProductCards(db, prodLinks.map((p) => p.productId), locale);
+  const orderedIds = prodLinks.map((p) => p.productId);
+  const hydrated = await hydrateProductCards(db, orderedIds, locale);
+  const rankById = new Map(orderedIds.map((id, index) => [id, index]));
+  const recommendedProducts = [...hydrated].sort(
+    (a, b) => (rankById.get(a.id) ?? 999) - (rankById.get(b.id) ?? 999),
+  );
 
   return {
     id: row.id,
