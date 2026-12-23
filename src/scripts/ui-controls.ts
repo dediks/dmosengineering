@@ -221,8 +221,35 @@ export function initAdminSidebar(): void {
   }
 }
 
+export function initCopyButtons(): void {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-action^="copy-target:"]');
+  buttons.forEach((btn) => {
+    if (btn.dataset.boundCopy === 'true') return;
+    btn.dataset.boundCopy = 'true';
+    btn.addEventListener('click', async () => {
+      const action = btn.getAttribute('data-action') ?? '';
+      const targetId = action.slice('copy-target:'.length);
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      const value = target?.textContent?.trim();
+      if (!value || !navigator.clipboard?.writeText) return;
+      const original = btn.textContent ?? 'Copy';
+      try {
+        await navigator.clipboard.writeText(value);
+        btn.textContent = 'Copied';
+        window.setTimeout(() => {
+          btn.textContent = original;
+        }, 2000);
+      } catch {
+        // Ignore clipboard denial in restricted environments.
+      }
+    });
+  });
+}
+
 if (typeof document !== 'undefined') {
   initThemeToggles();
   initImpactModals();
   initAdminSidebar();
+  initCopyButtons();
 }

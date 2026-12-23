@@ -13,9 +13,20 @@ Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=4321
 Environment=ASTRO_TELEMETRY_DISABLED=1
+Environment=NODE_OPTIONS=--max-old-space-size=384
+
+# Requires Node.js >= 24.7 (native crypto.argon2).
+# If `/usr/bin/node` on a shared VPS is an older version used by Laravel apps,
+# install Node 24/26 under `/opt/node24` and update ExecStart to `/opt/node24/bin/node`.
 ExecStart=/usr/bin/node /var/www/dmoengineering/dist/server/entry.mjs
 Restart=on-failure
 RestartSec=5s
+
+# Shared-VPS Resource Guardrails (2 GB RAM / 2 vCPU alongside PHP-FPM & PostgreSQL)
+# Prevents Node/sharp spikes from starving PostgreSQL or co-hosted Laravel apps.
+MemoryHigh=384M
+MemoryMax=512M
+CPUQuota=100%
 
 # Process Hardening
 NoNewPrivileges=true

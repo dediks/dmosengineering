@@ -5,11 +5,15 @@ import AdminCard from '../../../components/admin/AdminCard.astro';
 import FlashBanner from '../../../components/admin/FlashBanner.astro';
 import FormField from '../../../components/admin/FormField.astro';
 import Button from '../../../components/ui/Button.astro';
+import ImpactModal from '../../../components/ui/ImpactModal.astro';
 import { operationsRuntime } from '../../../lib/operations/runtime';
 import { DEFAULT_SITE_SETTINGS } from '../../../lib/operations/settings';
+import { generateMaintenancePreviewKey } from '../../../lib/operations/maintenance';
 import {
   companyProfileSettingSchema,
   inquiryRoutingSettingSchema,
+  maintenanceContentUpdateSchema,
+  maintenanceKeyInputSchema,
   seoDefaultsSettingSchema,
   type AllSiteSettings,
 } from '../../../lib/operations/schemas';
@@ -23,6 +27,7 @@ if (!user || user.role !== 'super_admin') {
 const csrfToken = Astro.locals.csrfToken ?? '';
 const ipAddress = Astro.locals.clientIp ?? null;
 let flash: { tone: 'success' | 'error'; text: string } | null = null;
+let oneTimeGeneratedKey: string | null = null;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -74,13 +79,88 @@ if (Astro.request.method === 'POST') {
         await operationsRuntime.updateSettings({ inquiryRouting: parsed.data }, { userId: user.id, ipAddress });
         return Astro.redirect('/admin/system/settings?status=saved', 303);
       }
+    } else if (section === 'maintenance_toggle') {
+      const toggleAction = formString(form, 'toggleAction');
+      const enable = toggleAction === 'enable';
+      await operationsRuntime.setMaintenanceEnabled(enable, { userId: user.id, ipAddress });
+      return Astro.redirect(
+        `/admin/system/settings?status=${enable ? 'maintenance_enabled' : 'maintenance_disabled'}`,
+        303,
+      );
+    } else if (section === 'maintenance_content') {
+      const parsed = maintenanceContentUpdateSchema.safeParse({
+        titleEn: formString(form, 'titleEn'),
+        titleId: formString(form, 'titleId'),
+        messageEn: formString(form, 'messageEn'),
+        messageId: formString(form, 'messageId'),
+        retryAfterSeconds: formString(form, 'retryAfterSeconds'),
+      });
+      if (!parsed.success) {
+        flash = {
+          tone: 'error',
+          text: parsed.error.issues[0]?.message ?? 'Check maintenance notice fields.',
+        };
+        Astro.response.status = 422;
+      } else {
+        await operationsRuntime.updateMaintenanceContent(parsed.data, { userId: user.id, ipAddress });
+        return Astro.redirect('/admin/system/settings?status=saved', 303);
+      }
+    } else if (section === 'maintenance_key_generate') {
+      const generated = generateMaintenancePreviewKey();
+      await operationsRuntime.setMaintenanceBypassKey(generated, { userId: user.id, ipAddress });
+      // Displayed ONCE in this non-cached (`Cache-Control: no-store`) response; never persisted in plaintext or URLs.
+      oneTimeGeneratedKey = generated;
+      flash = {
+        tone: 'success',
+        text: 'New preview access key generated. Copy it now — it will not be displayed again. All previous preview cookies have been invalidated.',
+      };
+    } else if (section === 'maintenance_key_custom') {
+      const parsed = maintenanceKeyInputSchema.safeParse({
+        accessKey: formString(form, 'accessKey'),
+      });
+      if (!parsed.success) {
+        flash = {
+          tone: 'error',
+          text: parsed.error.issues[0]?.message ?? 'Preview key must be 8–128 characters.',
+        };
+        Astro.response.status = 422;
+      } else {
+        await operationsRuntime.setMaintenanceBypassKey(parsed.data.accessKey, {
+          userId: user.id,
+          ipAddress,
+        });
+        return Astro.redirect('/admin/system/settings?status=key_saved', 303);
+      }
+    } else if (section === 'maintenance_key_revoke') {
+      await operationsRuntime.revokeMaintenanceBypassKey({ userId: user.id, ipAddress });
+      return Astro.redirect('/admin/system/settings?status=key_revoked', 303);
     }
   } catch {
     flash = { tone: 'error', text: 'Unable to save settings right now.' };
     Astro.response.status = 500;
   }
-} else if (Astro.url.searchParams.get('status') === 'saved') {
-  flash = { tone: 'success', text: 'Settings saved.' };
+} else {
+  const status = Astro.url.searchParams.get('status');
+  if (status === 'saved') {
+    flash = { tone: 'success', text: 'Settings saved.' };
+  } else if (status === 'maintenance_enabled') {
+    flash = {
+      tone: 'success',
+      text: 'Maintenance Mode enabled. Public visitors now receive HTTP 503; Admins and valid Preview Key holders retain access.',
+    };
+  } else if (status === 'maintenance_disabled') {
+    flash = { tone: 'success', text: 'Maintenance Mode disabled. Public site is now live.' };
+  } else if (status === 'key_saved') {
+    flash = {
+      tone: 'success',
+      text: 'Preview access key updated (Argon2id hash stored). All previous preview sessions have been invalidated.',
+    };
+  } else if (status === 'key_revoked') {
+    flash = {
+      tone: 'success',
+      text: 'Preview access key revoked. Only authenticated admins can bypass Maintenance Mode.',
+    };
+  }
 }
 
 let settings: AllSiteSettings = DEFAULT_SITE_SETTINGS;
@@ -90,17 +170,227 @@ try {
   flash ??= { tone: 'error', text: 'Unable to load current settings; showing defaults.' };
 }
 
+const maintenance = settings.maintenanceMode;
+const hasBypassKey = Boolean(maintenance.bypassKeyHash && maintenance.bypassKeyVersion);
+const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
+  ? maintenance.bypassKeyUpdatedAt.slice(0, 16).replace('T', ' ') + ' UTC'
+  : null;
 ---
 
 <AdminLayout title="Site Settings" sectionLabel="System">
   <AdminPageHeader
     title="System & Site Settings"
-    subtitle="Global company profile, SEO defaults, and B2B inquiry notification routing. SMTP credentials remain strictly in server environment variables."
+    subtitle="Global company profile, SEO defaults, B2B inquiry notification routing, and Maintenance Mode controls. SMTP credentials remain strictly in server environment variables."
   />
 
   {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
 
+  {oneTimeGeneratedKey && (
+    <div
+      role="status"
+      class="mb-6 rounded-2xl border border-[var(--brand-eucalyptus)]/40 bg-[var(--brand-accent-soft)] p-5 text-[var(--foreground)]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--brand-eucalyptus)]">
+            One-Time Preview Access Key (Not Stored in Plaintext)
+          </p>
+          <p class="mt-1 text-xs text-[var(--foreground-muted)]">
+            Share this key privately with stakeholders. Once you leave or refresh this page, it cannot be viewed again.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          dataAction="copy-target:generated-maintenance-key"
+        >
+          Copy Key
+        </Button>
+      </div>
+      <div
+        id="generated-maintenance-key"
+        class="tabular-specs mt-3 select-all rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 font-mono text-sm font-bold tracking-wider text-[var(--foreground)]"
+      >
+        {oneTimeGeneratedKey}
+      </div>
+    </div>
+  )}
+
   <div class="space-y-8">
+    <!-- Maintenance Mode & Stakeholder Preview Access -->
+    <AdminCard class="space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-lg font-bold text-[var(--foreground)]">Maintenance Mode &amp; Preview Access</h2>
+            <span
+              class={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
+                maintenance.enabled
+                  ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                  : 'bg-[var(--brand-accent-soft)] text-[var(--brand-ink)]'
+              }`}
+            >
+              <span
+                class={`h-2 w-2 rounded-full ${maintenance.enabled ? 'bg-amber-500' : 'bg-emerald-600'}`}
+                aria-hidden="true"
+              ></span>
+              {maintenance.enabled ? 'Active · HTTP 503' : 'Off · Site Live'}
+            </span>
+          </div>
+          <p class="mt-1 text-sm text-[var(--foreground-muted)]">
+            Temporarily serve an SEO-safe HTTP 503 maintenance screen to public visitors while keeping <code>/admin</code> open and allowing invited reviewers to unlock the site with a Preview Access Key.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          {maintenance.enabled && (
+            <a
+              href="/maintenance"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex h-9 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+            >
+              View 503 Screen
+            </a>
+          )}
+          <Button
+            type="button"
+            variant={maintenance.enabled ? 'primary' : 'destructive'}
+            size="md"
+            dataOpenImpactModal="maintenance-toggle-modal"
+          >
+            {maintenance.enabled ? 'Disable Maintenance (Go Live)' : 'Enable Maintenance Mode'}
+          </Button>
+        </div>
+      </div>
+
+      <!-- Preview Access Key Management -->
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-[var(--foreground)]">Stakeholder Preview Access Key</h3>
+            <p class="mt-0.5 text-xs text-[var(--foreground-muted)]">
+              {hasBypassKey
+                ? `Active key configured (Argon2id hashed${bypassKeyUpdatedDisplay ? ` · updated ${bypassKeyUpdatedDisplay}` : ''}). Visitors unlock via POST form on the 503 page (rate-limited 5 attempts / 15 min).`
+                : 'No preview key configured. While Maintenance Mode is active, only authenticated Admin Panel users can preview the public site.'}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            {hasBypassKey ? (
+              <>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  dataOpenImpactModal="maintenance-rotate-key-modal"
+                >
+                  Rotate Random Key
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  dataOpenImpactModal="maintenance-revoke-key-modal"
+                >
+                  Revoke Key
+                </Button>
+              </>
+            ) : (
+              <form method="POST" action="/admin/system/settings" class="inline-flex">
+                <input type="hidden" name="csrf_token" value={csrfToken} />
+                <input type="hidden" name="section" value="maintenance_key_generate" />
+                <Button type="submit" variant="secondary" size="sm">
+                  Generate Random Key
+                </Button>
+              </form>
+            )}
+          </div>
+        </div>
+
+        <form method="POST" action="/admin/system/settings" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <input type="hidden" name="csrf_token" value={csrfToken} />
+          <input type="hidden" name="section" value="maintenance_key_custom" />
+          <div class="flex-1">
+            <FormField
+              id="maint-custom-key"
+              name="accessKey"
+              type="password"
+              label={hasBypassKey ? 'Replace with Custom Preview Key (8–128 chars)' : 'Set Custom Preview Key (8–128 chars)'}
+              placeholder="e.g. dmos-client-preview-2026"
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <Button type="submit" variant="outline" size="md">
+            {hasBypassKey ? 'Replace Key' : 'Set Custom Key'}
+          </Button>
+        </form>
+      </div>
+
+      <!-- Maintenance Page Bilingual Copy & Retry-After -->
+      <form method="POST" action="/admin/system/settings" class="space-y-4">
+        <input type="hidden" name="csrf_token" value={csrfToken} />
+        <input type="hidden" name="section" value="maintenance_content" />
+        <h3 class="text-sm font-bold text-[var(--foreground)]">Maintenance Page Copy (EN / ID)</h3>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FormField
+            id="maint-title-en"
+            name="titleEn"
+            label="Heading (EN)"
+            required
+            maxlength="140"
+            value={maintenance.titleEn}
+          />
+          <FormField
+            id="maint-title-id"
+            name="titleId"
+            label="Heading (ID)"
+            required
+            maxlength="140"
+            value={maintenance.titleId}
+          />
+          <FormField
+            as="textarea"
+            id="maint-msg-en"
+            name="messageEn"
+            label="Message (EN)"
+            rows={3}
+            required
+            maxlength="600"
+            value={maintenance.messageEn}
+          />
+          <FormField
+            as="textarea"
+            id="maint-msg-id"
+            name="messageId"
+            label="Message (ID)"
+            rows={3}
+            required
+            maxlength="600"
+            value={maintenance.messageId}
+          />
+          <FormField
+            id="maint-retry"
+            name="retryAfterSeconds"
+            type="number"
+            label="Retry-After Header (seconds, 60–86400)"
+            min="60"
+            max="86400"
+            required
+            mono
+            value={String(maintenance.retryAfterSeconds)}
+            hint="Default 3600 (1 hour). Tells search engines and browsers when to check back."
+          />
+        </div>
+        <div class="flex justify-end">
+          <Button type="submit" variant="primary" size="md">Save Maintenance Copy</Button>
+        </div>
+      </form>
+    </AdminCard>
+
     <AdminCard as="form" method="POST" action="/admin/system/settings" class="space-y-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="company" />
@@ -168,4 +458,99 @@ try {
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Routing</Button></div>
     </AdminCard>
   </div>
+
+  <!-- Explicit Impact Confirmation Modals (Deliberate User-Controlled Actions) -->
+  <ImpactModal
+    id="maintenance-toggle-modal"
+    title={maintenance.enabled ? 'Disable Maintenance Mode?' : 'Enable Maintenance Mode?'}
+    entityName={maintenance.enabled ? 'Public Website → LIVE' : 'Public Website → HTTP 503 Maintenance'}
+    description={
+      maintenance.enabled
+        ? 'Public visitors will immediately regain normal access to all pages, search, downloads, and the B2B inquiry form.'
+        : 'All anonymous public visitors and public APIs will receive HTTP 503 Service Unavailable. Authenticated Admin users and valid Preview Key holders can still view the site.'
+    }
+    severity={maintenance.enabled ? 'warning' : 'destructive'}
+    impacts={[
+      {
+        relation: 'Public Pages & Sitemap (EN / ID)',
+        count: 1,
+        detail: maintenance.enabled ? 'Restored to normal HTTP 200 traffic' : 'Serves branded HTTP 503 + Retry-After header',
+      },
+      {
+        relation: 'Public APIs & Inquiry Submission',
+        count: 1,
+        detail: maintenance.enabled ? 'Search, downloads, and inquiries re-enabled' : 'Paused with HTTP 503 JSON for unauthenticated callers',
+      },
+      {
+        relation: 'Admin Panel & Preview Key Bypass',
+        count: hasBypassKey ? 2 : 1,
+        detail: hasBypassKey
+          ? 'Admin users + Preview Access Key holders stay unlocked'
+          : 'Admin users stay unlocked (no external preview key set)',
+      },
+    ]}
+    confirmLabel={maintenance.enabled ? 'Disable Maintenance & Go Live' : 'Enable Maintenance Mode'}
+    cancelLabel="Cancel"
+    formAction="/admin/system/settings"
+    csrfToken={csrfToken}
+    targetInputName="toggleAction"
+    targetInputValue={maintenance.enabled ? 'disable' : 'enable'}
+    hiddenFields={{ section: 'maintenance_toggle' }}
+  />
+
+  {hasBypassKey && (
+    <>
+      <ImpactModal
+        id="maintenance-rotate-key-modal"
+        title="Rotate Preview Access Key?"
+        entityName="Stakeholder Preview Access Key"
+        description="Generating a new random key immediately invalidates the current key and signs out all external visitors currently browsing in preview mode."
+        severity="warning"
+        impacts={[
+          {
+            relation: 'Active External Preview Cookies',
+            count: 1,
+            detail: 'Immediately invalidated on next request',
+          },
+          {
+            relation: 'Authenticated Admin Sessions',
+            count: 0,
+            detail: 'Unaffected — admins continue bypassing Maintenance Mode',
+          },
+        ]}
+        confirmLabel="Generate New Key & Invalidate Old"
+        cancelLabel="Keep Current Key"
+        formAction="/admin/system/settings"
+        csrfToken={csrfToken}
+        targetInputName="section"
+        targetInputValue="maintenance_key_generate"
+      />
+
+      <ImpactModal
+        id="maintenance-revoke-key-modal"
+        title="Revoke Preview Access Key?"
+        entityName="Stakeholder Preview Access Key"
+        description="Removes the preview key completely and immediately blocks all external preview cookies. While Maintenance Mode is active, only logged-in admins can view the site."
+        severity="destructive"
+        impacts={[
+          {
+            relation: 'Key Unlock Form on 503 Page',
+            count: 1,
+            detail: 'Hidden until a new preview key is configured',
+          },
+          {
+            relation: 'Active External Preview Cookies',
+            count: 1,
+            detail: 'Immediately invalidated',
+          },
+        ]}
+        confirmLabel="Revoke Preview Key"
+        cancelLabel="Keep Key"
+        formAction="/admin/system/settings"
+        csrfToken={csrfToken}
+        targetInputName="section"
+        targetInputValue="maintenance_key_revoke"
+      />
+    </>
+  )}
 </AdminLayout>

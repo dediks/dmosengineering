@@ -35,10 +35,19 @@ import { ADMIN_ROUTES, resolveAdminAliasRedirect } from './lib/admin/navigation'
 import { evaluateAdminAccess } from './lib/auth/rbac';
 import { authRuntime } from './lib/auth/runtime';
 import { SESSION_ABSOLUTE_TIMEOUT_SECONDS, type ResolvedSession } from './lib/auth/session';
+import {
+  DEFAULT_MAINTENANCE_MODE,
+  MAINTENANCE_BYPASS_TTL_SECONDS,
+  verifyMaintenanceBypassToken,
+} from './lib/operations/maintenance';
+import { operationsRuntime } from './lib/operations/runtime';
+import type { MaintenanceModeSetting } from './lib/operations/schemas';
 
 export interface SecurityMiddlewareRuntimeConfig {
   /** Overrides the PostgreSQL-backed session lookup (tests / alternative stores). */
   readonly resolveSession?: (rawToken: string) => Promise<ResolvedSession | null>;
+  /** Overrides the PostgreSQL-backed maintenance state lookup (tests / alternative stores). */
+  readonly resolveMaintenanceMode?: () => Promise<MaintenanceModeSetting>;
   readonly rateLimiter?: SlidingWindowRateLimiter;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly isDev?: boolean;
@@ -50,11 +59,30 @@ function isStaticAssetPath(pathname: string): boolean {
   return (
     pathname.startsWith('/_astro/') ||
     pathname.startsWith('/fonts/') ||
+    pathname.startsWith('/images/') ||
     pathname === '/favicon.svg' ||
     pathname === '/favicon-96x96.png' ||
     pathname === '/apple-touch-icon.png' ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml'
+  );
+}
+
+function isMaintenanceExemptPath(pathname: string): boolean {
+  if (isStaticAssetPath(pathname) && pathname !== '/sitemap.xml') {
+    return true;
+  }
+  return (
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/') ||
+    pathname === '/api/admin' ||
+    pathname.startsWith('/api/admin/') ||
+    pathname === '/api/maintenance/unlock' ||
+    pathname === '/api/maintenance/unlock/' ||
+    pathname === '/api/maintenance/exit' ||
+    pathname === '/api/maintenance/exit/' ||
+    pathname === '/maintenance' ||
+    pathname === '/maintenance/'
   );
 }
 
@@ -232,6 +260,14 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
     );
     context.locals.sessionCookie = sessionCookieSpec;
 
+    const maintenanceBypassCookieSpec = resolveHardenedCookieSpec(
+      'maint_bypass',
+      effectiveUrl,
+      isProd,
+      MAINTENANCE_BYPASS_TTL_SECONDS,
+    );
+    context.locals.maintenanceBypassCookie = maintenanceBypassCookieSpec;
+
     if (!isStaticAssetPath(pathname)) {
       const rawSessionToken = context.cookies.get(sessionCookieSpec.name)?.value;
       if (rawSessionToken) {
@@ -383,10 +419,119 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
       context.locals.csrfToken = createCsrfToken(activeSeed, csrfSigningKey);
     }
 
+    // 4d. Application-Level Maintenance Mode Gate (Public routes & APIs only; /admin/* always exempt)
+    let maintenancePreviewActive = false;
+    if (!isMaintenanceExemptPath(pathname)) {
+      let maintenanceState: MaintenanceModeSetting = DEFAULT_MAINTENANCE_MODE;
+      if (runtimeConfig?.resolveMaintenanceMode) {
+        maintenanceState = await runtimeConfig.resolveMaintenanceMode();
+      } else if (envSource.DATABASE_URL?.trim()) {
+        try {
+          maintenanceState = await operationsRuntime.getCachedMaintenanceMode();
+        } catch (err) {
+          const errorName = err instanceof Error ? err.name : 'UnhandledError';
+          console.error(`[maintenance] State lookup failed: ${errorName}`);
+        }
+      }
+
+      if (maintenanceState.enabled) {
+        context.locals.maintenanceState = maintenanceState;
+        const hasAdminSession = Boolean(context.locals.user);
+        let hasValidBypassCookie = false;
+
+        if (!hasAdminSession) {
+          const rawBypass = context.cookies.get(maintenanceBypassCookieSpec.name)?.value;
+          if (rawBypass) {
+            const bypassSigningKey = resolveSecret('SESSION_SECRET', envSource);
+            hasValidBypassCookie = verifyMaintenanceBypassToken(
+              rawBypass,
+              maintenanceState.bypassKeyVersion,
+              bypassSigningKey,
+            );
+            if (!hasValidBypassCookie) {
+              // Revoked, rotated, or expired preview cookie: clear immediately.
+              context.cookies.set(maintenanceBypassCookieSpec.name, '', {
+                ...maintenanceBypassCookieSpec.options,
+                maxAge: 0,
+              });
+            }
+          }
+        }
+
+        if (hasAdminSession || hasValidBypassCookie) {
+          maintenancePreviewActive = true;
+          context.locals.maintenancePreview = {
+            active: true,
+            reason: hasAdminSession ? 'admin' : 'key',
+          };
+        } else {
+          const retryAfter = String(maintenanceState.retryAfterSeconds);
+          const applyMaintenanceHeaders = (headers: Headers) => {
+            headers.set('Retry-After', retryAfter);
+            headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+            headers.set('Pragma', 'no-cache');
+            headers.set('X-Robots-Tag', 'noindex, nofollow');
+          };
+
+          const accept = context.request.headers.get('accept') ?? '';
+          const wantsHtml =
+            (method === 'GET' || method === 'HEAD') &&
+            !prefersJsonError(context.request, pathname) &&
+            pathname !== '/sitemap.xml' &&
+            (accept === '' || accept.includes('text/html') || accept.includes('*/*')) &&
+            typeof context.rewrite === 'function';
+
+          if (wantsHtml) {
+            const intended = `${pathname}${requestUrl.search}`;
+            context.locals.maintenanceNext = isSafeInternalRedirectPath(intended) ? intended : '/';
+            const rewritten = await context.rewrite('/maintenance');
+            const clonedHeaders = new Headers(rewritten.headers);
+            const html503 = new Response(rewritten.body, {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: clonedHeaders,
+            });
+            return withOutgoingHeaders(
+              html503,
+              securityHeaderOptions,
+              rateDecision,
+              applyMaintenanceHeaders,
+            );
+          }
+
+          const blocked = buildErrorResponse(
+            context.request,
+            pathname,
+            503,
+            'MAINTENANCE_MODE',
+            'Service is temporarily unavailable due to scheduled maintenance.',
+          );
+          return withOutgoingHeaders(
+            blocked,
+            securityHeaderOptions,
+            rateDecision,
+            applyMaintenanceHeaders,
+          );
+        }
+      }
+    }
+
     // 5. Execute Route / Action with Fail-Safe Generic Error Handling & Security Headers
     try {
       const downstreamResponse = await next();
-      return withOutgoingHeaders(downstreamResponse, securityHeaderOptions, rateDecision);
+      return withOutgoingHeaders(
+        downstreamResponse,
+        securityHeaderOptions,
+        rateDecision,
+        maintenancePreviewActive
+          ? (headers) => {
+              // Prevent proxies/CDNs (e.g. Cloudflare) from caching unlocked preview responses.
+              headers.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+              headers.set('Pragma', 'no-cache');
+              headers.set('X-Robots-Tag', 'noindex, nofollow');
+            }
+          : undefined,
+      );
     } catch (err) {
       const errorName = err instanceof Error ? err.name : 'UnhandledError';
       console.error(`[security] Unhandled error during ${method} ${pathname}: ${errorName}`);

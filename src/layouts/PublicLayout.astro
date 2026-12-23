@@ -564,6 +564,45 @@ const brandSecondary = brandSecondaryParts.join(' ');
 
     <GlobalSearchModal locale={locale} />
 
+    {Astro.locals?.maintenancePreview?.active && (
+      <aside
+        role="status"
+        aria-label={locale === 'id' ? 'Status mode pemeliharaan' : 'Maintenance preview status'}
+        class="fixed inset-x-0 bottom-3 z-50 flex justify-center px-4 pointer-events-none"
+      >
+        <div class="pointer-events-auto flex flex-wrap items-center gap-3 rounded-full border border-amber-400/50 bg-[#141414]/95 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md">
+          <span class="inline-flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-amber-400" aria-hidden="true"></span>
+            {Astro.locals.maintenancePreview.reason === 'admin'
+              ? locale === 'id'
+                ? 'Mode Pemeliharaan Aktif · Pratinjau Admin (Publik melihat HTTP 503)'
+                : 'Maintenance Mode Active · Viewing as Admin (Public sees HTTP 503)'
+              : locale === 'id'
+                ? 'Mode Pratinjau Pemeliharaan Aktif (Publik melihat HTTP 503)'
+                : 'Maintenance Preview Active (Public sees HTTP 503)'}
+          </span>
+          {Astro.locals.maintenancePreview.reason === 'admin' ? (
+            <a
+              href="/admin/system/settings"
+              class="rounded-full bg-[#A3D9B1] px-3 py-1 text-xs font-bold text-[#332F29] transition-opacity hover:opacity-90"
+            >
+              {locale === 'id' ? 'Kelola Pengaturan' : 'Manage Settings'}
+            </a>
+          ) : (
+            <form method="POST" action="/api/maintenance/exit" class="inline-flex">
+              <input type="hidden" name="csrf_token" value={Astro.locals?.csrfToken ?? ''} />
+              <button
+                type="submit"
+                class="cursor-pointer rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+              >
+                {locale === 'id' ? 'Keluar Pratinjau' : 'Exit Preview'}
+              </button>
+            </form>
+          )}
+        </div>
+      </aside>
+    )}
+
     <script>
       import '../scripts/ui-controls';
       import '../scripts/public-nav';

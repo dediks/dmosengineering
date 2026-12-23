@@ -21,8 +21,17 @@ declare namespace App {
     readonly options: import('./lib/security/csrf').HardenedCookieSpec['options'];
   }
 
+  interface MaintenancePreviewState {
+    readonly active: true;
+    readonly reason: 'admin' | 'key';
+  }
+
   interface Locals {
     sessionCookie?: SessionCookieSpec;
+    maintenanceBypassCookie?: SessionCookieSpec;
+    maintenanceState?: import('./lib/operations/schemas').MaintenanceModeSetting | null;
+    maintenanceNext?: string;
+    maintenancePreview?: MaintenancePreviewState | null;
     cspNonce?: string;
     csrfToken?: string;
     locale?: 'en' | 'id';

@@ -1,0 +1,215 @@
+---
+import '../styles/global.css';
+import { DEFAULT_MAINTENANCE_MODE } from '../lib/operations/maintenance';
+import { operationsRuntime } from '../lib/operations/runtime';
+import type { MaintenanceModeSetting } from '../lib/operations/schemas';
+import { isSafeInternalRedirectPath } from '../lib/security/redirects';
+
+let state: MaintenanceModeSetting | null = Astro.locals.maintenanceState ?? null;
+if (!state) {
+  try {
+    state = await operationsRuntime.getCachedMaintenanceMode();
+  } catch {
+    state = DEFAULT_MAINTENANCE_MODE;
+  }
+}
+
+// If maintenance mode is OFF and someone navigates directly to /maintenance, redirect home.
+if (!state.enabled) {
+  return Astro.redirect('/', 302);
+}
+
+const langParam = Astro.url.searchParams.get('lang');
+const locale: 'en' | 'id' =
+  langParam === 'id' || langParam === 'en'
+    ? langParam
+    : Astro.locals.locale === 'id'
+      ? 'id'
+      : 'en';
+const isId = locale === 'id';
+
+const rawNext = Astro.locals.maintenanceNext ?? Astro.url.searchParams.get('next') ?? '/';
+const safeNext =
+  isSafeInternalRedirectPath(rawNext) &&
+  !rawNext.startsWith('/maintenance') &&
+  !rawNext.startsWith('/api/')
+    ? rawNext
+    : locale === 'id'
+      ? '/id'
+      : '/';
+
+const errorCode = Astro.url.searchParams.get('error');
+const statusCode = Astro.url.searchParams.get('status');
+const csrfToken = Astro.locals.csrfToken ?? '';
+const cspNonce = Astro.locals.cspNonce;
+
+const title = isId ? state.titleId : state.titleEn;
+const message = isId ? state.messageId : state.messageEn;
+const hasBypassKey = Boolean(state.bypassKeyHash && state.bypassKeyVersion);
+const retryMinutes = Math.max(1, Math.round(state.retryAfterSeconds / 60));
+
+const enLangHref = `/maintenance?lang=en&next=${encodeURIComponent(safeNext)}`;
+const idLangHref = `/maintenance?lang=id&next=${encodeURIComponent(safeNext)}`;
+
+Astro.response.status = 503;
+Astro.response.headers.set('Retry-After', String(state.retryAfterSeconds));
+Astro.response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+---
+
+<!doctype html>
+<html lang={locale} data-public-theme="monochrome-blue">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <title>{`503 — ${title} | DMOS Engineering`}</title>
+    <script is:inline nonce={cspNonce}>
+      document.documentElement.classList.remove('dark');
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col justify-between bg-[var(--background)] text-[var(--foreground)] antialiased">
+    <header class="border-b border-[var(--border)] bg-[var(--surface-white)]">
+      <div class="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-6">
+        <div class="inline-flex items-center gap-3">
+          <img
+            src="/images/dmo-logo.webp"
+            alt="DMOS Engineering"
+            width="32"
+            height="32"
+            class="h-8 w-8 object-contain"
+          />
+          <span class="font-brand text-xs uppercase tracking-[0.12em] text-[var(--foreground)]">
+            DMOS <span class="text-[var(--foreground-muted)]">Engineering</span>
+          </span>
+        </div>
+
+        <nav aria-label={isId ? 'Pilih bahasa' : 'Language switcher'} class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em]">
+          <a
+            href={enLangHref}
+            aria-current={locale === 'en' ? 'page' : undefined}
+            class={locale === 'en' ? 'text-[var(--foreground)]' : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'}
+          >
+            EN
+          </a>
+          <span class="text-[var(--border)]" aria-hidden="true">/</span>
+          <a
+            href={idLangHref}
+            aria-current={locale === 'id' ? 'page' : undefined}
+            class={locale === 'id' ? 'text-[var(--foreground)]' : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'}
+          >
+            ID
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface-white)] p-8 shadow-[var(--shadow-card)] sm:p-10">
+        <div class="mb-5 flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--brand-paper)] px-3 py-1 text-xs font-bold uppercase tracking-[0.1em] text-[var(--foreground)]">
+            <span class="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+            HTTP 503 · {isId ? 'Pemeliharaan Sistem' : 'Maintenance Mode'}
+          </span>
+          <span class="tabular-specs text-xs font-medium text-[var(--foreground-muted)]">
+            {isId ? `Estimasi: ~${retryMinutes} menit` : `Estimated window: ~${retryMinutes} min`}
+          </span>
+        </div>
+
+        <h1 class="text-2xl font-extrabold tracking-tight text-[var(--foreground)] sm:text-3xl">
+          {title}
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-base">
+          {message}
+        </p>
+
+        {errorCode === 'invalid' && (
+          <div
+            role="alert"
+            class="mt-6 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+          >
+            {isId
+              ? 'Preview key tidak valid. Periksa kembali key Anda dan coba lagi.'
+              : 'Invalid preview access key. Please verify your key and try again.'}
+          </div>
+        )}
+
+        {errorCode === 'unavailable' && (
+          <div
+            role="alert"
+            class="mt-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+          >
+            {isId
+              ? 'Akses pratinjau dengan key sedang tidak diaktifkan.'
+              : 'Key-based preview access is currently disabled.'}
+          </div>
+        )}
+
+        {statusCode === 'exited' && (
+          <div
+            role="status"
+            class="mt-6 rounded-xl border border-[var(--border)] bg-[var(--brand-paper)] px-4 py-3 text-sm font-medium text-[var(--foreground)]"
+          >
+            {isId
+              ? 'Sesi pratinjau telah ditutup.'
+              : 'Your preview session has been closed.'}
+          </div>
+        )}
+
+        {hasBypassKey && (
+          <section class="mt-8 border-t border-[var(--border)] pt-6" aria-labelledby="preview-access-heading">
+            <h2 id="preview-access-heading" class="text-sm font-bold text-[var(--foreground)]">
+              {isId ? 'Punya Preview Key?' : 'Have a Preview Access Key?'}
+            </h2>
+            <p class="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">
+              {isId
+                ? 'Masukkan kunci pratinjau yang diberikan tim DMOS Engineering untuk melihat situs selama masa pemeliharaan.'
+                : 'Enter the preview key provided by DMOS Engineering to view the site during maintenance.'}
+            </p>
+
+            <form method="POST" action="/api/maintenance/unlock" class="mt-4 flex flex-col gap-3 sm:flex-row">
+              <input type="hidden" name="csrf_token" value={csrfToken} />
+              <input type="hidden" name="next" value={safeNext} />
+              <input type="hidden" name="locale" value={locale} />
+              <label for="maintenance-access-key" class="sr-only">
+                {isId ? 'Preview Access Key' : 'Preview Access Key'}
+              </label>
+              <input
+                id="maintenance-access-key"
+                name="accessKey"
+                type="password"
+                required
+                minlength="8"
+                maxlength="128"
+                autocomplete="off"
+                placeholder={isId ? 'Masukkan preview key…' : 'Enter preview key…'}
+                class="h-11 flex-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--foreground)] focus:outline-none"
+              />
+              <button
+                type="submit"
+                class="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-[var(--foreground)] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                {isId ? 'Buka Pratinjau' : 'Unlock Preview'}
+              </button>
+            </form>
+          </section>
+        )}
+      </div>
+    </main>
+
+    <footer class="border-t border-[var(--border)] bg-[var(--surface-white)]">
+      <div class="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-[var(--foreground-muted)]">
+        <span>© {new Date().getUTCFullYear()} DMOS Engineering</span>
+        <a
+          href="/admin/login"
+          class="font-medium text-[var(--foreground-muted)] underline decoration-[var(--border)] underline-offset-4 hover:text-[var(--foreground)]"
+        >
+          {isId ? 'Masuk Administrator' : 'Administrator Sign In'}
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>

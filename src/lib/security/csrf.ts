@@ -25,7 +25,7 @@ export interface HardenedCookieSpec {
  * - Any non-localhost plain HTTP request fails closed.
  */
 export function resolveHardenedCookieSpec(
-  kind: 'session' | 'csrf',
+  kind: 'session' | 'csrf' | 'maint_bypass',
   requestUrl: URL,
   isProd: boolean,
   maxAgeSeconds?: number,

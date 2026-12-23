@@ -10,6 +10,7 @@ export const RATE_LIMIT_POLICIES = {
   login: { maxRequests: 5, windowMs: 15 * 60_000 },
   // Coarse per-IP credential-stuffing guard for POST /admin/login (per IP+email failures use `login`).
   loginIp: { maxRequests: 30, windowMs: 15 * 60_000 },
+  maintenanceUnlock: { maxRequests: 5, windowMs: 15 * 60_000 },
   adminApi: { maxRequests: 120, windowMs: 60_000 },
   actionsBaseline: { maxRequests: 60, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimitPolicy>;
@@ -161,6 +162,12 @@ export function resolveRouteRateLimitPolicy(
 ): RateLimitPolicyName | null {
   if (method === 'POST' && (pathname === '/admin/login' || pathname === '/admin/login/')) {
     return 'loginIp';
+  }
+  if (method === 'POST' && (pathname === '/api/maintenance/unlock' || pathname === '/api/maintenance/unlock/')) {
+    return 'maintenanceUnlock';
+  }
+  if (method === 'POST' && (pathname === '/api/maintenance/exit' || pathname === '/api/maintenance/exit/')) {
+    return 'actionsBaseline';
   }
   if (pathname.startsWith('/api/downloads/')) return 'downloads';
   if (pathname === '/api/search' || pathname.startsWith('/api/search/')) return 'search';

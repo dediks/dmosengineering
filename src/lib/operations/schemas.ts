@@ -73,12 +73,43 @@ export const inquiryRoutingSettingSchema = z.object({
   autoAcknowledgeSender: z.preprocess((v) => v === 'on' || v === 'true' || v === true, z.boolean()),
 });
 
+export const maintenanceModeSettingSchema = z.object({
+  enabled: z.boolean().default(false),
+  titleEn: z.string().trim().min(2).max(140),
+  titleId: z.string().trim().min(2).max(140),
+  messageEn: z.string().trim().min(4).max(600),
+  messageId: z.string().trim().min(4).max(600),
+  retryAfterSeconds: z.coerce.number().int().min(60).max(86_400).default(3600),
+  bypassKeyHash: z.string().nullable().default(null),
+  bypassKeyVersion: z.string().nullable().default(null),
+  bypassKeyUpdatedAt: z.string().nullable().default(null),
+});
+
+export const maintenanceContentUpdateSchema = z.object({
+  titleEn: z.string().trim().min(2, 'English title is required').max(140),
+  titleId: z.string().trim().min(2, 'Indonesian title is required').max(140),
+  messageEn: z.string().trim().min(4, 'English message is required').max(600),
+  messageId: z.string().trim().min(4, 'Indonesian message is required').max(600),
+  retryAfterSeconds: z.coerce.number().int().min(60).max(86_400),
+});
+
+export const maintenanceKeyInputSchema = z.object({
+  accessKey: z
+    .string()
+    .trim()
+    .min(8, 'Preview access key must be at least 8 characters (12+ recommended)')
+    .max(128, 'Preview access key must not exceed 128 characters'),
+});
+
 export type CompanyProfileSetting = z.infer<typeof companyProfileSettingSchema>;
 export type SeoDefaultsSetting = z.infer<typeof seoDefaultsSettingSchema>;
 export type InquiryRoutingSetting = z.infer<typeof inquiryRoutingSettingSchema>;
+export type MaintenanceModeSetting = z.infer<typeof maintenanceModeSettingSchema>;
+export type MaintenanceContentUpdate = z.infer<typeof maintenanceContentUpdateSchema>;
 
 export interface AllSiteSettings {
   readonly companyProfile: CompanyProfileSetting;
   readonly seoDefaults: SeoDefaultsSetting;
   readonly inquiryRouting: InquiryRoutingSetting;
+  readonly maintenanceMode: MaintenanceModeSetting;
 }

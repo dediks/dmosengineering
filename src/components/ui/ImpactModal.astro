@@ -27,6 +27,7 @@ export interface Props {
   csrfToken?: string;
   targetInputName?: string;
   targetInputValue?: string;
+  hiddenFields?: Readonly<Record<string, string>>;
 }
 
 const {
@@ -42,6 +43,7 @@ const {
   csrfToken,
   targetInputName = 'entityId',
   targetInputValue = '',
+  hiddenFields,
 } = Astro.props;
 
 const titleId = `${id}-title`;
@@ -140,6 +142,10 @@ const totalImpacted = impacts.reduce((acc, item) => acc + item.count, 0);
           <form method="POST" action={formAction} class="inline-flex">
             {csrfToken && <input type="hidden" name="csrf_token" value={csrfToken} />}
             <input type="hidden" name={targetInputName} value={targetInputValue} />
+            {hiddenFields &&
+              Object.entries(hiddenFields).map(([fieldName, fieldVal]) => (
+                <input type="hidden" name={fieldName} value={fieldVal} />
+              ))}
             <Button
               variant={severity === 'destructive' ? 'destructive' : 'primary'}
               type="submit"

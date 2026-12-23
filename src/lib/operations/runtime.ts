@@ -2,12 +2,21 @@ import { getDb } from '../../db/index.ts';
 import type { AdminRole } from '../auth/rbac.ts';
 import { listAuditLogs } from './audit-view.ts';
 import { deleteInquiry, getInquiryDetail, listInquiries, submitInquiry, updateInquiry } from './inquiries.ts';
+import {
+  getCachedMaintenanceMode,
+  getMaintenanceMode,
+  revokeMaintenanceBypassKey,
+  setMaintenanceBypassKey,
+  setMaintenanceEnabled,
+  updateMaintenanceContent,
+} from './maintenance.ts';
 import type {
   CompanyProfileSetting,
   CreateUserInput,
   InquiryRoutingSetting,
   InquirySubmitInput,
   InquiryUpdateInput,
+  MaintenanceContentUpdate,
   SeoDefaultsSetting,
 } from './schemas.ts';
 import { getSiteSettings, updateSiteSettings } from './settings.ts';
@@ -60,6 +69,23 @@ export const operationsRuntime = {
     },
     actor: { userId: string; ipAddress?: string | null },
   ) => updateSiteSettings(getDb(), input, actor),
+
+  getMaintenanceMode: () => getMaintenanceMode(getDb()),
+  getCachedMaintenanceMode: () => getCachedMaintenanceMode(() => getMaintenanceMode(getDb())),
+  updateMaintenanceContent: (
+    input: MaintenanceContentUpdate,
+    actor: { userId: string; ipAddress?: string | null },
+  ) => updateMaintenanceContent(getDb(), input, actor),
+  setMaintenanceEnabled: (
+    enabled: boolean,
+    actor: { userId: string; ipAddress?: string | null },
+  ) => setMaintenanceEnabled(getDb(), enabled, actor),
+  setMaintenanceBypassKey: (
+    plainKey: string,
+    actor: { userId: string; ipAddress?: string | null },
+  ) => setMaintenanceBypassKey(getDb(), plainKey, actor),
+  revokeMaintenanceBypassKey: (actor: { userId: string; ipAddress?: string | null }) =>
+    revokeMaintenanceBypassKey(getDb(), actor),
 
   listAuditLogs: (options?: { page?: number; actionFilter?: string; entityType?: string }) =>
     listAuditLogs(getDb(), options),

@@ -3,6 +3,10 @@ import type { AppDatabase } from '../../db/index.ts';
 import { siteSettings } from '../../db/schema/index.ts';
 import { recordAuditLog } from '../auth/audit.ts';
 import {
+  DEFAULT_MAINTENANCE_MODE,
+  parseMaintenanceSetting,
+} from './maintenance.ts';
+import {
   companyProfileSettingSchema,
   inquiryRoutingSettingSchema,
   seoDefaultsSettingSchema,
@@ -34,6 +38,7 @@ export const DEFAULT_SITE_SETTINGS: AllSiteSettings = {
     recipientEmail: '',
     autoAcknowledgeSender: false,
   },
+  maintenanceMode: DEFAULT_MAINTENANCE_MODE,
 };
 
 export async function getSiteSettings(db: AppDatabase): Promise<AllSiteSettings> {
@@ -57,6 +62,7 @@ export async function getSiteSettings(db: AppDatabase): Promise<AllSiteSettings>
     companyProfile: companyParsed.success ? companyParsed.data : DEFAULT_SITE_SETTINGS.companyProfile,
     seoDefaults: seoParsed.success ? seoParsed.data : DEFAULT_SITE_SETTINGS.seoDefaults,
     inquiryRouting: routingParsed.success ? routingParsed.data : DEFAULT_SITE_SETTINGS.inquiryRouting,
+    maintenanceMode: parseMaintenanceSetting(byKey.get('maintenance_mode')),
   };
 }
 

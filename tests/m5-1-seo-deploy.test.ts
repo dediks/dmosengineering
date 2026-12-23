@@ -111,17 +111,42 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     }
   });
 
-  it('ships hardened VPS deployment artifacts with loopback binding and zero hardcoded secrets', () => {
+  it('ships hardened VPS deployment artifacts with loopback binding, Cloudflare Real-IP, resource caps, and zero hardcoded secrets', () => {
     const nginx = fs.readFileSync(path.join(ROOT_DIR, 'deploy/nginx/dmoengineering.conf'), 'utf8');
     expect(nginx).toContain('proxy_pass http://127.0.0.1:4321');
     expect(nginx).toContain('client_max_body_size 30M;');
     expect(nginx).toContain('ssl_protocols TLSv1.2 TLSv1.3;');
+    expect(nginx).toContain('include /etc/nginx/snippets/cloudflare-real-ip.conf;');
+    expect(nginx).toContain('location ^~ /images/');
+    expect(nginx).toContain('error_page 503 @nginx_maintenance;');
+    expect(nginx).toContain('maintenance.on');
     expect(nginx).toContain('deny all;');
     expect(nginx).not.toContain('0.0.0.0');
+
+    const nginxMaintHtml = fs.readFileSync(
+      path.join(ROOT_DIR, 'deploy/nginx/maintenance.html'),
+      'utf8',
+    );
+    expect(nginxMaintHtml).toContain('noindex, nofollow');
+    expect(nginxMaintHtml).toContain('HTTP 503');
+    expect(nginxMaintHtml).not.toContain('<script');
+
+    const cfRealIp = fs.readFileSync(
+      path.join(ROOT_DIR, 'deploy/nginx/cloudflare-real-ip.conf'),
+      'utf8',
+    );
+    expect(cfRealIp).toContain('real_ip_header CF-Connecting-IP;');
+    expect(cfRealIp).toContain('real_ip_recursive on;');
+    expect(cfRealIp).toContain('set_real_ip_from 104.16.0.0/13;');
+    expect(cfRealIp).toContain('set_real_ip_from 2606:4700::/32;');
 
     const systemd = fs.readFileSync(path.join(ROOT_DIR, 'deploy/systemd/dmoengineering.service'), 'utf8');
     expect(systemd).toContain('User=dmoapp');
     expect(systemd).toContain('Environment=HOST=127.0.0.1');
+    expect(systemd).toContain('Environment=NODE_OPTIONS=--max-old-space-size=384');
+    expect(systemd).toContain('MemoryHigh=384M');
+    expect(systemd).toContain('MemoryMax=512M');
+    expect(systemd).toContain('CPUQuota=100%');
     expect(systemd).toContain('NoNewPrivileges=true');
     expect(systemd).toContain('ProtectSystem=strict');
 
