@@ -1,6 +1,6 @@
 ---
 import Badge from '../ui/Badge.astro';
-import Button from '../ui/Button.astro';
+import Button, { type ButtonIcon } from '../ui/Button.astro';
 
 export type PublicStateVariant = 'empty' | 'unavailable' | 'not-found';
 
@@ -12,6 +12,7 @@ export interface Props {
   headingLevel?: 'h1' | 'h2';
   actionHref?: string;
   actionLabel?: string;
+  actionIcon?: ButtonIcon;
   secondaryHref?: string;
   secondaryLabel?: string;
   class?: string;
@@ -25,10 +26,23 @@ const {
   headingLevel = 'h2',
   actionHref,
   actionLabel,
+  actionIcon,
   secondaryHref,
   secondaryLabel,
   class: className = '',
 } = Astro.props;
+
+const resolvedActionIcon: ButtonIcon =
+  actionIcon ??
+  (actionHref?.includes('/contact')
+    ? 'mail'
+    : actionHref?.includes('/downloads')
+      ? 'download'
+      : actionHref?.includes('/insights')
+        ? 'book'
+        : actionHref?.includes('/solutions')
+          ? 'layers'
+          : 'catalog');
 
 const isErrorLike = variant === 'unavailable' || variant === 'not-found';
 const role = variant === 'unavailable' ? 'status' : undefined;
@@ -78,7 +92,7 @@ const badgeVariant = variant === 'not-found' ? 'jade' : variant === 'unavailable
   {(actionHref && actionLabel) || (secondaryHref && secondaryLabel) ? (
     <div class="mt-7 flex flex-wrap justify-center gap-3">
       {actionHref && actionLabel && (
-        <Button href={actionHref} variant="primary" size="cta" arrow="chevron">
+        <Button href={actionHref} variant="primary" size="cta" icon={resolvedActionIcon}>
           {actionLabel}
         </Button>
       )}

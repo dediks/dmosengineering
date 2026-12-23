@@ -499,6 +499,33 @@ function initAutoSubmitSelects(): void {
   });
 }
 
+function initAmp3DLoaders(): void {
+  const viewers = document.querySelectorAll<HTMLElement>('[data-amp3d-viewer]');
+  if (viewers.length === 0) return;
+
+  let loaded = false;
+  const load = (): void => {
+    if (loaded) return;
+    loaded = true;
+    void import('./amp-3d-viewer').then((mod) => mod.initAmp3DViewers());
+  };
+
+  if (typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      },
+      { rootMargin: '320px 0px' },
+    );
+    viewers.forEach((viewer) => observer.observe(viewer));
+  } else {
+    load();
+  }
+}
+
 function initHeaderScrollState(): void {
   const header = document.querySelector<HTMLElement>('.dmo-site-header');
   if (!header || header.dataset.boundScroll === 'true') return;
@@ -519,4 +546,5 @@ if (typeof document !== 'undefined') {
   initAutoSubmitSelects();
   initProductGallery();
   initHeroCarousel();
+  initAmp3DLoaders();
 }

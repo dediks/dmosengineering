@@ -1,4 +1,8 @@
 ---
+import ButtonIconSvg, { type ButtonIcon } from './ButtonIconSvg.astro';
+
+export type { ButtonIcon };
+
 export type ButtonVariant =
   | 'primary'
   | 'secondary'
@@ -8,6 +12,7 @@ export type ButtonVariant =
   | 'outline'
   | 'outline-accent'
   | 'ghost'
+  | 'link'
   | 'destructive'
   | 'light'
   | 'outline-dark'
@@ -22,11 +27,14 @@ export type ButtonSize = 'xs' | 'sm' | 'compact' | 'md' | 'cta' | 'hero' | 'lg';
 export type ButtonShape = 'rounded' | 'pill';
 export type ButtonArrow = 'none' | 'chevron' | 'right' | 'down';
 export type ButtonArrowTone = 'inherit' | 'accent';
+export type ButtonIconPosition = 'start' | 'end';
 
 export interface Props {
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: ButtonShape;
+  icon?: ButtonIcon;
+  iconPosition?: ButtonIconPosition;
   arrow?: ButtonArrow;
   arrowTone?: ButtonArrowTone;
   href?: string;
@@ -51,6 +59,8 @@ const {
   variant = 'primary',
   size = 'md',
   shape = 'rounded',
+  icon = 'none',
+  iconPosition = 'start',
   arrow = 'none',
   arrowTone,
   href,
@@ -72,7 +82,7 @@ const {
 } = Astro.props;
 
 const baseClasses =
-  'group inline-flex items-center justify-center gap-2 transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer';
+  'dmo-btn group inline-flex items-center justify-center gap-2 transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer';
 
 const shapeClasses: Record<ButtonShape, string> = {
   rounded: 'rounded-md',
@@ -85,7 +95,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary:
     'btn-secondary bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--brand-accent)]',
   obsidian:
-    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-white/10 hover:border-[var(--brand-accent-on-dark)]/45 font-semibold shadow-[0_6px_16px_rgb(11_13_15/14%)] hover:shadow-[0_10px_22px_rgb(11_13_15/20%)] focus-visible:outline-[var(--surface-charcoal)]',
+    'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-white/10 hover:border-[var(--brand-accent-on-dark)]/45 font-semibold shadow-[0_6px_16px_rgb(10_10_9/14%)] hover:shadow-[0_10px_22px_rgb(10_10_9/20%)] focus-visible:outline-[var(--surface-charcoal)]',
   charcoal:
     'bg-[var(--surface-charcoal)] text-white hover:bg-[var(--surface-charcoal-deep)] border border-transparent font-semibold focus-visible:outline-[var(--surface-charcoal)]',
   surface:
@@ -96,10 +106,12 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[var(--primary-foreground)] font-medium focus-visible:outline-[var(--brand-accent)]',
   ghost:
     'bg-transparent text-[var(--foreground-muted)] border border-transparent hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] font-semibold focus-visible:outline-[var(--brand-accent)]',
+  link:
+    'bg-transparent text-[var(--brand-accent-hover)] border border-transparent hover:bg-[var(--brand-paper)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   destructive:
     'bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 border border-transparent font-semibold focus-visible:outline-[var(--destructive)]',
   light:
-    'bg-white text-[#26221E] hover:bg-[#F3EEE7] border border-transparent font-semibold focus-visible:outline-white',
+    'bg-white text-[#0F0F0E] hover:bg-[#EFECE7] border border-transparent font-semibold shadow-[0_6px_16px_rgb(0_0_0/18%)] focus-visible:outline-white',
   'outline-dark':
     'bg-transparent text-white border border-white/25 hover:bg-white/10 font-semibold focus-visible:outline-white',
   'ghost-dark':
@@ -128,7 +140,9 @@ const sizeClasses: Record<ButtonSize, string> = {
 const labelClasses =
   variant === 'ghost-dark'
     ? 'underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-white/50'
-    : undefined;
+    : variant === 'link'
+      ? 'underline decoration-transparent decoration-1 underline-offset-4 transition-colors group-hover:decoration-[var(--brand-accent-hover)]/60'
+      : undefined;
 
 const resolvedArrowTone: ButtonArrowTone = arrowTone ?? (variant === 'obsidian' ? 'accent' : 'inherit');
 const arrowToneClass = resolvedArrowTone === 'accent' ? 'text-[var(--brand-accent-on-dark)]' : '';
@@ -150,12 +164,18 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       data-action={dataAction}
       class={classes}
     >
+      {icon !== 'none' && iconPosition === 'start' && (
+        <ButtonIconSvg name={icon} class={arrowToneClass} />
+      )}
       {labelClasses ? (
         <span class={labelClasses}>
           <slot />
         </span>
       ) : (
         <slot />
+      )}
+      {icon !== 'none' && iconPosition === 'end' && (
+        <ButtonIconSvg name={icon} class={arrowToneClass} />
       )}
       {arrow === 'chevron' && (
         <svg
@@ -192,7 +212,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       {statusText && (
         <span
           data-button-status="true"
-          class="tabular-specs rounded bg-black/10 px-1.5 py-0.5 text-[11px] font-semibold leading-none dark:bg-white/15"
+          class="tabular-specs rounded-sm bg-black/10 px-1.5 py-0.5 text-[11px] font-semibold leading-none dark:bg-white/15"
         >
           {statusText}
         </span>
@@ -215,12 +235,18 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       data-action={dataAction}
       class={classes}
     >
+      {icon !== 'none' && iconPosition === 'start' && (
+        <ButtonIconSvg name={icon} class={arrowToneClass} />
+      )}
       {labelClasses ? (
         <span class={labelClasses}>
           <slot />
         </span>
       ) : (
         <slot />
+      )}
+      {icon !== 'none' && iconPosition === 'end' && (
+        <ButtonIconSvg name={icon} class={arrowToneClass} />
       )}
       {arrow === 'chevron' && (
         <svg
@@ -257,7 +283,7 @@ const classes = [baseClasses, shapeClasses[shape], variantClasses[variant], size
       {statusText && (
         <span
           data-button-status="true"
-          class="tabular-specs rounded bg-black/10 px-1.5 py-0.5 text-[11px] font-semibold leading-none dark:bg-white/15"
+          class="tabular-specs rounded-sm bg-black/10 px-1.5 py-0.5 text-[11px] font-semibold leading-none dark:bg-white/15"
         >
           {statusText}
         </span>

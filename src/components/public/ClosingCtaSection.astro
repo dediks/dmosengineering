@@ -1,5 +1,5 @@
 ---
-import Button from '../ui/Button.astro';
+import Button, { type ButtonIcon } from '../ui/Button.astro';
 import CtaBand from './CtaBand.astro';
 import PageSection, { type PageSectionSpacing, type PageSectionSurface } from './PageSection.astro';
 import { PUBLIC_COPY, localePath } from '../../lib/public/i18n';
@@ -12,8 +12,10 @@ export interface Props {
   description?: string;
   primaryHref?: string;
   primaryLabel?: string;
+  primaryIcon?: ButtonIcon;
   secondaryHref?: string;
   secondaryLabel?: string;
+  secondaryIcon?: ButtonIcon;
   surface?: Extract<PageSectionSurface, 'white' | 'stone'>;
   spacing?: Extract<PageSectionSpacing, 'closing' | 'default' | 'compact'>;
 }
@@ -25,14 +27,28 @@ const {
   description,
   primaryHref,
   primaryLabel,
+  primaryIcon,
   secondaryHref,
   secondaryLabel,
+  secondaryIcon,
   surface = 'white',
   spacing = 'closing',
 } = Astro.props;
 
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
+
+const inferIcon = (href: string, fallback: ButtonIcon): ButtonIcon => {
+  if (href.includes('type=request_quote')) return 'quote';
+  if (href.includes('/downloads')) return 'download';
+  if (href.includes('/products')) return 'catalog';
+  if (href.includes('/solutions')) return 'layers';
+  if (href.includes('/insights')) return 'book';
+  if (href.includes('/policies')) return 'shield';
+  if (href.includes('/about')) return 'building';
+  if (href.includes('/contact')) return 'mail';
+  return fallback;
+};
 
 const resolvedEyebrow = eyebrow ?? (isId ? 'Konsultasi OEM & Kustom' : 'OEM & Co-Development Desk');
 const resolvedHeading =
@@ -44,8 +60,11 @@ const resolvedDescription =
     : 'Share your power targets, mechanical envelope, and annual volume with our engineering team.');
 const resolvedPrimaryHref = primaryHref ?? localePath(locale, '/contact?type=oem_custom_project');
 const resolvedPrimaryLabel = primaryLabel ?? copy.nav.getInTouch;
+const resolvedPrimaryIcon = primaryIcon ?? inferIcon(resolvedPrimaryHref, 'mail');
 const resolvedSecondaryHref = secondaryHref ?? localePath(locale, '/downloads');
 const resolvedSecondaryLabel = secondaryLabel ?? copy.nav.downloadsCenter;
+const resolvedSecondaryIcon =
+  secondaryIcon ?? (resolvedSecondaryHref ? inferIcon(resolvedSecondaryHref, 'download') : 'none');
 ---
 
 <PageSection surface={surface} spacing={spacing}>
@@ -60,7 +79,7 @@ const resolvedSecondaryLabel = secondaryLabel ?? copy.nav.downloadsCenter;
         href={resolvedPrimaryHref}
         variant="primary"
         size="cta"
-        arrow="chevron"
+        icon={resolvedPrimaryIcon}
       >
         {resolvedPrimaryLabel}
       </Button>
@@ -69,6 +88,7 @@ const resolvedSecondaryLabel = secondaryLabel ?? copy.nav.downloadsCenter;
           href={resolvedSecondaryHref}
           variant="surface"
           size="cta"
+          icon={resolvedSecondaryIcon}
         >
           {resolvedSecondaryLabel}
         </Button>

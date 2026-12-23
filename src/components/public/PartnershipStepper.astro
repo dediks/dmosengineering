@@ -120,15 +120,15 @@ const resolvedModels =
     {resolvedModels.map((model, idx) => {
       const nodeClass =
         idx === 2
-          ? 'bg-[var(--brand-accent)] text-[var(--primary-foreground)] shadow-xs'
+          ? 'bg-[var(--surface-charcoal)] text-white shadow-xs'
           : idx === 1
-            ? 'bg-[var(--surface-charcoal)] text-white shadow-xs'
+            ? 'bg-[var(--surface-stone-deep)] text-[var(--foreground)] border border-[var(--border)] shadow-2xs'
             : 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] shadow-2xs';
       const tierClass =
         idx === 2
-          ? 'bg-[var(--brand-accent)] text-[var(--primary-foreground)]'
+          ? 'bg-[var(--surface-charcoal)] text-white'
           : idx === 1
-            ? 'bg-[var(--brand-accent-soft)] text-[var(--brand-eucalyptus)]'
+            ? 'bg-[var(--surface-stone-deep)] text-[var(--foreground)]'
             : 'bg-[var(--surface-stone)] text-[var(--foreground)]';
       const depthLabel = depthByIdx[idx] ?? '';
       const bestFor = bestForByIdx[idx] ?? '';
@@ -158,7 +158,7 @@ const resolvedModels =
             <h3 class="mt-5 text-[17px] font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
               <a
                 href={localePath(locale, `/solutions/${model.slug}`)}
-                class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
               >
                 {model.title}
               </a>
@@ -182,7 +182,7 @@ const resolvedModels =
             )}
 
             {bestFor && (
-              <p class="mt-4 border-t border-[var(--surface-hairline)] pt-3.5 text-xs leading-relaxed text-[var(--brand-eucalyptus)]">
+              <p class="mt-4 border-t border-[var(--surface-hairline)] pt-3.5 text-xs leading-relaxed text-[var(--foreground-muted)]">
                 {bestFor}
               </p>
             )}
@@ -192,7 +192,7 @@ const resolvedModels =
               {[0, 1, 2].map((bar) => (
                 <span
                   class={`h-1 flex-1 rounded-xs ${
-                    bar <= idx ? 'bg-[var(--brand-eucalyptus)]' : 'bg-[var(--surface-stone-deep)]'
+                    bar <= idx ? 'bg-[var(--foreground)]' : 'bg-[var(--surface-stone-deep)]'
                   }`}
                 ></span>
               ))}

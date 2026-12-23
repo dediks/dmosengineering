@@ -27,7 +27,8 @@
     "marked": "^18.4.2",
     "nodemailer": "^10.6.10",
     "pg": "^8.23.1",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -39,6 +40,7 @@
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
+    "@types/three": "^0.188.0",
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.0",

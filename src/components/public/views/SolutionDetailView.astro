@@ -78,7 +78,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
             href={localePath(locale, `/contact?solution=${encodeURIComponent(solution.slug)}&type=oem_custom_project`)}
             variant="primary"
             size="cta"
-            arrow="chevron"
+            icon="quote"
           >
             {copy.common.requestQuote}
           </Button>
@@ -86,7 +86,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
             href={localePath(locale, '/products')}
             variant="outline-dark"
             size="cta"
-            arrow="right"
+            icon="catalog"
           >
             {copy.common.backToCatalog}
           </Button>
@@ -172,7 +172,7 @@ const hasRecommended = Boolean(solution && solution.recommendedProducts.length >
               href={localePath(locale, '/products')}
               variant="surface"
               size="compact"
-              arrow="right"
+              icon="catalog"
             >
               {copy.nav.viewAllProducts}
             </Button>

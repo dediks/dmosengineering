@@ -57,7 +57,7 @@ const resolvedCtaLabel =
 ---
 
 {variant === 'editorial' ? (
-  <article class="dmo-editorial-fallback dmo-editorial-tile group relative flex aspect-[4/5] flex-col justify-between overflow-hidden text-white">
+  <article class="dmo-editorial-fallback dmo-editorial-tile group relative flex aspect-[4/5] snap-start flex-col overflow-hidden text-white">
     {heroMediaId ? (
       <img
         src={`/api/media/${heroMediaId}`}
@@ -99,43 +99,54 @@ const resolvedCtaLabel =
       </div>
     )}
 
-    <div class="dmo-editorial-scrim absolute inset-0" aria-hidden="true"></div>
+    <div class="dmo-editorial-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-black/75 via-black/30 to-transparent"
+      aria-hidden="true"
+    ></div>
 
-    <div class="relative z-10 p-6 lg:p-7">
-      <span class="inline-flex rounded-sm bg-black/30 px-2.5 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
-        {kindLabel}
-      </span>
-    </div>
-
-    <div class="relative z-10 p-6 pt-0 lg:p-7 lg:pt-0">
-      <h3 class="text-lg font-semibold leading-snug tracking-[-0.018em] text-white lg:text-xl">
+    <div class="relative z-10 flex flex-1 flex-col justify-between p-6 sm:p-7 lg:p-8">
+      <h3 class="text-xl font-bold leading-snug tracking-[-0.02em] text-white lg:text-2xl">
         <a
           href={href}
-          class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
+          class="transition-colors duration-200 after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent-on-dark)]"
         >
           {title}
         </a>
       </h3>
-      {subtitle && (
-        <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80">
-          {subtitle}
-        </p>
-      )}
-      {highlights.length > 0 && (
-        <ul class="mt-3.5 space-y-1 text-xs text-white/75">
-          {highlights.slice(0, 2).map((h) => (
-            <li class="flex items-start gap-2">
-              <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent-on-dark)]" aria-hidden="true"></span>
-              <span class="line-clamp-1">{h}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div aria-hidden="true" class="mt-5 flex items-center justify-between border-t border-white/14 pt-4">
-        <span class="text-xs font-medium tracking-[0.04em] text-white/85 transition-colors group-hover:text-white">
-          {resolvedCtaLabel}
-        </span>
-        <CardArrowBadge size="lg" tone="dark" />
+
+      <div>
+        {subtitle && (
+          <p class="line-clamp-3 text-sm leading-relaxed text-white/80">
+            {subtitle}
+          </p>
+        )}
+        {highlights.length > 0 && (
+          <ul class="mt-3.5 space-y-1 text-xs text-white/75">
+            {highlights.slice(0, 2).map((h) => (
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent-on-dark)]" aria-hidden="true"></span>
+                <span class="line-clamp-1">{h}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div aria-hidden="true" class="mt-5">
+          <span class="inline-flex items-center gap-2.5 rounded-full bg-white/20 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition-colors duration-300 group-hover:bg-white/35">
+            <span>{resolvedCtaLabel}</span>
+            <svg
+              class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3.5 8h9M8.5 4l4 4-4 4" />
+            </svg>
+          </span>
+        </div>
       </div>
     </div>
   </article>
@@ -153,7 +164,7 @@ const resolvedCtaLabel =
       ) : (
         <div
           aria-hidden="true"
-          class="flex h-14 w-14 items-center justify-center rounded-md bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent)]"
+          class="flex h-14 w-14 items-center justify-center rounded-md bg-white/85 text-[var(--foreground)]/75 shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent-on-dark)]"
         >
           {iconVariant === 'residential' && (
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -195,7 +206,7 @@ const resolvedCtaLabel =
       <h3 class="mt-2.5 text-base font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
         <a
           href={href}
-          class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+          class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
         >
           {title}
         </a>

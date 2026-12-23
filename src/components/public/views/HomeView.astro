@@ -1,19 +1,15 @@
 ---
 import JsonLd from '../../ui/JsonLd.astro';
-import Button from '../../ui/Button.astro';
+import Button, { type ButtonIcon } from '../../ui/Button.astro';
 import { buildOrganizationJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import ArticleCard from '../ArticleCard.astro';
+import AmpModule3D from '../AmpModule3D.astro';
 import CardArrowBadge from '../CardArrowBadge.astro';
-import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageSection from '../PageSection.astro';
-import PartnershipStepper from '../PartnershipStepper.astro';
-import ProductCard from '../ProductCard.astro';
-import SectionHeader from '../SectionHeader.astro';
 import SolutionCard from '../SolutionCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
-import type { PublicProductCard, SiteShellData } from '../../../lib/public/queries';
+import type { SiteShellData } from '../../../lib/public/queries';
 import type { SupportedLocale } from '../../../i18n/config';
 
 export interface Props {
@@ -26,92 +22,33 @@ const copy = PUBLIC_COPY[locale];
 
 // Single shell fetch reused by both HomeView and PublicLayout (avoids duplicate DB queries).
 const shell: SiteShellData = await publicRuntime.getSiteShell(locale);
-let featuredProducts: PublicProductCard[] = [];
-if (process.env.DATABASE_URL?.trim()) {
-  try {
-    featuredProducts = await publicRuntime.getFeaturedProducts(locale, 3);
-  } catch {
-    featuredProducts = [];
-  }
-}
 
-const homeApps = shell.applications.length > 0 ? shell.applications.slice(0, 3) : copy.fallbackApps;
-const isBentoCategories = shell.categories.length === 4;
-const featuredArticle = shell.latestArticles[0] ?? null;
-const secondaryArticles = shell.latestArticles.slice(1);
-
-const heroMetrics = isId
-  ? [
-      { value: 'B2B & OEM', label: 'Untuk produsen speaker & integrator audio profesional' },
-      { value: '92%+', label: 'Efisiensi Class-D tinggi (input universal 85–265 VAC)' },
-      { value: '96 kHz DSP', label: 'Pemrosesan suara digital & kontrol jaringan terpadu' },
-      { value: 'CE · FCC · UL', label: 'Dirancang siap jalur sertifikasi keselamatan global' },
-    ]
-  : [
-      { value: 'B2B & OEM', label: 'Built for loudspeaker brands & pro-AV integrators' },
-      { value: '92%+', label: 'High-efficiency Class-D power (universal 85–265 VAC)' },
-      { value: '96 kHz DSP', label: 'Built-in digital sound processing & network control' },
-      { value: 'CE · FCC · UL', label: 'Engineered for global safety & EMC certification' },
-    ];
-
-const dnaPillars = isId
-  ? [
-      {
-        icon: 'modular',
-        title: 'Inti Platform Modular',
-        detail: 'Topologi teruji yang fleksibel untuk kabinet aktif maupun format rak.',
-      },
-      {
-        icon: 'cad',
-        title: 'Paket CAD & Mekanis',
-        detail: 'Gambar dimensi, ruang mounting, dan tabel spesifikasi yang seragam.',
-      },
-      {
-        icon: 'io',
-        title: 'Antarmuka & Kontrol Terpadu',
-        detail: 'Antarmuka analog, audio jaringan, dan kontrol DSP yang konsisten.',
-      },
-      {
-        icon: 'desk',
-        title: 'Tim Rekayasa Langsung',
-        detail: 'Kolaborasi langsung bersama engineer dari tahap sampel hingga produksi.',
-      },
-    ]
-  : [
-      {
-        icon: 'modular',
-        title: 'Modular Platform Core',
-        detail: 'Proven topologies scalable across active enclosures and rack formats.',
-      },
-      {
-        icon: 'cad',
-        title: 'CAD & Mechanical Packs',
-        detail: 'Standardized drawings, mounting envelopes, and grouped spec tables.',
-      },
-      {
-        icon: 'io',
-        title: 'Unified I/O & Control',
-        detail: 'Consistent analog, networked audio, and DSP control interfaces.',
-      },
-      {
-        icon: 'desk',
-        title: 'Direct Engineering Desk',
-        detail: 'Collaborate straight with electronics engineers from sample to scale.',
-      },
-    ];
+// Order the 3 industry applications identically to pascal-audio.com: Residential -> Commercial -> Live.
+const appOrder = ['residential-audio', 'commercial-audio', 'live-performance'];
+const rawApps = shell.applications.length > 0 ? shell.applications : copy.fallbackApps;
+const homeApps = [...rawApps]
+  .sort((a, b) => {
+    const ai = appOrder.indexOf(a.slug);
+    const bi = appOrder.indexOf(b.slug);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  })
+  .slice(0, 3);
 
 interface HeroSlide {
   readonly id: string;
   readonly image: string;
   readonly imageAlt: string;
+  readonly scrimTone?: 'dark' | 'vivid' | 'daylight';
   readonly eyebrow: string;
   readonly titleLine1: string;
   readonly titleLine2: string;
   readonly body: string;
   readonly primaryLabel: string;
   readonly primaryHref: string;
+  readonly primaryIcon: ButtonIcon;
   readonly secondaryLabel: string;
   readonly secondaryHref: string;
+  readonly secondaryIcon: ButtonIcon;
   readonly tabLabel: string;
 }
 
@@ -119,16 +56,19 @@ const heroSlides: readonly HeroSlide[] = isId
   ? [
       {
         id: 'class-d-modules',
-        image: '/images/hero-x2500-dark.webp',
+        image: '/images/hero-x2500-color.webp',
         imageAlt: 'Modul amplifier daya OEM Kelas-D DMOS Engineering DMO-X2500-DSP',
+        scrimTone: 'vivid',
         eyebrow: 'Manufaktur Amplifier & DSP B2B untuk Brand Audio',
         titleLine1: 'Amplifier Daya & DSP',
         titleLine2: 'untuk Brand Audio.',
         body: 'Kami merancang dan memproduksi modul amplifier Class-D ringkas, amplifier rak 1U berjaringan, dan kontroler DSP untuk produsen speaker serta integrator AV—tersedia siap pasang maupun dirancang khusus.',
         primaryLabel: 'Lihat Katalog Produk',
         primaryHref: localePath(locale, '/products'),
+        primaryIcon: 'catalog',
         secondaryLabel: 'Solusi OEM Kustom',
         secondaryHref: localePath(locale, '/solutions/custom-solutions'),
+        secondaryIcon: 'cpu',
         tabLabel: 'Modul Amplifier',
       },
       {
@@ -141,22 +81,27 @@ const heroSlides: readonly HeroSlide[] = isId
         body: 'DMO-R4800-DANTE menggerakkan beban impedansi rendah maupun jalur 70V/100V secara simultan dengan port jaringan ganda dan pembagian daya adaptif.',
         primaryLabel: 'Lihat DMO-R4800-DANTE',
         primaryHref: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
+        primaryIcon: 'cpu',
         secondaryLabel: 'Unduh Datasheet',
         secondaryHref: localePath(locale, '/downloads'),
+        secondaryIcon: 'download',
         tabLabel: 'Amplifier Rak',
       },
       {
         id: 'co-development',
-        image: '/images/hero-lab-dark.webp',
+        image: '/images/hero-lab-daylight.webp',
         imageAlt: 'Laboratorium riset dan validasi EMC DMOS Engineering',
+        scrimTone: 'daylight',
         eyebrow: 'Laboratorium R&D & Validasi',
         titleLine1: 'Pengembangan Bersama.',
         titleLine2: 'Dari Skematik ke EMC.',
         body: 'Kolaborasi rekayasa penuh mulai dari desain PCB, manajemen termal, pengujian burn-in otomatis 100%, hingga kesiapan sertifikasi CE, UL, dan FCC.',
         primaryLabel: 'Diskusi Proyek OEM',
         primaryHref: localePath(locale, '/contact?type=oem_custom_project'),
+        primaryIcon: 'message',
         secondaryLabel: 'Kepatuhan Kualitas',
         secondaryHref: localePath(locale, '/policies/iso-quality-compliance'),
+        secondaryIcon: 'shield',
         tabLabel: 'R&D Kustom',
       },
       {
@@ -169,24 +114,29 @@ const heroSlides: readonly HeroSlide[] = isId
         body: 'Platform penguat daya kami memadukan stabilitas termal, dokumentasi mekanis terpadu, dan pasokan produksi massal yang konsisten bagi produsen audio profesional.',
         primaryLabel: 'Cara Kami Bermitra',
         primaryHref: localePath(locale, '/solutions/how-we-partner'),
+        primaryIcon: 'layers',
         secondaryLabel: 'Tentang Kami',
         secondaryHref: localePath(locale, '/about'),
+        secondaryIcon: 'building',
         tabLabel: 'Mitra Global',
       },
     ]
   : [
       {
         id: 'class-d-modules',
-        image: '/images/hero-x2500-dark.webp',
+        image: '/images/hero-x2500-color.webp',
         imageAlt: 'DMOS Engineering DMO-X2500-DSP Class-D OEM power amplifier module',
+        scrimTone: 'vivid',
         eyebrow: 'B2B Audio Amplifier & DSP Manufacturer',
         titleLine1: 'Power Amplifiers & DSP',
         titleLine2: 'Built for Audio Brands.',
         body: 'We design and manufacture compact Class-D amplifier modules, 1U networked rack amplifiers, and DSP controllers for loudspeaker makers and AV integrators—ready to integrate or custom-engineered for your lineup.',
         primaryLabel: 'Explore Products',
         primaryHref: localePath(locale, '/products'),
+        primaryIcon: 'catalog',
         secondaryLabel: 'Custom OEM Solutions',
         secondaryHref: localePath(locale, '/solutions/custom-solutions'),
+        secondaryIcon: 'cpu',
         tabLabel: 'Amplifier Modules',
       },
       {
@@ -199,22 +149,27 @@ const heroSlides: readonly HeroSlide[] = isId
         body: 'DMO-R4800-DANTE drives mixed low-impedance and 70V/100V lines simultaneously with dual Gigabit audio networking and asymmetric power sharing.',
         primaryLabel: 'Explore DMO-R4800-DANTE',
         primaryHref: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
+        primaryIcon: 'cpu',
         secondaryLabel: 'Datasheets & CAD',
         secondaryHref: localePath(locale, '/downloads'),
+        secondaryIcon: 'download',
         tabLabel: 'Rack Amplifiers',
       },
       {
         id: 'co-development',
-        image: '/images/hero-lab-dark.webp',
+        image: '/images/hero-lab-daylight.webp',
         imageAlt: 'DMOS Engineering R&D and EMC pre-compliance laboratory',
+        scrimTone: 'daylight',
         eyebrow: 'R&D & Pre-Compliance Lab',
         titleLine1: 'Custom Co-Development.',
         titleLine2: 'From Schematic to EMC.',
         body: 'Partner directly with our electronics and thermal engineers through schematic capture, mechanical fitment, automated EOL testing, and compliance readiness.',
         primaryLabel: 'Start OEM Project',
         primaryHref: localePath(locale, '/contact?type=oem_custom_project'),
+        primaryIcon: 'message',
         secondaryLabel: 'Quality & Compliance',
         secondaryHref: localePath(locale, '/policies/iso-quality-compliance'),
+        secondaryIcon: 'shield',
         tabLabel: 'Custom R&D',
       },
       {
@@ -227,115 +182,151 @@ const heroSlides: readonly HeroSlide[] = isId
         body: 'Our field-proven Class-D platforms pair thermal stability, unified CAD documentation, and dependable serial manufacturing for professional audio brands worldwide.',
         primaryLabel: 'How We Partner',
         primaryHref: localePath(locale, '/solutions/how-we-partner'),
+        primaryIcon: 'layers',
         secondaryLabel: 'About DMOS Engineering',
         secondaryHref: localePath(locale, '/about'),
+        secondaryIcon: 'building',
         tabLabel: 'Global Supply',
       },
     ];
 
-interface ShowcaseItem {
+interface FeaturedBlockItem {
+  readonly title: string;
   readonly href: string;
   readonly image: string;
   readonly imageAlt: string;
-  readonly categoryLabel: string;
-  readonly code: string;
-  readonly title: string;
-  readonly summary: string;
 }
 
-const fallbackShowcase: readonly ShowcaseItem[] = isId
+const featuredBlocks: readonly FeaturedBlockItem[] = isId
   ? [
       {
-        href: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
-        image: '/images/hero-x2500-dark.webp',
-        imageAlt: 'Modul amplifier OEM Kelas-D DMO-X2500-DSP',
-        categoryLabel: 'Modul Amplifier OEM',
-        code: 'DMO-X2500-DSP',
-        title: 'Platform Class-D + Active PFC',
-        summary: 'Efisiensi 92%+, catu daya universal 85–265 VAC, dan DSP FIR 96 kHz dalam tapak mekanis ringkas.',
+        title: 'Tentang Kami',
+        href: localePath(locale, '/about'),
+        image: '/images/hero-lab-daylight.webp',
+        imageAlt: 'Laboratorium rekayasa dan pengembangan DMOS Engineering',
       },
       {
-        href: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
-        image: '/images/hero-r4800-dark.webp',
-        imageAlt: 'Amplifier rak jaringan 1U DMO-R4800-DANTE',
-        categoryLabel: 'Amplifier Rak Jaringan',
-        code: 'DMO-R4800-DANTE',
-        title: 'Daya Rak 1U 4-Kanal Dante & AES67',
-        summary: 'Menggerakkan beban impedansi rendah maupun jalur 70V/100V secara simultan dengan jaringan ganda.',
+        title: 'Cara Kami Bermitra',
+        href: localePath(locale, '/solutions/how-we-partner'),
+        image: '/images/hero-global-reach.webp',
+        imageAlt: 'Jaringan mitra manufaktur OEM global DMOS Engineering',
       },
       {
+        title: 'Solusi Kustom',
         href: localePath(locale, '/solutions/custom-solutions'),
-        image: '/images/about-engineering.webp',
-        imageAlt: 'Sasis aluminium anodized platform OEM kustom DMOS Engineering',
-        categoryLabel: 'Adaptasi & Co-Development',
-        code: 'ODM+ / JDM',
-        title: 'Arsitektur OEM Kustom',
-        summary: 'Penyesuaian daya, konektor I/O, preset DSP, atau tapak mekanis di atas fondasi rekayasa teruji.',
+        image: '/images/hero-x2500-color.webp',
+        imageAlt: 'Platform modul amplifier OEM kustom DMOS Engineering',
+      },
+      {
+        title: 'Hubungi Kami',
+        href: localePath(locale, '/contact'),
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'Hubungi tim teknik dan penjualan B2B DMOS Engineering',
       },
     ]
   : [
       {
-        href: localePath(locale, '/products/x-pro-series/dmo-x2500-dsp'),
-        image: '/images/hero-x2500-dark.webp',
-        imageAlt: 'DMO-X2500-DSP Class-D OEM amplifier module',
-        categoryLabel: 'OEM Amplifier Modules',
-        code: 'DMO-X2500-DSP',
-        title: 'Class-D + Active PFC Platform',
-        summary: '92%+ typical efficiency, universal 85–265 VAC active PFC, and 96 kHz FIR processing in a compact footprint.',
+        title: 'About Us',
+        href: localePath(locale, '/about'),
+        image: '/images/hero-lab-daylight.webp',
+        imageAlt: 'DMOS Engineering electronics R&D and validation laboratory',
       },
       {
-        href: localePath(locale, '/products/rack-amplifiers/dmo-r4800-dante'),
-        image: '/images/hero-r4800-dark.webp',
-        imageAlt: 'DMO-R4800-DANTE 1U networked rack amplifier',
-        categoryLabel: 'Networked Rack Amplifiers',
-        code: 'DMO-R4800-DANTE',
-        title: '1U Four-Channel Dante & AES67',
-        summary: 'Drives mixed low-impedance and 70V/100V lines simultaneously with dual Gigabit audio networking.',
+        title: 'How We Partner',
+        href: localePath(locale, '/solutions/how-we-partner'),
+        image: '/images/hero-global-reach.webp',
+        imageAlt: 'DMOS Engineering global OEM partner supply network',
       },
       {
+        title: 'Custom Solutions',
         href: localePath(locale, '/solutions/custom-solutions'),
-        image: '/images/about-engineering.webp',
-        imageAlt: 'DMOS Engineering anodized aluminum custom OEM amplifier chassis',
-        categoryLabel: 'Adapted & Co-Development',
-        code: 'ODM+ / JDM',
-        title: 'Custom OEM Architecture',
-        summary: 'Tailor power rails, I/O connectors, DSP presets, or mechanical envelopes on field-proven cores.',
+        image: '/images/hero-x2500-color.webp',
+        imageAlt: 'Custom-engineered DMOS Class-D OEM amplifier platform',
+      },
+      {
+        title: 'Contact Us',
+        href: localePath(locale, '/contact'),
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'Contact DMOS Engineering B2B technical sales team',
       },
     ];
 
-const qualityProtocols = isId
+interface FallbackCollectionItem {
+  readonly slug: string;
+  readonly name: string;
+  readonly tagline: string;
+  readonly image: string;
+  readonly imageAlt: string;
+  readonly href: string;
+}
+
+const fallbackShowcase: readonly FallbackCollectionItem[] = isId
   ? [
       {
-        index: '01',
-        title: 'Pengujian End-of-Line Otomatis',
-        detail: 'Setiap unit melalui uji fungsi dan burn-in terukur sebelum meninggalkan lini produksi untuk menjaga konsistensi antar batch.',
+        slug: 'amplifier-modules',
+        name: 'Modul Amplifier OEM',
+        tagline: 'Modul daya Kelas-D efisiensi tinggi dengan PFC universal untuk speaker aktif dan platform OEM.',
+        image: '/images/hero-x2500-color.webp',
+        imageAlt: 'Modul amplifier OEM Kelas-D DMOS Engineering',
+        href: localePath(locale, '/products/amplifier-modules'),
       },
       {
-        index: '02',
-        title: 'Validasi Termal & Margin Daya',
-        detail: 'Desain heatsink, aliran udara, dan catu daya Active PFC diuji pada beban berkelanjutan sesuai dokumentasi teknis.',
+        slug: 'rack-amplifiers',
+        name: 'Amplifier Rak Jaringan',
+        tagline: 'Amplifier rak 1U multi-kanal Dante & AES67 yang dapat dikustomisasi untuk audio komersial dan tur.',
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'Amplifier rak jaringan 1U DMO-R4800-DANTE',
+        href: localePath(locale, '/products/rack-amplifiers'),
       },
       {
-        index: '03',
-        title: 'Kesiapan Keselamatan & EMC',
-        detail: 'Arsitektur PCB dan shielding disiapkan selaras jalur sertifikasi CE, FCC, dan UL guna mempercepat homologasi produk Anda.',
+        slug: 'controllers',
+        name: 'Kontroler Sistem & DSP',
+        tagline: 'Prosesor matriks DSP, mesin crossover FIR 96 kHz, dan kontrol sistem terintegrasi.',
+        image: '/images/about-engineering.webp',
+        imageAlt: 'Platform pemrosesan DSP dan kontroler sistem DMOS Engineering',
+        href: localePath(locale, '/products/controllers'),
+      },
+      {
+        slug: 'software',
+        name: 'Perangkat Lunak & Telemetri',
+        tagline: 'Suite konfigurasi, preset penyetelan akustik, dan SDK monitoring untuk integrator serta lini produksi.',
+        image: '/images/hero-lab-daylight.webp',
+        imageAlt: 'Perangkat lunak kontrol dan validasi telemetri DMOS Engineering',
+        href: localePath(locale, '/products/software'),
       },
     ]
   : [
       {
-        index: '01',
-        title: 'Automated End-of-Line Testing',
-        detail: 'Every shipped module undergoes repeatable functional and burn-in verification to hold consistency across serial production batches.',
+        slug: 'amplifier-modules',
+        name: 'OEM Amplifier Modules',
+        tagline: 'High-efficiency Class-D amplifier modules with universal active PFC, optimized for self-powered speakers and OEM platforms.',
+        image: '/images/hero-x2500-color.webp',
+        imageAlt: 'DMOS Engineering Class-D OEM amplifier modules',
+        href: localePath(locale, '/products/amplifier-modules'),
       },
       {
-        index: '02',
-        title: 'Thermal & Power Margin Validation',
-        detail: 'Heatsink envelopes, airflow paths, and universal active PFC rails are validated under sustained loads against published specs.',
+        slug: 'rack-amplifiers',
+        name: 'Networked Rack Amplifiers',
+        tagline: 'Customizable 1U multi-channel Dante & AES67 rack amplifiers built for commercial, residential, and live audio.',
+        image: '/images/hero-r4800-dark.webp',
+        imageAlt: 'DMO-R4800-DANTE 1U networked rack amplifier',
+        href: localePath(locale, '/products/rack-amplifiers'),
       },
       {
-        index: '03',
-        title: 'Safety & EMC Compliance Readiness',
-        detail: 'PCB layout, grounding, and shielding are engineered around CE, FCC, and UL compliance pathways to shorten your certification cycle.',
+        slug: 'controllers',
+        name: 'DSP & System Controllers',
+        tagline: 'Dedicated matrix processors, 96 kHz FIR crossover engines, and intuitive multi-zone system controllers.',
+        image: '/images/about-engineering.webp',
+        imageAlt: 'DMOS Engineering DSP matrix and system controller electronics',
+        href: localePath(locale, '/products/controllers'),
+      },
+      {
+        slug: 'software',
+        name: 'Control & Telemetry Software',
+        tagline: 'Cross-platform tuning suites, preset authoring tools, and monitoring SDKs built for fast setup and long-term reliability.',
+        image: '/images/hero-lab-daylight.webp',
+        imageAlt: 'DMOS Engineering control software and verification workstation',
+        href: localePath(locale, '/products/software'),
       },
     ];
 
@@ -343,64 +334,70 @@ const t = isId
   ? {
       title: 'DMOS Engineering — Manufaktur Amplifier Class-D & Solusi OEM Audio',
       desc: 'Modul amplifier Class-D efisiensi tinggi, amplifier rak jaringan Dante, DSP, dan platform OEM kustom untuk produsen speaker & integrator audio B2B.',
-      introEyebrow: 'Tentang DMOS Engineering',
-      introHeading: 'Kami merancang platform daya di balik sistem audio profesional yang andal.',
-      introBody1:
-        'DMOS Engineering merancang dan memproduksi elektronika penguat daya di dalam speaker aktif profesional dan sistem rak audio—mulai dari modul OEM Class-D ringkas, amplifier rak 1U Dante/AES67, hingga kontroler DSP.',
+      // Section 2: Brand Intro (Text + Media)
+      introEyebrow: 'Dirancang untuk presisi akustik.',
+      introHeading: 'Daya di Balik Suara Profesional',
+      introBody1Tail:
+        ' merancang dan memproduksi elektronika daya audio Class-D mutakhir bagi produsen speaker profesional serta integrator sistem AV. Kami berkolaborasi langsung bersama mitra untuk mendorong batas kualitas akustik dan keandalan termal.',
       introBody2:
-        'Setiap platform memadukan perangkat keras teruji dan dokumentasi teknis seragam agar mitra audio B2B meluncurkan produk lebih cepat dengan risiko rekayasa lebih rendah.',
-      introPrimary: 'Tentang Kami',
-      introSecondary: 'Unduh Datasheet & CAD',
-      solEyebrow: 'Aplikasi Penggunaan Produk',
-      solHeading: 'Dirancang untuk Audio Komersial, Konser & Arsitektural',
-      solSub: 'Produsen speaker dan integrator AV menanamkan elektronika DMOS di dalam speaker aktif dan sistem rak untuk tiga lingkungan profesional berikut.',
-      prodEyebrow: 'Lini Produk Kami',
-      prodHeading: 'Perangkat Keras Amplifier & Platform Kontrol',
-      prodSub: 'Modul amplifier Class-D siap pasang, amplifier rak 1U berjaringan, prosesor DSP, dan perangkat lunak kontrol—tersedia untuk sampel evaluasi B2B maupun produksi OEM.',
-      showcaseNote: 'Platform unggulan tersedia untuk sampel evaluasi teknik dan kustomisasi OEM. Hubungi tim kami untuk daftar seri lengkap.',
-      featHeading: 'Produk & Platform Unggulan',
-      qualityEyebrow: 'Kualitas & Validasi',
-      qualityHeading: 'Dirancang untuk konsistensi produksi massal.',
-      qualityBody:
-        'Setiap platform memadukan dokumentasi mekanik presisi, pengujian produksi terukur, dan disiplin kepatuhan keselamatan untuk menekan risiko integrasi mitra B2B.',
-      qualityCta: 'Kualitas & Kepatuhan',
-      insHeading: 'Pengetahuan & Riset Terbaru',
-      insSub: 'Catatan teknis seputar desain termal PFC, jaringan audio redundan, dan manufaktur OEM.',
-      finalHeading: 'Siap Mengembangkan Platform Audio Berikutnya?',
-      finalSub: 'Bagikan target daya, dimensi kabinet, dan estimasi volume tahunan Anda kepada tim kami.',
-      ctaPrimary: 'Jelajahi Katalog Produk',
-      ctaSecondary: 'Diskusi Proyek OEM / Kustom',
+        'Kemitraan kami melampaui sekadar pasokan komponen—menghadirkan platform daya terpadu yang siap diproduksi massal secara konsisten.',
+      // Section 3: Solutions by Space & Purpose
+      solHeadingLine1: 'Solusi amplifier untuk',
+      solHeadingLine2: 'setiap ruang dan kebutuhan',
+      solSub:
+        'Sistem penguat daya DMOS Engineering menskalakan presisi akustik yang sama mulai dari audio residensial, instalasi komersial, hingga panggung pertunjukan besar.',
+      // Section 4: Company Positioning + 4 Quick Navigation Photo Cards
+      companyHeadingLine1: 'Spesialis elektronika daya audio,',
+      companyHeadingLine2Tail: ' membangun platform amplifier OEM untuk brand profesional.',
+      companyBody:
+        'Berfokus pada perancangan dan manufaktur modul amplifier Class-D berdensitas tinggi, model bisnis DMOS Engineering didedikasikan untuk menyediakan solusi OEM dan ODM+ yang andal bagi industri speaker profesional.',
+      // Section 5: Explore Our Products (4-column white cards on soft grey)
+      prodHeading: 'Jelajahi produk kami',
+      ctaPrimary: 'Lihat Semua Produk',
+      // Section 6: Engineering Proof & Partnership Model (Text + Media on Dark)
+      proofEyebrow: 'Teruji untuk keandalan produksi massal',
+      proofHeading: 'DMOS Engineering mendukung brand audio dengan performa tinggi dan keandalan jangka panjang',
+      proofBody1:
+        'Produsen audio profesional bermitra dengan DMOS Engineering untuk mencapai efisiensi termal, stabilitas catu daya universal, dan konsistensi antar batch melalui pengujian end-of-line otomatis 100% serta kesiapan kepatuhan CE, FCC, dan UL.',
+      proofBody2:
+        'Dengan membangun di atas platform teruji kami, tim Anda menekan risiko rekayasa dan mempercepat peluncuran produk dengan kualitas suara yang konsisten.',
+      proofPrimaryCta: 'Model Kemitraan Kami',
+      proofSecondaryCta: 'Kualitas & Kepatuhan',
+      proofBadge: '92%+ Efisiensi Class-D · 96 kHz DSP · Uji EOL 100%',
     }
   : {
       title: 'DMOS Engineering — B2B Class-D Power Amplifiers & OEM Audio Platforms',
       desc: 'High-efficiency Class-D amplifier modules, Dante rack amplifiers, DSP controllers, and custom OEM platforms for B2B audio manufacturers and AV integrators.',
-      introEyebrow: 'About DMOS Engineering',
-      introHeading: 'We engineer the power platforms behind dependable professional sound.',
-      introBody1:
-        'DMOS Engineering designs and manufactures the power electronics inside professional loudspeakers and sound racks—compact Class-D OEM modules, 1U Dante/AES67 rack amplifiers, and DSP controllers.',
+      // Section 2: Brand Intro (Text + Media)
+      introEyebrow: 'Engineered for acoustic precision.',
+      introHeading: 'The Power Behind Great Sound',
+      introBody1Tail:
+        ' develops state-of-the-art Class-D audio power electronics for professional loudspeaker manufacturers and AV system integrators. We collaborate closely with engineering partners to push the limits of acoustic quality and thermal reliability.',
       introBody2:
-        'Each platform pairs field-proven hardware with unified documentation so B2B audio brands ship dependable products faster and with lower engineering risk.',
-      introPrimary: 'About DMOS Engineering',
-      introSecondary: 'Datasheets & CAD',
-      solEyebrow: 'Where Our Amplifiers Power Sound',
-      solHeading: 'Built for Commercial, Touring & Architectural Audio',
-      solSub: 'Loudspeaker brands and AV integrators embed DMOS electronics inside active speakers and rack systems across three demanding environments.',
-      prodEyebrow: 'What We Manufacture',
-      prodHeading: 'Amplifier Hardware & Control Platforms',
-      prodSub: 'Ready-to-integrate Class-D amplifier modules, 1U networked rack amplifiers, DSP processors, and control software—available for B2B evaluation samples and OEM production.',
-      showcaseNote: 'Flagship platforms are ready for engineering evaluation samples and OEM adaptation. Reach out for the full series lineup.',
-      featHeading: 'Featured Platforms',
-      qualityEyebrow: 'Quality & Validation',
-      qualityHeading: 'Built for repeatable serial production.',
-      qualityBody:
-        'Every platform pairs disciplined mechanical documentation, repeatable production validation, and compliance-first layout to lower integration risk for B2B partners.',
-      qualityCta: 'Quality & Compliance',
-      insHeading: 'Latest Knowledge & Insights',
-      insSub: 'Engineering articles on PFC thermal design, redundant audio networking, and OEM reliability.',
-      finalHeading: 'Ready to Engineer Your Next Audio Platform?',
-      finalSub: 'Share your power targets, mechanical envelope, and annual volume with our engineers.',
+        'Our partnerships go beyond off-the-shelf components—delivering scalable power platforms engineered for dependable serial production.',
+      // Section 3: Solutions by Space & Purpose
+      solHeadingLine1: 'Amplifier solutions for',
+      solHeadingLine2: 'every space and purpose',
+      solSub:
+        'DMOS Engineering amplifier systems scale from architectural residential environments and commercial venues to touring stages—all with the same sonic precision.',
+      // Section 4: Company Positioning + 4 Quick Navigation Photo Cards
+      companyHeadingLine1: 'Dedicated to power electronics,',
+      companyHeadingLine2Tail: ' builds OEM amplifier platforms for professional audio brands.',
+      companyBody:
+        'Specializing in the design and manufacture of compact, high-density Class-D amplifier modules and networked rack platforms, DMOS Engineering serves professional loudspeaker makers and AV system integrators.',
+      // Section 5: Explore Our Products (4-column white cards on soft grey)
+      prodHeading: 'Explore our products',
       ctaPrimary: 'Explore Product Catalog',
-      ctaSecondary: 'Start Custom / OEM Discussion',
+      // Section 6: Engineering Proof & Partnership Model (Text + Media on Dark)
+      proofEyebrow: 'Built for OEM reliability',
+      proofHeading: 'DMOS Engineering powers audio brands with ultra-high performance and proven reliability',
+      proofBody1:
+        'Audio brands partner with DMOS Engineering to achieve dependable acoustic performance, universal active PFC stability, and repeatable manufacturing—backed by 100% automated end-of-line testing and CE, FCC, and UL compliance readiness.',
+      proofBody2:
+        'By building on our field-proven platforms, your engineering team reduces development risk and brings high-performance sound systems to market faster.',
+      proofPrimaryCta: 'Our Partnership Model',
+      proofSecondaryCta: 'Quality & Compliance',
+      proofBadge: '92%+ Class-D Efficiency · 96 kHz DSP · 100% EOL Tested',
     };
 
 const siteOrigin = (
@@ -427,7 +424,7 @@ const heroControls = isId
 >
   <JsonLd slot="head" data={orgJsonLd} />
 
-  <!-- 1. Full-Bleed Dark Editorial Multi-Slide Hero Carousel -->
+  <!-- 1. Full-Bleed Multi-Slide Hero Carousel (pascal-audio.com Block 1: row_hero_slider) -->
   <section
     data-hero-carousel="true"
     data-hero-paused="false"
@@ -454,16 +451,25 @@ const heroControls = isId
             fetchpriority={idx === 0 ? 'high' : 'low'}
             class="dmo-hero-media absolute inset-0 h-full w-full object-cover object-[68%_center] lg:object-center"
           />
-          <div class="dmo-hero-scrim absolute inset-0" aria-hidden="true"></div>
-          <div class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-40" aria-hidden="true"></div>
+          <div
+            class="dmo-hero-scrim absolute inset-0"
+            data-scrim-tone={slide.scrimTone ?? 'dark'}
+            aria-hidden="true"
+          ></div>
+          <div
+            class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-40"
+            data-scrim-tone={slide.scrimTone ?? 'dark'}
+            aria-hidden="true"
+          ></div>
 
           <div class="dmo-container relative z-10 pb-28 pt-[calc(3.5rem+72px)] lg:pb-36 lg:pt-[calc(2.5rem+72px)]">
             <div class="max-w-[46rem]">
               <p
                 data-hero-reveal="1"
-                class="dmo-hero-nameplate inline-flex max-w-full items-center rounded-sm px-3.5 py-2"
+                class="dmo-hero-nameplate inline-flex max-w-full items-center gap-2.5"
               >
-                <span class="dmo-eyebrow min-w-0 text-white/92">
+                <span class="dmo-hero-dot h-2 w-2 shrink-0 rounded-full" aria-hidden="true"></span>
+                <span class="dmo-eyebrow min-w-0 text-white/90">
                   {slide.eyebrow}
                 </span>
               </p>
@@ -481,7 +487,7 @@ const heroControls = isId
                 </p>
               )}
 
-              <p data-hero-reveal="3" class="dmo-lead mt-5 max-w-xl text-white/80">
+              <p data-hero-reveal="3" class="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-[15px]">
                 {slide.body}
               </p>
 
@@ -490,7 +496,7 @@ const heroControls = isId
                   href={slide.primaryHref}
                   variant="primary"
                   size="cta"
-                  arrow="chevron"
+                  icon={slide.primaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
                 >
                   {slide.primaryLabel}
@@ -499,7 +505,7 @@ const heroControls = isId
                   href={slide.secondaryHref}
                   variant="outline-dark"
                   size="cta"
-                  arrow="chevron"
+                  icon={slide.secondaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
                   class="backdrop-blur-sm"
                 >
@@ -529,7 +535,7 @@ const heroControls = isId
               data-hero-segment={slide.id}
               aria-selected={idx === 0 ? 'true' : 'false'}
               tabindex={idx === 0 ? 0 : -1}
-              class="group cursor-pointer py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] lg:py-2"
+              class="group cursor-pointer py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] lg:py-2"
             >
               <span class="sr-only mb-3 items-baseline gap-2 text-[13px] font-medium text-white/55 transition-colors group-hover:text-white/85 group-aria-selected:text-white lg:not-sr-only lg:flex">
                 <span class="tabular-specs text-xs text-white/45">0{idx + 1}</span>
@@ -550,7 +556,7 @@ const heroControls = isId
           data-label-play={heroControls.play}
           aria-label={heroControls.pause}
           title={heroControls.pause}
-          class="group inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/25 text-white/85 transition-colors hover:border-white/55 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          class="group inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/25 text-white/85 transition-colors hover:border-white/55 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)]"
         >
           <svg class="h-3.5 w-3.5 group-data-[state=paused]:hidden" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <rect x="3.5" y="3" width="3" height="10" rx="1" />
@@ -564,308 +570,60 @@ const heroControls = isId
     </div>
   </section>
 
-  <!-- 1b. Technical Credibility Strip (warm stone tonal break directly beneath the dark hero) -->
+  <!-- 2. Brand & Engineering Introduction — Text + Media (pascal-audio.com Block 2: row_text_media on White) -->
   <PageSection
-    surface="stone"
-    spacing="none"
-    borderBottom={true}
-    ariaLabel={isId ? 'Ringkasan spesifikasi platform' : 'Platform specifications summary'}
-    containerClass="py-7 lg:py-8"
+    surface="white"
+    spacing="editorial"
+    ariaLabelledby="home-intro-heading"
   >
-    <dl class="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4 lg:gap-x-10">
-      {heroMetrics.map((metric, idx) => (
-        <div class={idx > 0 ? 'lg:border-l lg:border-[var(--surface-hairline)] lg:pl-8' : ''}>
-          <dt class="tabular-specs text-[clamp(1.25rem,1.02rem+0.65vw,1.625rem)] font-bold leading-none tracking-[-0.025em] text-[var(--foreground)]">
-            {metric.value}
-          </dt>
-          <dd class="mt-1.5 text-xs font-normal text-[var(--foreground-muted)] sm:text-[13px]">
-            {metric.label}
-          </dd>
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center xl:gap-16">
+      <div class="flex flex-col gap-5">
+        <div>
+          <p class="text-sm font-medium text-[var(--foreground-muted)] sm:text-base">
+            {t.introEyebrow}
+          </p>
+          <h2
+            id="home-intro-heading"
+            class="dmo-display-2 mt-4 max-w-lg text-balance text-[var(--foreground)] sm:mt-5"
+          >
+            {t.introHeading}
+          </h2>
         </div>
-      ))}
-    </dl>
+
+        <div class="max-w-xl space-y-4">
+          <p class="dmo-lead text-[var(--foreground-muted)]">
+            <strong class="font-bold text-[var(--foreground)]">DMOS Engineering</strong>{t.introBody1Tail}
+          </p>
+          <p class="text-[15px] leading-relaxed text-[var(--foreground-muted)]">
+            {t.introBody2}
+          </p>
+        </div>
+      </div>
+
+      <AmpModule3D locale={locale} />
+    </div>
   </PageSection>
 
-  <!-- 2. What We Manufacture — Product Lineup & Flagship Hardware (Pure White — visible on first scroll) -->
-  <PageSection surface="white" spacing="editorial">
-    <SectionHeader
-      eyebrow={t.prodEyebrow}
-      heading={t.prodHeading}
-      description={t.prodSub}
-    >
-      <Button
-        slot="action"
-        href={localePath(locale, '/products')}
-        variant="obsidian"
-        size="compact"
-        arrow="right"
+  <!-- 3. Amplifier Solutions for Every Space and Purpose (pascal-audio.com Block 3: row_segments on Dark) -->
+  <PageSection
+    surface="dark"
+    spacing="editorial"
+    ariaLabelledby="home-segments-heading"
+  >
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
+      <h2
+        id="home-segments-heading"
+        class="dmo-display-2 max-w-2xl text-balance text-white"
       >
-        {t.ctaPrimary}
-      </Button>
-    </SectionHeader>
+        {t.solHeadingLine1}
+        <span class="block text-white/60">{t.solHeadingLine2}</span>
+      </h2>
+      <p class="max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
+        {t.solSub}
+      </p>
+    </div>
 
-    {shell.categories.length > 0 ? (
-      <div
-        class={
-          isBentoCategories
-            ? 'mb-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-12 lg:gap-7'
-            : 'mb-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7'
-        }
-      >
-        {shell.categories.map((cat, idx) => {
-          const isHeroTile = isBentoCategories && idx === 0;
-          const isWideSplit = isBentoCategories && idx === 3;
-          const seriesText =
-            cat.children.length > 0
-              ? `${cat.children.length} ${copy.common.seriesWord}`
-              : copy.common.categoryWord;
-
-          if (isHeroTile) {
-            return (
-              <article class="dmo-editorial-fallback dmo-editorial-tile group relative flex min-h-[18rem] flex-col justify-end overflow-hidden text-white sm:col-span-2 lg:col-span-7 lg:min-h-[21.5rem]">
-                {cat.coverMediaId ? (
-                  <img
-                    src={`/api/media/${cat.coverMediaId}`}
-                    alt={cat.name}
-                    loading="lazy"
-                    decoding="async"
-                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center pb-16">
-                    <svg class="h-12 w-12 text-[var(--brand-accent-on-dark)]/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-                      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-                      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                    </svg>
-                  </div>
-                )}
-                <div class="dmo-editorial-scrim absolute inset-0" aria-hidden="true"></div>
-                <div class="relative z-10 p-6 lg:p-8">
-                  <span class="tabular-specs inline-flex rounded-sm bg-black/30 px-2.5 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/90 backdrop-blur-xs">
-                    {seriesText}
-                  </span>
-                  <h3 class="mt-3.5 text-xl font-semibold leading-tight tracking-[-0.02em] text-white lg:text-2xl">
-                    <a
-                      href={localePath(locale, `/products/${cat.slug}`)}
-                      class="transition-colors duration-200 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent)]"
-                    >
-                      {cat.name}
-                    </a>
-                  </h3>
-                  {cat.tagline && (
-                    <p class="mt-2 max-w-lg text-sm leading-relaxed text-white/80">
-                      {cat.tagline}
-                    </p>
-                  )}
-                  <div aria-hidden="true" class="mt-5 flex items-center justify-between border-t border-white/14 pt-4">
-                    <span class="text-xs font-medium tracking-[0.04em] text-white/85 group-hover:text-white">
-                      {isId ? 'Lihat seri & perbandingan' : 'View series & matrix'}
-                    </span>
-                    <CardArrowBadge size="lg" tone="dark" />
-                  </div>
-                </div>
-              </article>
-            );
-          }
-
-          if (isWideSplit) {
-            return (
-              <article class="dmo-card-interactive group relative flex flex-col overflow-hidden sm:col-span-2 sm:grid sm:grid-cols-[46%_1fr] lg:col-span-7">
-                <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden sm:aspect-auto sm:min-h-[15rem]">
-                  {cat.coverMediaId ? (
-                    <img
-                      src={`/api/media/${cat.coverMediaId}`}
-                      alt={cat.name}
-                      loading="lazy"
-                      decoding="async"
-                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div class="flex h-full items-center justify-center">
-                      <div
-                        aria-hidden="true"
-                        class="flex h-14 w-14 items-center justify-center rounded-md bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105"
-                      >
-                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                          <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-                          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-                          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                        </svg>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div class="flex flex-1 flex-col p-6 lg:p-8">
-                  <span class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
-                    {seriesText}
-                  </span>
-                  <h3 class="mt-2.5 text-lg font-semibold leading-snug tracking-[-0.015em] text-[var(--foreground)]">
-                    <a
-                      href={localePath(locale, `/products/${cat.slug}`)}
-                      class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
-                    >
-                      {cat.name}
-                    </a>
-                  </h3>
-                  {cat.tagline && <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
-                  <div aria-hidden="true" class="mt-auto flex items-center justify-between pt-5">
-                    <span class="text-xs font-semibold text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--foreground)]">
-                      {isId ? 'Jelajahi kategori' : 'Explore category'}
-                    </span>
-                    <CardArrowBadge size="lg" />
-                  </div>
-                </div>
-              </article>
-            );
-          }
-
-          return (
-            <article
-              class={`dmo-card-interactive group relative flex flex-col overflow-hidden ${isBentoCategories ? 'lg:col-span-5' : ''}`.trim()}
-            >
-              <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden">
-                {cat.coverMediaId ? (
-                  <img
-                    src={`/api/media/${cat.coverMediaId}`}
-                    alt={cat.name}
-                    loading="lazy"
-                    decoding="async"
-                    class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div class="flex h-full items-center justify-center">
-                    <div
-                      aria-hidden="true"
-                      class="flex h-14 w-14 items-center justify-center rounded-md bg-white/75 text-[var(--brand-eucalyptus)] shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-105"
-                    >
-                      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-                        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-                        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                      </svg>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div class="flex flex-1 flex-col p-6">
-                <span class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
-                  {seriesText}
-                </span>
-                <h3 class="mt-2.5 text-base font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
-                  <a
-                    href={localePath(locale, `/products/${cat.slug}`)}
-                    class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
-                  >
-                    {cat.name}
-                  </a>
-                </h3>
-                {cat.tagline && <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">{cat.tagline}</p>}
-                <div class="mt-auto flex justify-end pt-5">
-                  <CardArrowBadge />
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    ) : (
-      <div class="space-y-8">
-        <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
-          {fallbackShowcase.map((item) => (
-            <article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden">
-              <div class="dmo-media-placeholder aspect-[16/10] overflow-hidden">
-                <img
-                  src={item.image}
-                  alt={item.imageAlt}
-                  loading="lazy"
-                  decoding="async"
-                  class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
-              <div class="flex flex-1 flex-col p-6">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="truncate text-xs font-medium uppercase tracking-[0.11em] text-[var(--brand-eucalyptus)]">
-                    {item.categoryLabel}
-                  </span>
-                  <span class="tabular-specs shrink-0 text-xs text-[var(--foreground-muted)]/75">
-                    {item.code}
-                  </span>
-                </div>
-                <h3 class="mt-2.5 text-base font-semibold leading-snug tracking-[-0.014em] text-[var(--foreground)]">
-                  <a
-                    href={item.href}
-                    class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-eucalyptus)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
-                  >
-                    {item.title}
-                  </a>
-                </h3>
-                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
-                  {item.summary}
-                </p>
-                <div class="mt-auto flex justify-end pt-5">
-                  <CardArrowBadge />
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--surface-hairline)] pt-6">
-          <p class="max-w-xl text-sm leading-relaxed text-[var(--foreground-muted)]">{t.showcaseNote}</p>
-          <div class="flex flex-wrap items-center gap-3">
-            <Button
-              href={localePath(locale, '/contact?type=oem_custom_project')}
-              variant="primary"
-              size="compact"
-              arrow="chevron"
-            >
-              {t.ctaSecondary}
-            </Button>
-            <Button
-              href={localePath(locale, '/downloads')}
-              variant="surface"
-              size="compact"
-            >
-              {copy.nav.downloadsCenter}
-            </Button>
-          </div>
-        </div>
-      </div>
-    )}
-
-    {featuredProducts.length > 0 && (
-      <div class="border-t border-[var(--surface-hairline)] pt-12">
-        <h3 class="dmo-eyebrow mb-7 text-[var(--brand-eucalyptus)]">{t.featHeading}</h3>
-        <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
-          {featuredProducts.map((prod) => <ProductCard product={prod} locale={locale} />)}
-        </div>
-      </div>
-    )}
-  </PageSection>
-
-  <!-- 3. Where Our Amplifiers Power Sound (Signature Warm Mineral-Stone Band) -->
-  <PageSection surface="mineral" spacing="none" containerClass="py-20 lg:py-24">
-    <SectionHeader
-      eyebrow={t.solEyebrow}
-      heading={t.solHeading}
-      description={t.solSub}
-    >
-      <Button
-        slot="action"
-        href={localePath(locale, '/solutions')}
-        variant="surface"
-        size="compact"
-        arrow="right"
-      >
-        {isId ? 'Semua Solusi' : 'All Solutions'}
-      </Button>
-    </SectionHeader>
-
-    <div class="grid gap-6 md:grid-cols-3 lg:gap-7">
+    <div class="dmo-no-scrollbar -mx-6 mt-8 grid snap-x snap-mandatory scroll-px-6 grid-flow-col auto-cols-[78%] gap-4 overflow-x-auto px-6 py-2 sm:auto-cols-[44%] lg:mx-0 lg:mt-14 lg:snap-none lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:py-0">
       {homeApps.map((sol) => (
         <SolutionCard
           variant="editorial"
@@ -875,262 +633,280 @@ const heroControls = isId
           subtitle={sol.subtitle}
           heroMediaId={sol.heroMediaId}
           locale={locale}
+          ctaLabel={isId ? 'Jelajahi' : 'Explore'}
         />
       ))}
     </div>
   </PageSection>
 
-  <!-- 4. About DMOS Engineering & Core Capabilities (Pure White — balanced 6/6 editorial spread) -->
+  <!-- 4. Company Positioning & 4 Quick Navigation Photo Blocks (pascal-audio.com Block 4: row_featured_blocks on Dark) -->
   <PageSection
-    surface="white"
-    spacing="none"
-    containerClass="py-16 lg:py-22"
-    ariaLabelledby="home-intro-heading"
+    surface="dark"
+    spacing="editorial"
+    ariaLabelledby="home-company-heading"
+    class="border-t border-white/10"
   >
-    <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12 xl:gap-16">
-      <div class="lg:col-span-6 lg:pr-2 xl:pr-4">
-        <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
-          {t.introEyebrow}
-        </p>
-        <h2
-          id="home-intro-heading"
-          class="mt-2.5 max-w-lg text-balance dmo-display-2 text-[var(--foreground)]"
-        >
-          {t.introHeading}
-        </h2>
-        <p class="dmo-lead mt-4 max-w-xl text-[var(--foreground-muted)]">
-          {t.introBody1}
-        </p>
-        <p class="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--foreground-muted)]/90">
-          {t.introBody2}
-        </p>
-        <div class="mt-7 flex flex-wrap items-center gap-6">
-          <Button
-            href={localePath(locale, '/about')}
-            variant="charcoal"
-            size="cta"
-            arrow="chevron"
-          >
-            {t.introPrimary}
-          </Button>
-          <a
-            href={localePath(locale, '/downloads')}
-            class="text-sm font-semibold text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 decoration-1 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
-          >
-            {t.introSecondary} →
-          </a>
-        </div>
-      </div>
-
-      <div class="lg:col-span-6">
-        <div class="overflow-hidden rounded-lg bg-[var(--surface-charcoal)] shadow-[var(--shadow-card-hover)]">
-          <img
-            src="/images/about-engineering.webp"
-            alt={
-              isId
-                ? 'Modul amplifier daya OEM Class-D ramping DMOS Engineering dengan heatsink aluminium anodized hitam, koil toroid tembaga, dan PCB hijau arang di atas permukaan batu basalt'
-                : 'Low-profile DMOS Engineering Class-D OEM power amplifier module with matte-black anodized aluminum heatsink, twin copper toroids, and charcoal-green PCB on honed dark basalt'
-            }
-            width="1152"
-            height="864"
-            loading="lazy"
-            decoding="async"
-            class="aspect-[4/3] w-full object-cover object-center"
-          />
-        </div>
-      </div>
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
+      <h2
+        id="home-company-heading"
+        class="dmo-display-2 max-w-3xl text-balance text-white"
+      >
+        {t.companyHeadingLine1}
+        <span class="block text-white/60">
+          <span class="text-white">DMOS Engineering</span>{t.companyHeadingLine2Tail}
+        </span>
+      </h2>
+      <p class="max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
+        {t.companyBody}
+      </p>
     </div>
 
-    <!-- 4-Card Core Engineering Capabilities Strip (icon-led, no duplicate numbering with Quality band) -->
-    <dl class="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-5">
-      {dnaPillars.map((pillar) => (
-        <div class="rounded-lg bg-[var(--surface-stone)]/80 p-6">
-          <div
-            aria-hidden="true"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-md bg-[var(--card)] text-[var(--brand-eucalyptus)] shadow-xs"
-          >
-            {pillar.icon === 'modular' && (
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-                <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-                <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-                <path d="M16.75 13.5v6.5M13.5 16.75H20" />
+    <div class="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:mt-16 xl:grid-cols-4 xl:gap-5">
+      {featuredBlocks.map((block) => (
+        <article class="dmo-editorial-tile group relative flex aspect-square flex-col overflow-hidden bg-[var(--surface-charcoal)] text-white sm:aspect-[4/3]">
+          <img
+            src={block.image}
+            alt={block.imageAlt}
+            loading="lazy"
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+          <div class="dmo-editorial-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>
+          <div class="relative z-10 flex flex-1 flex-col justify-end p-4 sm:p-6 lg:p-7">
+            <div class="flex items-end justify-between gap-2 sm:items-center sm:gap-3">
+              <h3 class="text-[15px] font-semibold leading-snug tracking-[-0.018em] text-white sm:text-lg xl:text-xl">
+                <a
+                  href={block.href}
+                  class="after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--brand-accent-on-dark)]"
+                >
+                  {block.title}
+                </a>
+              </h3>
+              <svg
+                aria-hidden="true"
+                class="h-4 w-4 shrink-0 text-white/85 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white sm:h-5 sm:w-5"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.5 10h11M11 5.5L15.5 10 11 14.5" />
               </svg>
-            )}
-            {pillar.icon === 'cad' && (
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
-                <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
-              </svg>
-            )}
-            {pillar.icon === 'io' && (
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 12h4l2-5 4 10 2-5h4" />
-              </svg>
-            )}
-            {pillar.icon === 'desk' && (
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 18v-1a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v1" />
-                <circle cx="10" cy="7.5" r="3" />
-                <path d="M20 18v-1a2.5 2.5 0 0 0-1.8-2.4M16.2 4.7a3 3 0 0 1 0 5.6" />
-              </svg>
-            )}
+            </div>
           </div>
-          <dt class="mt-4 text-[15px] font-semibold tracking-[-0.012em] text-[var(--foreground)]">
-            {pillar.title}
-          </dt>
-          <dd class="mt-1.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
-            {pillar.detail}
-          </dd>
-        </div>
+        </article>
       ))}
-    </dl>
+    </div>
   </PageSection>
 
-  <!-- 5. How We Partner (3-Tier B2B Model — Shared PartnershipStepper on Warm Stone) -->
-  <PageSection surface="stone" spacing="editorial">
-    <SectionHeader
-      eyebrow={isId ? 'Model Kemitraan' : 'How We Partner'}
-      heading={
-        isId
-          ? 'Tiga jalur kolaborasi sesuai tahap produk Anda.'
-          : 'Three engagement paths built around your roadmap.'
-      }
-      description={
-        isId
-          ? 'Mulai dari modul standar siap integrasi hingga pengembangan bersama dari skematik ke produksi massal.'
-          : 'Move from field-proven modules to tailored adaptations or full joint co-development.'
-      }
-    >
+  <!-- 5. Explore Our Products — 4 Equal White Cards on Soft Grey (pascal-audio.com Block 5: row_collections on Grey) -->
+  <PageSection
+    surface="stone"
+    spacing="editorial"
+    ariaLabelledby="home-products-heading"
+  >
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4 lg:mb-12">
+      <h2
+        id="home-products-heading"
+        class="dmo-display-2 text-balance text-[var(--foreground)]"
+      >
+        {t.prodHeading}
+      </h2>
       <Button
-        slot="action"
-        href={localePath(locale, '/solutions/how-we-partner')}
-        variant="surface"
+        href={localePath(locale, '/products')}
+        variant="link"
         size="compact"
         arrow="right"
       >
-        {isId ? 'Pelajari Alur Kerja' : 'Partnership Guide'}
+        {t.ctaPrimary}
       </Button>
-    </SectionHeader>
+    </div>
 
-    <PartnershipStepper items={shell.partnerships} locale={locale} />
+    {shell.categories.length > 0 ? (
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+        {shell.categories.map((cat) => (
+          <article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden p-3 sm:p-5 lg:p-6">
+            <div class="dmo-media-placeholder aspect-[4/3] w-full overflow-hidden rounded-md">
+              {cat.coverMediaId ? (
+                <img
+                  src={`/api/media/${cat.coverMediaId}`}
+                  alt={cat.name}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div class="flex h-full items-center justify-center">
+                  <div
+                    aria-hidden="true"
+                    class="flex h-12 w-12 items-center justify-center rounded-md bg-white/90 text-[var(--foreground)]/70 shadow-xs transition-transform duration-300 group-hover:scale-105 sm:h-14 sm:w-14"
+                  >
+                    <svg
+                      class="h-5 w-5 sm:h-6 sm:w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+                      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+                      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                    </svg>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div class="mt-3 flex flex-1 flex-col sm:mt-4">
+              <h3 class="text-sm font-bold leading-snug tracking-[-0.016em] text-[var(--foreground)] sm:text-base lg:text-lg">
+                <a
+                  href={localePath(locale, `/products/${cat.slug}`)}
+                  class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-accent-hover)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                >
+                  {cat.name}
+                </a>
+              </h3>
+
+              {cat.tagline && (
+                <p class="mt-1.5 hidden line-clamp-3 text-xs leading-relaxed text-[var(--foreground-muted)] sm:block sm:text-sm">
+                  {cat.tagline}
+                </p>
+              )}
+
+              <div aria-hidden="true" class="mt-auto flex items-center justify-between gap-2 pt-3 sm:pt-5">
+                <span class="text-xs font-semibold text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--foreground)]">
+                  {cat.children.length > 0
+                    ? `${cat.children.length} ${copy.common.seriesWord}`
+                    : isId
+                      ? 'Lihat lini'
+                      : 'Explore'}
+                </span>
+                <CardArrowBadge />
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+        {fallbackShowcase.map((item) => (
+          <article class="dmo-card-interactive group relative flex h-full flex-col overflow-hidden p-3 sm:p-5 lg:p-6">
+            <div class="dmo-media-placeholder aspect-[4/3] w-full overflow-hidden rounded-md">
+              <img
+                src={item.image}
+                alt={item.imageAlt}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+
+            <div class="mt-3 flex flex-1 flex-col sm:mt-4">
+              <h3 class="text-sm font-bold leading-snug tracking-[-0.016em] text-[var(--foreground)] sm:text-base lg:text-lg">
+                <a
+                  href={item.href}
+                  class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-accent-hover)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
+                >
+                  {item.name}
+                </a>
+              </h3>
+
+              <p class="mt-1.5 hidden line-clamp-3 text-xs leading-relaxed text-[var(--foreground-muted)] sm:block sm:text-sm">
+                {item.tagline}
+              </p>
+
+              <div aria-hidden="true" class="mt-auto flex items-center justify-between gap-2 pt-3 sm:pt-5">
+                <span class="text-xs font-semibold text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--foreground)]">
+                  {isId ? 'Lihat lini' : 'Explore'}
+                </span>
+                <CardArrowBadge />
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
   </PageSection>
 
-  <!-- 6. Quality & Validation Commitment (Deep Obsidian Editorial Pause — zero wireframe grid) -->
+  <!-- 6. OEM Performance & Reliability Proof — Text + Media (pascal-audio.com Block 6: row_text_media on Dark) -->
   <PageSection
     surface="dark"
-    spacing="none"
-    containerClass="py-20 lg:py-24"
-    ariaLabelledby="home-quality-heading"
+    spacing="editorial"
+    ariaLabelledby="home-proof-heading"
   >
-    <div class="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
-      <div class="lg:col-span-5">
-        <p class="dmo-eyebrow text-[var(--brand-accent-on-dark)]">
-          {t.qualityEyebrow}
-        </p>
-        <h2
-          id="home-quality-heading"
-          class="dmo-display-2 mt-2.5 text-balance text-white"
-        >
-          {t.qualityHeading}
-        </h2>
-        <p class="dmo-lead mt-4 text-white/75">
-          {t.qualityBody}
-        </p>
-        <div class="mt-7">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center xl:gap-16">
+      <div class="flex flex-col gap-5">
+        <div>
+          <p class="text-sm font-semibold text-white/60 sm:text-base">
+            {t.proofEyebrow}
+          </p>
+          <h2
+            id="home-proof-heading"
+            class="dmo-display-2 mt-4 max-w-xl text-balance text-white sm:mt-5"
+          >
+            {t.proofHeading}
+          </h2>
+        </div>
+
+        <div class="max-w-xl space-y-4">
+          <p class="dmo-lead text-white/75">
+            {t.proofBody1}
+          </p>
+          <p class="text-[15px] leading-relaxed text-white/75">
+            {t.proofBody2}
+          </p>
+        </div>
+
+        <div class="mt-2 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+          <Button
+            href={localePath(locale, '/solutions/how-we-partner')}
+            variant="primary"
+            size="cta"
+            icon="layers"
+            class="w-full justify-center sm:w-auto"
+          >
+            {t.proofPrimaryCta}
+          </Button>
           <Button
             href={localePath(locale, '/policies/iso-quality-compliance')}
             variant="outline-dark"
             size="cta"
-            arrow="chevron"
+            icon="shield"
+            class="w-full justify-center sm:w-auto"
           >
-            {t.qualityCta}
+            {t.proofSecondaryCta}
           </Button>
         </div>
       </div>
 
-      <ol class="divide-y divide-white/10 border-y border-white/10 lg:col-span-7">
-        {qualityProtocols.map((item) => (
-          <li class="grid gap-2.5 py-6 sm:grid-cols-[3.25rem_1fr] sm:items-baseline sm:gap-5">
-            <span class="tabular-specs text-xs font-bold tracking-[0.12em] text-[var(--brand-accent-on-dark)]">
-              {item.index}
-            </span>
-            <div>
-              <h3 class="text-base font-semibold leading-snug tracking-[-0.015em] text-white sm:text-[17px]">
-                {item.title}
-              </h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-white/75">
-                {item.detail}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div class="relative overflow-hidden rounded-lg bg-white/5 shadow-[var(--shadow-card-hover)]">
+        <img
+          src="/images/hero-lab-dark.webp"
+          alt={
+            isId
+              ? 'Validasi termal dan pengujian EMC end-of-line di laboratorium DMOS Engineering'
+              : 'Thermal validation and automated end-of-line EMC verification inside DMOS Engineering laboratory'
+          }
+          loading="lazy"
+          decoding="async"
+          class="aspect-[16/10] w-full object-cover object-center lg:aspect-[5/4]"
+        />
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 to-transparent"
+        ></div>
+        <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 lg:p-6">
+          <span class="tabular-specs inline-flex max-w-full items-center gap-2 rounded-md border border-white/15 bg-black/55 px-3 py-2 text-xs font-medium leading-snug text-white/90 backdrop-blur-md sm:px-3.5">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-[var(--brand-accent-on-dark)]" aria-hidden="true"></span>
+            <span>{t.proofBadge}</span>
+          </span>
+        </div>
+      </div>
     </div>
   </PageSection>
-
-  <!-- 7. Latest Knowledge & Insights (Pure White — tightened bottom margin into closing CTA) -->
-  {shell.latestArticles.length > 0 && (
-    <PageSection surface="white" spacing="none" containerClass="pb-10 pt-16 lg:pb-14 lg:pt-24">
-      <SectionHeader
-        eyebrow={isId ? 'Catatan Teknis' : 'Engineering Journal'}
-        heading={t.insHeading}
-        description={t.insSub}
-      >
-        <Button
-          slot="action"
-          href={localePath(locale, '/insights')}
-          variant="surface"
-          size="compact"
-          arrow="right"
-        >
-          {isId ? 'Semua Artikel' : 'All Insights'}
-        </Button>
-      </SectionHeader>
-      {featuredArticle && (
-        <div class="grid gap-6 lg:grid-cols-12 lg:gap-7">
-          <ArticleCard
-            variant="featured"
-            solo={secondaryArticles.length === 0}
-            slug={featuredArticle.slug}
-            articleType={featuredArticle.articleType}
-            title={featuredArticle.title}
-            excerpt={featuredArticle.excerpt}
-            readingMinutes={featuredArticle.readingMinutes}
-            coverMediaId={featuredArticle.coverMediaId}
-            publishedAt={featuredArticle.publishedAt}
-            locale={locale}
-          />
-
-          {secondaryArticles.length > 0 && (
-            <div class={`flex flex-col gap-6 lg:col-span-5 lg:gap-7 ${secondaryArticles.length > 1 ? 'justify-between' : ''}`.trim()}>
-              {secondaryArticles.map((art) => (
-                <ArticleCard
-                  variant="compact"
-                  horizontal={secondaryArticles.length > 1}
-                  slug={art.slug}
-                  articleType={art.articleType}
-                  title={art.title}
-                  excerpt={art.excerpt}
-                  readingMinutes={art.readingMinutes}
-                  coverMediaId={art.coverMediaId}
-                  publishedAt={art.publishedAt}
-                  locale={locale}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </PageSection>
-  )}
-
-  <!-- 8. Engineering Partnership CTA Band (Warm stone panel sitting flush above the deep obsidian footer) -->
-  <ClosingCtaSection
-    locale={locale}
-    surface="white"
-    spacing="closing"
-    heading={t.finalHeading}
-    description={t.finalSub}
-  />
 </PublicLayout>

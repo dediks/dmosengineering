@@ -182,7 +182,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
         data-search-toolbar-form="true"
         class="lg:sticky lg:top-24 lg:col-span-3 lg:border-r lg:border-[var(--border)] lg:pr-8"
       >
-        <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-stone)]/55 p-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-stone)]/55 p-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
           <!-- Sidebar Header + Mobile Collapse Toggle -->
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
@@ -190,7 +190,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                 {copy.common.filter}
               </h2>
               {sidebarFilterCount > 0 && (
-                <span class="tabular-specs inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-[var(--brand-accent)] px-1.5 text-xs font-bold text-white">
+                <span class="tabular-specs inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-[var(--foreground)] px-1.5 text-xs font-bold text-white">
                   {sidebarFilterCount}
                 </span>
               )}
@@ -200,7 +200,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
               {hasActiveFilters && (
                 <a
                   href={resetAllHref}
-                  class="text-xs font-semibold text-[var(--brand-accent)] transition-colors hover:text-[var(--brand-accent-hover)] hover:underline"
+                  class="text-xs font-semibold text-[var(--foreground-muted)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-[var(--foreground)] hover:decoration-[var(--foreground)]"
                 >
                   {copy.common.reset}
                 </a>
@@ -211,7 +211,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                 data-toolbar-filter-toggle="true"
                 aria-expanded={sidebarFilterCount > 0 ? 'true' : 'false'}
                 aria-controls="catalog-filter-panel"
-                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-expanded:border-transparent aria-expanded:bg-[var(--brand-accent)] aria-expanded:text-white lg:hidden"
+                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-expanded:border-transparent aria-expanded:bg-[var(--foreground)] aria-expanded:text-white lg:hidden"
               >
                 <span>{isId ? 'Opsi' : 'Options'}</span>
                 <svg
@@ -294,15 +294,20 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                       aria-current={!categoryParam ? 'page' : undefined}
                       class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                         !categoryParam
-                          ? 'border-l-2 border-l-[var(--brand-accent)] bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                          ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
                           : 'font-medium text-[var(--foreground)] hover:bg-[var(--surface-stone)]'
                       }`}
                     >
-                      <span class="truncate">{isId ? 'Semua Produk' : 'All Products'}</span>
+                      <span class="flex min-w-0 items-center gap-2">
+                        {!categoryParam && (
+                          <span class="h-3.5 w-[3px] shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                        )}
+                        <span class="truncate">{isId ? 'Semua Produk' : 'All Products'}</span>
+                      </span>
                       <span
                         class={`tabular-specs shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold leading-none ${
                           !categoryParam
-                            ? 'bg-[var(--brand-accent)]/12 text-[var(--brand-accent)]'
+                            ? 'bg-[var(--foreground)] text-white'
                             : 'text-[var(--foreground-muted)]'
                         }`}
                       >
@@ -322,17 +327,22 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                           aria-current={isActive ? 'page' : undefined}
                           class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                             isActive
-                              ? 'border-l-2 border-l-[var(--brand-accent)] bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                              ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
                               : isEmpty
                                 ? 'text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)] hover:text-[var(--foreground-muted)]'
                                 : 'font-medium text-[var(--foreground)] hover:bg-[var(--surface-stone)]'
                           }`}
                         >
-                          <span class="truncate">{cat.name}</span>
+                          <span class="flex min-w-0 items-center gap-2">
+                            {isActive && (
+                              <span class="h-3.5 w-[3px] shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                            )}
+                            <span class="truncate">{cat.name}</span>
+                          </span>
                           <span
                             class={`tabular-specs shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-semibold leading-none ${
                               isActive
-                                ? 'bg-[var(--brand-accent)]/12 text-[var(--brand-accent)]'
+                                ? 'bg-[var(--foreground)] text-white'
                                 : isEmpty
                                   ? 'text-[var(--foreground-muted)]/45'
                                   : 'text-[var(--foreground-muted)]'
@@ -354,16 +364,21 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                                     aria-current={isChildActive ? 'page' : undefined}
                                     class={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                                       isChildActive
-                                        ? 'border-l-2 border-l-[var(--brand-accent)] bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                                        ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
                                         : isChildEmpty
                                           ? 'text-[var(--foreground-muted)]/50 hover:bg-[var(--surface-stone)] hover:text-[var(--foreground-muted)]'
                                           : 'text-[var(--foreground-muted)] hover:bg-[var(--surface-stone)] hover:text-[var(--foreground)]'
                                     }`}
                                   >
-                                    <span class="truncate">{child.name}</span>
+                                    <span class="flex min-w-0 items-center gap-2">
+                                      {isChildActive && (
+                                        <span class="h-3 w-[3px] shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                                      )}
+                                      <span class="truncate">{child.name}</span>
+                                    </span>
                                     <span
-                                      class={`tabular-specs shrink-0 text-xs font-medium ${
-                                        isChildActive ? 'text-[var(--brand-accent)]' : 'text-[var(--foreground-muted)]/75'
+                                      class={`tabular-specs shrink-0 text-xs font-semibold ${
+                                        isChildActive ? 'text-[var(--foreground)]' : 'text-[var(--foreground-muted)]/75'
                                       }`}
                                     >
                                       {child.productCount}
@@ -400,7 +415,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                         aria-current={isActive ? 'true' : undefined}
                         class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                           isActive
-                            ? 'bg-[var(--brand-accent-soft)] font-semibold text-[var(--brand-accent)]'
+                            ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
                             : isEmpty
                               ? 'text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)] hover:text-[var(--foreground-muted)]'
                               : 'text-[var(--foreground-muted)] hover:bg-[var(--surface-stone)] hover:text-[var(--foreground)]'
@@ -424,8 +439,8 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                           <span class="truncate">{opt.label}</span>
                         </span>
                         <span
-                          class={`tabular-specs shrink-0 text-xs font-medium ${
-                            isActive ? 'text-[var(--brand-accent)]' : 'text-[var(--foreground-muted)]/75'
+                          class={`tabular-specs shrink-0 text-xs font-semibold ${
+                            isActive ? 'text-[var(--foreground)]' : 'text-[var(--foreground-muted)]/75'
                           }`}
                         >
                           {opt.count}
@@ -437,22 +452,22 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
               </ul>
             </nav>
 
-            <!-- Light Engineering Consultation Note (60-30-10 calm tint, desktop) -->
-            <div class="hidden rounded-lg border border-[var(--brand-accent)]/20 bg-[var(--brand-accent-soft)]/70 p-4 lg:block">
-              <p class="dmo-eyebrow text-[var(--brand-accent)]">
+            <!-- Anodized Obsidian Engineering Consultation Card (architectural counterweight at rail foot, desktop) -->
+            <div class="hidden rounded-lg border border-white/10 bg-[var(--surface-charcoal)] p-5 text-white shadow-[var(--shadow-card)] lg:block">
+              <p class="dmo-eyebrow text-white/60">
                 {isId ? 'Adaptasi OEM / ODM+' : 'OEM & Custom Engineering'}
               </p>
-              <p class="mt-1.5 text-sm font-semibold leading-snug text-[var(--foreground)]">
+              <p class="mt-1.5 text-sm font-semibold leading-snug text-white">
                 {isId ? 'Butuh daya, I/O, atau dimensi khusus?' : 'Need custom rails, I/O, or footprint?'}
               </p>
-              <p class="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">
+              <p class="mt-1 text-xs leading-relaxed text-[var(--on-dark-muted)]">
                 {isId
                   ? 'Adaptasi modul standar atau co-development penuh bersama tim engineering kami.'
                   : 'Tailor standard platforms or co-develop bespoke hardware with our engineers.'}
               </p>
               <a
                 href={localePath(locale, '/contact?type=oem_custom_project')}
-                class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-accent)] transition-colors hover:text-[var(--brand-accent-hover)] hover:underline"
+                class="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-accent-on-dark)] transition-colors hover:underline"
               >
                 <span>{isId ? 'Diskusi dengan Engineer' : 'Talk to Engineers'}</span>
                 <span aria-hidden="true">→</span>
@@ -494,7 +509,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                 {activeSubSeries.map((sub) => (
                   <a
                     href={buildCatalogHref({ catSlug: sub.slug })}
-                    class="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-accent)]/45 hover:bg-[var(--brand-accent-soft)] hover:text-[var(--brand-accent)]"
+                    class="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/40 hover:bg-[var(--surface-stone)]"
                   >
                     <span>{sub.name}</span>
                     <span class="tabular-specs text-[var(--foreground-muted)]">{sub.productCount}</span>
@@ -514,7 +529,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                     <span aria-hidden="true" class="hidden h-3.5 w-px bg-[var(--border)] sm:inline-block"></span>
                     <a
                       href="#series-matrix-heading"
-                      class="inline-flex items-center gap-1 rounded-sm bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                      class="inline-flex items-center gap-1.5 rounded-sm bg-[var(--surface-stone)] px-2.5 py-1 font-semibold text-[var(--brand-accent-hover)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
                     >
                       <span>{isId ? 'Bandingkan di matriks ↓' : 'Compare in matrix ↓'}</span>
                     </a>
@@ -578,7 +593,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                     title={isId ? 'Tampilan grid' : 'Grid view'}
                     class={`inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
                       viewMode === 'grid'
-                        ? 'bg-[var(--card)] text-[var(--brand-accent)] shadow-xs'
+                        ? 'bg-[var(--card)] text-[var(--foreground)] shadow-xs'
                         : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                     }`}
                   >
@@ -597,7 +612,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                     title={isId ? 'Tampilan daftar spesifikasi' : 'Spec list view'}
                     class={`inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
                       viewMode === 'list'
-                        ? 'bg-[var(--card)] text-[var(--brand-accent)] shadow-xs'
+                        ? 'bg-[var(--card)] text-[var(--foreground)] shadow-xs'
                         : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                     }`}
                   >
@@ -610,7 +625,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
               </div>
             </div>
 
-            <!-- Removable Active Filter Pills (clean Engineering Blue tint) -->
+            <!-- Removable Active Filter Pills (Solid Monochrome with Apple Sky Blue dismiss hover) -->
             {hasActiveFilters && (
               <div class="mb-6 flex flex-wrap items-center gap-2 text-xs">
                 <span class="font-medium text-[var(--foreground-muted)]">
@@ -621,10 +636,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                   <a
                     href={buildCatalogHref({ catSlug: null })}
                     title={isId ? 'Hapus filter kategori' : 'Clear category filter'}
-                    class="inline-flex items-center gap-1.5 rounded-sm border border-[var(--brand-accent)]/25 bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                    class="group inline-flex items-center gap-1.5 rounded-sm bg-[var(--foreground)] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[var(--surface-charcoal-deep)]"
                   >
                     <span>{activeCategoryName}</span>
-                    <span aria-hidden="true">×</span>
+                    <span aria-hidden="true" class="text-white/70 transition-colors group-hover:text-[var(--brand-accent-on-dark)]">×</span>
                   </a>
                 )}
 
@@ -632,10 +647,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                   <a
                     href={buildCatalogHref({ app: null })}
                     title={isId ? 'Hapus filter aplikasi' : 'Clear application filter'}
-                    class="inline-flex items-center gap-1.5 rounded-sm border border-[var(--brand-accent)]/25 bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                    class="group inline-flex items-center gap-1.5 rounded-sm bg-[var(--foreground)] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[var(--surface-charcoal-deep)]"
                   >
                     <span>{activeAppLabel}</span>
-                    <span aria-hidden="true">×</span>
+                    <span aria-hidden="true" class="text-white/70 transition-colors group-hover:text-[var(--brand-accent-on-dark)]">×</span>
                   </a>
                 )}
 
@@ -643,16 +658,16 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                   <a
                     href={buildCatalogHref({ q: null })}
                     title={isId ? 'Hapus kata kunci' : 'Clear search query'}
-                    class="inline-flex items-center gap-1.5 rounded-sm border border-[var(--brand-accent)]/25 bg-[var(--brand-accent-soft)] px-2.5 py-1 font-semibold text-[var(--brand-accent)] transition-colors hover:bg-[var(--brand-accent)] hover:text-white"
+                    class="group inline-flex items-center gap-1.5 rounded-sm bg-[var(--foreground)] px-2.5 py-1 font-semibold text-white transition-colors hover:bg-[var(--surface-charcoal-deep)]"
                   >
                     <span class="tabular-specs">“{queryFilter}”</span>
-                    <span aria-hidden="true">×</span>
+                    <span aria-hidden="true" class="text-white/70 transition-colors group-hover:text-[var(--brand-accent-on-dark)]">×</span>
                   </a>
                 )}
 
                 <a
                   href={resetAllHref}
-                  class="ml-1 font-semibold text-[var(--foreground-muted)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-[var(--brand-accent)] hover:decoration-[var(--brand-accent)]"
+                  class="ml-1 font-semibold text-[var(--foreground-muted)] underline decoration-[var(--border)] underline-offset-4 transition-colors hover:text-[var(--foreground)] hover:decoration-[var(--foreground)]"
                 >
                   {isId ? 'Hapus semua' : 'Clear all'}
                 </a>
@@ -713,11 +728,11 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
         {catalog.products.map((prod) => {
           const valueByKey = new Map(prod.matrixSpecs.map((s) => [s.key, s.value]));
           return (
-            <tr class="transition-colors hover:bg-[var(--brand-accent-soft)]/50">
+            <tr class="transition-colors hover:bg-[var(--surface-stone)]/60">
               <td class="sticky left-0 bg-[var(--card)] px-3.5 py-3">
                 <a
                   href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)}
-                  class="font-semibold text-[var(--foreground)] transition-colors hover:text-[var(--brand-accent)] hover:underline"
+                  class="font-semibold text-[var(--foreground)] transition-colors hover:underline"
                 >
                   {prod.name}
                 </a>
@@ -732,7 +747,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, q: null, sort:
                 <div class="inline-flex items-center gap-3">
                   <a
                     href={localePath(locale, `/products/${prod.categorySlug}/${prod.slug}`)}
-                    class="text-xs font-semibold text-[var(--brand-accent)] underline decoration-[var(--brand-accent)]/40 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent)]"
+                    class="text-xs font-semibold text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent-hover)]"
                   >
                     {copy.common.viewDetails}
                   </a>

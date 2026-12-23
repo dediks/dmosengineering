@@ -91,6 +91,7 @@ describe('M1.1 — Pascal Audio + Soft Green Design Tokens & Self-Hosted Fonts',
   it('serves genuine self-hosted WOFF2 binaries from public/fonts without external font CDNs', () => {
     const expectedFonts = [
       'manrope-latin-wght-normal.woff2',
+      'michroma-latin-400-normal.woff2',
       'space-grotesk-latin-wght-normal.woff2',
       'jetbrains-mono-latin-400-normal.woff2',
       'jetbrains-mono-latin-600-normal.woff2',
@@ -161,10 +162,11 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     expect(sageSubmitHtml).toContain('text-[var(--primary-foreground)]');
 
     const navHtml = await container.renderToString(Button, {
-      props: { variant: 'nav', shape: 'pill', size: 'compact', href: '/contact' },
+      props: { variant: 'nav', shape: 'pill', size: 'compact', href: '/contact', icon: 'mail' },
       slots: { default: 'Get in Touch' },
     });
     expect(navHtml).toContain('var(--nav-cta-bg)');
+    expect(navHtml).toContain('m2.5 4.25 5.5 4.25 5.5-4.25');
 
     const charcoalHtml = await container.renderToString(Button, {
       props: { variant: 'charcoal', shape: 'pill', size: 'compact', type: 'submit' },
@@ -189,10 +191,33 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     expect(surfaceHtml).toContain('hover:border-[var(--brand-eucalyptus)]/45');
 
     const outlineAccentHtml = await container.renderToString(Button, {
-      props: { variant: 'outline-accent', shape: 'pill', size: 'sm', href: '/api/downloads/1' },
+      props: { variant: 'outline-accent', shape: 'pill', size: 'sm', href: '/api/downloads/1', icon: 'download' },
       slots: { default: 'Download' },
     });
     expect(outlineAccentHtml).toContain('hover:bg-[var(--brand-accent)]');
+    expect(outlineAccentHtml).toContain('<svg');
+    expect(outlineAccentHtml).toContain('M8 2.5v7.5');
+
+    const sendButtonHtml = await container.renderToString(Button, {
+      props: { variant: 'primary', size: 'cta', type: 'submit', icon: 'send' },
+      slots: { default: 'Submit Inquiry' },
+    });
+    expect(sendButtonHtml).toContain('<svg');
+    expect(sendButtonHtml).toContain('M13.75 2.25');
+
+    const catalogObsidianHtml = await container.renderToString(Button, {
+      props: { variant: 'obsidian', size: 'compact', href: '/products', icon: 'catalog' },
+      slots: { default: 'Explore Product Catalog' },
+    });
+    expect(catalogObsidianHtml).toContain('text-[var(--brand-accent-on-dark)]');
+    const catalogLinkHtml = await container.renderToString(Button, {
+      props: { variant: 'link', size: 'compact', href: '/products', arrow: 'right' },
+      slots: { default: 'Explore Product Catalog' },
+    });
+    expect(catalogLinkHtml).toContain('bg-transparent');
+    expect(catalogLinkHtml).toContain('text-[var(--brand-accent-hover)]');
+    expect(catalogLinkHtml).toContain('underline-offset-4');
+    expect(catalogLinkHtml).toContain('M3 8h10M9 4l4 4-4 4');
   });
 
   it('renders shared public primitives (FilterChip, SelectField, PageHero, CtaBand, SectionHeader)', async () => {

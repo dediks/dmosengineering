@@ -30,6 +30,7 @@ import { sanitizeSearchQuery, searchPublicCatalog } from '../src/lib/public/sear
 import { calculateContrastRatio } from '../src/lib/theme/tokens.ts';
 import SolutionCard from '../src/components/public/SolutionCard.astro';
 import ProductCard from '../src/components/public/ProductCard.astro';
+import AmpModule3D from '../src/components/public/AmpModule3D.astro';
 import ArticleCard from '../src/components/public/ArticleCard.astro';
 import PageSection from '../src/components/public/PageSection.astro';
 import PublicStateCard from '../src/components/public/PublicStateCard.astro';
@@ -174,6 +175,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
   it('keeps zero innerHTML/alert/spinner/DB-queries across public components and client scripts', () => {
     const files = [
       path.join(ROOT_DIR, 'src/scripts/public-nav.ts'),
+      path.join(ROOT_DIR, 'src/scripts/amp-3d-viewer.ts'),
       path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'),
       ...walk(path.join(ROOT_DIR, 'src/components/public')),
     ];
@@ -219,35 +221,46 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
       expect(content, rel).not.toContain('TECH NOTE');
     }
 
-    // Homepage & sub-pages reuse the same canonical building blocks (DRY architecture).
+    // Homepage follows pascal-audio.com's exact 6-section structure and sequence:
+    // 1. Hero Slider -> 2. Text+Media Intro (White) -> 3. Solutions Segments (Dark) ->
+    // 4. Company + 4 Featured Blocks (Dark) -> 5. Explore Our Products 4-Col (Grey) -> 6. Proof Text+Media (Dark)
     expect(homeSource).not.toContain('emptyCatalogNote');
     expect(homeSource).toContain('fallbackShowcase');
-    expect(homeSource).toContain('heroMetrics');
+    expect(homeSource).toContain('featuredBlocks');
     expect(homeSource).toContain('dmo-editorial-scrim');
-    expect(homeSource).toContain('lg:col-span-7');
-    expect(homeSource).toContain('qualityProtocols');
     expect(homeSource).toContain('footerTopSpacing={false}');
     expect(homeSource).toContain('<PageSection');
     expect(homeSource).toContain('<SolutionCard');
     expect(homeSource).toContain('variant="editorial"');
-    expect(homeSource).toContain('<PartnershipStepper');
-    expect(homeSource).toContain('<ArticleCard');
-    expect(homeSource).toContain('<ClosingCtaSection');
+    expect(homeSource).toContain('auto-cols-[78%]');
+    expect(homeSource).toContain('snap-x snap-mandatory');
+    expect(homeSource).toContain('variant="link"');
+    expect(homeSource).toContain('variant="outline-dark"');
+    expect(homeSource).toContain('lg:grid-cols-4');
+    expect(homeSource).toContain('<AmpModule3D');
+    expect(homeSource).toContain('aspect-[16/10] w-full object-cover object-center lg:aspect-[5/4]');
+    expect(homeSource).toContain('grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4');
     expect(homeSource).not.toContain('quoteCite');
     expect(homeSource).not.toContain('Regional Pro-Audio Manufacturer');
     expect(homeSource).not.toContain('border-t-2 border-t-[var(--brand-accent)]');
-    expect(homeSource).toContain('pb-10 pt-16 lg:pb-14 lg:pt-24');
-    expect(homeSource).toContain('aspect-[4/3] w-full object-cover object-center');
-    expect(homeSource).toContain('variant="obsidian"');
-    expect(homeSource).toContain('variant="surface"');
-    expect(homeSource).toContain('variant="charcoal"');
     expect(homeSource).not.toContain('Repeatable Batch QA');
     expect(homeSource).not.toContain('catalog taxonomy');
     expect(homeSource).not.toContain('articleType.replaceAll');
-    expect(homeSource).toContain("value: 'B2B & OEM'");
-    // Hardware-first slide 1 & Products section before Solutions section.
+    // Verify strict top-to-bottom 6-section ordering matching pascal-audio.com
+    const idxHero = homeSource.indexOf('data-hero-carousel="true"');
+    const idxIntro = homeSource.indexOf('id="home-intro-heading"');
+    const idxSegments = homeSource.indexOf('id="home-segments-heading"');
+    const idxCompany = homeSource.indexOf('id="home-company-heading"');
+    const idxProducts = homeSource.indexOf('id="home-products-heading"');
+    const idxProof = homeSource.indexOf('id="home-proof-heading"');
+    expect(idxHero).toBeGreaterThan(-1);
+    expect(idxHero).toBeLessThan(idxIntro);
+    expect(idxIntro).toBeLessThan(idxSegments);
+    expect(idxSegments).toBeLessThan(idxCompany);
+    expect(idxCompany).toBeLessThan(idxProducts);
+    expect(idxProducts).toBeLessThan(idxProof);
+    // Hardware-first slide 1
     expect(homeSource.indexOf("id: 'class-d-modules'")).toBeLessThan(homeSource.indexOf("id: 'global-reach'"));
-    expect(homeSource.indexOf('heading={t.prodHeading}')).toBeLessThan(homeSource.indexOf('surface="mineral"'));
 
     // Sub-pages share the exact same reusable primitives with zero inline toolbar scripts.
     const catalogView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/CatalogView.astro'), 'utf8');
@@ -291,7 +304,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
 
     const publicLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'), 'utf8');
     expect(publicLayout).toContain('footerTopSpacing = true');
-    expect(publicLayout).toContain('data-public-theme="carbon-blue"');
+    expect(publicLayout).toContain('data-public-theme="monochrome-blue"');
     // Desktop navbar places Products before Partnering to match mobile & visitor intent.
     expect(publicLayout.indexOf('data-mega-menu="products"')).toBeLessThan(
       publicLayout.indexOf('data-mega-menu="partnering"'),
@@ -304,17 +317,26 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     const globalCss = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/global.css'), 'utf8');
     const placeholderMatch = globalCss.match(/\.dmo-media-placeholder\s*\{[^}]*\}/);
     expect(placeholderMatch?.[0]).not.toContain('background-size: 24px 24px');
-    expect(globalCss).toContain("html[data-public-theme='carbon-blue']");
-    expect(globalCss).toContain('--brand-accent: #1D4ED8;');
-    expect(globalCss).toContain('--brand-accent-hover: #1E40AF;');
-    expect(globalCss).toContain('--brand-accent-soft: #EFF6FF;');
-    expect(globalCss).toContain('--brand-accent-on-dark: #60A5FA;');
+    expect(globalCss).toContain("html[data-public-theme='monochrome-blue']");
+    expect(globalCss).toContain('--brand-accent: #0071E3;');
+    expect(globalCss).toContain('--brand-accent-hover: #0066CC;');
+    expect(globalCss).toContain('--brand-accent-soft: #F5F5F7;');
+    expect(globalCss).toContain('--brand-accent-on-dark: #2997FF;');
+    expect(globalCss).toContain('--brand-eucalyptus: #5C5C60;');
     expect(globalCss).toContain('--primary-foreground: #FFFFFF;');
-    expect(globalCss).toContain('--surface-charcoal: #111315;');
-    expect(globalCss).toContain('--surface-stone: #F4F6F9;');
+    expect(globalCss).toContain('--surface-charcoal: #121213;');
+    expect(globalCss).toContain('--surface-stone: #F5F5F7;');
+    expect(globalCss).toContain('--radius: 1.25rem;');
+    expect(globalCss).toContain('--radius-sm: 0.75rem;');
+    expect(globalCss).toContain('--radius-md: 1rem;');
+    expect(globalCss).toContain('--radius-lg: 1.75rem;');
+    expect(globalCss).toContain("html[data-public-theme='monochrome-blue'] .dmo-btn");
     expect(globalCss).not.toContain('.dmo-page-hero::before');
     expect(globalCss).not.toContain('rgb(163 217 177');
     expect(globalCss).not.toContain('rgb(74 99 83');
+    expect(globalCss).not.toContain('rgb(37 99 235');
+    expect(globalCss).not.toContain('#1D4ED8');
+    expect(globalCss).not.toContain('#60A5FA');
     expect(globalCss).not.toContain('#242C28');
     expect(globalCss).not.toContain('#E5B97C');
     expect(globalCss).not.toContain('#984B1D');
@@ -331,14 +353,14 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('clamp(1.45rem, 1.1rem + 1vw, 2.125rem)');
     expect(globalCss).toContain('clamp(0.9375rem, 0.89rem + 0.14vw, 1.0625rem)');
 
-    // Verify WCAG accessibility ratios for the Clean Carbon + Engineering Blue 60-30-10 color system.
-    expect(calculateContrastRatio('#FFFFFF', '#1D4ED8')).toBeGreaterThanOrEqual(6.5);
-    expect(calculateContrastRatio('#FFFFFF', '#1E40AF')).toBeGreaterThanOrEqual(8.0);
-    expect(calculateContrastRatio('#1D4ED8', '#FFFFFF')).toBeGreaterThanOrEqual(6.5);
-    expect(calculateContrastRatio('#1D4ED8', '#F4F6F9')).toBeGreaterThanOrEqual(6.0);
-    expect(calculateContrastRatio('#1D4ED8', '#EFF6FF')).toBeGreaterThanOrEqual(6.0);
-    expect(calculateContrastRatio('#60A5FA', '#111315')).toBeGreaterThanOrEqual(7.0);
-    expect(calculateContrastRatio('#111315', '#FFFFFF')).toBeGreaterThanOrEqual(15.0);
+    // Verify WCAG accessibility ratios for the Architectural Monochrome + Apple Action Blue system.
+    expect(calculateContrastRatio('#FFFFFF', '#0071E3')).toBeGreaterThanOrEqual(4.5);
+    expect(calculateContrastRatio('#FFFFFF', '#0066CC')).toBeGreaterThanOrEqual(5.5);
+    expect(calculateContrastRatio('#0066CC', '#FFFFFF')).toBeGreaterThanOrEqual(5.5);
+    expect(calculateContrastRatio('#0066CC', '#F5F5F7')).toBeGreaterThanOrEqual(5.0);
+    expect(calculateContrastRatio('#2997FF', '#121213')).toBeGreaterThanOrEqual(6.0);
+    expect(calculateContrastRatio('#1D1D1F', '#FFFFFF')).toBeGreaterThanOrEqual(16.0);
+    expect(calculateContrastRatio('#5C5C60', '#F5F5F7')).toBeGreaterThanOrEqual(6.0);
 
     const sectionHeader = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/SectionHeader.astro'), 'utf8');
     expect(sectionHeader).toContain('text-[var(--brand-eucalyptus)]');
@@ -348,6 +370,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).toContain("addEventListener('animationend'");
     expect(navScript).toContain('IntersectionObserver');
     expect(navScript).toContain('initSearchToolbars');
+    expect(navScript).toContain('initAmp3DLoaders');
     expect(navScript).not.toContain('setInterval');
     // Hero carousel loops continuously and never pauses on hover or focus — only explicit stop / offscreen.
     expect(navScript).not.toContain("addEventListener('mouseenter'");
@@ -467,6 +490,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(editorialSolHtml).toContain('aspect-[4/5]');
     expect(editorialSolHtml).toContain('dmo-editorial-scrim');
     expect(editorialSolHtml).toContain('70V/100V mixed mode');
+    expect(editorialSolHtml).toContain('href="/solutions/commercial-audio"');
+    expect(editorialSolHtml).toContain('after:absolute after:inset-0 after:z-10');
+    // Single full-card overlay wrapper ensures stretched link covers the entire card including the bottom Explore pill.
+    expect((editorialSolHtml.match(/relative z-10/g) ?? []).length).toBe(1);
 
     const featuredArtHtml = await container.renderToString(ArticleCard, {
       props: {
@@ -482,6 +509,16 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     });
     expect(featuredArtHtml).toContain('dmo-card-interactive');
     expect(featuredArtHtml).toContain('lg:col-span-7');
+
+    const amp3dHtml = await container.renderToString(AmpModule3D, {
+      props: { locale: 'en' },
+    });
+    expect(amp3dHtml).toContain('data-amp3d-viewer="true"');
+    expect(amp3dHtml).toContain('data-amp3d-stage="true"');
+    expect(amp3dHtml).toContain('data-amp3d-explode="true"');
+    expect(amp3dHtml).toContain('Exploded View');
+    expect(amp3dHtml).toContain('/images/about-engineering.webp');
+    expect(amp3dHtml).toContain('aspect-[4/3]');
   });
 
   it('renders clean SVG fallback emblems with zero wireframe labels when card media is missing', async () => {

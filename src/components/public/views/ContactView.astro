@@ -77,14 +77,14 @@ const inputClass =
         {result?.data && (
           <div
             role="status"
-            class="mb-8 rounded-lg border border-[var(--brand-accent)]/35 bg-[var(--brand-accent-soft)] p-6 text-[var(--foreground)] shadow-[var(--shadow-card)]"
+            class="mb-8 rounded-lg border border-[var(--brand-accent)]/30 bg-[var(--brand-accent-soft)] p-6 text-[var(--foreground)] shadow-[var(--shadow-card)]"
           >
             <h2 class="text-lg font-semibold">
               {isId ? 'Terima kasih — Pengajuan Anda telah diterima!' : 'Thank you — Your inquiry has been received!'}
             </h2>
             <p class="mt-2 text-sm">
               {isId ? 'Nomor referensi Anda:' : 'Your reference number:'}{' '}
-              <strong class="tabular-specs rounded bg-white/80 px-2 py-0.5">{result.data.referenceNo}</strong>
+              <strong class="tabular-specs rounded-sm bg-white/80 px-2 py-0.5">{result.data.referenceNo}</strong>
             </p>
             <p class="mt-2 text-xs text-[var(--brand-eucalyptus)]">
               {isId
@@ -206,7 +206,7 @@ const inputClass =
             <p class="text-xs text-[var(--foreground-muted)]">
               {isId ? 'Data Anda digunakan hanya untuk menanggapi permintaan ini.' : 'Your contact details are used strictly to respond to this inquiry.'}
             </p>
-            <Button type="submit" variant="primary" size="cta" arrow="chevron" class="px-7">
+            <Button type="submit" variant="primary" size="cta" icon="send" class="px-7">
               {isId ? 'Kirim Pengajuan' : 'Submit Inquiry'}
             </Button>
           </div>
@@ -233,7 +233,7 @@ const inputClass =
               <dd class="mt-1">
                 <a
                   href={`mailto:${shell.company.salesEmail}`}
-                  class="tabular-specs text-xs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
+                  class="tabular-specs text-xs font-medium text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent-hover)]"
                 >
                   {shell.company.salesEmail}
                 </a>

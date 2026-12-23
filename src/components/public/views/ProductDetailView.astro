@@ -129,7 +129,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
               {product.heroMediaId && (
                 <figcaption
                   data-gallery-main-caption="true"
-                  class="border-t border-white/10 bg-black/20 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] text-white/75"
+                  class="border-t border-white/10 bg-black/20 px-5 py-3 text-xs font-medium uppercase tracking-[0.12em] text-white/75"
                 >
                   {isId ? 'Tampilan Utama' : 'Primary View'}
                 </figcaption>
@@ -212,7 +212,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                 href={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
                 variant="primary"
                 size="cta"
-                arrow="chevron"
+                icon="quote"
               >
                 {copy.common.requestQuote}
               </Button>
@@ -221,7 +221,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                   href="#technical-downloads"
                   variant="outline-dark"
                   size="cta"
-                  arrow="down"
+                  icon="download"
                 >
                   {copy.common.jumpToDownloads}
                 </Button>
@@ -328,7 +328,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
             href={localePath(locale, '/downloads')}
             variant="surface"
             size="compact"
-            arrow="right"
+            icon="download"
           >
             {copy.nav.downloadsCenter}
           </Button>
@@ -372,7 +372,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                   href={localePath(locale, `/solutions/${sol.slug}`)}
                   variant="surface"
                   size="compact"
-                  arrow="right"
+                  icon="cpu"
                 >
                   {sol.title}
                 </Button>

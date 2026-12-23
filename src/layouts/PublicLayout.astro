@@ -55,10 +55,12 @@ const shell = providedShell ?? (await publicRuntime.getSiteShell(locale));
 const policyLinks = shell.footerPolicies.filter((p) => p.slug !== 'about');
 const navApplications = shell.applications.length > 0 ? shell.applications : copy.fallbackApps;
 const currentYear = new Date().getUTCFullYear();
+const [brandPrimary, ...brandSecondaryParts] = shell.company.brandName.trim().split(/\s+/);
+const brandSecondary = brandSecondaryParts.join(' ');
 ---
 
 <!doctype html>
-<html lang={locale} data-public-theme="carbon-blue">
+<html lang={locale} data-public-theme="monochrome-blue">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -85,7 +87,7 @@ const currentYear = new Date().getUTCFullYear();
     />
     <link
       rel="preload"
-      href="/fonts/space-grotesk-latin-wght-normal.woff2"
+      href="/fonts/michroma-latin-400-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin="anonymous"
@@ -115,12 +117,12 @@ const currentYear = new Date().getUTCFullYear();
       data-mobile-open="false"
     >
       <div class="dmo-container flex h-[72px] items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        <!-- Zone 1 (Left): Brand Logo + Space Grotesk Wordmark -->
+        <!-- Zone 1 (Left): Brand Logo + Michroma Wide Technical Wordmark -->
         <a
           href={localePath(locale, '/')}
           aria-label="DMOS Engineering — Home"
           title="DMOS Engineering"
-          class="inline-flex shrink-0 items-center gap-2.5 justify-self-start whitespace-nowrap text-[var(--nav-fg)] transition-opacity hover:opacity-85"
+          class="inline-flex shrink-0 items-center gap-3 justify-self-start whitespace-nowrap text-[var(--nav-fg)] transition-opacity hover:opacity-85"
         >
           <img
             src="/images/dmo-logo-light.webp"
@@ -130,8 +132,11 @@ const currentYear = new Date().getUTCFullYear();
             decoding="async"
             class="h-9 w-9 shrink-0 object-contain"
           />
-          <span class="font-display text-[14.5px] font-medium tracking-[-0.01em] text-[var(--nav-fg)]/90">
-            {shell.company.brandName}
+          <span class="font-brand inline-flex items-baseline gap-1.5 text-[12.5px] uppercase leading-none tracking-[0.11em] sm:text-[13px]">
+            <span class="text-[var(--nav-fg)]">{brandPrimary}</span>
+            {brandSecondary && (
+              <span class="text-[var(--nav-fg)]/72">{brandSecondary}</span>
+            )}
           </span>
         </a>
 
@@ -264,7 +269,7 @@ const currentYear = new Date().getUTCFullYear();
                       href={localePath(locale, '/contact?type=oem_custom_project')}
                       variant="light"
                       size="compact"
-                      arrow="chevron"
+                      icon="message"
                       class="mt-5 w-fit"
                     >
                       {copy.nav.getInTouch}
@@ -349,7 +354,6 @@ const currentYear = new Date().getUTCFullYear();
               href={localePath(locale, '/contact')}
               variant="nav"
               size="compact"
-              arrow="chevron"
               class="whitespace-nowrap text-sm"
             >
               {copy.nav.getInTouch}
@@ -439,7 +443,6 @@ const currentYear = new Date().getUTCFullYear();
               href={localePath(locale, '/contact')}
               variant="light"
               size="cta"
-              arrow="chevron"
               class="w-full"
             >
               {copy.nav.getInTouch}
@@ -457,7 +460,7 @@ const currentYear = new Date().getUTCFullYear();
       <div class="dmo-container py-16">
         <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div class="space-y-4">
-            <div class="font-display inline-flex items-center gap-2.5 text-[15px] font-medium tracking-[0.04em] text-white/90">
+            <div class="font-brand inline-flex items-center gap-3 text-[13px] uppercase leading-none tracking-[0.11em] text-white">
               <img
                 src="/images/dmo-logo-light.webp"
                 alt=""
@@ -467,7 +470,12 @@ const currentYear = new Date().getUTCFullYear();
                 decoding="async"
                 class="h-9 w-9 shrink-0 object-contain"
               />
-              <span>{shell.company.brandName.toUpperCase()}</span>
+              <span class="inline-flex items-baseline gap-1.5">
+                <span class="text-white">{brandPrimary}</span>
+                {brandSecondary && (
+                  <span class="text-white/70">{brandSecondary}</span>
+                )}
+              </span>
             </div>
             <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.footer.tagline}</p>
             <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]/80">{shell.company.headquarters}</p>
