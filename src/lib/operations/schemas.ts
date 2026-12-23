@@ -70,6 +70,10 @@ export const inquiryRoutingSettingSchema = z.object({
     (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim().toLowerCase() : ''),
     z.union([z.literal(''), z.email().max(255)]),
   ),
+  supportRecipientEmail: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim().toLowerCase() : ''),
+    z.union([z.literal(''), z.email().max(255)]),
+  ),
   autoAcknowledgeSender: z.preprocess((v) => v === 'on' || v === 'true' || v === true, z.boolean()),
 });
 

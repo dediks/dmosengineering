@@ -523,10 +523,21 @@ const brandSecondary = brandSecondaryParts.join(' ');
                 : copy.fallbackPolicies.map((p) => (
                     <li><a href={localePath(locale, p.href)} class="transition-colors hover:text-white hover:underline">{p.title}</a></li>
                   ))}
-              <li class="pt-2">
-                <a href={`mailto:${shell.company.salesEmail}`} class="tabular-specs text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
-                  {shell.company.salesEmail}
-                </a>
+              <li class="pt-2 space-y-1.5">
+                <div>
+                  <span class="block text-xs text-white/55">{copy.contact.emailLabel}</span>
+                  <a href={`mailto:${shell.company.salesEmail}`} class="tabular-specs text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
+                    {shell.company.salesEmail}
+                  </a>
+                </div>
+                {shell.company.supportEmail && (
+                  <div>
+                    <span class="block text-xs text-white/55">{copy.contact.supportEmailLabel}</span>
+                    <a href={`mailto:${shell.company.supportEmail}`} class="tabular-specs text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
+                      {shell.company.supportEmail}
+                    </a>
+                  </div>
+                )}
               </li>
             </ul>
           </div>

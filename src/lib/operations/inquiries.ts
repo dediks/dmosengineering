@@ -7,8 +7,29 @@ import { CatalogError } from '../catalog/errors.ts';
 import { extractPgErrorCode } from '../catalog/pg-errors.ts';
 import { maskEmail, maskPhone } from '../security/pii-masker.ts';
 import { sendInquiryNotificationEmail, type InquiryEmailPayload, type MailSendResult } from './mailer.ts';
-import type { InquirySubmitInput, InquiryUpdateInput } from './schemas.ts';
+import type { AllSiteSettings, InquirySubmitInput, InquiryUpdateInput } from './schemas.ts';
 import { getSiteSettings } from './settings.ts';
+
+/**
+ * Resolves the destination inbox based on inquiry type:
+ * - `technical_question` -> Technical Support override or `companyProfile.supportEmail` (`support@dmosengineering.com`)
+ * - `request_quote` | `oem_custom_project` | `general` -> Sales override or `companyProfile.salesEmail` (`sales@dmosengineering.com`)
+ */
+export function resolveInquiryRecipient(
+  inquiryType: InquirySubmitInput['inquiryType'],
+  settings: Pick<AllSiteSettings, 'companyProfile' | 'inquiryRouting'>,
+): string | null {
+  if (inquiryType === 'technical_question') {
+    return (
+      settings.inquiryRouting.supportRecipientEmail ||
+      settings.companyProfile.supportEmail ||
+      settings.inquiryRouting.recipientEmail ||
+      settings.companyProfile.salesEmail ||
+      null
+    );
+  }
+  return settings.inquiryRouting.recipientEmail || settings.companyProfile.salesEmail || null;
+}
 
 export const INQUIRY_PAGE_SIZE = 20;
 
@@ -169,7 +190,7 @@ export async function submitInquiry(
         sourceLocale: input.sourceLocale,
       },
       {
-        recipientOverride: settings.inquiryRouting.recipientEmail || settings.companyProfile.salesEmail || null,
+        recipientOverride: resolveInquiryRecipient(input.inquiryType, settings),
       },
     );
     if (mailResult.sent) {

@@ -14,6 +14,7 @@ import {
   generateInquiryReferenceNo,
   getInquiryDetail,
   listInquiries,
+  resolveInquiryRecipient,
   submitInquiry,
   updateInquiry,
 } from '../src/lib/operations/inquiries.ts';
@@ -225,6 +226,48 @@ describe('M3.2 — Inquiries, Settings, Users & Audit Trail (PostgreSQL PGlite)'
     expect(await validateSession(db, sess.rawToken)).toBeNull();
   });
 
+  it('routes technical_question inquiries to support@dmosengineering.com and quote/OEM inquiries to sales@dmosengineering.com', async () => {
+    const defaults = await getSiteSettings(db);
+    expect(defaults.companyProfile.supportEmail).toBe('support@dmosengineering.com');
+    expect(defaults.companyProfile.salesEmail).toBe('sales@dmosengineering.com');
+
+    expect(resolveInquiryRecipient('technical_question', defaults)).toBe('support@dmosengineering.com');
+    expect(resolveInquiryRecipient('request_quote', defaults)).toBe('sales@dmosengineering.com');
+    expect(resolveInquiryRecipient('oem_custom_project', defaults)).toBe('sales@dmosengineering.com');
+    expect(resolveInquiryRecipient('general', defaults)).toBe('sales@dmosengineering.com');
+
+    const techMailer = vi.fn().mockResolvedValue({ sent: true });
+    await submitInquiry(
+      db,
+      inquirySubmitSchema.parse({
+        inquiryType: 'technical_question',
+        productId: '',
+        solutionId: '',
+        fullName: 'Budi Santoso',
+        companyName: 'CV Suara Presisi',
+        workEmail: 'budi@suarapresisi.id',
+        country: 'Indonesia',
+        message: 'Need pinout clarification for auxiliary +12V DSP rail on DMO-X2500.',
+        sourceLocale: 'id',
+      }),
+      { ipAddress: '127.0.0.1', mailer: techMailer },
+    );
+    expect(techMailer).toHaveBeenCalledWith(
+      expect.objectContaining({ inquiryType: 'technical_question' }),
+      { recipientOverride: 'support@dmosengineering.com' },
+    );
+
+    expect(
+      resolveInquiryRecipient('technical_question', {
+        ...defaults,
+        inquiryRouting: {
+          ...defaults.inquiryRouting,
+          supportRecipientEmail: 'lab-desk@dmosengineering.com',
+        },
+      }),
+    ).toBe('lab-desk@dmosengineering.com');
+  });
+
   it('reads defaults and persists validated site settings', async () => {
     const initial = await getSiteSettings(db);
     expect(initial.inquiryRouting.referencePrefix).toBe('DMO');
@@ -235,7 +278,8 @@ describe('M3.2 — Inquiries, Settings, Users & Audit Trail (PostgreSQL PGlite)'
         inquiryRouting: {
           referencePrefix: 'DMOE',
           notifyOnNewInquiry: false,
-          recipientEmail: 'quotes@dmoengineering.com',
+          recipientEmail: 'quotes@dmosengineering.com',
+          supportRecipientEmail: 'support@dmosengineering.com',
           autoAcknowledgeSender: false,
         },
       },
@@ -244,5 +288,6 @@ describe('M3.2 — Inquiries, Settings, Users & Audit Trail (PostgreSQL PGlite)'
     const updated = await getSiteSettings(db);
     expect(updated.inquiryRouting.referencePrefix).toBe('DMOE');
     expect(updated.inquiryRouting.notifyOnNewInquiry).toBe(false);
+    expect(updated.inquiryRouting.supportRecipientEmail).toBe('support@dmosengineering.com');
   });
 });

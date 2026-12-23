@@ -239,6 +239,21 @@ const inputClass =
                 </a>
               </dd>
             </div>
+            {shell.company.supportEmail && (
+              <div class="py-3.5">
+                <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+                  {copy.contact.supportEmailLabel}
+                </dt>
+                <dd class="mt-1">
+                  <a
+                    href={`mailto:${shell.company.supportEmail}`}
+                    class="tabular-specs text-xs font-medium text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent-hover)]"
+                  >
+                    {shell.company.supportEmail}
+                  </a>
+                </dd>
+              </div>
+            )}
             <div class="py-3.5">
               <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
                 {copy.contact.hqLabel}

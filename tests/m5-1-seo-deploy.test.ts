@@ -28,15 +28,19 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     expect(serialized).toContain('\\u003c/script\\u003e');
     expect(serialized).toContain('\\u0026');
 
-    const org = buildOrganizationJsonLd('https://dmoengineering.com', {
+    const org = buildOrganizationJsonLd('https://dmosengineering.com', {
       brandName: 'DMOS Engineering',
       legalName: 'PT DMO',
       headquarters: 'Surabaya',
-      supportEmail: 'eng@dmo.test',
-      salesEmail: 'sales@dmo.test',
+      supportEmail: 'support@dmosengineering.com',
+      salesEmail: 'sales@dmosengineering.com',
       phone: '',
     });
     expect(org['@type']).toBe('Organization');
+    expect(org.contactPoint).toEqual([
+      { '@type': 'ContactPoint', contactType: 'sales', email: 'sales@dmosengineering.com' },
+      { '@type': 'ContactPoint', contactType: 'technical support', email: 'support@dmosengineering.com' },
+    ]);
 
     const prod = buildProductJsonLd('https://dmoengineering.com', '/products/x/x2500', {
       name: 'X2500',

@@ -21,8 +21,8 @@ export const DEFAULT_SITE_SETTINGS: AllSiteSettings = {
     brandName: 'DMOS Engineering',
     legalName: 'PT DMOS Engineering Indonesia',
     headquarters: 'Surabaya & Jakarta, Indonesia',
-    supportEmail: 'engineering@dmoengineering.com',
-    salesEmail: 'sales@dmoengineering.com',
+    supportEmail: 'support@dmosengineering.com',
+    salesEmail: 'sales@dmosengineering.com',
     phone: '',
   },
   seoDefaults: {
@@ -36,6 +36,7 @@ export const DEFAULT_SITE_SETTINGS: AllSiteSettings = {
     referencePrefix: 'DMO',
     notifyOnNewInquiry: true,
     recipientEmail: '',
+    supportRecipientEmail: '',
     autoAcknowledgeSender: false,
   },
   maintenanceMode: DEFAULT_MAINTENANCE_MODE,

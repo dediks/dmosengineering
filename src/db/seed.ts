@@ -144,7 +144,7 @@ export async function seedDatabase(
   const userRows = [
     {
       id: SEED_IDS.users.superAdmin,
-      email: (envSource.SEED_ADMIN_EMAIL || 'admin@dmoengineering.com').trim().toLowerCase(),
+      email: (envSource.SEED_ADMIN_EMAIL || 'admin@dmosengineering.com').trim().toLowerCase(),
       passwordHash: adminHash,
       fullName: 'DMO Principal Administrator',
       role: 'super_admin' as const,
@@ -152,7 +152,7 @@ export async function seedDatabase(
     },
     {
       id: SEED_IDS.users.editor,
-      email: (envSource.SEED_EDITOR_EMAIL || 'editor@dmoengineering.com').trim().toLowerCase(),
+      email: (envSource.SEED_EDITOR_EMAIL || 'editor@dmosengineering.com').trim().toLowerCase(),
       passwordHash: editorHash,
       fullName: 'DMO Technical Content Editor',
       role: 'editor' as const,
@@ -160,7 +160,7 @@ export async function seedDatabase(
     },
     {
       id: SEED_IDS.users.sales,
-      email: (envSource.SEED_SALES_EMAIL || 'sales@dmoengineering.com').trim().toLowerCase(),
+      email: (envSource.SEED_SALES_EMAIL || 'sales@dmosengineering.com').trim().toLowerCase(),
       passwordHash: salesHash,
       fullName: 'DMO OEM Sales Engineer',
       role: 'sales' as const,
@@ -1535,8 +1535,8 @@ export async function seedDatabase(
         brandName: 'DMOS Engineering',
         legalName: 'PT DMOS Engineering Indonesia',
         headquarters: 'Surabaya & Jakarta, Indonesia',
-        supportEmail: 'engineering@dmoengineering.com',
-        salesEmail: 'sales@dmoengineering.com',
+        supportEmail: 'support@dmosengineering.com',
+        salesEmail: 'sales@dmosengineering.com',
       },
     },
     {

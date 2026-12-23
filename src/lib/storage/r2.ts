@@ -12,7 +12,7 @@ export interface R2Config {
   readonly accessKeyId: string;
   readonly secretAccessKey: string;
   readonly bucket: string;
-  /** CDN origin for public media (e.g. `https://cdn.dmoengineering.com`). */
+  /** CDN origin for public media (e.g. `https://media.dmosengineering.com`). */
   readonly publicMediaUrl?: string;
   /** Injectable client (tests). */
   readonly client?: S3Client;

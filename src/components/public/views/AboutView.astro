@@ -404,13 +404,27 @@ const t = isId
             <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
               {t.emailLabel}
             </dt>
-            <dd class="mt-1.5">
-              <a
-                href={`mailto:${shell.company.salesEmail}`}
-                class="tabular-specs text-xs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
-              >
-                {shell.company.salesEmail}
-              </a>
+            <dd class="mt-1.5 flex flex-col gap-1.5">
+              <div class="text-xs text-[var(--foreground-muted)]">
+                <span class="font-medium text-[var(--foreground)]">{isId ? 'Sales:' : 'Sales:'}</span>{' '}
+                <a
+                  href={`mailto:${shell.company.salesEmail}`}
+                  class="tabular-specs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
+                >
+                  {shell.company.salesEmail}
+                </a>
+              </div>
+              {shell.company.supportEmail && (
+                <div class="text-xs text-[var(--foreground-muted)]">
+                  <span class="font-medium text-[var(--foreground)]">{isId ? 'Support:' : 'Technical Support:'}</span>{' '}
+                  <a
+                    href={`mailto:${shell.company.supportEmail}`}
+                    class="tabular-specs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
+                  >
+                    {shell.company.supportEmail}
+                  </a>
+                </div>
+              )}
             </dd>
           </div>
         </dl>

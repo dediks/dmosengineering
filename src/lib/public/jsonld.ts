@@ -15,6 +15,23 @@ export function serializeJsonLd(data: Record<string, unknown>): string {
 }
 
 export function buildOrganizationJsonLd(siteOrigin: string, company: CompanyProfileSetting) {
+  const contactPoints: Record<string, string>[] = [];
+  if (company.salesEmail) {
+    contactPoints.push({
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      email: company.salesEmail,
+      ...(company.phone ? { telephone: company.phone } : {}),
+    });
+  }
+  if (company.supportEmail) {
+    contactPoints.push({
+      '@type': 'ContactPoint',
+      contactType: 'technical support',
+      email: company.supportEmail,
+    });
+  }
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -23,6 +40,7 @@ export function buildOrganizationJsonLd(siteOrigin: string, company: CompanyProf
     url: siteOrigin,
     email: company.salesEmail,
     ...(company.phone ? { telephone: company.phone } : {}),
+    ...(contactPoints.length > 0 ? { contactPoint: contactPoints } : {}),
   };
 }
 

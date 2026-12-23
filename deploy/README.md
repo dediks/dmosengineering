@@ -74,7 +74,7 @@ SQL
    - `A` `www` -> `<YOUR_VPS_IP>` (**Proxied / Orange Cloud**)
 2. **SSL/TLS (Cloudflare Dashboard -> SSL/TLS):**
    - Overview -> Encryption mode: **Full (strict)**.
-   - Origin Server -> **Create Certificate** (RSA 2048, hostnames `yourdomain.com` & `*.yourdomain.com`, validity **15 years**).
+   - Origin Server -> **Create Certificate** (RSA 2048, hostnames `dmosengineering.com` & `*.dmosengineering.com`, validity **15 years**).
    - Save the certificate and private key on your VPS:
      ```bash
      sudo nano /etc/ssl/cloudflare/dmoengineering.pem
@@ -91,12 +91,22 @@ SQL
      - **Web Analytics (auto-injected RUM beacon):** OFF
 4. **Cloudflare R2 Storage (10 GB Always Free, $0 Egress):**
    - Create app bucket: `dmoengineering-assets`.
-   - Attach a 1-click Custom Domain to `dmoengineering-assets`, e.g. `media.yourdomain.com` -> use as `R2_PUBLIC_MEDIA_URL=https://media.yourdomain.com`.
-   - **Important Security Rule (Keep `documents/*` Private!):** In Cloudflare Dashboard -> Security -> WAF -> Custom Rules, add 1 free rule so `media.yourdomain.com` can **only** serve `/media/*` (technical documents must go through `/api/downloads/[id]`):
-     - Expression: `(http.host eq "media.yourdomain.com" and not starts_with(http.request.uri.path, "/media/"))`
+   - Attach a 1-click Custom Domain to `dmoengineering-assets`, e.g. `media.dmosengineering.com` -> use as `R2_PUBLIC_MEDIA_URL=https://media.dmosengineering.com`.
+   - **Important Security Rule (Keep `documents/*` Private!):** In Cloudflare Dashboard -> Security -> WAF -> Custom Rules, add 1 free rule so `media.dmosengineering.com` can **only** serve `/media/*` (technical documents must go through `/api/downloads/[id]`):
+     - Expression: `(http.host eq "media.dmosengineering.com" and not starts_with(http.request.uri.path, "/media/"))`
      - Action: **Block**
    - Create a **second completely private bucket** (`dmoengineering-backups`, **no** public domain) for daily encrypted DB backups with a **30-day lifecycle expiration rule** on prefix `backups/db/`.
    - Create an R2 API Token with **Object Read & Write** scoped strictly to `dmoengineering-assets` (and a separate backup token for `dmoengineering-backups`).
+
+5. **Free Custom Emails (`sales@dmosengineering.com` & `support@dmosengineering.com`):**
+   - **Option 1 — $0 Forwarding + Transactional SMTP (Fastest on Cloudflare):**
+     - **Inbound (Receive):** In Cloudflare Dashboard -> **Email -> Email Routing**, enable Email Routing (auto-adds MX & SPF records) and create two Custom Addresses:
+       - `sales@dmosengineering.com` -> forward to your sales Gmail/inbox
+       - `support@dmosengineering.com` -> forward to your technical support Gmail/inbox
+     - **Outbound (App Inquiry Alerts & Replies):** Create a free **Brevo** (300 emails/day) or **Resend** (3,000 emails/month) account, authenticate `dmosengineering.com` (add DKIM + SPF + DMARC `v=DMARC1; p=quarantine; rua=mailto:support@dmosengineering.com` in Cloudflare DNS), and set `SMTP_*` + `SMTP_FROM_ADDRESS=noreply@dmosengineering.com` in `/etc/dmoengineering/.env`.
+   - **Option 2 — $0 Full Dedicated Webmail Mailboxes (Zoho Mail Forever Free):**
+     - Supports up to **5 real mailboxes** (5 GB each) on `dmosengineering.com` (`sales@`, `support@`, `noreply@`) with full webmail + SMTP/IMAP via Cloudflare MX/SPF/DKIM records *(note: do not enable Cloudflare Email Routing simultaneously with Zoho MX records — pick one MX provider)*.
+   - **App Auto-Routing:** Once configured, `/contact` automatically routes **Technical Question** submissions to `support@dmosengineering.com` and **Quote / OEM / General** submissions to `sales@dmosengineering.com` (customizable in `/admin/system/settings`).
 
 ---
 
@@ -111,12 +121,12 @@ Create `/etc/dmoengineering/.env` (`sudo chown root:dmoapp /etc/dmoengineering/.
 - `HOST=127.0.0.1`
 - `PORT=4321`
 - `TRUST_PROXY=true`
-- `PUBLIC_SITE_URL=https://yourdomain.com`
+- `PUBLIC_SITE_URL=https://dmosengineering.com`
 - `STORAGE_DRIVER=r2`
 - `DATABASE_URL=postgresql://dmo_app:<STRONG_PASSWORD>@127.0.0.1:5432/dmoengineering`
 - `SESSION_SECRET`, `CSRF_PUBLIC_SECRET`
-- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME=dmoengineering-assets`, `R2_PUBLIC_MEDIA_URL=https://media.yourdomain.com`
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_ADDRESS`, `INQUIRY_DEFAULT_RECIPIENT`
+- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME=dmoengineering-assets`, `R2_PUBLIC_MEDIA_URL=https://media.dmosengineering.com`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_ADDRESS=noreply@dmosengineering.com`, `INQUIRY_DEFAULT_RECIPIENT=sales@dmosengineering.com`
 
 ---
 
@@ -178,7 +188,7 @@ sudo systemctl enable --now dmoengineering.service
 sudo systemctl status dmoengineering.service
 ```
 
-Install the Cloudflare Real-IP snippet and isolated Nginx server block (replace `dmoengineering.com` with your domain):
+Install the Cloudflare Real-IP snippet and isolated Nginx server block (already pre-configured for `dmosengineering.com`):
 ```bash
 sudo cp deploy/nginx/cloudflare-real-ip.conf /etc/nginx/snippets/cloudflare-real-ip.conf
 sudo cp deploy/nginx/dmoengineering.conf /etc/nginx/sites-available/dmoengineering.conf

@@ -161,6 +161,7 @@ export interface PublicUiStrings {
     readonly directSubtitle: string;
     readonly hqLabel: string;
     readonly emailLabel: string;
+    readonly supportEmailLabel: string;
     readonly responseLabel: string;
     readonly responseValue: string;
     readonly resourcesLabel: string;
@@ -256,7 +257,8 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       directTitle: 'Direct Engineering Desk',
       directSubtitle: 'Talk directly with our application and OEM sales engineers.',
       hqLabel: 'Headquarters',
-      emailLabel: 'Sales Engineering Email',
+      emailLabel: 'Sales & OEM Email',
+      supportEmailLabel: 'Technical Support Email',
       responseLabel: 'Typical Response',
       responseValue: '1–2 business days',
       resourcesLabel: 'Helpful Resources',
@@ -368,7 +370,8 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       directTitle: 'Meja Rekayasa Langsung',
       directSubtitle: 'Diskusi langsung bersama tim engineering aplikasi dan penjualan OEM kami.',
       hqLabel: 'Kantor Pusat',
-      emailLabel: 'Email Sales Engineering',
+      emailLabel: 'Email Sales & OEM',
+      supportEmailLabel: 'Email Dukungan Teknis',
       responseLabel: 'Estimasi Balasan',
       responseValue: '1–2 hari kerja',
       resourcesLabel: 'Dokumen & Referensi',

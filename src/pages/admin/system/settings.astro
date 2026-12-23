@@ -70,6 +70,7 @@ if (Astro.request.method === 'POST') {
         referencePrefix: formString(form, 'referencePrefix'),
         notifyOnNewInquiry: formString(form, 'notifyOnNewInquiry'),
         recipientEmail: formString(form, 'recipientEmail'),
+        supportRecipientEmail: formString(form, 'supportRecipientEmail'),
         autoAcknowledgeSender: formString(form, 'autoAcknowledgeSender'),
       });
       if (!parsed.success) {
@@ -400,8 +401,8 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
         <FormField id="cp-legal" name="legalName" label="Legal Name" required value={settings.companyProfile.legalName} />
         <FormField id="cp-hq" name="headquarters" label="Headquarters" value={settings.companyProfile.headquarters} />
         <FormField id="cp-phone" name="phone" label="Phone" value={settings.companyProfile.phone} />
-        <FormField id="cp-support" name="supportEmail" type="email" label="Engineering / Support Email" required value={settings.companyProfile.supportEmail} />
-        <FormField id="cp-sales" name="salesEmail" type="email" label="Sales Email" required value={settings.companyProfile.salesEmail} />
+        <FormField id="cp-support" name="supportEmail" type="email" label="Technical Support Email" required value={settings.companyProfile.supportEmail} />
+        <FormField id="cp-sales" name="salesEmail" type="email" label="Sales & OEM Email" required value={settings.companyProfile.salesEmail} />
       </div>
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Company Profile</Button></div>
     </AdminCard>
@@ -428,6 +429,9 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="routing" />
       <h2 class="text-lg font-bold text-[var(--foreground)]">Inquiry Routing</h2>
+      <p class="text-xs text-[var(--foreground-muted)]">
+        By default, <strong>Technical Question</strong> inquiries route to <code>Technical Support Email</code>, while Quotes, OEM projects, and General inquiries route to <code>Sales &amp; OEM Email</code>. Leave overrides blank to use Company Profile addresses.
+      </p>
       <div class="grid gap-4 sm:grid-cols-2">
         <FormField
           id="rt-prefix"
@@ -439,12 +443,22 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
           mono
           inputClass="uppercase"
         />
+        <div />
         <FormField
           id="rt-recip"
           name="recipientEmail"
           type="email"
           label="Override Sales Recipient Email (optional)"
+          placeholder={settings.companyProfile.salesEmail}
           value={settings.inquiryRouting.recipientEmail}
+        />
+        <FormField
+          id="rt-support-recip"
+          name="supportRecipientEmail"
+          type="email"
+          label="Override Technical Support Recipient (optional)"
+          placeholder={settings.companyProfile.supportEmail}
+          value={settings.inquiryRouting.supportRecipientEmail}
         />
         <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
           <input type="checkbox" name="notifyOnNewInquiry" checked={settings.inquiryRouting.notifyOnNewInquiry} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
