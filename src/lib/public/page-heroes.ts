@@ -35,9 +35,9 @@ export const CATEGORY_HERO_FALLBACKS: Readonly<Record<string, string>> = {
 export const DEFAULT_CATALOG_HERO = '/images/hero-all-products.webp';
 
 export const SOLUTION_HERO_FALLBACKS: Readonly<Record<string, string>> = {
-  'residential-audio': '/images/about-engineering.webp',
-  'commercial-audio': '/images/hero-r4800-dark.webp',
-  'live-performance': '/images/hero-x2500-dark.webp',
+  'residential-audio': '/images/solution-residential-audio.webp',
+  'commercial-audio': '/images/solution-commercial-audio.webp',
+  'live-performance': '/images/solution-live-performance.webp',
   'custom-solutions': '/images/hero-lab-dark.webp',
   'standard-oem': '/images/hero-all-products.webp',
   'how-we-partner': '/images/hero-global-reach.webp',

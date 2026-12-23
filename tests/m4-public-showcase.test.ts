@@ -136,7 +136,11 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
       resolveSolutionHeroImage('commercial-audio', null),
       resolveSolutionHeroImage('live-performance', null),
     ];
-    expect(new Set(appHeroMap).size).toBe(3);
+    expect(appHeroMap).toEqual([
+      '/images/solution-residential-audio.webp',
+      '/images/solution-commercial-audio.webp',
+      '/images/solution-live-performance.webp',
+    ]);
     for (const heroPath of appHeroMap) {
       expect(heroPath).not.toBeNull();
       expect(fs.existsSync(path.join(ROOT_DIR, 'public', heroPath!)), heroPath!).toBe(true);
@@ -340,6 +344,15 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).not.toContain('emptyCatalogNote');
     expect(homeSource).toContain('fallbackShowcase');
     expect(homeSource).toContain('featuredBlocks');
+    for (const featuredImg of [
+      '/images/featured-about-us.webp',
+      '/images/featured-how-we-partner.webp',
+      '/images/featured-custom-solutions.webp',
+      '/images/featured-contact-us.webp',
+    ]) {
+      expect(homeSource).toContain(featuredImg);
+      expect(fs.existsSync(path.join(ROOT_DIR, 'public', featuredImg)), featuredImg).toBe(true);
+    }
     expect(homeSource).toContain('dmo-editorial-scrim');
     expect(homeSource).toContain('footerTopSpacing={false}');
     expect(homeSource).toContain('<PageSection');
@@ -700,7 +713,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
         },
       },
     });
-    expect(appDetailHtml).toContain('src="/images/hero-r4800-dark.webp"');
+    expect(appDetailHtml).toContain('src="/images/solution-commercial-audio.webp"');
     expect(appDetailHtml).toContain('data-hero-density="cinematic"');
     expect(appDetailHtml).toContain('Designed for Every Space');
     expect(appDetailHtml).toContain('Hospitality');

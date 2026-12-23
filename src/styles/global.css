@@ -610,6 +610,10 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
     box-shadow 300ms ease-out;
 }
 
+.dmo-editorial-tile h3 {
+  text-shadow: 0 1px 12px rgb(0 0 0 / 40%);
+}
+
 .dmo-editorial-tile:hover {
   box-shadow: 0 24px 48px rgb(0 0 0 / 30%);
 }
@@ -658,15 +662,15 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   pointer-events: none;
 }
 
-/* Neutral monochrome directional scrim ensuring WCAG AAA text contrast over per-category/application hero photography */
+/* Neutral monochrome directional scrim ensuring crisp text contrast while keeping hero photography vibrant */
 .dmo-page-hero-scrim {
   background:
     linear-gradient(
       180deg,
-      rgb(9 9 10 / 72%) 0%,
-      rgb(9 9 10 / 34%) 32%,
-      rgb(9 9 10 / 76%) 68%,
-      rgb(9 9 10 / 94%) 100%
+      rgb(9 9 10 / 58%) 0%,
+      rgb(9 9 10 / 14%) 34%,
+      rgb(9 9 10 / 58%) 70%,
+      rgb(9 9 10 / 84%) 100%
     );
 }
 
@@ -675,16 +679,17 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
     background:
       linear-gradient(
         180deg,
-        rgb(9 9 10 / 64%) 0%,
-        rgb(9 9 10 / 0%) 34%,
-        rgb(9 9 10 / 48%) 100%
+        rgb(9 9 10 / 50%) 0%,
+        rgb(9 9 10 / 0%) 28%,
+        rgb(9 9 10 / 0%) 66%,
+        rgb(9 9 10 / 42%) 100%
       ),
       linear-gradient(
         90deg,
-        rgb(9 9 10 / 94%) 0%,
-        rgb(9 9 10 / 82%) 38%,
-        rgb(9 9 10 / 42%) 68%,
-        rgb(9 9 10 / 16%) 100%
+        rgb(9 9 10 / 82%) 0%,
+        rgb(9 9 10 / 58%) 34%,
+        rgb(9 9 10 / 18%) 62%,
+        rgb(9 9 10 / 0%) 100%
       );
   }
 }
@@ -735,10 +740,22 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
 .dmo-editorial-scrim {
   background: linear-gradient(
     to top,
-    rgb(9 9 10 / 94%) 0%,
-    rgb(9 9 10 / 58%) 44%,
-    rgb(9 9 10 / 16%) 76%,
-    rgb(9 9 10 / 10%) 100%
+    rgb(9 9 10 / 82%) 0%,
+    rgb(9 9 10 / 36%) 34%,
+    rgb(9 9 10 / 0%) 60%
+  );
+}
+
+/* Balanced dual-edge scrim for tall editorial solution cards: keeps the center subject 100% clear */
+.dmo-editorial-scrim[data-scrim='dual-edge'] {
+  background: linear-gradient(
+    180deg,
+    rgb(9 9 10 / 54%) 0%,
+    rgb(9 9 10 / 22%) 15%,
+    rgb(9 9 10 / 0%) 29%,
+    rgb(9 9 10 / 0%) 56%,
+    rgb(9 9 10 / 38%) 77%,
+    rgb(9 9 10 / 78%) 100%
   );
 }
 
