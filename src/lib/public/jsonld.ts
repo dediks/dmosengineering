@@ -14,21 +14,37 @@ export function serializeJsonLd(data: Record<string, unknown>): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
-export function buildOrganizationJsonLd(siteOrigin: string, company: CompanyProfileSetting) {
+export type OrganizationJsonLdCompany = Pick<
+  CompanyProfileSetting,
+  'brandName' | 'legalName' | 'headquarters' | 'supportEmail' | 'salesEmail' | 'phone'
+> &
+  Partial<
+    Pick<
+      CompanyProfileSetting,
+      'salesContactName' | 'salesPhone' | 'supportContactName' | 'supportPhone'
+    >
+  >;
+
+export function buildOrganizationJsonLd(siteOrigin: string, company: OrganizationJsonLdCompany) {
+  const salesPhone = company.salesPhone || company.phone || '';
+  const supportPhone = company.supportPhone || '';
   const contactPoints: Record<string, string>[] = [];
-  if (company.salesEmail) {
+  if (company.salesEmail || salesPhone) {
     contactPoints.push({
       '@type': 'ContactPoint',
       contactType: 'sales',
-      email: company.salesEmail,
-      ...(company.phone ? { telephone: company.phone } : {}),
+      ...(company.salesContactName ? { name: company.salesContactName } : {}),
+      ...(company.salesEmail ? { email: company.salesEmail } : {}),
+      ...(salesPhone ? { telephone: salesPhone } : {}),
     });
   }
-  if (company.supportEmail) {
+  if (company.supportEmail || supportPhone) {
     contactPoints.push({
       '@type': 'ContactPoint',
       contactType: 'technical support',
-      email: company.supportEmail,
+      ...(company.supportContactName ? { name: company.supportContactName } : {}),
+      ...(company.supportEmail ? { email: company.supportEmail } : {}),
+      ...(supportPhone ? { telephone: supportPhone } : {}),
     });
   }
 
@@ -39,7 +55,7 @@ export function buildOrganizationJsonLd(siteOrigin: string, company: CompanyProf
     legalName: company.legalName,
     url: siteOrigin,
     email: company.salesEmail,
-    ...(company.phone ? { telephone: company.phone } : {}),
+    ...(salesPhone ? { telephone: salesPhone } : {}),
     ...(contactPoints.length > 0 ? { contactPoint: contactPoints } : {}),
   };
 }

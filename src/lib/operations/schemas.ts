@@ -48,6 +48,10 @@ export const companyProfileSettingSchema = z.object({
   headquarters: z.string().trim().max(255),
   supportEmail: z.string().trim().toLowerCase().pipe(z.email().max(255)),
   salesEmail: z.string().trim().toLowerCase().pipe(z.email().max(255)),
+  salesContactName: z.string().trim().max(120).default(''),
+  salesPhone: z.string().trim().max(64).default(''),
+  supportContactName: z.string().trim().max(120).default(''),
+  supportPhone: z.string().trim().max(64).default(''),
   phone: z.string().trim().max(64).default(''),
 });
 

@@ -41,7 +41,11 @@ if (Astro.request.method === 'POST') {
         headquarters: formString(form, 'headquarters'),
         supportEmail: formString(form, 'supportEmail'),
         salesEmail: formString(form, 'salesEmail'),
-        phone: formString(form, 'phone'),
+        salesContactName: formString(form, 'salesContactName'),
+        salesPhone: formString(form, 'salesPhone'),
+        supportContactName: formString(form, 'supportContactName'),
+        supportPhone: formString(form, 'supportPhone'),
+        phone: formString(form, 'phone') || formString(form, 'salesPhone'),
       });
       if (!parsed.success) {
         flash = { tone: 'error', text: 'Check company profile fields.' };
@@ -400,9 +404,14 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
         <FormField id="cp-brand" name="brandName" label="Brand Name" required value={settings.companyProfile.brandName} />
         <FormField id="cp-legal" name="legalName" label="Legal Name" required value={settings.companyProfile.legalName} />
         <FormField id="cp-hq" name="headquarters" label="Headquarters" value={settings.companyProfile.headquarters} />
-        <FormField id="cp-phone" name="phone" label="Phone" value={settings.companyProfile.phone} />
-        <FormField id="cp-support" name="supportEmail" type="email" label="Technical Support Email" required value={settings.companyProfile.supportEmail} />
+        <FormField id="cp-phone" name="phone" label="General Office Phone (optional)" value={settings.companyProfile.phone} />
+        <FormField id="cp-sales-name" name="salesContactName" label="Sales Contact Name" value={settings.companyProfile.salesContactName} />
+        <FormField id="cp-sales-phone" name="salesPhone" label="Sales Phone / WhatsApp" value={settings.companyProfile.salesPhone} mono />
         <FormField id="cp-sales" name="salesEmail" type="email" label="Sales & OEM Email" required value={settings.companyProfile.salesEmail} />
+        <div />
+        <FormField id="cp-support-name" name="supportContactName" label="Technical Support Contact Name" value={settings.companyProfile.supportContactName} />
+        <FormField id="cp-support-phone" name="supportPhone" label="Technical Support Phone / WhatsApp" value={settings.companyProfile.supportPhone} mono />
+        <FormField id="cp-support" name="supportEmail" type="email" label="Technical Support Email" required value={settings.companyProfile.supportEmail} />
       </div>
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Company Profile</Button></div>
     </AdminCard>

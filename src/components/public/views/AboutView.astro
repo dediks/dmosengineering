@@ -9,7 +9,7 @@ import PageSection from '../PageSection.astro';
 import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { buildBreadcrumbJsonLd } from '../../../lib/public/jsonld';
-import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { PUBLIC_COPY, formatTelHref, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -45,6 +45,8 @@ const siteOrigin = (
   'http://127.0.0.1:4321'
 ).replace(/\/$/, '');
 const canonicalPath = localePath(locale, '/about');
+const salesTelHref = formatTelHref(shell.company.salesPhone);
+const supportTelHref = formatTelHref(shell.company.supportPhone);
 
 const t = isId
   ? {
@@ -404,25 +406,49 @@ const t = isId
             <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
               {t.emailLabel}
             </dt>
-            <dd class="mt-1.5 flex flex-col gap-1.5">
-              <div class="text-xs text-[var(--foreground-muted)]">
-                <span class="font-medium text-[var(--foreground)]">{isId ? 'Sales:' : 'Sales:'}</span>{' '}
-                <a
-                  href={`mailto:${shell.company.salesEmail}`}
-                  class="tabular-specs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
-                >
-                  {shell.company.salesEmail}
-                </a>
-              </div>
-              {shell.company.supportEmail && (
-                <div class="text-xs text-[var(--foreground-muted)]">
-                  <span class="font-medium text-[var(--foreground)]">{isId ? 'Support:' : 'Technical Support:'}</span>{' '}
+            <dd class="mt-1.5 flex flex-col gap-2">
+              <div class="text-xs text-[var(--foreground-muted)] space-y-0.5">
+                <div>
+                  <span class="font-medium text-[var(--foreground)]">
+                    Sales{shell.company.salesContactName ? ` (${shell.company.salesContactName})` : ''}:
+                  </span>{' '}
                   <a
-                    href={`mailto:${shell.company.supportEmail}`}
+                    href={`mailto:${shell.company.salesEmail}`}
                     class="tabular-specs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
                   >
-                    {shell.company.supportEmail}
+                    {shell.company.salesEmail}
                   </a>
+                </div>
+                {shell.company.salesPhone && salesTelHref && (
+                  <div>
+                    <a href={salesTelHref} class="tabular-specs text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
+                      {shell.company.salesPhone}
+                    </a>
+                  </div>
+                )}
+              </div>
+              {(shell.company.supportEmail || shell.company.supportPhone) && (
+                <div class="text-xs text-[var(--foreground-muted)] space-y-0.5">
+                  <div>
+                    <span class="font-medium text-[var(--foreground)]">
+                      {isId ? 'Support' : 'Technical Support'}{shell.company.supportContactName ? ` (${shell.company.supportContactName})` : ''}:
+                    </span>{' '}
+                    {shell.company.supportEmail && (
+                      <a
+                        href={`mailto:${shell.company.supportEmail}`}
+                        class="tabular-specs font-medium text-[var(--foreground)] underline decoration-[var(--brand-eucalyptus)]/45 underline-offset-4 transition-colors hover:text-[var(--brand-eucalyptus)] hover:decoration-[var(--brand-eucalyptus)]"
+                      >
+                        {shell.company.supportEmail}
+                      </a>
+                    )}
+                  </div>
+                  {shell.company.supportPhone && supportTelHref && (
+                    <div>
+                      <a href={supportTelHref} class="tabular-specs text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
+                        {shell.company.supportPhone}
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
             </dd>

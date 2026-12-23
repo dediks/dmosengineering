@@ -12,6 +12,24 @@ export function stripLocalePrefix(pathname: string): string {
   return pathname || '/';
 }
 
+/** Builds a safe `tel:` URI containing only an optional leading `+` and digits. */
+export function formatTelHref(rawPhone: string | null | undefined): string | null {
+  if (!rawPhone) return null;
+  const trimmed = rawPhone.trim();
+  const hasPlus = trimmed.startsWith('+');
+  const digits = trimmed.replace(/\D+/g, '');
+  if (digits.length < 6 || digits.length > 20) return null;
+  return `tel:${hasPlus ? '+' : ''}${digits}`;
+}
+
+/** Builds a safe `https://wa.me/<digits>` URI strictly from numeric digits. */
+export function formatWhatsAppHref(rawPhone: string | null | undefined): string | null {
+  if (!rawPhone) return null;
+  const digits = rawPhone.replace(/\D+/g, '');
+  if (digits.length < 8 || digits.length > 20) return null;
+  return `https://wa.me/${digits}`;
+}
+
 const ARTICLE_TYPE_LABELS: Readonly<Record<SupportedLocale, Readonly<Record<string, string>>>> = {
   en: {
     engineering_insight: 'Engineering Insight',

@@ -5,7 +5,7 @@ import Button from '../../ui/Button.astro';
 import SelectField from '../../ui/SelectField.astro';
 import PageHero from '../PageHero.astro';
 import PageSection from '../PageSection.astro';
-import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
+import { PUBLIC_COPY, formatTelHref, formatWhatsAppHref, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -18,6 +18,10 @@ const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 const csrfToken = Astro.locals.csrfToken ?? '';
 const shell = await publicRuntime.getSiteShell(locale);
+const salesTelHref = formatTelHref(shell.company.salesPhone);
+const salesWaHref = formatWhatsAppHref(shell.company.salesPhone);
+const supportTelHref = formatTelHref(shell.company.supportPhone);
+const supportWaHref = formatWhatsAppHref(shell.company.supportPhone);
 
 const result = Astro.getActionResult(actions.public.submitInquiry);
 const fieldErrors = result?.error && isInputError(result.error) ? result.error.fields : {};
@@ -228,29 +232,81 @@ const inputClass =
           <dl class="mt-6 divide-y divide-[var(--surface-hairline)] border-t border-[var(--surface-hairline)] text-sm">
             <div class="py-3.5">
               <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
-                {copy.contact.emailLabel}
+                {isId ? 'Kontak Sales & OEM' : 'Sales & OEM Contact'}
               </dt>
-              <dd class="mt-1">
-                <a
-                  href={`mailto:${shell.company.salesEmail}`}
-                  class="tabular-specs text-xs font-medium text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent-hover)]"
-                >
-                  {shell.company.salesEmail}
-                </a>
-              </dd>
-            </div>
-            {shell.company.supportEmail && (
-              <div class="py-3.5">
-                <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
-                  {copy.contact.supportEmailLabel}
-                </dt>
-                <dd class="mt-1">
+              <dd class="mt-1.5 space-y-1">
+                {shell.company.salesContactName && (
+                  <p class="font-semibold text-[var(--foreground)]">{shell.company.salesContactName}</p>
+                )}
+                {shell.company.salesPhone && salesTelHref && (
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <a
+                      href={salesTelHref}
+                      class="tabular-specs text-xs font-medium text-[var(--foreground)] hover:underline"
+                    >
+                      {shell.company.salesPhone}
+                    </a>
+                    {salesWaHref && (
+                      <a
+                        href={salesWaHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-xs font-medium text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 hover:decoration-[var(--brand-accent-hover)]"
+                      >
+                        WhatsApp
+                      </a>
+                    )}
+                  </div>
+                )}
+                <div>
                   <a
-                    href={`mailto:${shell.company.supportEmail}`}
+                    href={`mailto:${shell.company.salesEmail}`}
                     class="tabular-specs text-xs font-medium text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent-hover)]"
                   >
-                    {shell.company.supportEmail}
+                    {shell.company.salesEmail}
                   </a>
+                </div>
+              </dd>
+            </div>
+            {(shell.company.supportEmail || shell.company.supportPhone) && (
+              <div class="py-3.5">
+                <dt class="text-xs font-medium uppercase tracking-[0.12em] text-[var(--brand-eucalyptus)]">
+                  {isId ? 'Kontak Dukungan Teknis' : 'Technical Support Contact'}
+                </dt>
+                <dd class="mt-1.5 space-y-1">
+                  {shell.company.supportContactName && (
+                    <p class="font-semibold text-[var(--foreground)]">{shell.company.supportContactName}</p>
+                  )}
+                  {shell.company.supportPhone && supportTelHref && (
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <a
+                        href={supportTelHref}
+                        class="tabular-specs text-xs font-medium text-[var(--foreground)] hover:underline"
+                      >
+                        {shell.company.supportPhone}
+                      </a>
+                      {supportWaHref && (
+                        <a
+                          href={supportWaHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="text-xs font-medium text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 hover:decoration-[var(--brand-accent-hover)]"
+                        >
+                          WhatsApp
+                        </a>
+                      )}
+                    </div>
+                  )}
+                  {shell.company.supportEmail && (
+                    <div>
+                      <a
+                        href={`mailto:${shell.company.supportEmail}`}
+                        class="tabular-specs text-xs font-medium text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/35 underline-offset-4 transition-colors hover:decoration-[var(--brand-accent-hover)]"
+                      >
+                        {shell.company.supportEmail}
+                      </a>
+                    </div>
+                  )}
                 </dd>
               </div>
             )}

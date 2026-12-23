@@ -34,12 +34,28 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
       headquarters: 'Surabaya',
       supportEmail: 'support@dmosengineering.com',
       salesEmail: 'sales@dmosengineering.com',
+      salesContactName: 'Ulung',
+      salesPhone: '+62 857-0200-2636',
+      supportContactName: 'Didiek',
+      supportPhone: '+62 812-2967-2600',
       phone: '',
     });
     expect(org['@type']).toBe('Organization');
     expect(org.contactPoint).toEqual([
-      { '@type': 'ContactPoint', contactType: 'sales', email: 'sales@dmosengineering.com' },
-      { '@type': 'ContactPoint', contactType: 'technical support', email: 'support@dmosengineering.com' },
+      {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        name: 'Ulung',
+        email: 'sales@dmosengineering.com',
+        telephone: '+62 857-0200-2636',
+      },
+      {
+        '@type': 'ContactPoint',
+        contactType: 'technical support',
+        name: 'Didiek',
+        email: 'support@dmosengineering.com',
+        telephone: '+62 812-2967-2600',
+      },
     ]);
 
     const prod = buildProductJsonLd('https://dmoengineering.com', '/products/x/x2500', {

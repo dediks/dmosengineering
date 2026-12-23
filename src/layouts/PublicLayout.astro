@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import GlobalSearchModal from '../components/public/GlobalSearchModal.astro';
 import Button from '../components/ui/Button.astro';
-import { PUBLIC_COPY, localePath, stripLocalePrefix } from '../lib/public/i18n';
+import { PUBLIC_COPY, formatTelHref, localePath, stripLocalePrefix } from '../lib/public/i18n';
 import { publicRuntime } from '../lib/public/runtime';
 import type { SiteShellData } from '../lib/public/queries';
 
@@ -57,6 +57,8 @@ const navApplications = shell.applications.length > 0 ? shell.applications : cop
 const currentYear = new Date().getUTCFullYear();
 const [brandPrimary, ...brandSecondaryParts] = shell.company.brandName.trim().split(/\s+/);
 const brandSecondary = brandSecondaryParts.join(' ');
+const footerSalesTelHref = formatTelHref(shell.company.salesPhone);
+const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
 ---
 
 <!doctype html>
@@ -523,19 +525,35 @@ const brandSecondary = brandSecondaryParts.join(' ');
                 : copy.fallbackPolicies.map((p) => (
                     <li><a href={localePath(locale, p.href)} class="transition-colors hover:text-white hover:underline">{p.title}</a></li>
                   ))}
-              <li class="pt-2 space-y-1.5">
-                <div>
-                  <span class="block text-xs text-white/55">{copy.contact.emailLabel}</span>
-                  <a href={`mailto:${shell.company.salesEmail}`} class="tabular-specs text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
+              <li class="pt-2 space-y-2.5">
+                <div class="space-y-0.5">
+                  <span class="block text-xs text-white/55">
+                    {locale === 'id' ? 'Sales & OEM' : 'Sales & OEM'}{shell.company.salesContactName ? ` · ${shell.company.salesContactName}` : ''}
+                  </span>
+                  <a href={`mailto:${shell.company.salesEmail}`} class="tabular-specs block text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
                     {shell.company.salesEmail}
                   </a>
-                </div>
-                {shell.company.supportEmail && (
-                  <div>
-                    <span class="block text-xs text-white/55">{copy.contact.supportEmailLabel}</span>
-                    <a href={`mailto:${shell.company.supportEmail}`} class="tabular-specs text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
-                      {shell.company.supportEmail}
+                  {shell.company.salesPhone && footerSalesTelHref && (
+                    <a href={footerSalesTelHref} class="tabular-specs block text-xs text-[var(--on-dark-muted)] transition-colors hover:text-white hover:underline">
+                      {shell.company.salesPhone}
                     </a>
+                  )}
+                </div>
+                {(shell.company.supportEmail || shell.company.supportPhone) && (
+                  <div class="space-y-0.5">
+                    <span class="block text-xs text-white/55">
+                      {locale === 'id' ? 'Dukungan Teknis' : 'Technical Support'}{shell.company.supportContactName ? ` · ${shell.company.supportContactName}` : ''}
+                    </span>
+                    {shell.company.supportEmail && (
+                      <a href={`mailto:${shell.company.supportEmail}`} class="tabular-specs block text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
+                        {shell.company.supportEmail}
+                      </a>
+                    )}
+                    {shell.company.supportPhone && footerSupportTelHref && (
+                      <a href={footerSupportTelHref} class="tabular-specs block text-xs text-[var(--on-dark-muted)] transition-colors hover:text-white hover:underline">
+                        {shell.company.supportPhone}
+                      </a>
+                    )}
                   </div>
                 )}
               </li>

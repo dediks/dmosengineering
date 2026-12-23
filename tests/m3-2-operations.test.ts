@@ -230,6 +230,10 @@ describe('M3.2 — Inquiries, Settings, Users & Audit Trail (PostgreSQL PGlite)'
     const defaults = await getSiteSettings(db);
     expect(defaults.companyProfile.supportEmail).toBe('support@dmosengineering.com');
     expect(defaults.companyProfile.salesEmail).toBe('sales@dmosengineering.com');
+    expect(defaults.companyProfile.salesContactName).toBe('Ulung');
+    expect(defaults.companyProfile.salesPhone).toBe('+62 857-0200-2636');
+    expect(defaults.companyProfile.supportContactName).toBe('Didiek');
+    expect(defaults.companyProfile.supportPhone).toBe('+62 812-2967-2600');
 
     expect(resolveInquiryRecipient('technical_question', defaults)).toBe('support@dmosengineering.com');
     expect(resolveInquiryRecipient('request_quote', defaults)).toBe('sales@dmosengineering.com');

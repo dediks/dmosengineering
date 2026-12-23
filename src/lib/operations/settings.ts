@@ -23,7 +23,11 @@ export const DEFAULT_SITE_SETTINGS: AllSiteSettings = {
     headquarters: 'Surabaya & Jakarta, Indonesia',
     supportEmail: 'support@dmosengineering.com',
     salesEmail: 'sales@dmosengineering.com',
-    phone: '',
+    salesContactName: 'Ulung',
+    salesPhone: '+62 857-0200-2636',
+    supportContactName: 'Didiek',
+    supportPhone: '+62 812-2967-2600',
+    phone: '+62 857-0200-2636',
   },
   seoDefaults: {
     defaultLocale: 'en',

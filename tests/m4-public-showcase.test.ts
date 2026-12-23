@@ -13,6 +13,8 @@ import {
   formatArticleType,
   formatDocCategory,
   formatSolutionKind,
+  formatTelHref,
+  formatWhatsAppHref,
   localePath,
   stripLocalePrefix,
 } from '../src/lib/public/i18n.ts';
@@ -81,6 +83,10 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
     expect(formatSolutionKind('partnership_model', 'en')).toBe('Partnership Model');
     expect(formatSolutionKind('partnership_model', 'id')).toBe('Model Kemitraan');
     expect(formatSolutionKind('application', 'id')).toBe('Aplikasi Industri');
+    expect(formatTelHref('+62 857-0200-2636')).toBe('tel:+6285702002636');
+    expect(formatWhatsAppHref('+62 812-2967-2600')).toBe('https://wa.me/6281229672600');
+    expect(formatTelHref('javascript:alert(1)')).toBeNull();
+    expect(formatWhatsAppHref('123')).toBeNull();
 
     // Catalog live-filter URL allow-list strictly accepts same-origin catalog routes only.
     const origin = 'https://dmosengineering.com';
