@@ -80,5 +80,6 @@ B2B Engineering Product Catalog, OEM/ODM Partnership Showcase, and Back-Office C
 
 - **Product & Architecture Specification:** [docs/PRD.md](docs/PRD.md)
 - **Milestone Backlog:** [docs/TASKS.md](docs/TASKS.md)
+- **Production Architecture & Deployment Documentation (ID):** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - **VPS Deployment Runbook (Nginx + systemd + R2 Backups):** [deploy/README.md](deploy/README.md)
 - **Engineering & Security Contract:** [AGENTS.md](AGENTS.md)

@@ -14,6 +14,8 @@ sudo apt update && sudo apt upgrade -y
 sudo apt install -y curl git rsync ca-certificates gnupg ufw nginx postgresql postgresql-contrib build-essential
 
 # Firewall: expose only SSH, HTTP (80), and HTTPS (443) — keep 4321 & 5432 loopback-only
+# IMPORTANT: On cloud VPS providers (e.g. Tencent Cloud Lighthouse), ALSO allow TCP 80 & 443
+# in the provider's external Cloud Firewall web console to prevent Cloudflare Error 522.
 sudo ufw allow OpenSSH
 sudo ufw allow 'Nginx Full'
 sudo ufw enable
@@ -172,12 +174,14 @@ rm -rf /tmp/dmos-deploy
 sudo chown -R dmosapp:dmosapp /var/www/dmosengineering
 
 sudo -u dmosapp bash -c '
+  export HOME=/tmp
+  export NPM_CONFIG_CACHE=/tmp/dmos-npm-cache
   cd /var/www/dmosengineering
-  npm ci --omit=dev
-  set -a && source /etc/dmosengineering/.env && set +a
-  npm run db:migrate
-  npm run db:seed
+  npm ci --omit=dev --no-audit --no-fund
+  node --env-file=/etc/dmosengineering/.env src/db/migrate.ts
+  node --env-file=/etc/dmosengineering/.env src/db/seed.ts
 '
+sudo rm -rf /tmp/dmos-npm-cache
 ```
 *(For routine code updates when `package-lock.json` and DB schema haven't changed, simply run `npm run build`, sync `dist/`, and `sudo systemctl restart dmosengineering.service`.)*
 
@@ -186,13 +190,15 @@ Ensure 2 GB swap (Step 1c) is active before running `npm run build`:
 ```bash
 sudo -u dmosapp git clone https://github.com/dediks/dmosengineering.git /var/www/dmosengineering
 sudo -u dmosapp bash -c '
+  export HOME=/tmp
+  export NPM_CONFIG_CACHE=/tmp/dmos-npm-cache
   cd /var/www/dmosengineering
-  npm ci
+  npm ci --no-audit --no-fund
   npm run build
-  set -a && source /etc/dmosengineering/.env && set +a
-  npm run db:migrate
-  npm run db:seed
+  node --env-file=/etc/dmosengineering/.env src/db/migrate.ts
+  node --env-file=/etc/dmosengineering/.env src/db/seed.ts
 '
+sudo rm -rf /tmp/dmos-npm-cache
 ```
 Remove `SEED_*_PASSWORD` variables from `/etc/dmosengineering/.env` immediately after the initial seed succeeds.
 
