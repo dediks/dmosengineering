@@ -478,6 +478,9 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(catalogView).not.toContain('data-catalog-mobile-cats');
     expect(catalogView).toContain('data-catalog-category-select="true"');
     expect(catalogView).toContain('data-catalog-floating-filter="true"');
+    expect(catalogView).toContain(
+      'hidden h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-stone)] p-0.5 sm:inline-flex lg:h-10',
+    );
     expect(catalogView).toContain('grid grid-cols-2 gap-1.5 lg:block');
     expect(catalogView).toContain('text-base text-[var(--foreground)]');
     expect(catalogView).toContain('data-toolbar-filter-drawer="true"');
@@ -954,7 +957,12 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
           heroMediaId: null,
           heroWidth: null,
           heroHeight: null,
-          highlights: [],
+          applicationTags: ['commercial', 'touring'],
+          datasheetId: '60000000-0000-4000-8000-000000000001',
+          highlights: [
+            { key: 'power', label: 'Output Power', value: '2 × 1250', unit: 'W' },
+            { key: 'dsp', label: 'DSP', value: '96', unit: 'kHz' },
+          ],
         },
         locale: 'en',
       },
@@ -963,6 +971,15 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect((prodHtml.match(/DMO-X2500-DSP/g) ?? []).length).toBe(1);
     expect(prodHtml).toContain('<svg');
     expect(prodHtml).toContain('dmo-product-card-arrow');
+    // Mobile (< 640px) keeps only Photo + Category + Title; desktop (sm+) retains full details & footer.
+    expect(prodHtml).toContain('flex flex-1 flex-col p-3.5 sm:p-5');
+    expect(prodHtml).toContain('hidden shrink-0 rounded-xs bg-[var(--surface-stone)] px-2 py-0.5 text-xs font-medium text-[var(--foreground)] sm:inline-flex');
+    expect(prodHtml).toContain('mt-1.5 hidden text-sm leading-relaxed text-[var(--foreground-muted)] sm:line-clamp-2');
+    expect(prodHtml).toContain('mt-4 hidden grid-cols-2');
+    expect(prodHtml).toContain('sm:grid');
+    expect(prodHtml).toContain('mt-3 hidden flex-wrap');
+    expect(prodHtml).toContain('sm:flex');
+    expect(prodHtml).toContain('mt-auto hidden pt-4 sm:block');
 
     const prodListHtml = await container.renderToString(ProductCard, {
       props: {
@@ -998,7 +1015,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(prodListHtml).toContain('4 × 1200 W');
     expect(prodListHtml).toContain('/api/downloads/60000000-0000-4000-8000-000000000002');
     expect(prodListHtml).toContain('Request Quote');
-    expect(prodListHtml).toContain('grid-cols-[5.75rem_minmax(0,1fr)]');
+    // On < 640px even ?view=list collapses to the same simplified mobile card while sm+ keeps full Spec List layout.
+    expect(prodListHtml).toContain('relative flex flex-col overflow-hidden sm:grid sm:grid-cols-[13rem_minmax(0,1fr)]');
+    expect(prodListHtml).toContain('aspect-[16/10] w-full');
+    expect(prodListHtml).toContain('sm:after:hidden');
     expect(prodListHtml).not.toContain('aspect-[21/9]');
 
     const artHtml = await container.renderToString(ArticleCard, {

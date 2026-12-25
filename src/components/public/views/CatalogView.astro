@@ -427,11 +427,11 @@ const mobileApplyLabel = isId
                   </div>
                 </form>
 
-                <!-- Segmented Grid / Spec List Switcher -->
+                <!-- Segmented Grid / Spec List Switcher (hidden on < 640px mobile where cards always use the simplified grid card) -->
                 <div
                   role="group"
                   aria-label={isId ? 'Tampilan katalog' : 'Catalog layout'}
-                  class="inline-flex h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-stone)] p-0.5 lg:h-10"
+                  class="hidden h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-stone)] p-0.5 sm:inline-flex lg:h-10"
                 >
                   <a
                     href={buildCatalogHref({ view: 'grid' })}
@@ -1013,7 +1013,7 @@ const mobileApplyLabel = isId
                     actionLabel={copy.common.reset}
                   />
                 ) : viewMode === 'list' ? (
-                  <div class="space-y-3.5 sm:space-y-4">
+                  <div class="space-y-4">
                     {catalog.products.map((prod) => (
                       <ProductCard product={prod} locale={locale} layout="list" />
                     ))}

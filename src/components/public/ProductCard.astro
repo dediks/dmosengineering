@@ -32,13 +32,13 @@ const listSpecCols =
 ---
 
 {layout === 'list' ? (
-  <article class="dmo-card-interactive group grid grid-cols-[5.75rem_minmax(0,1fr)] overflow-hidden sm:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)_12.5rem]">
-    <div class="col-start-1 row-start-1 pt-3.5 pl-3.5 sm:row-span-2 sm:flex sm:p-4 sm:pr-0">
+  <article class="dmo-card-interactive group relative flex flex-col overflow-hidden sm:grid sm:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[14.5rem_minmax(0,1fr)_12.5rem]">
+    <div class="border-b border-[var(--surface-hairline)] sm:col-start-1 sm:row-start-1 sm:row-span-2 sm:flex sm:border-b-0 sm:p-4 sm:pr-0">
       <a
         href={href}
         tabindex="-1"
         aria-hidden="true"
-        class="dmo-media-placeholder relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-md sm:aspect-auto sm:min-h-[11rem]"
+        class="dmo-media-placeholder relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden sm:aspect-auto sm:min-h-[11rem] sm:rounded-md"
       >
         {product.heroMediaId ? (
           <img
@@ -53,9 +53,9 @@ const listSpecCols =
         ) : (
           <div
             aria-hidden="true"
-            class="flex h-10 w-10 items-center justify-center rounded-md bg-white/90 text-[var(--foreground)]/70 transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent-on-dark)] sm:h-12 sm:w-12"
+            class="flex h-14 w-14 items-center justify-center rounded-md bg-white/90 text-[var(--foreground)]/70 transition-transform duration-300 group-hover:scale-105 dark:bg-white/[0.06] dark:text-[var(--brand-accent-on-dark)] sm:h-12 sm:w-12"
           >
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="h-6 w-6 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="6" width="18" height="12" rx="2" />
               <circle cx="8" cy="12" r="2" />
               <path d="M13 10h5M13 14h3" />
@@ -65,35 +65,35 @@ const listSpecCols =
       </a>
     </div>
 
-    <div class="col-start-2 row-start-1 min-w-0 pt-3.5 pr-3.5 pl-3 sm:px-5 sm:pt-5 lg:px-6 lg:pt-6">
+    <div class="min-w-0 p-3.5 sm:col-start-2 sm:row-start-1 sm:px-5 sm:pt-5 sm:pb-0 lg:px-6 lg:pt-6">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span class="text-xs font-normal leading-snug text-[var(--brand-eucalyptus)]">
           {product.categoryName}
         </span>
-        <span class="tabular-specs rounded-xs bg-[var(--surface-stone)] px-1.5 py-0.5 text-xs font-medium text-[var(--foreground)]">
+        <span class="tabular-specs hidden rounded-xs bg-[var(--surface-stone)] px-1.5 py-0.5 text-xs font-medium text-[var(--foreground)] sm:inline-flex">
           {product.skuCode}
         </span>
       </div>
 
-      <h3 class="mt-1.5 text-[15px] font-bold leading-snug tracking-[-0.015em] text-[var(--foreground)] sm:mt-2 sm:text-lg">
+      <h3 class="mt-1 text-base font-bold leading-snug tracking-[-0.018em] text-[var(--foreground)] sm:mt-2 sm:text-lg sm:tracking-[-0.015em]">
         <a
           href={href}
-          class="transition-colors duration-200 hover:text-[var(--brand-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          class="transition-colors duration-200 after:absolute after:inset-0 after:z-10 group-hover:text-[var(--brand-accent-hover)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)] sm:after:hidden sm:hover:text-[var(--brand-accent-hover)] sm:focus-visible:outline-2 sm:focus-visible:outline-offset-2 sm:focus-visible:outline-[var(--brand-accent)]"
         >
           {product.name}
         </a>
       </h3>
 
       {product.shortTagline && (
-        <p class="mt-1 line-clamp-2 text-[13px] leading-normal text-[var(--foreground-muted)] sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+        <p class="mt-1.5 hidden text-sm leading-relaxed text-[var(--foreground-muted)] sm:line-clamp-2">
           {product.shortTagline}
         </p>
       )}
     </div>
 
-    <div class="col-span-2 row-start-2 min-w-0 px-3.5 pt-3 pb-3.5 sm:col-span-1 sm:col-start-2 sm:px-5 sm:pb-5 lg:px-6 lg:pb-6">
+    <div class="hidden min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-2 sm:block sm:px-5 sm:pt-3 sm:pb-5 lg:px-6 lg:pb-6">
       {topSpecs.length > 0 && (
-        <dl class={`grid ${listSpecCols} gap-x-3 gap-y-2 rounded-md bg-[var(--surface-stone)] p-3 sm:gap-x-4 sm:gap-y-2.5 sm:p-3.5`}>
+        <dl class={`grid ${listSpecCols} gap-x-4 gap-y-2.5 rounded-md bg-[var(--surface-stone)] p-3.5`}>
           {topSpecs.map((spec, idx) => (
             <div class={`min-w-0 ${idx === 2 && topSpecs.length === 3 ? 'col-span-2 md:col-span-1' : ''}`}>
               <dt class="text-xs leading-snug text-[var(--foreground-muted)]">
@@ -114,11 +114,11 @@ const listSpecCols =
       )}
     </div>
 
-    <div class="col-span-2 row-start-3 grid grid-cols-2 items-center gap-2 border-t border-[var(--surface-hairline)] bg-[var(--surface-stone)]/55 p-3 sm:flex sm:flex-wrap sm:px-5 sm:py-4 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:flex-col xl:items-stretch xl:justify-center xl:border-t-0 xl:border-l xl:p-5">
-      <Button href={href} variant="primary" size="sm" icon="sliders" class="w-full justify-center px-2.5 sm:flex-1 sm:px-3.5 xl:flex-initial">
+    <div class="hidden items-center gap-2 border-t border-[var(--surface-hairline)] bg-[var(--surface-stone)]/55 sm:col-span-2 sm:row-start-3 sm:flex sm:flex-wrap sm:px-5 sm:py-4 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:flex-col xl:items-stretch xl:justify-center xl:border-t-0 xl:border-l xl:p-5">
+      <Button href={href} variant="primary" size="sm" icon="sliders" class="w-full justify-center px-3.5 sm:flex-1 xl:flex-initial">
         {isId ? 'Lihat Spek' : 'View Specs'}
       </Button>
-      <Button href={quoteHref} variant="surface" size="sm" icon="quote" class="w-full justify-center px-2.5 sm:flex-1 sm:px-3.5 xl:flex-initial">
+      <Button href={quoteHref} variant="surface" size="sm" icon="quote" class="w-full justify-center px-3.5 sm:flex-1 xl:flex-initial">
         {isId ? 'Minta Quote' : 'Request Quote'}
       </Button>
       {hasDatasheet && (
@@ -161,17 +161,17 @@ const listSpecCols =
       )}
     </div>
 
-    <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <div class="flex flex-1 flex-col p-3.5 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span class="text-xs font-normal leading-snug text-[var(--brand-eucalyptus)]">
           {product.categoryName}
         </span>
-        <span class="tabular-specs shrink-0 rounded-xs bg-[var(--surface-stone)] px-2 py-0.5 text-xs font-medium text-[var(--foreground)]">
+        <span class="tabular-specs hidden shrink-0 rounded-xs bg-[var(--surface-stone)] px-2 py-0.5 text-xs font-medium text-[var(--foreground)] sm:inline-flex">
           {product.skuCode}
         </span>
       </div>
 
-      <h3 class="mt-2 text-base font-bold leading-snug tracking-[-0.018em] text-[var(--foreground)] sm:text-lg">
+      <h3 class="mt-1 text-base font-bold leading-snug tracking-[-0.018em] text-[var(--foreground)] sm:mt-2 sm:text-lg">
         <a
           href={href}
           class="transition-colors duration-200 after:absolute after:inset-0 after:z-10 group-hover:text-[var(--brand-accent-hover)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
@@ -181,13 +181,13 @@ const listSpecCols =
       </h3>
 
       {product.shortTagline && (
-        <p class="mt-1 line-clamp-2 text-sm leading-normal text-[var(--foreground-muted)] sm:mt-1.5 sm:leading-relaxed">
+        <p class="mt-1.5 hidden text-sm leading-relaxed text-[var(--foreground-muted)] sm:line-clamp-2">
           {product.shortTagline}
         </p>
       )}
 
       {topSpecs.length > 0 && (
-        <dl class={`mt-3 grid ${gridSpecCols} gap-x-3 gap-y-2 rounded-md bg-[var(--surface-stone)] p-3 sm:mt-4 sm:gap-x-4 sm:gap-y-2.5 sm:p-3.5`}>
+        <dl class={`mt-4 hidden ${gridSpecCols} gap-x-4 gap-y-2.5 rounded-md bg-[var(--surface-stone)] p-3.5 sm:grid`}>
           {topSpecs.map((spec, idx) => (
             <div class={`min-w-0 ${idx === 2 && topSpecs.length === 3 ? 'col-span-2' : ''}`}>
               <dt class="text-xs leading-snug text-[var(--foreground-muted)]">
@@ -202,7 +202,7 @@ const listSpecCols =
       )}
 
       {(appLabels.length > 0 || hasDatasheet) && (
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-[var(--foreground-muted)]">
+        <div class="mt-3 hidden flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-[var(--foreground-muted)] sm:flex">
           {appLabels.length > 0 && (
             <p class="leading-normal">
               {appLabels.slice(0, 3).join(' · ')}
@@ -217,7 +217,7 @@ const listSpecCols =
         </div>
       )}
 
-      <div aria-hidden="true" class="mt-auto pt-3.5 sm:pt-4">
+      <div aria-hidden="true" class="mt-auto hidden pt-4 sm:block">
         <div class="flex items-center justify-between gap-3 border-t border-[var(--surface-hairline)] pt-3">
           <span class="text-xs font-medium text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-accent-hover)]">
             {copy.common.viewDetails}
