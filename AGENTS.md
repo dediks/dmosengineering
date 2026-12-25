@@ -18,11 +18,17 @@ This file is the persistent architectural, UX, security, and workflow contract f
 - `src/lib/**`: Domain services, Argon2id auth & session management, RBAC guards, CSRF & rate-limiting, `sharp` image optimization, R2/local storage adapter, server-side Markdown + `DOMPurify` sanitizer, and SMTP email notifications.
 - `src/db/**`: Drizzle table schemas, migrations (`drizzle/`), and seed scripts.
 
-## 4. Brand Palette (`pascal-audio` + Soft Green) & Mandatory UX Rules
-- **Core Palette Tokens:**
-  - Primary Accent (Soft Green, replacing Pascal yellow): `#A3D9B1` (hover `#8EC99D`, soft tint `#EAF5ED`) paired with Warm Ink text `#332F29` (`8.31:1` WCAG AAA contrast).
-  - Surfaces & Text: Warm Ink `#332F29`, Architectural Paper `#F4F4F4`, Pure White `#FFFFFF`, Deep Black `#000000` / `#0D0D0C`, Nordic Jade Secondary `#B8C0A9`, Deep Sage `#70796B`, Deep Eucalyptus `#4A6353`.
-  - Maintain full **Light / Dark Mode** support without flash of unstyled theme.
+## 4. Brand Themes & Mandatory UX Rules
+- **Dual-Surface Brand Palette:**
+  - **Public Showcase (`PublicLayout.astro`, `data-public-theme="monochrome-blue"`):** 95% neutral monochrome surfaces (`#FFFFFF`, `#ECECEF`, `#E0E0E5`, `#1D1D1F`, `#121213`) + 5% surgical Apple Action Blue (`#0071E3` primary, `#0066CC` hover/link, `#2997FF` on dark).
+  - **Admin CMS (`:root` / `.dark`):** Pascal Scandinavian Industrial + Soft Green accent `#A3D9B1` (hover `#8EC99D`, soft tint `#EAF5ED`) paired with Warm Ink `#332F29` (`8.31:1` WCAG AAA contrast), Warm Paper `#F4F4F4`, Nordic Jade `#B8C0A9`, Deep Sage `#70796B`, Deep Eucalyptus `#4A6353`, with full Light / Dark Mode support and zero theme flash.
+- **Public Mobile & Card Design Invariants:**
+  - **Prevent mobile scroll fatigue:** For multi-item showcase sections on mobile (`< 640px`), prefer compact horizontal snap-scroll peek rails (`snap-x snap-mandatory`, `auto-cols-[78%–82%]`) over long 1-column stacks of tall cards.
+  - **Flat, shadow-free product cards:** Keep public showcase cards flat (`box-shadow: none`) with crisp borders and surface contrast—do not add drop-shadow elevation effects unless explicitly requested.
+  - **Unobstructed product photography:** Do not overlay floating index numbers, pill badges, or darkening scrims on top of product card images; keep metadata and actions cleanly in the card body below the image.
+  - **Full-bleed mobile hero & scoped typography:** Keep homepage hero photography full-bleed on mobile with a tall bottom gradient scrim, lighter eyebrow typography without decorative mobile dots, and icon-only mobile navbar toggle (no `"Menu"` text label). Scope mobile-only typography/radius tweaks via `@media (max-width: 639px)` (`--radius-lg: 0.875rem` on mobile vs `1.75rem` on desktop) without altering desktop `@utility` rules.
+  - **Single clear CTA & Tailwind v4 `Button.astro` rule:** Never render duplicate section CTAs across mobile/desktop. Because `Button.astro` includes `inline-flex` in its base classes (which overrides `hidden` in Tailwind CSS v4), never rely on `class="hidden sm:inline-flex"` directly on `<Button>`—either use one responsive CTA placement or wrap `<Button>` in a visibility container.
+  - **Public test invariants (`tests/m4-public-showcase.test.ts`):** Maintain the 12px minimum font floor (never `text-[10px]`/`text-[10.5px]`/`text-[11px]`), never use `rounded-xl`/`rounded-2xl`/`rounded-3xl` or `shape="pill"` in public components, and calibrate focal framing only for curated widescreen assets while keeping custom `/api/media/*` uploads centered.
 - **Contextual Loading Indicators (NEVER Combine Spinner + Progress Bar):**
   - Never attach or embed a rotating spinner onto or alongside a progress bar track.
   - Use a **deterministic `%` progress bar** alone when byte/item progress is known (e.g., `/api/admin/upload` XHR uploads).
