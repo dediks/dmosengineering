@@ -737,6 +737,9 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     });
     expect(ctaHtml).toContain('bg-[var(--surface-stone)]');
     expect(ctaHtml).toContain('/contact?type=oem_custom_project');
+    expect(ctaHtml).toContain('border-b border-[var(--border)] pb-1.5');
+    expect(ctaHtml).toContain('flex-col gap-2.5 sm:flex-row');
+    expect(ctaHtml).toContain('w-full justify-center px-4 sm:w-auto sm:px-6');
 
     const editorialSolHtml = await container.renderToString(SolutionCard, {
       props: {

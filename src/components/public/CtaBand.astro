@@ -20,24 +20,24 @@ const surfaceClasses = isPaper
   ? 'rounded-lg border border-[var(--border)] bg-[var(--surface-stone)] text-[var(--foreground)]'
   : 'rounded-lg border border-white/8 bg-[var(--surface-charcoal)] text-[var(--on-dark)]';
 const eyebrowClass = isPaper
-  ? 'dmo-eyebrow text-[var(--brand-eucalyptus)]'
-  : 'dmo-eyebrow text-[var(--brand-accent-on-dark)]';
+  ? 'dmo-eyebrow inline-block border-b border-[var(--border)] pb-1.5 text-[var(--foreground)]/75'
+  : 'dmo-eyebrow inline-block border-b border-white/20 pb-1.5 text-[var(--brand-accent-on-dark)]';
 const descriptionClass = isPaper
   ? 'mt-2.5 text-sm leading-normal text-[var(--foreground-muted)] sm:mt-3.5 sm:text-base sm:leading-relaxed'
   : 'mt-2.5 text-sm leading-normal text-[var(--on-dark-muted)] sm:mt-3.5 sm:text-base sm:leading-relaxed';
 ---
 
 <div
-  class={`${surfaceClasses} p-5 sm:flex sm:items-center sm:justify-between sm:gap-10 sm:p-11 lg:p-14 ${className}`.trim()}
+  class={`${surfaceClasses} p-6 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:p-14 ${className}`.trim()}
 >
   <div class="max-w-2xl">
     {eyebrow && <p class={eyebrowClass}>{eyebrow}</p>}
-    <h2 class="mt-2.5 dmo-display-2 text-balance">
+    <h2 class="mt-3 dmo-display-2 text-balance sm:mt-3.5">
       {heading}
     </h2>
     {description && <p class={descriptionClass}>{description}</p>}
   </div>
-  <div class="mt-5 flex shrink-0 flex-wrap gap-2.5 sm:mt-0 sm:gap-3">
+  <div class="mt-6 flex shrink-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 lg:mt-0">
     <slot name="actions" />
   </div>
 </div>
