@@ -108,13 +108,25 @@ const hasEditorialBody = Boolean(
     !appShowcase &&
     (solution.challengeMarkdown || solution.approachMarkdown || solution.highlights.length > 0),
 );
+const solutionPath = localePath(locale, `/solutions/${slug}`);
 ---
 
 <PublicLayout
-  title={solution ? (solution.seoTitle || `${solution.title} — DMOS Engineering`) : (isId ? 'Solusi Tidak Ditemukan' : 'Solution Not Found')}
+  title={solution ? solution.seoTitle || solution.title : isId ? 'Solusi Tidak Ditemukan' : 'Solution Not Found'}
   description={solution?.seoDescription || solution?.subtitle || undefined}
   locale={locale}
-  canonicalPath={localePath(locale, `/solutions/${slug}`)}
+  canonicalPath={solutionPath}
+  ogImage={heroImage}
+  ogImageAlt={solution?.title}
+  breadcrumbs={
+    solution
+      ? [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: isId ? 'Solusi' : 'Solutions', path: localePath(locale, '/solutions') },
+          { name: solution.title, path: solutionPath },
+        ]
+      : undefined
+  }
   transparentAtTop={Boolean(solution)}
   footerTopSpacing={false}
   robots={solution ? 'index, follow' : 'noindex, nofollow'}

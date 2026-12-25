@@ -29,13 +29,22 @@ if (!page) {
   Astro.response.status = 404;
 }
 const dateFmt = publicDateFormatter(locale, 'medium');
+const pagePath = localePath(locale, canonicalBasePath);
 ---
 
 <PublicLayout
-  title={page ? (page.seoTitle || `${page.title} — DMOS Engineering`) : (isId ? 'Halaman Tidak Ditemukan' : 'Page Not Found')}
+  title={page ? page.seoTitle || page.title : isId ? 'Halaman Tidak Ditemukan' : 'Page Not Found'}
   description={page?.seoDescription || page?.subtitle || undefined}
   locale={locale}
-  canonicalPath={localePath(locale, canonicalBasePath)}
+  canonicalPath={pagePath}
+  breadcrumbs={
+    page
+      ? [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: page.title, path: pagePath },
+        ]
+      : undefined
+  }
   transparentAtTop={Boolean(page)}
   footerTopSpacing={false}
   robots={page ? 'index, follow' : 'noindex, nofollow'}

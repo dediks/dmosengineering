@@ -1,7 +1,6 @@
 ---
 import { publicDateFormatter } from '../../../lib/format';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
-import JsonLd from '../../ui/JsonLd.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
 import CardArrowBadge from '../CardArrowBadge.astro';
 import ClosingCtaSection from '../ClosingCtaSection.astro';
@@ -9,7 +8,6 @@ import PageHero from '../PageHero.astro';
 import PageSection from '../PageSection.astro';
 import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
-import { buildBreadcrumbJsonLd } from '../../../lib/public/jsonld';
 import { PUBLIC_COPY, formatTelHref, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -36,12 +34,6 @@ if (!page) {
 }
 
 const dateFmt = publicDateFormatter(locale, 'medium');
-
-const siteOrigin = (
-  process.env.PUBLIC_SITE_URL ||
-  import.meta.env.PUBLIC_SITE_URL ||
-  'http://127.0.0.1:4321'
-).replace(/\/$/, '');
 const canonicalPath = localePath(locale, '/about');
 const salesTelHref = formatTelHref(shell.company.salesPhone);
 const supportTelHref = formatTelHref(shell.company.supportPhone);
@@ -190,7 +182,7 @@ const t = isId
 <PublicLayout
   title={
     page
-      ? page.seoTitle || `${page.title} — ${shell.company.brandName}`
+      ? page.seoTitle || page.title
       : isId
         ? 'Halaman Tidak Ditemukan'
         : 'Page Not Found'
@@ -198,20 +190,21 @@ const t = isId
   description={page?.seoDescription || page?.subtitle || undefined}
   locale={locale}
   canonicalPath={canonicalPath}
+  ogImage="/images/featured-about-us.webp"
+  ogImageAlt={page?.title}
+  breadcrumbs={
+    page
+      ? [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: page.title, path: canonicalPath },
+        ]
+      : undefined
+  }
   shell={shell}
   transparentAtTop={Boolean(page)}
   footerTopSpacing={false}
   robots={page ? 'index, follow' : 'noindex, nofollow'}
 >
-  {page && (
-    <JsonLd
-      slot="head"
-      data={buildBreadcrumbJsonLd(siteOrigin, [
-        { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
-        { name: page.title, path: canonicalPath },
-      ])}
-    />
-  )}
 
   {!page ? (
     <PageSection surface="white" spacing="editorial">

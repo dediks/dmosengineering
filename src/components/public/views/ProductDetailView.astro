@@ -1,6 +1,6 @@
 ---
 import JsonLd from '../../ui/JsonLd.astro';
-import { buildBreadcrumbJsonLd, buildProductJsonLd } from '../../../lib/public/jsonld';
+import { buildProductJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
@@ -20,7 +20,9 @@ import {
   formatSolutionKind,
   localePath,
 } from '../../../lib/public/i18n';
+import { resolveCategoryHeroImage } from '../../../lib/public/page-heroes';
 import { publicRuntime } from '../../../lib/public/runtime';
+import { resolveSiteOrigin } from '../../../lib/public/seo';
 import type { PublicProductDetail } from '../../../lib/public/queries';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -43,12 +45,11 @@ if (!product) {
   Astro.response.status = 404;
 }
 
-const siteOrigin = (
-  process.env.PUBLIC_SITE_URL ||
-  import.meta.env.PUBLIC_SITE_URL ||
-  'http://127.0.0.1:4321'
-).replace(/\/$/, '');
+const siteOrigin = resolveSiteOrigin();
 const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
+const productOgImage = product?.heroMediaId
+  ? `/api/media/${product.heroMediaId}`
+  : resolveCategoryHeroImage(product?.categorySlug ?? categorySlug, null);
 const quoteHref = product
   ? localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)
   : localePath(locale, '/contact');
@@ -131,7 +132,7 @@ const initialCaption = primaryThumb
 <PublicLayout
   title={
     product
-      ? product.seoTitle || `${product.name} (${product.skuCode}) — DMOS Engineering`
+      ? product.seoTitle || `${product.name} (${product.skuCode})`
       : isId
         ? 'Produk Tidak Ditemukan'
         : 'Product Not Found'
@@ -139,30 +140,34 @@ const initialCaption = primaryThumb
   description={product?.seoDescription || product?.shortTagline || product?.summary || undefined}
   locale={locale}
   canonicalPath={prodPath}
+  ogType={product ? 'product' : 'website'}
+  ogImage={productOgImage}
+  ogImageAlt={product ? `${product.name} (${product.skuCode})` : undefined}
+  breadcrumbs={
+    product
+      ? [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: isId ? 'Produk' : 'Products', path: localePath(locale, '/products') },
+          { name: product.categoryName, path: localePath(locale, `/products/${product.categorySlug}`) },
+          { name: product.name, path: prodPath },
+        ]
+      : undefined
+  }
   transparentAtTop={Boolean(product)}
   footerTopSpacing={false}
   robots={product ? 'index, follow' : 'noindex, nofollow'}
 >
   {product && (
-    <Fragment slot="head">
-      <JsonLd
-        data={buildProductJsonLd(siteOrigin, prodPath, {
-          name: product.name,
-          skuCode: product.skuCode,
-          description: product.shortTagline || product.summary || product.name,
-          heroMediaId: product.heroMediaId,
-          categoryName: product.categoryName,
-        })}
-      />
-      <JsonLd
-        data={buildBreadcrumbJsonLd(siteOrigin, [
-          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
-          { name: isId ? 'Produk' : 'Products', path: localePath(locale, '/products') },
-          { name: product.categoryName, path: localePath(locale, `/products/${product.categorySlug}`) },
-          { name: product.name, path: prodPath },
-        ])}
-      />
-    </Fragment>
+    <JsonLd
+      slot="head"
+      data={buildProductJsonLd(siteOrigin, prodPath, {
+        name: product.name,
+        skuCode: product.skuCode,
+        description: product.shortTagline || product.summary || product.name,
+        heroMediaId: product.heroMediaId,
+        categoryName: product.categoryName,
+      })}
+    />
   )}
 
   {!product ? (

@@ -46,7 +46,7 @@ try {
 
 const heroTitle = category?.name || content.heroFallbackTitle;
 const heroSubtitle = category?.tagline || category?.description || content.heroFallbackSubtitle;
-const pageTitle = category?.seoTitle || `${heroTitle} — DMOS Engineering`;
+const pageTitle = category?.seoTitle || heroTitle;
 const pageDesc = category?.seoDescription || heroSubtitle;
 const heroImage = resolveCategoryHeroImage('software', category?.coverMediaId);
 const hardwareLinks = siblingCategories.filter((c) => c.slug !== 'software');
@@ -71,6 +71,13 @@ const architectureStats = isId
   description={pageDesc}
   locale={locale}
   canonicalPath={localePath(locale, '/products/software')}
+  ogImage={heroImage}
+  ogImageAlt={heroTitle}
+  breadcrumbs={[
+    { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+    { name: isId ? 'Produk' : 'Products', path: localePath(locale, '/products') },
+    { name: heroTitle, path: localePath(locale, '/products/software') },
+  ]}
   transparentAtTop={true}
   footerTopSpacing={false}
 >

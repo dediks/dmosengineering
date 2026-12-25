@@ -12,9 +12,11 @@ export const GET: APIRoute = async () => {
   const body = [
     'User-agent: *',
     'Allow: /',
+    'Allow: /api/media/',
     'Disallow: /admin/',
     'Disallow: /api/',
     'Disallow: /_actions/',
+    'Disallow: /maintenance',
     `Sitemap: ${siteOrigin}/sitemap.xml`,
     '',
   ].join('\n');

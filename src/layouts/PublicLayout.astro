@@ -2,17 +2,33 @@
 import '../styles/global.css';
 import GlobalSearchModal from '../components/public/GlobalSearchModal.astro';
 import Button from '../components/ui/Button.astro';
+import JsonLd from '../components/ui/JsonLd.astro';
+import { DEFAULT_SITE_SETTINGS } from '../lib/operations/settings';
 import { PUBLIC_COPY, formatTelHref, localePath, stripLocalePrefix } from '../lib/public/i18n';
+import { buildBreadcrumbJsonLd } from '../lib/public/jsonld';
 import { sortApplicationsByOrder } from '../lib/public/page-heroes';
 import { publicRuntime } from '../lib/public/runtime';
+import {
+  formatSeoTitle,
+  resolveAbsoluteOgImageUrl,
+  resolveSeoDescription,
+  resolveSiteOrigin,
+} from '../lib/public/seo';
 import type { SiteShellData } from '../lib/public/queries';
 
 export interface Props {
   title: string;
+  rawTitle?: boolean;
   description?: string;
   locale?: 'en' | 'id';
   canonicalPath?: string;
   robots?: string;
+  ogType?: 'website' | 'article' | 'product';
+  ogImage?: string | null;
+  ogImageAlt?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  breadcrumbs?: readonly { readonly name: string; readonly path: string }[];
   shell?: SiteShellData;
   transparentAtTop?: boolean;
   navTone?: 'dark' | 'light';
@@ -21,21 +37,24 @@ export interface Props {
 
 const {
   title,
-  description = 'B2B Engineering Catalog, OEM Amplifier Modules & Custom Co-Development Solutions.',
+  rawTitle = false,
+  description,
   locale = 'en',
   canonicalPath = '/',
   robots = 'index, follow',
+  ogType = 'website',
+  ogImage,
+  ogImageAlt,
+  publishedTime,
+  modifiedTime,
+  breadcrumbs,
   shell: providedShell,
   transparentAtTop = false,
   navTone = 'dark',
   footerTopSpacing = true,
 } = Astro.props;
 
-const siteOrigin = (
-  process.env.PUBLIC_SITE_URL ||
-  import.meta.env.PUBLIC_SITE_URL ||
-  'http://127.0.0.1:4321'
-).replace(/\/$/, '');
+const siteOrigin = resolveSiteOrigin();
 
 const normalizedBase = stripLocalePrefix(canonicalPath);
 const querySuffix = Astro.url.search || '';
@@ -53,6 +72,15 @@ const cspNonce = Astro.locals?.cspNonce;
 const copy = PUBLIC_COPY[locale];
 
 const shell = providedShell ?? (await publicRuntime.getSiteShell(locale));
+const seoDefaults = shell.seo ?? DEFAULT_SITE_SETTINGS.seoDefaults;
+const resolvedTitle = formatSeoTitle(title, locale, seoDefaults, shell.company.brandName, rawTitle);
+const resolvedDescription = resolveSeoDescription(description, locale, seoDefaults);
+const resolvedOgImageUrl = resolveAbsoluteOgImageUrl(siteOrigin, ogImage);
+const resolvedOgImageAlt = (ogImageAlt ?? '').trim() || resolvedTitle;
+const ogLocale = locale === 'id' ? 'id_ID' : 'en_US';
+const ogLocaleAlternate = locale === 'id' ? 'en_US' : 'id_ID';
+const breadcrumbJsonLd =
+  breadcrumbs && breadcrumbs.length > 0 ? buildBreadcrumbJsonLd(siteOrigin, breadcrumbs) : null;
 const policyLinks = shell.footerPolicies.filter((p) => p.slug !== 'about');
 const navApplications = sortApplicationsByOrder(
   shell.applications.length > 0 ? shell.applications : copy.fallbackApps,
@@ -93,7 +121,7 @@ const maintenanceFullLabel = isMaintenanceAdminPreview
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
+    <meta name="description" content={resolvedDescription} />
     <meta name="robots" content={robots} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -102,11 +130,26 @@ const maintenanceFullLabel = isMaintenanceAdminPreview
     <link rel="alternate" hreflang="en" href={enHref} />
     <link rel="alternate" hreflang="id" href={idHref} />
     <link rel="alternate" hreflang="x-default" href={enHref} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={resolvedTitle} />
+    <meta property="og:description" content={resolvedDescription} />
     <meta property="og:url" content={canonicalHref} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={shell.company.brandName} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
+    <meta property="og:image" content={resolvedOgImageUrl} />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
+    {ogType === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {ogType === 'article' && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={resolvedTitle} />
+    <meta name="twitter:description" content={resolvedDescription} />
+    <meta name="twitter:image" content={resolvedOgImageUrl} />
+    <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
     <link
       rel="preload"
       href="/fonts/lato-latin-400-normal.woff2"
@@ -128,11 +171,12 @@ const maintenanceFullLabel = isMaintenanceAdminPreview
       type="font/woff2"
       crossorigin="anonymous"
     />
-    <title>{title}</title>
+    <title>{resolvedTitle}</title>
     <script is:inline nonce={cspNonce}>
       // Default to light mode while the dark mode toggle is temporarily hidden.
       document.documentElement.classList.remove('dark');
     </script>
+    {breadcrumbJsonLd && <JsonLd data={breadcrumbJsonLd} />}
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">

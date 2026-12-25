@@ -48,10 +48,16 @@ const typeQuery = typeFilter ? `&type=${encodeURIComponent(typeFilter)}` : '';
 ---
 
 <PublicLayout
-  title={isId ? 'Pengetahuan & Riset — DMOS Engineering' : 'Knowledge & Insights — DMOS Engineering'}
+  title={isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights'}
   description={isId ? 'Artikel teknik audio Class-D, whitepaper, dan berita DMOS Engineering.' : 'Engineering insights, technical whitepapers, and company news from DMOS Engineering.'}
   locale={locale}
   canonicalPath={localePath(locale, '/insights')}
+  ogImage="/images/hero-lab-dark.webp"
+  breadcrumbs={[
+    { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+    { name: isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights', path: localePath(locale, '/insights') },
+  ]}
+  robots={typeFilter || page > 1 ? 'noindex, follow' : 'index, follow'}
   transparentAtTop={true}
   footerTopSpacing={false}
 >

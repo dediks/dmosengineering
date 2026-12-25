@@ -25,7 +25,7 @@ import { pickLocalizedRow, type SupportedLocale } from '../../i18n/config.ts';
 
 import { likeContains } from '../sql.ts';
 import { DEFAULT_SITE_SETTINGS, getSiteSettings } from '../operations/settings.ts';
-import type { CompanyProfileSetting } from '../operations/schemas.ts';
+import type { CompanyProfileSetting, SeoDefaultsSetting } from '../operations/schemas.ts';
 
 export interface NavCategoryItem {
   readonly slug: string;
@@ -67,6 +67,7 @@ export interface SiteShellData {
   readonly latestArticles: readonly NavArticleItem[];
   readonly footerPolicies: readonly FooterPolicyItem[];
   readonly company: CompanyProfileSetting;
+  readonly seo: SeoDefaultsSetting;
 }
 
 export function fallbackSiteShellData(): SiteShellData {
@@ -77,6 +78,7 @@ export function fallbackSiteShellData(): SiteShellData {
     latestArticles: [],
     footerPolicies: [],
     company: DEFAULT_SITE_SETTINGS.companyProfile,
+    seo: DEFAULT_SITE_SETTINGS.seoDefaults,
   };
 }
 
@@ -150,6 +152,7 @@ export async function getSiteShellData(db: AppDatabase, locale: SupportedLocale)
     latestArticles,
     footerPolicies,
     company: settings.companyProfile,
+    seo: settings.seoDefaults,
   };
 }
 

@@ -47,10 +47,16 @@ const hasActiveFilters = Boolean(q || category);
 ---
 
 <PublicLayout
-  title={isId ? 'Pusat Dokumen Teknis — DMOS Engineering' : 'Technical Resource Center — DMOS Engineering'}
+  title={isId ? 'Pusat Dokumen Teknis' : 'Technical Resource Center'}
   description={isId ? 'Unduh datasheet PDF, panduan pengguna, gambar CAD, sertifikat, dan software resmi.' : 'Download verified PDF datasheets, user manuals, CAD drawings, compliance certificates, and software packages.'}
   locale={locale}
   canonicalPath={localePath(locale, '/downloads')}
+  ogImage="/images/hero-lab-daylight.webp"
+  breadcrumbs={[
+    { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+    { name: isId ? 'Pusat Dokumen Teknis' : 'Technical Resource Center', path: localePath(locale, '/downloads') },
+  ]}
+  robots={hasActiveFilters ? 'noindex, follow' : 'index, follow'}
   transparentAtTop={true}
   footerTopSpacing={false}
 >

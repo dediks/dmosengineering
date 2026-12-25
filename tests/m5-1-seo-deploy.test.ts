@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { GET as robotsGet } from '../src/pages/robots.txt.ts';
 import { GET as sitemapGet } from '../src/pages/sitemap.xml.ts';
 import JsonLd from '../src/components/ui/JsonLd.astro';
+import PublicLayout from '../src/layouts/PublicLayout.astro';
 import NotFoundPage from '../src/pages/404.astro';
 import ForbiddenPage from '../src/pages/403.astro';
 import RateLimitPage from '../src/pages/429.astro';
@@ -14,8 +15,16 @@ import {
   buildOrganizationJsonLd,
   buildProductJsonLd,
   buildTechArticleJsonLd,
+  buildWebSiteJsonLd,
   serializeJsonLd,
 } from '../src/lib/public/jsonld.ts';
+import { fallbackSiteShellData } from '../src/lib/public/queries.ts';
+import {
+  DEFAULT_OG_IMAGE_PATH,
+  formatSeoTitle,
+  resolveAbsoluteOgImageUrl,
+  resolveSeoDescription,
+} from '../src/lib/public/seo.ts';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
@@ -41,6 +50,12 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
       phone: '',
     });
     expect(org['@type']).toBe('Organization');
+    expect(org.logo).toBe('https://dmosengineering.com/images/dmo-logo.webp');
+    expect(org.address).toEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Madiun',
+      addressCountry: 'ID',
+    });
     expect(org.contactPoint).toEqual([
       {
         '@type': 'ContactPoint',
@@ -67,6 +82,18 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     });
     expect(prod['@type']).toBe('Product');
 
+    const siteLd = buildWebSiteJsonLd(
+      'https://dmosengineering.com',
+      { brandName: 'DMOS Engineering' },
+      'id',
+    );
+    expect(siteLd['@type']).toBe('WebSite');
+    expect(siteLd.inLanguage).toBe('id');
+    expect(siteLd.url).toBe('https://dmosengineering.com/id');
+    expect(siteLd.potentialAction.target.urlTemplate).toBe(
+      'https://dmosengineering.com/id/products?q={search_term_string}',
+    );
+
     const art = buildTechArticleJsonLd('https://dmosengineering.com', '/insights/a', 'id', {
       title: 'Thermal',
       description: 'Notes',
@@ -76,6 +103,7 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     });
     expect(art['@type']).toBe('TechArticle');
     expect(art.inLanguage).toBe('id');
+    expect(art.publisher.logo.url).toBe('https://dmosengineering.com/images/dmo-logo.webp');
 
     const crumbs = buildBreadcrumbJsonLd('https://dmosengineering.com', [
       { name: 'Home', path: '/' },
@@ -103,10 +131,94 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     const robotsRes = await robotsGet({} as never);
     expect(robotsRes.status).toBe(200);
     const robots = await robotsRes.text();
+    expect(robots).toContain('Allow: /api/media/');
     expect(robots).toContain('Disallow: /admin/');
     expect(robots).toContain('Disallow: /api/');
     expect(robots).toContain('Disallow: /_actions/');
+    expect(robots).toContain('Disallow: /maintenance');
     expect(robots).toContain('Sitemap:');
+  });
+
+  it('wires CMS seoDefaults, safe OG/Twitter meta tags, and BreadcrumbList JSON-LD in PublicLayout', async () => {
+    const customSeo = {
+      defaultLocale: 'en' as const,
+      titleTemplateEn: '%s - DMOS Audio',
+      titleTemplateId: '%s - DMOS Indonesia',
+      defaultDescriptionEn: 'Custom EN default description.',
+      defaultDescriptionId: 'Deskripsi default ID kustom.',
+    };
+
+    expect(formatSeoTitle('Product Catalog', 'en', customSeo, 'DMOS Engineering')).toBe(
+      'Product Catalog - DMOS Audio',
+    );
+    expect(formatSeoTitle('Katalog Produk', 'id', customSeo, 'DMOS Engineering')).toBe(
+      'Katalog Produk - DMOS Indonesia',
+    );
+    // Preserves explicit full title that already contains brandName or rawTitle=true
+    expect(
+      formatSeoTitle('DMOS Engineering - B2B Amplifiers', 'en', customSeo, 'DMOS Engineering'),
+    ).toBe('DMOS Engineering - B2B Amplifiers');
+    expect(formatSeoTitle('Custom Raw Title', 'en', customSeo, 'DMOS Engineering', true)).toBe(
+      'Custom Raw Title',
+    );
+
+    expect(resolveSeoDescription(undefined, 'id', customSeo)).toBe('Deskripsi default ID kustom.');
+    expect(resolveSeoDescription('Explicit page summary.', 'id', customSeo)).toBe(
+      'Explicit page summary.',
+    );
+
+    // Strictly allow-lists relative media paths and blocks external/script URLs
+    expect(resolveAbsoluteOgImageUrl('https://dmosengineering.com', '/images/hero-software.webp')).toBe(
+      'https://dmosengineering.com/images/hero-software.webp',
+    );
+    expect(
+      resolveAbsoluteOgImageUrl(
+        'https://dmosengineering.com',
+        '/api/media/99999999-0000-4000-8000-000000000001',
+      ),
+    ).toBe('https://dmosengineering.com/api/media/99999999-0000-4000-8000-000000000001');
+    expect(resolveAbsoluteOgImageUrl('https://dmosengineering.com', 'https://evil.example/x.png')).toBe(
+      `https://dmosengineering.com${DEFAULT_OG_IMAGE_PATH}`,
+    );
+    expect(resolveAbsoluteOgImageUrl('https://dmosengineering.com', 'javascript:alert(1)')).toBe(
+      `https://dmosengineering.com${DEFAULT_OG_IMAGE_PATH}`,
+    );
+
+    const container = await AstroContainer.create();
+    const shell = { ...fallbackSiteShellData(), seo: customSeo };
+    const html = await container.renderToString(PublicLayout, {
+      request: new Request('http://127.0.0.1:4321/id/insights/thermal-design'),
+      locals: { cspNonce: 'seo-test-nonce', locale: 'id' },
+      props: {
+        title: 'Desain Termal Modul',
+        locale: 'id',
+        canonicalPath: '/id/insights/thermal-design',
+        ogType: 'article',
+        ogImage: '/api/media/99999999-0000-4000-8000-000000000001',
+        publishedTime: '2026-01-15T00:00:00.000Z',
+        modifiedTime: '2026-02-01T00:00:00.000Z',
+        breadcrumbs: [
+          { name: 'Beranda', path: '/id' },
+          { name: 'Pengetahuan & Riset', path: '/id/insights' },
+          { name: 'Desain Termal Modul', path: '/id/insights/thermal-design' },
+        ],
+        shell,
+      },
+    });
+
+    expect(html).toContain('<title>Desain Termal Modul - DMOS Indonesia</title>');
+    expect(html).toContain('content="Deskripsi default ID kustom."');
+    expect(html).toContain('property="og:type" content="article"');
+    expect(html).toContain('property="og:locale" content="id_ID"');
+    expect(html).toContain('property="og:locale:alternate" content="en_US"');
+    expect(html).toContain(
+      'property="og:image" content="http://127.0.0.1:4321/api/media/99999999-0000-4000-8000-000000000001"',
+    );
+    expect(html).toContain('property="article:published_time" content="2026-01-15T00:00:00.000Z"');
+    expect(html).toContain('property="article:modified_time" content="2026-02-01T00:00:00.000Z"');
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+    expect(html).toContain('name="twitter:image"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
   });
 
   it('renders custom 404, 403, 429, and 500 pages in EN and ID with noindex', async () => {

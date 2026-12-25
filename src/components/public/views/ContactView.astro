@@ -84,10 +84,15 @@ const inputClass =
 ---
 
 <PublicLayout
-  title={isId ? 'Hubungi Kami & Minta Penawaran — DMOS Engineering' : 'Contact & Request a Quote — DMOS Engineering'}
+  title={isId ? 'Hubungi Kami & Minta Penawaran' : 'Contact & Request a Quote'}
   description={isId ? 'Ajukan penawaran harga B2B, konsultasi OEM, atau pertanyaan teknis kepada tim engineering DMOS.' : 'Submit a B2B quote request, OEM/custom platform inquiry, or engineering question to DMOS Engineering.'}
   locale={locale}
   canonicalPath={localePath(locale, '/contact')}
+  ogImage="/images/featured-contact-us.webp"
+  breadcrumbs={[
+    { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+    { name: isId ? 'Hubungi Kami' : 'Contact', path: localePath(locale, '/contact') },
+  ]}
   shell={shell}
   transparentAtTop={true}
   footerTopSpacing={false}

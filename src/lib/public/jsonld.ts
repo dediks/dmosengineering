@@ -1,5 +1,7 @@
 import type { SupportedLocale } from '../../i18n/config.ts';
 import type { CompanyProfileSetting } from '../operations/schemas.ts';
+import { localePath } from './i18n.ts';
+import { ORGANIZATION_LOGO_PATH } from './seo.ts';
 
 /**
  * Serializes structured data safely for embedding inside `<script type="application/ld+json">`.
@@ -48,15 +50,66 @@ export function buildOrganizationJsonLd(siteOrigin: string, company: Organizatio
     });
   }
 
+  const hqParts = (company.headquarters ?? '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const addressLocality = hqParts[0] ?? '';
+  const addressCountryRaw = hqParts[hqParts.length - 1] ?? '';
+  const addressCountry =
+    hqParts.length >= 2
+      ? addressCountryRaw.toLowerCase() === 'indonesia'
+        ? 'ID'
+        : addressCountryRaw
+      : undefined;
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: company.brandName,
     legalName: company.legalName,
     url: siteOrigin,
+    logo: `${siteOrigin}${ORGANIZATION_LOGO_PATH}`,
     email: company.salesEmail,
     ...(salesPhone ? { telephone: salesPhone } : {}),
+    ...(addressLocality
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality,
+            ...(addressCountry ? { addressCountry } : {}),
+          },
+        }
+      : {}),
     ...(contactPoints.length > 0 ? { contactPoint: contactPoints } : {}),
+  };
+}
+
+export function buildWebSiteJsonLd(
+  siteOrigin: string,
+  company: Pick<CompanyProfileSetting, 'brandName'>,
+  locale: SupportedLocale,
+) {
+  const productsSearchUrl = `${siteOrigin}${localePath(locale, '/products')}?q={search_term_string}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: company.brandName,
+    url: `${siteOrigin}${localePath(locale, '/')}`,
+    inLanguage: locale,
+    publisher: {
+      '@type': 'Organization',
+      name: company.brandName,
+      logo: `${siteOrigin}${ORGANIZATION_LOGO_PATH}`,
+    },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: productsSearchUrl,
+      },
+      'query-input': 'required name=search_term_string',
+    },
   };
 }
 
@@ -122,6 +175,13 @@ export function buildTechArticleJsonLd(
     ...(article.coverMediaId ? { image: `${siteOrigin}/api/media/${article.coverMediaId}` } : {}),
     ...(article.publishedAt ? { datePublished: article.publishedAt.toISOString() } : {}),
     dateModified: article.updatedAt.toISOString(),
-    publisher: { '@type': 'Organization', name: 'DMOS Engineering' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'DMOS Engineering',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteOrigin}${ORGANIZATION_LOGO_PATH}`,
+      },
+    },
   };
 }

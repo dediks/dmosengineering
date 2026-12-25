@@ -72,10 +72,10 @@ const isDedicatedSoftwareShowcase =
 
 const canonicalBase = categorySlug ? `/products/${categorySlug}` : '/products';
 const pageTitle = catalog.activeCategory
-  ? catalog.activeCategory.seoTitle || `${catalog.activeCategory.name} — DMOS Engineering`
+  ? catalog.activeCategory.seoTitle || catalog.activeCategory.name
   : isId
-    ? 'Katalog Produk — DMOS Engineering'
-    : 'Product Catalog — DMOS Engineering';
+    ? 'Katalog Produk'
+    : 'Product Catalog';
 const pageDesc =
   catalog.activeCategory?.seoDescription ||
   catalog.activeCategory?.tagline ||
@@ -177,6 +177,20 @@ const mobileApplyLabel = isId
   description={pageDesc}
   locale={locale}
   canonicalPath={localePath(locale, canonicalBase)}
+  ogImage={heroBackgroundImage}
+  ogImageAlt={catalog.activeCategory ? catalog.activeCategory.name : isId ? 'Katalog Produk DMOS Engineering' : 'DMOS Engineering Product Catalog'}
+  breadcrumbs={
+    catalog.activeCategory
+      ? [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: isId ? 'Produk' : 'Products', path: localePath(locale, '/products') },
+          { name: catalog.activeCategory.name, path: localePath(locale, canonicalBase) },
+        ]
+      : [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: isId ? 'Produk' : 'Products', path: localePath(locale, '/products') },
+        ]
+  }
   robots={robotsDirective}
   transparentAtTop={true}
   footerTopSpacing={false}

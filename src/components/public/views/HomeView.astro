@@ -1,7 +1,7 @@
 ---
 import JsonLd from '../../ui/JsonLd.astro';
 import Button, { type ButtonIcon } from '../../ui/Button.astro';
-import { buildOrganizationJsonLd } from '../../../lib/public/jsonld';
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import AmpModule3D from '../AmpModule3D.astro';
 import CardArrowBadge from '../CardArrowBadge.astro';
@@ -10,6 +10,7 @@ import SolutionCard from '../SolutionCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { resolveCategoryHeroImage, sortApplicationsByOrder } from '../../../lib/public/page-heroes';
 import { publicRuntime } from '../../../lib/public/runtime';
+import { resolveSiteOrigin } from '../../../lib/public/seo';
 import type { SiteShellData } from '../../../lib/public/queries';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -398,12 +399,9 @@ const t = isId
       proofBadge: '92%+ Class-D Efficiency · 96 kHz DSP · 100% EOL Tested',
     };
 
-const siteOrigin = (
-  process.env.PUBLIC_SITE_URL ||
-  import.meta.env.PUBLIC_SITE_URL ||
-  'http://127.0.0.1:4321'
-).replace(/\/$/, '');
+const siteOrigin = resolveSiteOrigin();
 const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
+const webSiteJsonLd = buildWebSiteJsonLd(siteOrigin, shell.company, locale);
 
 const heroTitleClass = 'dmo-display-1 dmo-hero-title mt-3 text-white sm:mt-4 lg:mt-5';
 const heroControls = isId
@@ -460,14 +458,20 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
 
 <PublicLayout
   title={t.title}
+  rawTitle={true}
   description={t.desc}
   locale={locale}
   canonicalPath={localePath(locale, '/')}
+  ogImage={heroSlides[0]?.image}
+  ogImageAlt={heroSlides[0]?.imageAlt}
   shell={shell}
   transparentAtTop={true}
   footerTopSpacing={false}
 >
-  <JsonLd slot="head" data={orgJsonLd} />
+  <Fragment slot="head">
+    <JsonLd data={orgJsonLd} />
+    <JsonLd data={webSiteJsonLd} />
+  </Fragment>
 
   <!-- 1. Full-Bleed Multi-Slide Hero Carousel (pascal-audio.com Block 1: row_hero_slider) -->
   <section

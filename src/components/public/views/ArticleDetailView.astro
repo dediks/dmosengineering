@@ -1,7 +1,7 @@
 ---
 import { publicDateFormatter } from '../../../lib/format';
 import JsonLd from '../../ui/JsonLd.astro';
-import { buildBreadcrumbJsonLd, buildTechArticleJsonLd } from '../../../lib/public/jsonld';
+import { buildTechArticleJsonLd } from '../../../lib/public/jsonld';
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
@@ -13,6 +13,7 @@ import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
+import { resolveSiteOrigin } from '../../../lib/public/seo';
 import { renderSafeMarkdown } from '../../../lib/security/markdown';
 import type { SupportedLocale } from '../../../i18n/config';
 
@@ -36,43 +37,48 @@ if (!article) {
 
 const toc = article ? renderSafeMarkdown(article.bodyMarkdown).toc : [];
 const dateFmt = publicDateFormatter(locale, 'long');
-const siteOrigin = (
-  process.env.PUBLIC_SITE_URL ||
-  import.meta.env.PUBLIC_SITE_URL ||
-  'http://127.0.0.1:4321'
-).replace(/\/$/, '');
+const siteOrigin = resolveSiteOrigin();
 const artPath = localePath(locale, `/insights/${slug}`);
+const articleOgImage = article?.coverMediaId
+  ? `/api/media/${article.coverMediaId}`
+  : '/images/hero-lab-daylight.webp';
 const hasRelated = Boolean(article && article.relatedProducts.length > 0);
 ---
 
 <PublicLayout
-  title={article ? (article.seoTitle || `${article.title} — DMOS Engineering`) : (isId ? 'Artikel Tidak Ditemukan' : 'Article Not Found')}
+  title={article ? article.seoTitle || article.title : isId ? 'Artikel Tidak Ditemukan' : 'Article Not Found'}
   description={article?.seoDescription || article?.excerpt || undefined}
   locale={locale}
   canonicalPath={artPath}
+  ogType={article ? 'article' : 'website'}
+  ogImage={articleOgImage}
+  ogImageAlt={article?.title}
+  publishedTime={article?.publishedAt?.toISOString()}
+  modifiedTime={article?.updatedAt.toISOString()}
+  breadcrumbs={
+    article
+      ? [
+          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
+          { name: isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights', path: localePath(locale, '/insights') },
+          { name: article.title, path: artPath },
+        ]
+      : undefined
+  }
   transparentAtTop={Boolean(article)}
   footerTopSpacing={false}
   robots={article ? 'index, follow' : 'noindex, nofollow'}
 >
   {article && (
-    <Fragment slot="head">
-      <JsonLd
-        data={buildTechArticleJsonLd(siteOrigin, artPath, locale, {
-          title: article.title,
-          description: article.seoDescription || article.excerpt || article.title,
-          coverMediaId: article.coverMediaId,
-          publishedAt: article.publishedAt,
-          updatedAt: article.updatedAt,
-        })}
-      />
-      <JsonLd
-        data={buildBreadcrumbJsonLd(siteOrigin, [
-          { name: isId ? 'Beranda' : 'Home', path: localePath(locale, '/') },
-          { name: isId ? 'Pengetahuan & Riset' : 'Knowledge & Insights', path: localePath(locale, '/insights') },
-          { name: article.title, path: artPath },
-        ])}
-      />
-    </Fragment>
+    <JsonLd
+      slot="head"
+      data={buildTechArticleJsonLd(siteOrigin, artPath, locale, {
+        title: article.title,
+        description: article.seoDescription || article.excerpt || article.title,
+        coverMediaId: article.coverMediaId,
+        publishedAt: article.publishedAt,
+        updatedAt: article.updatedAt,
+      })}
+    />
   )}
 
   {!article ? (
