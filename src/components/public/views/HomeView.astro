@@ -542,14 +542,13 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
                 {slide.body}
               </p>
 
-              <div data-hero-reveal="4" class="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              <div data-hero-reveal="4" class="dmo-hero-actions mt-5 flex flex-row flex-wrap items-center gap-2 sm:mt-7 sm:gap-3">
                 <Button
                   href={slide.primaryHref}
                   variant="primary"
                   size="cta"
                   icon={slide.primaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
-                  class="w-full sm:w-auto"
                 >
                   {slide.primaryLabel}
                 </Button>
@@ -559,7 +558,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
                   size="cta"
                   icon={slide.secondaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
-                  class="w-full backdrop-blur-sm sm:w-auto"
+                  class="backdrop-blur-sm"
                 >
                   {slide.secondaryLabel}
                 </Button>
@@ -631,12 +630,12 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center xl:gap-16">
       <div class="flex flex-col gap-5">
         <div>
-          <p class="text-sm font-medium text-[var(--foreground-muted)] sm:text-base">
+          <p class="inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base sm:font-medium">
             {t.introEyebrow}
           </p>
           <h2
             id="home-intro-heading"
-            class="dmo-display-2 mt-4 max-w-lg text-balance text-[var(--foreground)] sm:mt-5"
+            class="dmo-display-2 mt-3.5 max-w-lg text-balance text-[var(--foreground)] sm:mt-5"
           >
             {t.introHeading}
           </h2>
@@ -929,7 +928,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
           class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 to-transparent"
         ></div>
         <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 lg:p-6">
-          <span class="tabular-specs inline-flex max-w-full items-center gap-2 rounded-md border border-white/15 bg-black/55 px-3 py-2 text-xs font-medium leading-snug text-white/90 backdrop-blur-md sm:px-3.5">
+          <span class="font-sans tabular-nums inline-flex max-w-full items-center gap-2 rounded-md border border-white/15 bg-black/55 px-3 py-2 text-xs font-medium leading-snug text-white/90 backdrop-blur-md sm:px-3.5">
             <span class="h-2 w-2 shrink-0 rounded-full bg-[var(--brand-accent-on-dark)]" aria-hidden="true"></span>
             <span>{t.proofBadge}</span>
           </span>

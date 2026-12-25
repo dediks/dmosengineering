@@ -207,7 +207,7 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
             {product.shortTagline && <p class="dmo-lead text-white/85">{product.shortTagline}</p>}
             {product.summary && <p class="text-sm leading-relaxed text-white/75 sm:text-[15px]">{product.summary}</p>}
 
-            <div class="flex flex-wrap gap-3 pt-2">
+            <div class="dmo-hero-actions flex flex-row flex-wrap items-center gap-2 pt-2 sm:gap-3">
               <Button
                 href={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
                 variant="primary"

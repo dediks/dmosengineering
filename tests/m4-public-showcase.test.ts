@@ -368,6 +368,9 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('dmo-hero-eyebrow');
     expect(homeSource).toContain('dmo-hero-dot hidden');
     expect(homeSource).toContain('dmo-hero-title');
+    expect(homeSource).toContain('dmo-hero-actions mt-5 flex flex-row flex-wrap items-center');
+    expect(homeSource).not.toContain('data-hero-reveal="4" class="mt-5 flex flex-col');
+    expect(homeSource).toContain('inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base sm:font-medium');
     expect(homeSource).toContain('min-h-[max(38rem,88svh)]');
     expect(homeSource).toContain('dmo-display-1');
     expect(homeSource).toContain('dmo-lead');
@@ -513,11 +516,13 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(publicLayout).toContain('/solutions/standard-oem');
     expect(publicLayout).toContain('/solutions/how-we-partner');
     expect(publicLayout).toContain('/solutions/pricing');
-    // Mobile top navbar uses compact wordmark sizing and an icon-only menu toggle so controls never clip on narrow viewports.
+    // Mobile top navbar uses compact wordmark sizing and a borderless, background-free icon-only menu toggle.
     expect(publicLayout).toContain('dmo-site-header-bar');
     expect(publicLayout).toContain('dmo-nav-wordmark');
     expect(publicLayout).toContain('h-7 w-7 shrink-0 object-contain sm:h-9 sm:w-9');
-    expect(publicLayout).toContain('h-10 w-10 shrink-0 cursor-pointer items-center justify-center');
+    expect(publicLayout).toContain('h-10 w-10 shrink-0 cursor-pointer items-center justify-center bg-transparent');
+    expect(publicLayout).not.toContain('nav-control-bg');
+    expect(publicLayout).not.toContain('nav-control-border');
     expect(publicLayout).not.toContain('data-mobile-nav-label');
 
     // Admin CMS intentionally remains untouched on Soft Green (:root), without the public theme override.
@@ -558,6 +563,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('.dmo-nav-wordmark');
     expect(globalCss).toContain('.dmo-hero-title');
     expect(globalCss).toContain('.dmo-hero-eyebrow');
+    expect(globalCss).toContain('.dmo-hero-actions .dmo-btn');
+    expect(globalCss).toContain('--leading-relaxed: 1.44;');
+    expect(globalCss).toContain("html[data-public-theme='monochrome-blue'] .dmo-lead");
+    expect(globalCss).toContain("html[data-public-theme='monochrome-blue'] .dmo-prose");
     expect(globalCss).toContain('.dmo-product-showcase-card');
     expect(globalCss).toContain('.dmo-product-media');
     expect(globalCss).toContain('.dmo-product-card-arrow');
