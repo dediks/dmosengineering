@@ -542,5 +542,14 @@ describe('M7.2 — Maintenance 503 Page Rendering & Static Security Invariants',
         expect(withoutComments).not.toMatch(/from\s+['"][^'"]*\/db\//);
       }
     }
+
+    // Compact single-row Maintenance Preview status pill invariants (mobile-first, role-safe, Monochrome + Action Blue)
+    const publicLayoutSrc = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'), 'utf8');
+    expect(publicLayoutSrc).toContain('data-maintenance-preview-bar="true"');
+    expect(publicLayoutSrc).toContain('flex-nowrap items-center');
+    expect(publicLayoutSrc).toContain('bottom-[calc(0.625rem+env(safe-area-inset-bottom))]');
+    expect(publicLayoutSrc).toContain('/admin/system/settings?tab=maintenance');
+    expect(publicLayoutSrc).toContain('bg-[var(--brand-accent)]');
+    expect(publicLayoutSrc).not.toContain('bg-[#A3D9B1]');
   });
 });
