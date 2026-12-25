@@ -477,7 +477,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
     aria-label={isId ? 'Sorotan DMOS Engineering' : 'DMOS Engineering Highlights'}
     class="dmo-hero-canvas relative overflow-hidden text-white"
   >
-    <div class="grid min-h-[max(38rem,88svh)] sm:min-h-[42rem] lg:min-h-[max(44rem,94svh)] lg:max-h-[54rem]">
+    <div class="grid min-h-svh sm:min-h-[42rem] lg:min-h-[max(44rem,94svh)] lg:max-h-[54rem]">
       {heroSlides.map((slide, idx) => (
         <article
           id={`hero-slide-${slide.id}`}

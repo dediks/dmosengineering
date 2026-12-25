@@ -385,7 +385,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).not.toContain('data-hero-reveal="4" class="mt-5 flex flex-col');
     expect(homeSource).toContain('inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base');
     expect(homeSource).toContain('inline-block border-b border-white/20 pb-1.5 text-sm font-normal text-white/90 sm:text-base');
-    expect(homeSource).toContain('min-h-[max(38rem,88svh)]');
+    expect(homeSource).toContain('min-h-svh sm:min-h-[42rem]');
     expect(homeSource).toContain('dmo-display-1');
     expect(homeSource).toContain('dmo-lead');
 
@@ -615,6 +615,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('.dmo-nav-wordmark');
     expect(globalCss).toContain('.dmo-hero-title');
     expect(globalCss).toContain('.dmo-hero-eyebrow');
+    expect(globalCss).toMatch(/@media\s*\(max-width:\s*639px\)\s*\{\s*\.dmo-hero-eyebrow\s*\{[^}]*font-size:\s*0\.65625rem/);
     expect(globalCss).toContain('.dmo-hero-actions .dmo-btn');
     expect(globalCss).not.toContain('--leading-relaxed:');
     expect(globalCss).toContain('.dmo-product-showcase-card');

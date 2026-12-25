@@ -1005,8 +1005,14 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background-color: #09090A;
 }
 
-/* Mobile-calibrated hero headline scale and single-row CTA pair (preserves laptop/desktop dmo-display-1 & cta buttons at sm+) */
+/* Mobile-calibrated hero eyebrow, headline scale, and single-row CTA pair (preserves laptop/desktop dmo-display-1, dmo-eyebrow & cta buttons at sm+) */
 @media (max-width: 639px) {
+  .dmo-hero-eyebrow {
+    font-size: 0.65625rem;
+    line-height: 1.35;
+    letter-spacing: 0.11em;
+  }
+
   .dmo-hero-title {
     font-size: clamp(1.75rem, 1.25rem + 2.2vw, 2.0625rem);
     line-height: 1.2;
