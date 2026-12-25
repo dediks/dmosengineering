@@ -34,32 +34,32 @@ describe('M1.3 — DATABASE_URL Security & Localhost Binding Validation', () => 
   it('enforces localhost binding in dev/test, blocks 0.0.0.0, blocks prod superusers, and enforces remote TLS', () => {
     expect(() => validateDatabaseUrl('', 'development')).toThrow(/DATABASE_URL is required/);
     expect(() =>
-      validateDatabaseUrl('postgresql://dmo_app:pass@0.0.0.0:5432/dmoengineering', 'development'),
+      validateDatabaseUrl('postgresql://dmos_app:pass@0.0.0.0:5432/dmosengineering', 'development'),
     ).toThrow(/0\.0\.0\.0 is forbidden/);
     expect(() =>
-      validateDatabaseUrl('postgresql://dmo_app:pass@10.0.0.5:5432/dmoengineering', 'development'),
+      validateDatabaseUrl('postgresql://dmos_app:pass@10.0.0.5:5432/dmosengineering', 'development'),
     ).toThrow(/must target 127\.0\.0\.1 or localhost/);
     expect(() =>
-      validateDatabaseUrl('postgresql://dmo_app:pass@10.0.0.5:5432/dmoengineering', 'test'),
+      validateDatabaseUrl('postgresql://dmos_app:pass@10.0.0.5:5432/dmosengineering', 'test'),
     ).toThrow(/must target 127\.0\.0\.1 or localhost/);
     expect(() =>
-      validateDatabaseUrl('postgresql://postgres:pass@127.0.0.1:5432/dmoengineering', 'production'),
+      validateDatabaseUrl('postgresql://postgres:pass@127.0.0.1:5432/dmosengineering', 'production'),
     ).toThrow(/least-privilege application user/);
     expect(() =>
-      validateDatabaseUrl('postgresql://root:pass@127.0.0.1:5432/dmoengineering', 'production'),
+      validateDatabaseUrl('postgresql://root:pass@127.0.0.1:5432/dmosengineering', 'production'),
     ).toThrow(/least-privilege application user/);
     expect(() =>
-      validateDatabaseUrl('postgresql://dmo_app:pass@db.internal:5432/dmoengineering', 'production'),
+      validateDatabaseUrl('postgresql://dmos_app:pass@db.internal:5432/dmosengineering', 'production'),
     ).toThrow(/must enforce TLS/);
 
     const validLocal = validateDatabaseUrl(
-      'postgresql://dmo_app:strongpass@127.0.0.1:5432/dmoengineering',
+      'postgresql://dmos_app:strongpass@127.0.0.1:5432/dmosengineering',
       'development',
     );
     expect(validLocal.hostname).toBe('127.0.0.1');
 
     const validRemoteProd = validateDatabaseUrl(
-      'postgresql://dmo_app:strongpass@db.internal:5432/dmoengineering?sslmode=verify-full',
+      'postgresql://dmos_app:strongpass@db.internal:5432/dmosengineering?sslmode=verify-full',
       'production',
     );
     expect(validRemoteProd.searchParams.get('sslmode')).toBe('verify-full');
@@ -253,7 +253,7 @@ describe('M1.3 — Secrets Hygiene Across .env.example & Seeder Source', () => {
     expect(fs.existsSync(envExamplePath)).toBe(true);
     const envExample = fs.readFileSync(envExamplePath, 'utf-8');
 
-    expect(envExample).toContain('DATABASE_URL=postgresql://dmo_app:CHANGE_ME@127.0.0.1:5432/dmoengineering');
+    expect(envExample).toContain('DATABASE_URL=postgresql://dmos_app:CHANGE_ME@127.0.0.1:5432/dmosengineering');
     expect(envExample).toContain('SESSION_SECRET=');
     expect(envExample).toContain('CSRF_PUBLIC_SECRET=');
     expect(envExample).toContain('STORAGE_DRIVER=');

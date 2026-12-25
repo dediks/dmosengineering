@@ -9,6 +9,6 @@ export default defineConfig({
   dbCredentials: {
     url:
       process.env.DATABASE_URL ||
-      'postgresql://dmo_app:CHANGE_ME@127.0.0.1:5432/dmoengineering',
+      'postgresql://dmos_app:CHANGE_ME@127.0.0.1:5432/dmosengineering',
   },
 });

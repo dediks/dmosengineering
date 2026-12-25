@@ -1,9 +1,9 @@
 {
-  "name": "dmoengineering",
+  "name": "dmosengineering",
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "B2B Engineering Catalog & Custom Solutions Platform — DMO Engineering",
+  "description": "B2B Engineering Catalog & Custom Solutions Platform — DMOS Engineering",
   "scripts": {
     "sync": "ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp astro sync",
     "dev": "ASTRO_TELEMETRY_DISABLED=1 node --env-file-if-exists=.env ./node_modules/astro/bin/astro.mjs dev --host 127.0.0.1 --port 4321",

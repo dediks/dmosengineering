@@ -1,28 +1,28 @@
 # Local development PostgreSQL database ONLY.
-# Production VPS uses native PostgreSQL + least-privilege `dmo_app` role (see deploy/README.md).
+# Production VPS uses native PostgreSQL + least-privilege `dmos_app` role (see deploy/README.md).
 # Binding invariant: strictly bound to 127.0.0.1 (localhost), NEVER 0.0.0.0.
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: dmoengineering-postgres
+    container_name: dmosengineering-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-dmoengineering}
-      POSTGRES_USER: ${POSTGRES_USER:-dmo_app}
+      POSTGRES_DB: ${POSTGRES_DB:-dmosengineering}
+      POSTGRES_USER: ${POSTGRES_USER:-dmos_app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - dmo_pgdata:/var/lib/postgresql/data
+      - dmos_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-dmo_app} -d ${POSTGRES_DB:-dmoengineering}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-dmos_app} -d ${POSTGRES_DB:-dmosengineering}"]
       interval: 5s
       timeout: 5s
       retries: 10
       start_period: 10s
 
 volumes:
-  dmo_pgdata:
-    name: dmoengineering_pgdata
+  dmos_pgdata:
+    name: dmosengineering_pgdata

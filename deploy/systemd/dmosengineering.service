@@ -1,14 +1,14 @@
 [Unit]
-Description=DMO Engineering Full-Stack Astro SSR Service
+Description=DMOS Engineering Full-Stack Astro SSR Service
 After=network-online.target postgresql.service
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=dmoapp
-Group=dmoapp
-WorkingDirectory=/var/www/dmoengineering
-EnvironmentFile=/etc/dmoengineering/.env
+User=dmosapp
+Group=dmosapp
+WorkingDirectory=/var/www/dmosengineering
+EnvironmentFile=/etc/dmosengineering/.env
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=4321
@@ -18,12 +18,12 @@ Environment=NODE_OPTIONS=--max-old-space-size=384
 # Requires Node.js >= 24.7 (native crypto.argon2).
 # If `/usr/bin/node` on a shared VPS is an older version used by Laravel apps,
 # install Node 24/26 under `/opt/node24` and update ExecStart to `/opt/node24/bin/node`.
-ExecStart=/usr/bin/node /var/www/dmoengineering/dist/server/entry.mjs
+ExecStart=/usr/bin/node /var/www/dmosengineering/dist/server/entry.mjs
 Restart=on-failure
 RestartSec=5s
 
-# Shared-VPS Resource Guardrails (2 GB RAM / 2 vCPU alongside PHP-FPM & PostgreSQL)
-# Prevents Node/sharp spikes from starving PostgreSQL or co-hosted Laravel apps.
+# VPS Resource Guardrails (2 GB RAM / 2 vCPU alongside PostgreSQL)
+# Prevents Node/sharp spikes from starving PostgreSQL or co-hosted services.
 MemoryHigh=384M
 MemoryMax=512M
 CPUQuota=100%
@@ -41,7 +41,7 @@ CapabilityBoundingSet=
 UMask=0027
 
 # Optional read/write path if temporary scratch files are needed
-ReadWritePaths=/var/lib/dmoengineering/storage
+ReadWritePaths=/var/lib/dmosengineering/storage
 
 [Install]
 WantedBy=multi-user.target

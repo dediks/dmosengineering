@@ -1,6 +1,6 @@
 # AGENTS.md — AI Engineering Guidelines & Project Memory
 
-This file is the persistent architectural, UX, security, and workflow contract for AI coding agents working on **DMO Engineering**. Read and follow these rules in every session.
+This file is the persistent architectural, UX, security, and workflow contract for AI coding agents working on **DMOS Engineering**. Read and follow these rules in every session.
 
 ## 1. Source of Truth Documents
 - **Product & System Architecture Specification:** `docs/PRD.md` (v1.4)

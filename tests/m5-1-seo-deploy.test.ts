@@ -58,7 +58,7 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
       },
     ]);
 
-    const prod = buildProductJsonLd('https://dmoengineering.com', '/products/x/x2500', {
+    const prod = buildProductJsonLd('https://dmosengineering.com', '/products/x/x2500', {
       name: 'X2500',
       skuCode: 'DMO-X2500',
       description: 'Class-D amp',
@@ -67,7 +67,7 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     });
     expect(prod['@type']).toBe('Product');
 
-    const art = buildTechArticleJsonLd('https://dmoengineering.com', '/insights/a', 'id', {
+    const art = buildTechArticleJsonLd('https://dmosengineering.com', '/insights/a', 'id', {
       title: 'Thermal',
       description: 'Notes',
       coverMediaId: null,
@@ -77,7 +77,7 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     expect(art['@type']).toBe('TechArticle');
     expect(art.inLanguage).toBe('id');
 
-    const crumbs = buildBreadcrumbJsonLd('https://dmoengineering.com', [
+    const crumbs = buildBreadcrumbJsonLd('https://dmosengineering.com', [
       { name: 'Home', path: '/' },
       { name: 'Products', path: '/products' },
     ]);
@@ -132,7 +132,7 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
   });
 
   it('ships hardened VPS deployment artifacts with loopback binding, Cloudflare Real-IP, resource caps, and zero hardcoded secrets', () => {
-    const nginx = fs.readFileSync(path.join(ROOT_DIR, 'deploy/nginx/dmoengineering.conf'), 'utf8');
+    const nginx = fs.readFileSync(path.join(ROOT_DIR, 'deploy/nginx/dmosengineering.conf'), 'utf8');
     expect(nginx).toContain('proxy_pass http://127.0.0.1:4321');
     expect(nginx).toContain('client_max_body_size 30M;');
     expect(nginx).toContain('ssl_protocols TLSv1.2 TLSv1.3;');
@@ -160,8 +160,9 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     expect(cfRealIp).toContain('set_real_ip_from 104.16.0.0/13;');
     expect(cfRealIp).toContain('set_real_ip_from 2606:4700::/32;');
 
-    const systemd = fs.readFileSync(path.join(ROOT_DIR, 'deploy/systemd/dmoengineering.service'), 'utf8');
-    expect(systemd).toContain('User=dmoapp');
+    const systemd = fs.readFileSync(path.join(ROOT_DIR, 'deploy/systemd/dmosengineering.service'), 'utf8');
+    expect(systemd).toContain('User=dmosapp');
+    expect(systemd).toContain('WorkingDirectory=/var/www/dmosengineering');
     expect(systemd).toContain('Environment=HOST=127.0.0.1');
     expect(systemd).toContain('Environment=NODE_OPTIONS=--max-old-space-size=384');
     expect(systemd).toContain('MemoryHigh=384M');
