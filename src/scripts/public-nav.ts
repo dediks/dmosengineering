@@ -561,11 +561,28 @@ function initAmp3DLoaders(): void {
   const viewers = document.querySelectorAll<HTMLElement>('[data-amp3d-viewer]');
   if (viewers.length === 0) return;
 
+  const markFallback = (): void => {
+    viewers.forEach((viewer) => {
+      viewer.dataset.amp3dState = 'fallback';
+    });
+  };
+
+  // Skip downloading Three.js chunks when WebGL is unavailable or Data Saver is enabled.
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (typeof window === 'undefined' || !('WebGLRenderingContext' in window) || conn?.saveData === true) {
+    markFallback();
+    return;
+  }
+
   let loaded = false;
   const load = (): void => {
     if (loaded) return;
     loaded = true;
-    void import('./amp-3d-viewer').then((mod) => mod.initAmp3DViewers());
+    void import('./amp-3d-viewer')
+      .then((mod) => mod.initAmp3DViewers())
+      .catch(() => {
+        markFallback();
+      });
   };
 
   if (typeof IntersectionObserver === 'function') {
@@ -576,7 +593,7 @@ function initAmp3DLoaders(): void {
           load();
         }
       },
-      { rootMargin: '320px 0px' },
+      { rootMargin: '200px 0px' },
     );
     viewers.forEach((viewer) => observer.observe(viewer));
   } else {

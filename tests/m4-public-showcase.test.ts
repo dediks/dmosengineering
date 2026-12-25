@@ -591,6 +591,9 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).toContain('IntersectionObserver');
     expect(navScript).toContain('initSearchToolbars');
     expect(navScript).toContain('initAmp3DLoaders');
+    expect(navScript).toContain('WebGLRenderingContext');
+    expect(navScript).toContain('saveData');
+    expect(navScript).toContain("viewer.dataset.amp3dState = 'fallback'");
     expect(navScript).toContain('initProductShowcaseRail');
     expect(navScript).toContain("mobileToggle.setAttribute('aria-label', ariaLabel)");
     expect(navScript).not.toContain('mobileToggle.textContent =');
@@ -599,6 +602,19 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).not.toContain("addEventListener('mouseenter'");
     expect(navScript).not.toContain("addEventListener('mouseleave'");
     expect(navScript).not.toContain("addEventListener('focusin'");
+
+    // Three.js viewer uses explicit named imports and client-scoped Rolldown vendor chunk splitting
+    // while keeping Vite's 500 kB chunkSizeWarningLimit guardrail intact.
+    const amp3dScript = fs.readFileSync(path.join(ROOT_DIR, 'src/scripts/amp-3d-viewer.ts'), 'utf8');
+    expect(amp3dScript).not.toMatch(/import\s+\*\s+as\s+THREE\s+from\s+['"]three['"]/);
+    expect(amp3dScript).toContain("from 'three'");
+
+    const astroConfig = fs.readFileSync(path.join(ROOT_DIR, 'astro.config.mjs'), 'utf8');
+    expect(astroConfig).toContain('codeSplitting:');
+    expect(astroConfig).toContain("name: 'three-core'");
+    expect(astroConfig).toContain("name: 'three-webgl'");
+    expect(astroConfig).toContain("name: 'three-addons'");
+    expect(astroConfig).not.toContain('chunkSizeWarningLimit');
   });
 
   it('renders reusable public primitives (PageSection, PublicStateCard, FilterChipRail, SearchToolbar, TechnicalDocumentsTable, PartnershipStepper, ClosingCtaSection)', async () => {

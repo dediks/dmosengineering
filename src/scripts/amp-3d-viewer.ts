@@ -9,33 +9,60 @@
  * - Automatically suspends `requestAnimationFrame` while scrolled offscreen.
  */
 
-import * as THREE from 'three';
+import {
+  ACESFilmicToneMapping,
+  BoxGeometry,
+  BufferGeometry,
+  CanvasTexture,
+  CylinderGeometry,
+  DirectionalLight,
+  Float32BufferAttribute,
+  Group,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshStandardMaterial,
+  PCFShadowMap,
+  PMREMGenerator,
+  PerspectiveCamera,
+  PlaneGeometry,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Scene,
+  ShadowMaterial,
+  SphereGeometry,
+  TorusGeometry,
+  Vector3,
+  WebGLRenderer,
+  type Material,
+  type Texture,
+} from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 interface ViewerDisposables {
-  geometries: THREE.BufferGeometry[];
-  materials: THREE.Material[];
-  textures: THREE.Texture[];
+  geometries: BufferGeometry[];
+  materials: Material[];
+  textures: Texture[];
 }
 
-function trackGeo<T extends THREE.BufferGeometry>(bag: ViewerDisposables, g: T): T {
+function trackGeo<T extends BufferGeometry>(bag: ViewerDisposables, g: T): T {
   bag.geometries.push(g);
   return g;
 }
 
-function trackMat<T extends THREE.Material>(bag: ViewerDisposables, m: T): T {
+function trackMat<T extends Material>(bag: ViewerDisposables, m: T): T {
   bag.materials.push(m);
   return m;
 }
 
-function trackTex<T extends THREE.Texture>(bag: ViewerDisposables, t: T): T {
+function trackTex<T extends Texture>(bag: ViewerDisposables, t: T): T {
   bag.textures.push(t);
   return t;
 }
 
-function createBrushedMetalRoughnessTexture(bag: ViewerDisposables): THREE.CanvasTexture {
+function createBrushedMetalRoughnessTexture(bag: ViewerDisposables): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
@@ -56,14 +83,14 @@ function createBrushedMetalRoughnessTexture(bag: ViewerDisposables): THREE.Canva
       ctx.fillRect(x, y, w, 1);
     }
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
+  const tex = new CanvasTexture(canvas);
+  tex.wrapS = RepeatWrapping;
+  tex.wrapT = RepeatWrapping;
   tex.repeat.set(2, 2);
   return trackTex(bag, tex);
 }
 
-function createPcbTexture(bag: ViewerDisposables): THREE.CanvasTexture {
+function createPcbTexture(bag: ViewerDisposables): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 640;
@@ -163,13 +190,13 @@ function createPcbTexture(bag: ViewerDisposables): THREE.CanvasTexture {
       ctx.fill();
     }
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
   tex.anisotropy = 4;
   return trackTex(bag, tex);
 }
 
-function createCapacitorTopTexture(bag: ViewerDisposables): THREE.CanvasTexture {
+function createCapacitorTopTexture(bag: ViewerDisposables): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
@@ -200,32 +227,32 @@ function createCapacitorTopTexture(bag: ViewerDisposables): THREE.CanvasTexture 
     ctx.arc(64, 64, 52, 0, Math.PI * 2);
     ctx.stroke();
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
   return trackTex(bag, tex);
 }
 
 function buildCopperToroid(
   bag: ViewerDisposables,
-  coreMat: THREE.Material,
-  copperMat: THREE.Material,
-): THREE.Group {
-  const group = new THREE.Group();
+  coreMat: Material,
+  copperMat: Material,
+): Group {
+  const group = new Group();
   const majorR = 0.25;
   const minorR = 0.088;
 
-  const coreGeo = trackGeo(bag, new THREE.TorusGeometry(majorR, minorR * 0.88, 14, 32));
-  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+  const coreGeo = trackGeo(bag, new TorusGeometry(majorR, minorR * 0.88, 14, 32));
+  const coreMesh = new Mesh(coreGeo, coreMat);
   coreMesh.castShadow = true;
   coreMesh.receiveShadow = true;
   group.add(coreMesh);
 
   // 26 individual glossy enameled copper windings around the ferrite toroid
   const turns = 26;
-  const wireGeo = trackGeo(bag, new THREE.TorusGeometry(minorR * 1.06, 0.022, 8, 18));
+  const wireGeo = trackGeo(bag, new TorusGeometry(minorR * 1.06, 0.022, 8, 18));
   for (let i = 0; i < turns; i += 1) {
     const theta = (i / turns) * Math.PI * 2;
-    const wire = new THREE.Mesh(wireGeo, copperMat);
+    const wire = new Mesh(wireGeo, copperMat);
     wire.position.set(Math.cos(theta) * majorR, Math.sin(theta) * majorR, 0);
     wire.rotation.set(Math.PI / 2, theta + 0.14, 0);
     wire.castShadow = true;
@@ -242,27 +269,27 @@ function buildElectrolyticCapacitor(
   bag: ViewerDisposables,
   radius: number,
   height: number,
-  sleeveMat: THREE.Material,
-  topMat: THREE.Material,
-  stripeMat: THREE.Material,
-): THREE.Group {
-  const cap = new THREE.Group();
-  const bodyGeo = trackGeo(bag, new THREE.CylinderGeometry(radius, radius, height, 24));
-  const body = new THREE.Mesh(bodyGeo, sleeveMat);
+  sleeveMat: Material,
+  topMat: Material,
+  stripeMat: Material,
+): Group {
+  const cap = new Group();
+  const bodyGeo = trackGeo(bag, new CylinderGeometry(radius, radius, height, 24));
+  const body = new Mesh(bodyGeo, sleeveMat);
   body.position.y = height / 2;
   body.castShadow = true;
   body.receiveShadow = true;
   cap.add(body);
 
   // Brushed aluminum scored top disc
-  const topGeo = trackGeo(bag, new THREE.CylinderGeometry(radius * 0.88, radius * 0.94, 0.018, 24));
-  const top = new THREE.Mesh(topGeo, topMat);
+  const topGeo = trackGeo(bag, new CylinderGeometry(radius * 0.88, radius * 0.94, 0.018, 24));
+  const top = new Mesh(topGeo, topMat);
   top.position.y = height + 0.008;
   cap.add(top);
 
   // Subtle negative polarity stripe on one side
-  const stripeGeo = trackGeo(bag, new THREE.CylinderGeometry(radius + 0.002, radius + 0.002, height * 0.78, 8, 1, true, -0.22, 0.44));
-  const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+  const stripeGeo = trackGeo(bag, new CylinderGeometry(radius + 0.002, radius + 0.002, height * 0.78, 8, 1, true, -0.22, 0.44));
+  const stripe = new Mesh(stripeGeo, stripeMat);
   stripe.position.y = height / 2;
   cap.add(stripe);
 
@@ -272,30 +299,30 @@ function buildElectrolyticCapacitor(
 function buildEuroblock(
   bag: ViewerDisposables,
   pins: number,
-  bodyMat: THREE.Material,
-  brassMat: THREE.Material,
-): THREE.Group {
-  const block = new THREE.Group();
+  bodyMat: Material,
+  brassMat: Material,
+): Group {
+  const block = new Group();
   const pitch = 0.145;
   const depth = pins * pitch + 0.06;
   const housingGeo = trackGeo(bag, new RoundedBoxGeometry(0.28, 0.24, depth, 2, 0.018));
-  const housing = new THREE.Mesh(housingGeo, bodyMat);
+  const housing = new Mesh(housingGeo, bodyMat);
   housing.position.y = 0.12;
   housing.castShadow = true;
   housing.receiveShadow = true;
   block.add(housing);
 
-  const screwGeo = trackGeo(bag, new THREE.CylinderGeometry(0.036, 0.036, 0.02, 12));
-  const cavityGeo = trackGeo(bag, new THREE.BoxGeometry(0.08, 0.11, 0.085));
-  const cavityMat = trackMat(bag, new THREE.MeshStandardMaterial({ color: 0x0e1013, roughness: 0.9 }));
+  const screwGeo = trackGeo(bag, new CylinderGeometry(0.036, 0.036, 0.02, 12));
+  const cavityGeo = trackGeo(bag, new BoxGeometry(0.08, 0.11, 0.085));
+  const cavityMat = trackMat(bag, new MeshStandardMaterial({ color: 0x0e1013, roughness: 0.9 }));
 
   for (let i = 0; i < pins; i += 1) {
     const z = (i - (pins - 1) / 2) * pitch;
-    const screw = new THREE.Mesh(screwGeo, brassMat);
+    const screw = new Mesh(screwGeo, brassMat);
     screw.position.set(-0.02, 0.242, z);
     block.add(screw);
 
-    const cavity = new THREE.Mesh(cavityGeo, cavityMat);
+    const cavity = new Mesh(cavityGeo, cavityMat);
     cavity.position.set(0.11, 0.11, z);
     block.add(cavity);
   }
@@ -319,9 +346,9 @@ function mountAmpViewer(container: HTMLElement): void {
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
-  let renderer: THREE.WebGLRenderer;
+  let renderer: WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({
+    renderer = new WebGLRenderer({
       antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
@@ -337,20 +364,20 @@ function mountAmpViewer(container: HTMLElement): void {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.outputColorSpace = SRGBColorSpace;
 
   const canvas = renderer.domElement;
   canvas.className = 'dmo-3d-canvas h-full w-full block cursor-grab active:cursor-grabbing';
   canvas.setAttribute('aria-hidden', 'true');
   stage.appendChild(canvas);
 
-  const scene = new THREE.Scene();
+  const scene = new Scene();
 
   // Studio softbox PBR environment (100% procedural, zero network requests)
-  const pmrem = new THREE.PMREMGenerator(renderer);
+  const pmrem = new PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
   scene.environmentIntensity = 0.88;
@@ -359,9 +386,9 @@ function mountAmpViewer(container: HTMLElement): void {
   const height = Math.max(stage.clientHeight, 240);
   renderer.setSize(width, height, false);
 
-  const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 45);
-  const defaultCamPos = new THREE.Vector3(4.35, 3.6, 4.75);
-  const defaultTarget = new THREE.Vector3(0.05, 0.14, 0.12);
+  const camera = new PerspectiveCamera(32, width / height, 0.1, 45);
+  const defaultCamPos = new Vector3(4.35, 3.6, 4.75);
+  const defaultTarget = new Vector3(0.05, 0.14, 0.12);
   camera.position.copy(defaultCamPos);
 
   const controls = new OrbitControls(camera, canvas);
@@ -378,7 +405,7 @@ function mountAmpViewer(container: HTMLElement): void {
   controls.update();
 
   // Studio Lighting Setup
-  const keyLight = new THREE.DirectionalLight(0xfffdf9, 1.5);
+  const keyLight = new DirectionalLight(0xfffdf9, 1.5);
   keyLight.position.set(5.5, 9.2, 4.8);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -392,18 +419,18 @@ function mountAmpViewer(container: HTMLElement): void {
   keyLight.shadow.radius = 3.5;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xdcecff, 0.55);
+  const fillLight = new DirectionalLight(0xdcecff, 0.55);
   fillLight.position.set(-5.8, 4.5, -3.5);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0xffffff, 0.45);
+  const rimLight = new DirectionalLight(0xffffff, 0.45);
   rimLight.position.set(-1.0, 3.8, -6.4);
   scene.add(rimLight);
 
   // Seamless studio shadow catcher floor
-  const floorGeo = trackGeo(bag, new THREE.PlaneGeometry(18, 18));
-  const floorMat = trackMat(bag, new THREE.ShadowMaterial({ opacity: 0.15 }));
-  const floor = new THREE.Mesh(floorGeo, floorMat);
+  const floorGeo = trackGeo(bag, new PlaneGeometry(18, 18));
+  const floorMat = trackMat(bag, new ShadowMaterial({ opacity: 0.15 }));
+  const floor = new Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.28;
   floor.receiveShadow = true;
@@ -413,7 +440,7 @@ function mountAmpViewer(container: HTMLElement): void {
   const brushedRoughness = createBrushedMetalRoughnessTexture(bag);
   const aluminumMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0xd9dde3,
       metalness: 0.86,
       roughness: 0.28,
@@ -422,7 +449,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const aluminumDarkMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0xbec5ce,
       metalness: 0.88,
       roughness: 0.32,
@@ -431,7 +458,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const steelMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0xe6eaf0,
       metalness: 0.94,
       roughness: 0.16,
@@ -439,7 +466,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const brassMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0xd6b46c,
       metalness: 0.9,
       roughness: 0.24,
@@ -447,7 +474,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const copperMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0xc96c38,
       metalness: 0.92,
       roughness: 0.22,
@@ -455,7 +482,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const ferriteMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0x353940,
       metalness: 0.25,
       roughness: 0.65,
@@ -463,7 +490,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const capSleeveMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0x171a1f,
       metalness: 0.15,
       roughness: 0.36,
@@ -471,7 +498,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const capStripeMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0xc2c8d1,
       metalness: 0.35,
       roughness: 0.4,
@@ -479,7 +506,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const capTopMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       map: createCapacitorTopTexture(bag),
       metalness: 0.88,
       roughness: 0.22,
@@ -487,7 +514,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const inductorMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0x454a52,
       metalness: 0.38,
       roughness: 0.48,
@@ -495,7 +522,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const siliconMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0x1a1d22,
       metalness: 0.12,
       roughness: 0.42,
@@ -503,7 +530,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const euroGreenMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0x1f7a4c,
       metalness: 0.05,
       roughness: 0.52,
@@ -511,7 +538,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const euroBlackMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0x202328,
       metalness: 0.08,
       roughness: 0.55,
@@ -519,7 +546,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const mlccMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0xb68d5c,
       metalness: 0.25,
       roughness: 0.38,
@@ -527,7 +554,7 @@ function mountAmpViewer(container: HTMLElement): void {
   );
   const ledBlueMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       color: 0x2997ff,
       emissive: 0x2997ff,
       emissiveIntensity: 1.4,
@@ -536,20 +563,20 @@ function mountAmpViewer(container: HTMLElement): void {
   );
 
   // Root Assembly (gently floats when orbiting)
-  const assembly = new THREE.Group();
+  const assembly = new Group();
   scene.add(assembly);
 
   // ---------------------------------------------------------------------------
   // LAYER 0: CNC Silver Aluminum Chassis & 20 Precision Extruded Heatsink Fins
   // ---------------------------------------------------------------------------
-  const chassisGroup = new THREE.Group();
+  const chassisGroup = new Group();
   assembly.add(chassisGroup);
 
   const baseW = 4.25;
   const baseD = 2.66;
   const baseH = 0.13;
 
-  const basePlate = new THREE.Mesh(
+  const basePlate = new Mesh(
     trackGeo(bag, new RoundedBoxGeometry(baseW, baseH, baseD, 3, 0.03)),
     aluminumMat,
   );
@@ -563,7 +590,7 @@ function mountAmpViewer(container: HTMLElement): void {
   const wallT = 0.16;
   const wallY = -0.02;
 
-  const backWall = new THREE.Mesh(
+  const backWall = new Mesh(
     trackGeo(bag, new RoundedBoxGeometry(baseW, wallH, wallT, 3, 0.025)),
     aluminumMat,
   );
@@ -572,7 +599,7 @@ function mountAmpViewer(container: HTMLElement): void {
   backWall.receiveShadow = true;
   chassisGroup.add(backWall);
 
-  const frontWall = new THREE.Mesh(
+  const frontWall = new Mesh(
     trackGeo(bag, new RoundedBoxGeometry(baseW, wallH, wallT, 3, 0.025)),
     aluminumMat,
   );
@@ -581,7 +608,7 @@ function mountAmpViewer(container: HTMLElement): void {
   frontWall.receiveShadow = true;
   chassisGroup.add(frontWall);
 
-  const leftWall = new THREE.Mesh(
+  const leftWall = new Mesh(
     trackGeo(bag, new RoundedBoxGeometry(wallT, wallH, baseD - wallT * 1.4, 3, 0.025)),
     aluminumMat,
   );
@@ -591,7 +618,7 @@ function mountAmpViewer(container: HTMLElement): void {
   chassisGroup.add(leftWall);
 
   // Low right lip to expose the Euroblock connectors cleanly on the +X edge
-  const rightLip = new THREE.Mesh(
+  const rightLip = new Mesh(
     trackGeo(bag, new RoundedBoxGeometry(wallT, 0.14, baseD - wallT * 1.4, 2, 0.02)),
     aluminumDarkMat,
   );
@@ -605,7 +632,7 @@ function mountAmpViewer(container: HTMLElement): void {
   const finGeo = trackGeo(bag, new RoundedBoxGeometry(0.082, 0.47, 0.44, 2, 0.014));
   for (let i = 0; i < finCount; i += 1) {
     const fx = -finSpan / 2 + (i / (finCount - 1)) * finSpan - 0.18;
-    const fin = new THREE.Mesh(finGeo, aluminumMat);
+    const fin = new Mesh(finGeo, aluminumMat);
     fin.position.set(fx, -0.01, baseD / 2 + 0.19);
     fin.castShadow = true;
     fin.receiveShadow = true;
@@ -619,14 +646,14 @@ function mountAmpViewer(container: HTMLElement): void {
     [-baseW / 2 + 0.14, baseD / 2 - 0.14],
     [baseW / 2 - 0.14, baseD / 2 - 0.14],
   ];
-  const boltGeo = trackGeo(bag, new THREE.CylinderGeometry(0.055, 0.055, 0.03, 14));
-  const standoffGeo = trackGeo(bag, new THREE.CylinderGeometry(0.06, 0.06, 0.14, 12));
+  const boltGeo = trackGeo(bag, new CylinderGeometry(0.055, 0.055, 0.03, 14));
+  const standoffGeo = trackGeo(bag, new CylinderGeometry(0.06, 0.06, 0.14, 12));
   for (const [sx, sz] of screwCorners) {
-    const bolt = new THREE.Mesh(boltGeo, steelMat);
+    const bolt = new Mesh(boltGeo, steelMat);
     bolt.position.set(sx, wallY + wallH / 2 + 0.005, sz);
     chassisGroup.add(bolt);
 
-    const standoff = new THREE.Mesh(standoffGeo, brassMat);
+    const standoff = new Mesh(standoffGeo, brassMat);
     standoff.position.set(sx * 0.9, -0.06, sz * 0.84);
     chassisGroup.add(standoff);
   }
@@ -634,20 +661,20 @@ function mountAmpViewer(container: HTMLElement): void {
   // ---------------------------------------------------------------------------
   // LAYER 1: Multi-Layer Matte Charcoal PCB + DSP IC + Euroblock Connectors
   // ---------------------------------------------------------------------------
-  const pcbGroup = new THREE.Group();
+  const pcbGroup = new Group();
   assembly.add(pcbGroup);
 
-  const pcbSideMat = trackMat(bag, new THREE.MeshStandardMaterial({ color: 0x252c25, roughness: 0.7 }));
+  const pcbSideMat = trackMat(bag, new MeshStandardMaterial({ color: 0x252c25, roughness: 0.7 }));
   const pcbTopMat = trackMat(
     bag,
-    new THREE.MeshStandardMaterial({
+    new MeshStandardMaterial({
       map: createPcbTexture(bag),
       roughness: 0.42,
       metalness: 0.16,
     }),
   );
-  const pcbGeo = trackGeo(bag, new THREE.BoxGeometry(3.86, 0.055, 2.28));
-  const pcbMesh = new THREE.Mesh(pcbGeo, [
+  const pcbGeo = trackGeo(bag, new BoxGeometry(3.86, 0.055, 2.28));
+  const pcbMesh = new Mesh(pcbGeo, [
     pcbSideMat,
     pcbSideMat,
     pcbTopMat,
@@ -661,7 +688,7 @@ function mountAmpViewer(container: HTMLElement): void {
   pcbGroup.add(pcbMesh);
 
   // Edge Euroblock Connectors (+X right edge)
-  const blockSpecs: { z: number; pins: number; mat: THREE.Material }[] = [
+  const blockSpecs: { z: number; pins: number; mat: Material }[] = [
     { z: -0.76, pins: 4, mat: euroBlackMat },
     { z: -0.14, pins: 4, mat: euroBlackMat },
     { z: 0.42, pins: 3, mat: euroGreenMat },
@@ -674,9 +701,9 @@ function mountAmpViewer(container: HTMLElement): void {
   }
 
   // Central 64-pin QFN/LQFP 96 kHz DSP Processor IC
-  const dspGroup = new THREE.Group();
+  const dspGroup = new Group();
   dspGroup.position.set(0.76, 0.042, 0.1);
-  const dspBody = new THREE.Mesh(
+  const dspBody = new Mesh(
     trackGeo(bag, new RoundedBoxGeometry(0.46, 0.055, 0.46, 2, 0.012)),
     siliconMat,
   );
@@ -684,23 +711,23 @@ function mountAmpViewer(container: HTMLElement): void {
   dspBody.castShadow = true;
   dspGroup.add(dspBody);
 
-  const pinGeo = trackGeo(bag, new THREE.BoxGeometry(0.018, 0.016, 0.055));
+  const pinGeo = trackGeo(bag, new BoxGeometry(0.018, 0.016, 0.055));
   for (let i = 0; i < 10; i += 1) {
     const offset = (i - 4.5) * 0.038;
-    const pNorth = new THREE.Mesh(pinGeo, steelMat);
+    const pNorth = new Mesh(pinGeo, steelMat);
     pNorth.position.set(offset, 0.012, -0.25);
     dspGroup.add(pNorth);
 
-    const pSouth = new THREE.Mesh(pinGeo, steelMat);
+    const pSouth = new Mesh(pinGeo, steelMat);
     pSouth.position.set(offset, 0.012, 0.25);
     dspGroup.add(pSouth);
 
-    const pWest = new THREE.Mesh(pinGeo, steelMat);
+    const pWest = new Mesh(pinGeo, steelMat);
     pWest.rotation.y = Math.PI / 2;
     pWest.position.set(-0.25, 0.012, offset);
     dspGroup.add(pWest);
 
-    const pEast = new THREE.Mesh(pinGeo, steelMat);
+    const pEast = new Mesh(pinGeo, steelMat);
     pEast.rotation.y = Math.PI / 2;
     pEast.position.set(0.25, 0.012, offset);
     dspGroup.add(pEast);
@@ -718,29 +745,29 @@ function mountAmpViewer(container: HTMLElement): void {
     [1.24, 0.42],
   ];
   for (const [ix, iz] of icCoords) {
-    const ic = new THREE.Mesh(smdIcGeo, siliconMat);
+    const ic = new Mesh(smdIcGeo, siliconMat);
     ic.position.set(ix, 0.06, iz);
     ic.castShadow = true;
     pcbGroup.add(ic);
   }
 
-  const mlccGeo = trackGeo(bag, new THREE.BoxGeometry(0.075, 0.035, 0.042));
+  const mlccGeo = trackGeo(bag, new BoxGeometry(0.075, 0.035, 0.042));
   for (let i = 0; i < 14; i += 1) {
     const zPos = -0.82 + i * 0.125;
-    const mlcc = new THREE.Mesh(mlccGeo, mlccMat);
+    const mlcc = new Mesh(mlccGeo, mlccMat);
     mlcc.position.set(1.52, 0.058, zPos);
     pcbGroup.add(mlcc);
   }
 
   // Subtle breathing status LED near DSP
-  const ledMesh = new THREE.Mesh(trackGeo(bag, new THREE.SphereGeometry(0.026, 10, 10)), ledBlueMat);
+  const ledMesh = new Mesh(trackGeo(bag, new SphereGeometry(0.026, 10, 10)), ledBlueMat);
   ledMesh.position.set(1.36, 0.062, 0.72);
   pcbGroup.add(ledMesh);
 
   // ---------------------------------------------------------------------------
   // LAYER 2: High-Power Class-D Stage (Capacitors, Copper Toroids, Inductors)
   // ---------------------------------------------------------------------------
-  const powerGroup = new THREE.Group();
+  const powerGroup = new Group();
   assembly.add(powerGroup);
 
   // Bank of 7 radial electrolytic bulk capacitors along the heatsink side (+Z)
@@ -769,7 +796,7 @@ function mountAmpViewer(container: HTMLElement): void {
 
   // 4 Shielded matte-graphite SMD power inductors
   const smdIndGeo = trackGeo(bag, new RoundedBoxGeometry(0.32, 0.22, 0.32, 3, 0.032));
-  const smdIndCapGeo = trackGeo(bag, new THREE.CylinderGeometry(0.09, 0.09, 0.015, 16));
+  const smdIndCapGeo = trackGeo(bag, new CylinderGeometry(0.09, 0.09, 0.015, 16));
   const indPositions: [number, number][] = [
     [-0.78, 0.18],
     [-0.14, 0.18],
@@ -777,13 +804,13 @@ function mountAmpViewer(container: HTMLElement): void {
     [-1.44, -0.76],
   ];
   for (const [ix, iz] of indPositions) {
-    const ind = new THREE.Mesh(smdIndGeo, inductorMat);
+    const ind = new Mesh(smdIndGeo, inductorMat);
     ind.position.set(ix, 0.15, iz);
     ind.castShadow = true;
     ind.receiveShadow = true;
     powerGroup.add(ind);
 
-    const capDot = new THREE.Mesh(smdIndCapGeo, aluminumDarkMat);
+    const capDot = new Mesh(smdIndCapGeo, aluminumDarkMat);
     capDot.position.set(ix, 0.262, iz);
     powerGroup.add(capDot);
   }
@@ -797,17 +824,17 @@ function mountAmpViewer(container: HTMLElement): void {
     const gz = sz * 0.84;
     guideVerts.push(gx, -0.32, gz, gx, 0.72, gz);
   }
-  const guideGeo = trackGeo(bag, new THREE.BufferGeometry());
-  guideGeo.setAttribute('position', new THREE.Float32BufferAttribute(guideVerts, 3));
+  const guideGeo = trackGeo(bag, new BufferGeometry());
+  guideGeo.setAttribute('position', new Float32BufferAttribute(guideVerts, 3));
   const guideMat = trackMat(
     bag,
-    new THREE.LineBasicMaterial({
+    new LineBasicMaterial({
       color: 0x0071e3,
       transparent: true,
       opacity: 0,
     }),
   );
-  const guideLines = new THREE.LineSegments(guideGeo, guideMat);
+  const guideLines = new LineSegments(guideGeo, guideMat);
   assembly.add(guideLines);
 
   // ---------------------------------------------------------------------------

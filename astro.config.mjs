@@ -25,6 +25,38 @@ export default defineConfig({
     build: {
       assetsInlineLimit: 0,
     },
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // Isolate heavy Three.js runtime layers into immutable vendor chunks so
+              // scene tweaks only invalidate ~13 kB of app code and every chunk stays
+              // comfortably below Vite's 500 kB guardrail.
+              codeSplitting: {
+                groups: [
+                  {
+                    name: 'three-core',
+                    test: /node_modules[\\/]three[\\/]build[\\/]three\.core\.js/,
+                    priority: 30,
+                  },
+                  {
+                    name: 'three-webgl',
+                    test: /node_modules[\\/]three[\\/]build[\\/]three\.module\.js/,
+                    priority: 20,
+                  },
+                  {
+                    name: 'three-addons',
+                    test: /node_modules[\\/]three[\\/]examples[\\/]jsm[\\/]/,
+                    priority: 10,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
     server: {
       host: '127.0.0.1',
     },
