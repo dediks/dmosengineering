@@ -31,7 +31,7 @@ describe('M5.1 — Technical SEO (Sitemap, Robots, JSON-LD) & Error Pages', () =
     const org = buildOrganizationJsonLd('https://dmosengineering.com', {
       brandName: 'DMOS Engineering',
       legalName: 'PT DMO',
-      headquarters: 'Surabaya',
+      headquarters: 'Madiun, Indonesia',
       supportEmail: 'support@dmosengineering.com',
       salesEmail: 'sales@dmosengineering.com',
       salesContactName: 'Ulung',

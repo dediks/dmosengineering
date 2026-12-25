@@ -566,7 +566,11 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(publicLayout).not.toContain('data-mobile-nav-label');
     // Enterprise footer separates Direct Contact from Policies and uses collapsible accordions on mobile (< 640px).
     expect(publicLayout).toContain('data-site-footer="true"');
+    expect(publicLayout).toContain('data-footer-lang-top="true"');
     expect(publicLayout).toContain('data-footer-contact="true"');
+    expect(publicLayout.indexOf('data-footer-lang-top="true"')).toBeLessThan(
+      publicLayout.indexOf('data-footer-accordion="products"'),
+    );
     expect(publicLayout).toContain('data-footer-accordion="products"');
     expect(publicLayout).toContain('data-footer-accordion="partnering"');
     expect(publicLayout).toContain('data-footer-accordion="policies"');

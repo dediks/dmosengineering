@@ -20,7 +20,7 @@ export const DEFAULT_SITE_SETTINGS: AllSiteSettings = {
   companyProfile: {
     brandName: 'DMOS Engineering',
     legalName: 'PT DMOS Engineering Indonesia',
-    headquarters: 'Surabaya & Jakarta, Indonesia',
+    headquarters: 'Madiun, Indonesia',
     supportEmail: 'support@dmosengineering.com',
     salesEmail: 'sales@dmosengineering.com',
     salesContactName: 'Ulung',

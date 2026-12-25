@@ -1547,7 +1547,7 @@ export async function seedDatabase(
       valueJson: {
         brandName: 'DMOS Engineering',
         legalName: 'PT DMOS Engineering Indonesia',
-        headquarters: 'Surabaya & Jakarta, Indonesia',
+        headquarters: 'Madiun, Indonesia',
         supportEmail: 'support@dmosengineering.com',
         salesEmail: 'sales@dmosengineering.com',
         salesContactName: 'Ulung',
