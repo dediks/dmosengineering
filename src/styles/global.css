@@ -779,6 +779,25 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   }
 }
 
+/* Mobile-calibrated top navbar bar & extra-wide Michroma brand wordmark (prevents right-edge menu clipping on 320px–430px viewports) */
+@media (max-width: 359px) {
+  .dmo-site-header-bar {
+    padding-inline: 1rem;
+  }
+}
+
+.dmo-nav-wordmark {
+  font-size: clamp(0.625rem, 2.85vw, 0.75rem);
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 640px) {
+  .dmo-nav-wordmark {
+    font-size: 0.8125rem;
+    letter-spacing: 0.11em;
+  }
+}
+
 /* Signature DMOS Engineering Anodized Obsidian Frosted-Glass Header:
  * - Pure neutral obsidian glass (#09090A–#18181A), zero tinted gradients
  * - Soft-white monochrome CTA (#F5F5F7 / #1D1D1F) so Hero Apple Blue (#0071E3) owns primary visual focus
@@ -933,14 +952,23 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background-color: #09090A;
 }
 
-/* Mobile/tablet: copy spans full width and sits low, so the scrim runs bottom -> top */
+/* Mobile-calibrated hero headline scale (preserves laptop/desktop dmo-display-1 at sm+) */
+@media (max-width: 639px) {
+  .dmo-hero-title {
+    font-size: clamp(1.75rem, 1.25rem + 2.2vw, 2.0625rem);
+    line-height: 1.2;
+  }
+}
+
+/* Mobile/tablet: tall bottom-up vertical scrim solidly backs eyebrow through CTAs while keeping the upper hardware showcase & top navbar balanced */
 .dmo-hero-scrim {
   background: linear-gradient(
     0deg,
     rgb(9 9 10 / 95%) 0%,
-    rgb(9 9 10 / 84%) 45%,
-    rgb(9 9 10 / 50%) 75%,
-    rgb(9 9 10 / 34%) 100%
+    rgb(9 9 10 / 88%) 48%,
+    rgb(9 9 10 / 70%) 66%,
+    rgb(9 9 10 / 32%) 82%,
+    rgb(9 9 10 / 48%) 100%
   );
 }
 
@@ -948,9 +976,10 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background: linear-gradient(
     0deg,
     rgb(9 9 10 / 96%) 0%,
-    rgb(9 9 10 / 86%) 45%,
-    rgb(9 9 10 / 56%) 75%,
-    rgb(9 9 10 / 42%) 100%
+    rgb(9 9 10 / 90%) 48%,
+    rgb(9 9 10 / 74%) 66%,
+    rgb(9 9 10 / 36%) 82%,
+    rgb(9 9 10 / 52%) 100%
   );
 }
 
@@ -981,14 +1010,15 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background: linear-gradient(to top, rgb(9 9 10 / 68%) 0%, transparent 100%);
 }
 
-/* Vivid / colorful hero slide scrim: preserves bright studio colors on right while keeping white text WCAG AAA */
+/* Vivid / colorful hero slide scrim: preserves bright studio colors in upper mobile window & right desktop side while keeping white text WCAG AAA */
 .dmo-hero-scrim[data-scrim-tone='vivid'] {
   background: linear-gradient(
     0deg,
-    rgb(12 22 44 / 80%) 0%,
-    rgb(14 26 52 / 56%) 46%,
-    rgb(14 26 52 / 22%) 74%,
-    rgb(10 18 36 / 42%) 100%
+    rgb(12 22 44 / 92%) 0%,
+    rgb(14 26 52 / 84%) 48%,
+    rgb(14 26 52 / 64%) 66%,
+    rgb(12 22 44 / 26%) 82%,
+    rgb(10 18 36 / 48%) 100%
   );
 }
 
@@ -1010,14 +1040,15 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background: linear-gradient(to top, rgb(10 18 36 / 54%) 0%, transparent 100%);
 }
 
-/* Bright sunlit architectural daylight lab scrim: protects navbar & left white copy while leaving hardware right side 100% sunlit */
+/* Bright sunlit architectural daylight lab scrim: protects navbar & bottom/left white copy while keeping hardware bright */
 .dmo-hero-scrim[data-scrim-tone='daylight'] {
   background: linear-gradient(
     0deg,
-    rgb(18 24 26 / 84%) 0%,
-    rgb(20 27 29 / 60%) 46%,
-    rgb(20 27 29 / 24%) 74%,
-    rgb(16 22 24 / 48%) 100%
+    rgb(18 24 26 / 94%) 0%,
+    rgb(20 27 29 / 86%) 48%,
+    rgb(20 27 29 / 68%) 66%,
+    rgb(18 24 26 / 30%) 82%,
+    rgb(16 22 24 / 52%) 100%
   );
 }
 
@@ -1049,6 +1080,10 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
 .dmo-hero-dot {
   background-color: color-mix(in srgb, var(--brand-accent-on-dark) 40%, white);
   opacity: 0.85;
+}
+
+.dmo-hero-eyebrow {
+  font-weight: 300;
 }
 
 .dmo-hero-slide {

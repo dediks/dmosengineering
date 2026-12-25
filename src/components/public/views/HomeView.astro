@@ -401,7 +401,7 @@ const siteOrigin = (
 ).replace(/\/$/, '');
 const orgJsonLd = buildOrganizationJsonLd(siteOrigin, shell.company);
 
-const heroTitleClass = 'dmo-display-1 mt-5 text-white';
+const heroTitleClass = 'dmo-display-1 dmo-hero-title mt-3 text-white sm:mt-4 lg:mt-5';
 const heroControls = isId
   ? { pause: 'Jeda tayangan slide', play: 'Putar tayangan slide' }
   : { pause: 'Pause slideshow', play: 'Play slideshow' };
@@ -426,7 +426,7 @@ const heroControls = isId
     aria-label={isId ? 'Sorotan DMOS Engineering' : 'DMOS Engineering Highlights'}
     class="dmo-hero-canvas relative overflow-hidden text-white"
   >
-    <div class="grid min-h-[38rem] lg:min-h-[max(44rem,94svh)] lg:max-h-[54rem]">
+    <div class="grid min-h-[max(38rem,88svh)] sm:min-h-[42rem] lg:min-h-[max(44rem,94svh)] lg:max-h-[54rem]">
       {heroSlides.map((slide, idx) => (
         <article
           id={`hero-slide-${slide.id}`}
@@ -451,19 +451,19 @@ const heroControls = isId
             aria-hidden="true"
           ></div>
           <div
-            class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-40"
+            class="dmo-hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 h-64 lg:h-40"
             data-scrim-tone={slide.scrimTone ?? 'dark'}
             aria-hidden="true"
           ></div>
 
-          <div class="dmo-container relative z-10 pb-28 pt-[calc(3.5rem+72px)] lg:pb-36 lg:pt-[calc(2.5rem+72px)]">
+          <div class="dmo-container relative z-10 pb-20 pt-[calc(6.5rem+72px)] sm:pb-24 sm:pt-[calc(7rem+72px)] lg:pb-36 lg:pt-[calc(2.5rem+72px)]">
             <div class="max-w-[46rem]">
               <p
                 data-hero-reveal="1"
                 class="dmo-hero-nameplate inline-flex max-w-full items-center gap-2.5"
               >
-                <span class="dmo-hero-dot h-2 w-2 shrink-0 rounded-full" aria-hidden="true"></span>
-                <span class="dmo-eyebrow min-w-0 text-white/90">
+                <span class="dmo-hero-dot hidden h-2 w-2 shrink-0 rounded-full sm:inline-block" aria-hidden="true"></span>
+                <span class="dmo-eyebrow dmo-hero-eyebrow min-w-0 text-white/75">
                   {slide.eyebrow}
                 </span>
               </p>
@@ -481,17 +481,18 @@ const heroControls = isId
                 </p>
               )}
 
-              <p data-hero-reveal="3" class="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-[15px]">
+              <p data-hero-reveal="3" class="mt-3 max-w-lg text-[13.5px] leading-relaxed text-white/82 sm:mt-4 sm:text-[15px] lg:text-white/80">
                 {slide.body}
               </p>
 
-              <div data-hero-reveal="4" class="mt-7 flex flex-wrap items-center gap-3">
+              <div data-hero-reveal="4" class="mt-5 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <Button
                   href={slide.primaryHref}
                   variant="primary"
                   size="cta"
                   icon={slide.primaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
+                  class="w-full sm:w-auto"
                 >
                   {slide.primaryLabel}
                 </Button>
@@ -501,7 +502,7 @@ const heroControls = isId
                   size="cta"
                   icon={slide.secondaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
-                  class="backdrop-blur-sm"
+                  class="w-full backdrop-blur-sm sm:w-auto"
                 >
                   {slide.secondaryLabel}
                 </Button>
@@ -513,8 +514,8 @@ const heroControls = isId
     </div>
 
     <!-- Bottom Segment Linear Progress Track + Pause/Play control (never paired with a rotating spinner) -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-6 z-20 lg:bottom-9">
-      <div class="dmo-container pointer-events-auto flex items-end gap-4 lg:gap-6">
+    <div class="pointer-events-none absolute inset-x-0 bottom-5 z-20 lg:bottom-9">
+      <div class="dmo-container pointer-events-auto flex items-center gap-4 lg:items-end lg:gap-6">
         <div
           role="tablist"
           aria-label={isId ? 'Pilih slide hero' : 'Select hero slide'}
@@ -529,7 +530,7 @@ const heroControls = isId
               data-hero-segment={slide.id}
               aria-selected={idx === 0 ? 'true' : 'false'}
               tabindex={idx === 0 ? 0 : -1}
-              class="group cursor-pointer py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] lg:py-2"
+              class="group cursor-pointer py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] lg:py-2"
             >
               <span class="sr-only mb-3 items-baseline gap-2 text-[13px] font-medium text-white/55 transition-colors group-hover:text-white/85 group-aria-selected:text-white lg:not-sr-only lg:flex">
                 <span class="tabular-specs text-xs text-white/45">0{idx + 1}</span>

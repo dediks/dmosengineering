@@ -365,6 +365,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('aria-controls={`hero-slide-${slide.id}`}');
     expect(homeSource).toContain('data-hero-toggle="true"');
     expect(homeSource).toContain('dmo-hero-nameplate');
+    expect(homeSource).toContain('dmo-hero-eyebrow');
+    expect(homeSource).toContain('dmo-hero-dot hidden');
+    expect(homeSource).toContain('dmo-hero-title');
+    expect(homeSource).toContain('min-h-[max(38rem,88svh)]');
     expect(homeSource).toContain('dmo-display-1');
     expect(homeSource).toContain('dmo-lead');
 
@@ -499,6 +503,12 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(publicLayout).toContain('/solutions/standard-oem');
     expect(publicLayout).toContain('/solutions/how-we-partner');
     expect(publicLayout).toContain('/solutions/pricing');
+    // Mobile top navbar uses compact wordmark sizing and an icon-only menu toggle so controls never clip on narrow viewports.
+    expect(publicLayout).toContain('dmo-site-header-bar');
+    expect(publicLayout).toContain('dmo-nav-wordmark');
+    expect(publicLayout).toContain('h-7 w-7 shrink-0 object-contain sm:h-9 sm:w-9');
+    expect(publicLayout).toContain('h-10 w-10 shrink-0 cursor-pointer items-center justify-center');
+    expect(publicLayout).not.toContain('data-mobile-nav-label');
 
     // Admin CMS intentionally remains untouched on Soft Green (:root), without the public theme override.
     const adminLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/AdminLayout.astro'), 'utf8');
@@ -533,6 +543,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('.dmo-panel');
     expect(globalCss).toContain('.dmo-card-interactive');
     expect(globalCss).toContain('.dmo-editorial-tile');
+    expect(globalCss).toContain('.dmo-site-header-bar');
+    expect(globalCss).toContain('.dmo-nav-wordmark');
+    expect(globalCss).toContain('.dmo-hero-title');
+    expect(globalCss).toContain('.dmo-hero-eyebrow');
     expect(globalCss).toMatch(/@utility dmo-display-1\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-page-title\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-display-2\s*\{[^}]*font-weight:\s*700/);
@@ -558,9 +572,12 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
 
     const navScript = fs.readFileSync(path.join(ROOT_DIR, 'src/scripts/public-nav.ts'), 'utf8');
     expect(navScript).toContain("addEventListener('animationend'");
+    expect(navScript).toContain("addEventListener(\n    'touchstart'");
     expect(navScript).toContain('IntersectionObserver');
     expect(navScript).toContain('initSearchToolbars');
     expect(navScript).toContain('initAmp3DLoaders');
+    expect(navScript).toContain("mobileToggle.setAttribute('aria-label', ariaLabel)");
+    expect(navScript).not.toContain('mobileToggle.textContent =');
     expect(navScript).not.toContain('setInterval');
     // Hero carousel loops continuously and never pauses on hover or focus — only explicit stop / offscreen.
     expect(navScript).not.toContain("addEventListener('mouseenter'");

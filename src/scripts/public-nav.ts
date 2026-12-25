@@ -88,15 +88,18 @@ function initMegaMenus(): void {
     const isId = document.documentElement.lang === 'id';
     const openLabel = isId ? 'Tutup' : 'Close';
     const closedLabel = 'Menu';
+    const openAriaLabel = isId ? 'Tutup menu navigasi' : 'Close navigation menu';
+    const closedAriaLabel = isId ? 'Buka menu navigasi' : 'Open navigation menu';
     const labelEl = mobileToggle.querySelector<HTMLElement>('[data-mobile-nav-label]');
     const menuIcon = mobileToggle.querySelector<SVGElement>('[data-mobile-nav-icon="menu"]');
     const closeIcon = mobileToggle.querySelector<SVGElement>('[data-mobile-nav-icon="close"]');
     const syncToggle = (open: boolean): void => {
       mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const ariaLabel = open ? openAriaLabel : closedAriaLabel;
+      mobileToggle.setAttribute('aria-label', ariaLabel);
+      mobileToggle.title = ariaLabel;
       if (labelEl) {
         labelEl.textContent = open ? openLabel : closedLabel;
-      } else {
-        mobileToggle.textContent = open ? openLabel : closedLabel;
       }
       menuIcon?.classList.toggle('hidden', open);
       closeIcon?.classList.toggle('hidden', !open);
@@ -432,6 +435,58 @@ function initHeroCarousel(): void {
     goTo(next);
     segments[current]?.focus();
   });
+
+  // Horizontal touch swipe support for mobile/tablet carousels (passive listeners keep vertical scroll smooth).
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartAt = 0;
+  let trackingSwipe = false;
+
+  carousel.addEventListener(
+    'touchstart',
+    (event) => {
+      if (event.touches.length !== 1) {
+        trackingSwipe = false;
+        return;
+      }
+      if (event.target instanceof Element && event.target.closest('button, a')) {
+        trackingSwipe = false;
+        return;
+      }
+      const touch = event.touches[0];
+      if (!touch) return;
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+      touchStartAt = Date.now();
+      trackingSwipe = true;
+    },
+    { passive: true },
+  );
+
+  carousel.addEventListener(
+    'touchend',
+    (event) => {
+      if (!trackingSwipe) return;
+      trackingSwipe = false;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      const elapsed = Date.now() - touchStartAt;
+      if (elapsed <= 700 && Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        goTo(dx < 0 ? current + 1 : current - 1);
+      }
+    },
+    { passive: true },
+  );
+
+  carousel.addEventListener(
+    'touchcancel',
+    () => {
+      trackingSwipe = false;
+    },
+    { passive: true },
+  );
 
   // Hold the slideshow while the hero is scrolled out of view so visitors never miss a slide.
   if (typeof IntersectionObserver === 'function') {

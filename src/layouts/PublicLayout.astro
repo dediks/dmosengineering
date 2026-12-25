@@ -121,13 +121,13 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
       data-mega-open="false"
       data-mobile-open="false"
     >
-      <div class="dmo-container flex h-[72px] items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <div class="dmo-container dmo-site-header-bar flex h-[72px] items-center justify-between gap-2 sm:gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <!-- Zone 1 (Left): Brand Logo + Michroma Wide Technical Wordmark -->
         <a
           href={localePath(locale, '/')}
           aria-label="DMOS Engineering — Home"
           title="DMOS Engineering"
-          class="inline-flex shrink-0 items-center gap-3 justify-self-start whitespace-nowrap text-[var(--nav-fg)] transition-opacity hover:opacity-85"
+          class="inline-flex min-w-0 items-center gap-2 justify-self-start whitespace-nowrap text-[var(--nav-fg)] transition-opacity hover:opacity-85 sm:gap-3"
         >
           <img
             src="/images/dmo-logo-light.webp"
@@ -135,9 +135,9 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
             width="36"
             height="36"
             decoding="async"
-            class="h-9 w-9 shrink-0 object-contain"
+            class="h-7 w-7 shrink-0 object-contain sm:h-9 sm:w-9"
           />
-          <span class="font-brand inline-flex items-baseline gap-1.5 text-[12.5px] uppercase leading-none tracking-[0.11em] sm:text-[13px]">
+          <span class="font-brand dmo-nav-wordmark inline-flex items-baseline gap-1 uppercase leading-none sm:gap-1.5">
             <span class="text-[var(--nav-fg)]">{brandPrimary}</span>
             {brandSecondary && (
               <span class="text-[var(--nav-fg)]/72">{brandSecondary}</span>
@@ -340,7 +340,7 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
         </nav>
 
         <!-- Zone 3 (Right): Utility Controls (Search Icon + Precision Chamfered CTA) -->
-        <div class="flex shrink-0 items-center justify-self-end gap-2.5">
+        <div class="flex shrink-0 items-center justify-self-end gap-1.5 sm:gap-2.5">
           <button
             type="button"
             data-open-global-search="true"
@@ -370,12 +370,13 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
             data-mobile-nav-toggle="true"
             aria-expanded="false"
             aria-controls="mobile-nav-drawer"
-            aria-label={locale === 'id' ? 'Buka menu navigasi' : 'Toggle navigation menu'}
-            class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-3.5 text-xs font-semibold text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-control-hover)] lg:hidden"
+            aria-label={locale === 'id' ? 'Buka menu navigasi' : 'Open navigation menu'}
+            title={locale === 'id' ? 'Buka menu navigasi' : 'Open navigation menu'}
+            class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] text-[var(--nav-fg)] transition-colors hover:bg-[var(--nav-control-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
           >
             <svg
               data-mobile-nav-icon="menu"
-              class="h-3.5 w-3.5 shrink-0"
+              class="h-[18px] w-[18px] shrink-0"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -386,7 +387,7 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
             </svg>
             <svg
               data-mobile-nav-icon="close"
-              class="hidden h-3.5 w-3.5 shrink-0"
+              class="hidden h-[18px] w-[18px] shrink-0"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -395,7 +396,6 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
             >
               <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-linecap="round" />
             </svg>
-            <span data-mobile-nav-label="true">Menu</span>
           </button>
         </div>
       </div>
