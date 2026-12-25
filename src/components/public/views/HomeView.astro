@@ -536,15 +536,15 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
                 </p>
               )}
 
-              <p data-hero-reveal="3" class="mt-5 max-w-lg text-sm leading-normal text-white/82 sm:mt-6 sm:text-base sm:leading-relaxed lg:text-white/80">
+              <p data-hero-reveal="3" class="mt-5 max-w-lg text-sm leading-relaxed text-white/82 sm:mt-6 sm:text-base sm:leading-7 lg:text-white/80">
                 {slide.body}
               </p>
 
-              <div data-hero-reveal="4" class="dmo-hero-actions mt-5 flex flex-row flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
+              <div data-hero-reveal="4" class="dmo-hero-actions mt-7 flex flex-row flex-wrap items-center gap-3 sm:mt-8 sm:gap-3.5">
                 <Button
                   href={slide.primaryHref}
                   variant="primary"
-                  size="cta"
+                  size="hero"
                   icon={slide.primaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
                 >
@@ -553,7 +553,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
                 <Button
                   href={slide.secondaryHref}
                   variant="outline-dark"
-                  size="cta"
+                  size="hero"
                   icon={slide.secondaryIcon}
                   tabindex={idx === 0 ? undefined : -1}
                   class="backdrop-blur-sm"

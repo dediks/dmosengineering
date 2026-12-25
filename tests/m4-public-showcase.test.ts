@@ -381,7 +381,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('dmo-hero-eyebrow');
     expect(homeSource).toContain('dmo-hero-dot hidden');
     expect(homeSource).toContain('dmo-hero-title');
-    expect(homeSource).toContain('dmo-hero-actions mt-5 flex flex-row flex-wrap items-center');
+    expect(homeSource).toContain('dmo-hero-actions mt-7 flex flex-row flex-wrap items-center');
     expect(homeSource).not.toContain('data-hero-reveal="4" class="mt-5 flex flex-col');
     expect(homeSource).toContain('inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base');
     expect(homeSource).toContain('inline-block border-b border-white/20 pb-1.5 text-sm font-normal text-white/90 sm:text-base');
@@ -616,7 +616,8 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('.dmo-hero-title');
     expect(globalCss).toContain('.dmo-hero-eyebrow');
     expect(globalCss).toMatch(/\.dmo-hero-eyebrow\s*\{[^}]*text-transform:\s*none/);
-    expect(globalCss).toMatch(/@media\s*\(max-width:\s*639px\)\s*\{\s*\.dmo-hero-eyebrow\s*\{[^}]*font-size:\s*0\.75rem/);
+    expect(globalCss).toMatch(/\.dmo-hero-eyebrow\s*\{[^}]*color:\s*var\(--on-dark-muted\)/);
+    expect(globalCss).toMatch(/@media\s*\(max-width:\s*639px\)\s*\{\s*\.dmo-hero-eyebrow\s*\{[^}]*font-size:\s*0\.8125rem/);
     expect(globalCss).toContain('.dmo-company-heading');
     expect(globalCss).toContain('.dmo-hero-actions .dmo-btn');
     expect(globalCss).not.toContain('--leading-relaxed:');
