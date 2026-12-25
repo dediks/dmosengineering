@@ -811,15 +811,24 @@ function initSearchToolbars(): void {
       });
 
       const closingCta = document.querySelector<HTMLElement>('[data-catalog-closing-cta="true"]');
-      if (floatingWrap && closingCta && typeof IntersectionObserver === 'function') {
+      const siteFooter = document.querySelector<HTMLElement>('[data-site-footer="true"]');
+      const hideTargets = [closingCta, siteFooter].filter((el): el is HTMLElement => el !== null);
+      if (floatingWrap && hideTargets.length > 0 && typeof IntersectionObserver === 'function') {
+        const intersecting = new Set<Element>();
         const observer = new IntersectionObserver(
           (entries) => {
-            const ctaVisible = entries.some((entry) => entry.isIntersecting);
-            floatingWrap.dataset.visible = ctaVisible ? 'false' : 'true';
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                intersecting.add(entry.target);
+              } else {
+                intersecting.delete(entry.target);
+              }
+            });
+            floatingWrap.dataset.visible = intersecting.size > 0 ? 'false' : 'true';
           },
-          { threshold: 0.12 },
+          { threshold: 0.05 },
         );
-        observer.observe(closingCta);
+        hideTargets.forEach((target) => observer.observe(target));
       }
     }
   });
@@ -940,6 +949,26 @@ function initProductShowcaseRail(): void {
   });
 }
 
+function initFooterAccordions(): void {
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-footer-accordion]'));
+  if (groups.length === 0) return;
+
+  groups.forEach((group) => {
+    if (group.dataset.boundFooterAccordion === 'true') return;
+    group.dataset.boundFooterAccordion = 'true';
+
+    const trigger = group.querySelector<HTMLButtonElement>('[data-footer-accordion-trigger]');
+    const panel = group.querySelector<HTMLElement>('[data-footer-accordion-panel]');
+    if (!trigger || !panel) return;
+
+    trigger.addEventListener('click', () => {
+      const opening = trigger.getAttribute('aria-expanded') !== 'true';
+      trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      panel.classList.toggle('hidden', !opening);
+    });
+  });
+}
+
 function initHeaderScrollState(): void {
   const header = document.querySelector<HTMLElement>('.dmo-site-header');
   if (!header || header.dataset.boundScroll === 'true') return;
@@ -963,5 +992,6 @@ if (typeof document !== 'undefined') {
   initProductSubnav();
   initHeroCarousel();
   initProductShowcaseRail();
+  initFooterAccordions();
   initAmp3DLoaders();
 }

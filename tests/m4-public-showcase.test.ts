@@ -564,6 +564,14 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(publicLayout).not.toContain('nav-control-bg');
     expect(publicLayout).not.toContain('nav-control-border');
     expect(publicLayout).not.toContain('data-mobile-nav-label');
+    // Enterprise footer separates Direct Contact from Policies and uses collapsible accordions on mobile (< 640px).
+    expect(publicLayout).toContain('data-site-footer="true"');
+    expect(publicLayout).toContain('data-footer-contact="true"');
+    expect(publicLayout).toContain('data-footer-accordion="products"');
+    expect(publicLayout).toContain('data-footer-accordion="partnering"');
+    expect(publicLayout).toContain('data-footer-accordion="policies"');
+    expect(publicLayout).toContain('data-footer-accordion-trigger="true"');
+    expect(publicLayout).toContain('data-footer-accordion-panel="true"');
 
     // Admin CMS intentionally remains untouched on Soft Green (:root), without the public theme override.
     const adminLayout = fs.readFileSync(path.join(ROOT_DIR, 'src/layouts/AdminLayout.astro'), 'utf8');
@@ -642,6 +650,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).toContain('saveData');
     expect(navScript).toContain("viewer.dataset.amp3dState = 'fallback'");
     expect(navScript).toContain('initProductShowcaseRail');
+    expect(navScript).toContain('initFooterAccordions');
     expect(navScript).toContain('initProductSubnav');
     expect(navScript).toContain('isSafeMediaSrc');
     expect(navScript).toContain('data-product-lightbox');

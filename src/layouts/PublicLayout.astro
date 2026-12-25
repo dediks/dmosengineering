@@ -481,11 +481,18 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
       <slot />
     </main>
 
-    <footer class={`${footerTopSpacing ? 'mt-16 ' : ''}border-t border-white/8 bg-[var(--surface-charcoal)] text-[var(--on-dark)]`}>
-      <div class="dmo-container py-16">
-        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="space-y-4">
-            <div class="font-brand inline-flex items-center gap-3 text-[13px] uppercase leading-none tracking-[0.11em] text-white">
+    <footer
+      data-site-footer="true"
+      class={`${footerTopSpacing ? 'mt-16 ' : ''}border-t border-white/10 bg-[var(--surface-charcoal)] text-[var(--on-dark)]`}
+    >
+      <div class="dmo-container py-9 sm:py-12 lg:py-14">
+        <!-- Tier 1: Clean Brand Identity Strip -->
+        <div class="flex flex-col gap-3 border-b border-white/10 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pb-8">
+          <div class="space-y-2.5">
+            <a
+              href={localePath(locale, '/')}
+              class="font-brand inline-flex items-center gap-2.5 text-xs uppercase leading-none tracking-[0.09em] text-white transition-opacity hover:opacity-85 sm:gap-3 sm:text-[13px] sm:tracking-[0.11em]"
+            >
               <img
                 src="/images/dmo-logo-light.webp"
                 alt=""
@@ -493,7 +500,7 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
                 height="36"
                 loading="lazy"
                 decoding="async"
-                class="h-9 w-9 shrink-0 object-contain"
+                class="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
               />
               <span class="inline-flex items-baseline gap-1.5">
                 <span class="text-white">{brandPrimary}</span>
@@ -501,110 +508,291 @@ const footerSupportTelHref = formatTelHref(shell.company.supportPhone);
                   <span class="text-white/70">{brandSecondary}</span>
                 )}
               </span>
-            </div>
-            <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]">{copy.footer.tagline}</p>
-            <p class="text-xs leading-relaxed text-[var(--on-dark-muted)]/80">{shell.company.headquarters}</p>
+            </a>
+            <p class="max-w-md text-xs leading-relaxed text-[var(--on-dark-muted)] sm:text-[13px]">
+              {copy.footer.tagline}
+            </p>
           </div>
 
-          <div>
-            <h2 class="mb-3.5 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.footer.products}</h2>
-            <ul class="space-y-2.5 text-sm text-[var(--on-dark-muted)]">
-              <li><a href={localePath(locale, '/products')} class="transition-colors hover:text-white hover:underline">{copy.nav.viewAllProducts}</a></li>
+          <p class="inline-flex shrink-0 items-center gap-1.5 text-xs text-white/65">
+            <svg
+              class="h-3.5 w-3.5 shrink-0 text-white/45"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 14s4.5-3.8 4.5-7.5a4.5 4.5 0 1 0-9 0C3.5 10.2 8 14 8 14Z" />
+              <circle cx="8" cy="6.5" r="1.5" />
+            </svg>
+            <span>{shell.company.headquarters}</span>
+          </p>
+        </div>
+
+        <!-- Tier 2: Balanced 4-Column Grid (Mobile: 3 Accordions -> Open Contact · Tablet: 2x2 · Desktop: 4 Equal Columns) -->
+        <div class="sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10 sm:py-9 lg:grid-cols-4 lg:gap-10 lg:py-11">
+          <!-- Column 1: Products -->
+          <div data-footer-accordion="products" class="border-b border-white/10 sm:border-b-0">
+            <button
+              type="button"
+              data-footer-accordion-trigger="true"
+              aria-expanded="false"
+              aria-controls="footer-panel-products"
+              class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-xs font-semibold uppercase tracking-[0.14em] text-white/85 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-accent-on-dark)] sm:hidden"
+            >
+              <span>{copy.footer.products}</span>
+              <svg class="dmo-mega-chevron h-4 w-4 shrink-0 text-white/55" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <h2 class="mb-4 hidden text-xs font-semibold uppercase tracking-[0.14em] text-white/60 sm:block">
+              {copy.footer.products}
+            </h2>
+            <ul
+              id="footer-panel-products"
+              data-footer-accordion-panel="true"
+              class="hidden space-y-0.5 pb-4 text-sm text-[var(--on-dark-muted)] sm:block sm:space-y-2.5 sm:pb-0"
+            >
+              <li>
+                <a href={localePath(locale, '/products')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.viewAllProducts}
+                </a>
+              </li>
               {shell.categories.slice(0, 4).map((cat) => (
-                <li><a href={localePath(locale, `/products/${cat.slug}`)} class="transition-colors hover:text-white hover:underline">{cat.name}</a></li>
-              ))}
-              <li><a href={localePath(locale, '/downloads')} class="transition-colors hover:text-white hover:underline">{copy.nav.downloadsCenter}</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 class="mb-3.5 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.footer.partnering}</h2>
-            <ul class="space-y-2.5 text-sm text-[var(--on-dark-muted)]">
-              <li><a href={localePath(locale, '/solutions/custom-solutions')} class="transition-colors hover:text-white hover:underline">{copy.nav.customSolutions}</a></li>
-              <li><a href={localePath(locale, '/solutions/standard-oem')} class="transition-colors hover:text-white hover:underline">{copy.nav.oem}</a></li>
-              <li><a href={localePath(locale, '/solutions/how-we-partner')} class="transition-colors hover:text-white hover:underline">{copy.nav.howWePartner}</a></li>
-              <li><a href={localePath(locale, '/solutions/pricing')} class="transition-colors hover:text-white hover:underline">{copy.nav.pricing}</a></li>
-              <li><a href={localePath(locale, '/insights')} class="transition-colors hover:text-white hover:underline">{copy.nav.insights}</a></li>
-              <li><a href={localePath(locale, '/about')} class="transition-colors hover:text-white hover:underline">{copy.nav.about}</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 class="mb-3.5 text-xs font-medium uppercase tracking-[0.14em] text-white/60">{copy.footer.policies}</h2>
-            <ul class="space-y-2.5 text-sm text-[var(--on-dark-muted)]">
-              {policyLinks.length > 0
-                ? policyLinks.map((p) => (
-                    <li><a href={localePath(locale, p.href)} class="transition-colors hover:text-white hover:underline">{p.title}</a></li>
-                  ))
-                : copy.fallbackPolicies.map((p) => (
-                    <li><a href={localePath(locale, p.href)} class="transition-colors hover:text-white hover:underline">{p.title}</a></li>
-                  ))}
-              <li class="pt-2 space-y-2.5">
-                <div class="space-y-0.5">
-                  <span class="block text-xs text-white/55">
-                    {locale === 'id' ? 'Sales & OEM' : 'Sales & OEM'}{shell.company.salesContactName ? ` · ${shell.company.salesContactName}` : ''}
-                  </span>
-                  <a href={`mailto:${shell.company.salesEmail}`} class="tabular-specs block text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
-                    {shell.company.salesEmail}
+                <li>
+                  <a href={localePath(locale, `/products/${cat.slug}`)} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                    {cat.name}
                   </a>
-                  {shell.company.salesPhone && footerSalesTelHref && (
-                    <a href={footerSalesTelHref} class="tabular-specs block text-xs text-[var(--on-dark-muted)] transition-colors hover:text-white hover:underline">
-                      {shell.company.salesPhone}
-                    </a>
-                  )}
-                </div>
-                {(shell.company.supportEmail || shell.company.supportPhone) && (
-                  <div class="space-y-0.5">
-                    <span class="block text-xs text-white/55">
-                      {locale === 'id' ? 'Dukungan Teknis' : 'Technical Support'}{shell.company.supportContactName ? ` · ${shell.company.supportContactName}` : ''}
-                    </span>
-                    {shell.company.supportEmail && (
-                      <a href={`mailto:${shell.company.supportEmail}`} class="tabular-specs block text-xs font-medium text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
-                        {shell.company.supportEmail}
-                      </a>
-                    )}
-                    {shell.company.supportPhone && footerSupportTelHref && (
-                      <a href={footerSupportTelHref} class="tabular-specs block text-xs text-[var(--on-dark-muted)] transition-colors hover:text-white hover:underline">
-                        {shell.company.supportPhone}
-                      </a>
-                    )}
-                  </div>
-                )}
+                </li>
+              ))}
+              <li>
+                <a href={localePath(locale, '/downloads')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.downloadsCenter}
+                </a>
               </li>
             </ul>
           </div>
+
+          <!-- Column 2: Partnering -->
+          <div data-footer-accordion="partnering" class="border-b border-white/10 sm:border-b-0">
+            <button
+              type="button"
+              data-footer-accordion-trigger="true"
+              aria-expanded="false"
+              aria-controls="footer-panel-partnering"
+              class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-xs font-semibold uppercase tracking-[0.14em] text-white/85 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-accent-on-dark)] sm:hidden"
+            >
+              <span>{copy.footer.partnering}</span>
+              <svg class="dmo-mega-chevron h-4 w-4 shrink-0 text-white/55" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <h2 class="mb-4 hidden text-xs font-semibold uppercase tracking-[0.14em] text-white/60 sm:block">
+              {copy.footer.partnering}
+            </h2>
+            <ul
+              id="footer-panel-partnering"
+              data-footer-accordion-panel="true"
+              class="hidden space-y-0.5 pb-4 text-sm text-[var(--on-dark-muted)] sm:block sm:space-y-2.5 sm:pb-0"
+            >
+              <li>
+                <a href={localePath(locale, '/solutions/custom-solutions')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.customSolutions}
+                </a>
+              </li>
+              <li>
+                <a href={localePath(locale, '/solutions/standard-oem')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.oem}
+                </a>
+              </li>
+              <li>
+                <a href={localePath(locale, '/solutions/how-we-partner')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.howWePartner}
+                </a>
+              </li>
+              <li>
+                <a href={localePath(locale, '/solutions/pricing')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.pricing}
+                </a>
+              </li>
+              <li>
+                <a href={localePath(locale, '/insights')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.insights}
+                </a>
+              </li>
+              <li>
+                <a href={localePath(locale, '/about')} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                  {copy.nav.about}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Column 3: Policies & Compliance -->
+          <div data-footer-accordion="policies" class="border-b border-white/10 sm:border-b-0">
+            <button
+              type="button"
+              data-footer-accordion-trigger="true"
+              aria-expanded="false"
+              aria-controls="footer-panel-policies"
+              class="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 py-3 text-left text-xs font-semibold uppercase tracking-[0.14em] text-white/85 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-accent-on-dark)] sm:hidden"
+            >
+              <span>{copy.footer.policies}</span>
+              <svg class="dmo-mega-chevron h-4 w-4 shrink-0 text-white/55" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <h2 class="mb-4 hidden text-xs font-semibold uppercase tracking-[0.14em] text-white/60 sm:block">
+              {copy.footer.policies}
+            </h2>
+            <ul
+              id="footer-panel-policies"
+              data-footer-accordion-panel="true"
+              class="hidden space-y-0.5 pb-4 text-sm text-[var(--on-dark-muted)] sm:block sm:space-y-2.5 sm:pb-0"
+            >
+              {(policyLinks.length > 0 ? policyLinks : copy.fallbackPolicies).map((p) => (
+                <li>
+                  <a href={localePath(locale, p.href)} class="flex min-h-10 items-center transition-colors hover:text-white hover:underline sm:min-h-0">
+                    {p.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Column 4: Direct Engineering Contact (Unboxed, Equal Weight on Desktop, Cleanly Placed After Menus on Mobile) -->
+          <div data-footer-contact="true" class="py-6 sm:py-0">
+            <div class="mb-3.5 flex items-center justify-between gap-3 sm:mb-4">
+              <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">
+                {copy.footer.contact}
+              </h2>
+              <a
+                href={localePath(locale, '/contact')}
+                class="inline-flex items-center gap-1 py-0.5 text-xs font-semibold text-[var(--brand-accent-on-dark)] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] sm:hidden"
+              >
+                <span>{copy.nav.getInTouch}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="space-y-4">
+              <div class="space-y-1">
+                <p class="text-xs font-medium text-white/60">
+                  Sales &amp; OEM{shell.company.salesContactName ? ` · ${shell.company.salesContactName}` : ''}
+                </p>
+                <a
+                  href={`mailto:${shell.company.salesEmail}`}
+                  class="tabular-specs flex min-h-8 items-center gap-2 text-sm text-white/90 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] sm:min-h-0 sm:text-[13px]"
+                >
+                  <svg class="h-3.5 w-3.5 shrink-0 text-white/45" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="10" rx="1.5" />
+                    <path d="m2.5 4.25 5.5 4.25 5.5-4.25" />
+                  </svg>
+                  <span class="truncate">{shell.company.salesEmail}</span>
+                </a>
+                {shell.company.salesPhone && footerSalesTelHref && (
+                  <a
+                    href={footerSalesTelHref}
+                    class="tabular-specs flex min-h-8 items-center gap-2 text-xs text-[var(--on-dark-muted)] transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] sm:min-h-0"
+                  >
+                    <svg class="h-3.5 w-3.5 shrink-0 text-white/45" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3.5 2.5h2.25l1 3-1.5 1.1a8 8 0 0 0 4.15 4.15l1.1-1.5 3 1V12.5a1.5 1.5 0 0 1-1.6 1.5A10.5 10.5 0 0 1 2 4.1 1.5 1.5 0 0 1 3.5 2.5Z" />
+                    </svg>
+                    <span>{shell.company.salesPhone}</span>
+                  </a>
+                )}
+              </div>
+
+              {(shell.company.supportEmail || shell.company.supportPhone) && (
+                <div class="space-y-1">
+                  <p class="text-xs font-medium text-white/60">
+                    {locale === 'id' ? 'Dukungan Teknis' : 'Technical Support'}
+                    {shell.company.supportContactName ? ` · ${shell.company.supportContactName}` : ''}
+                  </p>
+                  {shell.company.supportEmail && (
+                    <a
+                      href={`mailto:${shell.company.supportEmail}`}
+                      class="tabular-specs flex min-h-8 items-center gap-2 text-sm text-white/90 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] sm:min-h-0 sm:text-[13px]"
+                    >
+                      <svg class="h-3.5 w-3.5 shrink-0 text-white/45" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="3" width="12" height="10" rx="1.5" />
+                        <path d="m2.5 4.25 5.5 4.25 5.5-4.25" />
+                      </svg>
+                      <span class="truncate">{shell.company.supportEmail}</span>
+                    </a>
+                  )}
+                  {shell.company.supportPhone && footerSupportTelHref && (
+                    <a
+                      href={footerSupportTelHref}
+                      class="tabular-specs flex min-h-8 items-center gap-2 text-xs text-[var(--on-dark-muted)] transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] sm:min-h-0"
+                    >
+                      <svg class="h-3.5 w-3.5 shrink-0 text-white/45" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.5 2.5h2.25l1 3-1.5 1.1a8 8 0 0 0 4.15 4.15l1.1-1.5 3 1V12.5a1.5 1.5 0 0 1-1.6 1.5A10.5 10.5 0 0 1 2 4.1 1.5 1.5 0 0 1 3.5 2.5Z" />
+                      </svg>
+                      <span>{shell.company.supportPhone}</span>
+                    </a>
+                  )}
+                </div>
+              )}
+
+              <a
+                href={localePath(locale, '/contact')}
+                class="hidden items-center gap-1.5 pt-1 text-xs font-semibold text-[var(--brand-accent-on-dark)] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] sm:inline-flex"
+              >
+                <span>{copy.nav.getInTouch}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
         </div>
 
-        <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[var(--on-dark-muted)]">
-          <p>© {currentYear} {shell.company.legalName}. {copy.footer.rights}</p>
-          <div class="flex flex-wrap items-center gap-5">
-            <nav aria-label={locale === 'id' ? 'Pilih bahasa' : 'Language switcher'} class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em]">
+        <!-- Tier 3: Bottom Legal, Segmented Language Switcher & Credit Bar -->
+        <div class="flex flex-col gap-4 border-t border-white/10 pt-5 text-xs text-[var(--on-dark-muted)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-6">
+          <p class="leading-relaxed">© {currentYear} {shell.company.legalName}. {copy.footer.rights}</p>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 sm:justify-end sm:gap-5">
+            <nav
+              aria-label={locale === 'id' ? 'Pilih bahasa' : 'Language switcher'}
+              class="inline-flex items-center rounded-full border border-white/12 bg-white/[0.04] p-0.5 text-xs uppercase tracking-[0.1em]"
+            >
               <a
                 href={enSwitchHref}
                 data-locale-switch="en"
                 aria-current={locale === 'en' ? 'page' : undefined}
-                class={locale === 'en' ? 'font-semibold text-white' : 'text-[var(--on-dark-muted)]/80 transition-colors hover:text-white'}
+                class={`inline-flex h-8 items-center justify-center rounded-full px-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] ${
+                  locale === 'en'
+                    ? 'bg-white/15 font-semibold text-white'
+                    : 'text-[var(--on-dark-muted)] hover:text-white'
+                }`}
               >
                 EN
               </a>
-              <span class="text-white/25" aria-hidden="true">/</span>
               <a
                 href={idSwitchHref}
                 data-locale-switch="id"
                 aria-current={locale === 'id' ? 'page' : undefined}
-                class={locale === 'id' ? 'font-semibold text-white' : 'text-[var(--on-dark-muted)]/80 transition-colors hover:text-white'}
+                class={`inline-flex h-8 items-center justify-center rounded-full px-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] ${
+                  locale === 'id'
+                    ? 'bg-white/15 font-semibold text-white'
+                    : 'text-[var(--on-dark-muted)] hover:text-white'
+                }`}
               >
                 ID
               </a>
             </nav>
-            <span class="text-white/20" aria-hidden="true">·</span>
-            <span>
-              Designed by{' '}
+
+            <span class="hidden text-white/20 sm:inline" aria-hidden="true">·</span>
+
+            <span class="inline-flex min-h-8 items-center gap-1">
+              <span>Designed by</span>
               <a
                 href="https://www.kodingus.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="font-medium text-white/90 underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--brand-accent-on-dark)] hover:decoration-[var(--brand-accent-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)]"
+                class="inline-flex min-h-8 items-center font-medium text-white/90 underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--brand-accent-on-dark)] hover:decoration-[var(--brand-accent-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)]"
               >
                 kodingus
               </a>
