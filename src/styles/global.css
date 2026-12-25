@@ -1005,12 +1005,33 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background-color: #09090A;
 }
 
+/* Clean background-free hero eyebrow (soft blue accent dot + natural-case soft blue text) */
+.dmo-hero-nameplate {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.dmo-hero-dot {
+  background-color: color-mix(in srgb, var(--brand-accent-on-dark) 70%, white);
+  opacity: 0.9;
+}
+
+.dmo-hero-eyebrow {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  color: color-mix(in srgb, var(--brand-accent-on-dark) 62%, white);
+}
+
 /* Mobile-calibrated hero eyebrow, headline scale, and single-row CTA pair (preserves laptop/desktop dmo-display-1, dmo-eyebrow & cta buttons at sm+) */
 @media (max-width: 639px) {
   .dmo-hero-eyebrow {
-    font-size: 0.65625rem;
+    font-size: 0.75rem;
     line-height: 1.35;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.01em;
   }
 
   .dmo-hero-title {
@@ -1166,22 +1187,6 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
 
 .dmo-hero-bottom-fade[data-scrim-tone='daylight'] {
   background: linear-gradient(to top, rgb(16 22 24 / 60%) 0%, transparent 100%);
-}
-
-/* Clean background-free hero slide eyebrow (soft accent dot + crisp uppercase text) */
-.dmo-hero-nameplate {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-.dmo-hero-dot {
-  background-color: color-mix(in srgb, var(--brand-accent-on-dark) 40%, white);
-  opacity: 0.85;
-}
-
-.dmo-hero-eyebrow {
-  font-weight: 300;
 }
 
 .dmo-hero-slide {

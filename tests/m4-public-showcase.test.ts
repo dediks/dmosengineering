@@ -615,7 +615,8 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('.dmo-nav-wordmark');
     expect(globalCss).toContain('.dmo-hero-title');
     expect(globalCss).toContain('.dmo-hero-eyebrow');
-    expect(globalCss).toMatch(/@media\s*\(max-width:\s*639px\)\s*\{\s*\.dmo-hero-eyebrow\s*\{[^}]*font-size:\s*0\.65625rem/);
+    expect(globalCss).toMatch(/\.dmo-hero-eyebrow\s*\{[^}]*text-transform:\s*none/);
+    expect(globalCss).toMatch(/@media\s*\(max-width:\s*639px\)\s*\{\s*\.dmo-hero-eyebrow\s*\{[^}]*font-size:\s*0\.75rem/);
     expect(globalCss).toContain('.dmo-company-heading');
     expect(globalCss).toContain('.dmo-hero-actions .dmo-btn');
     expect(globalCss).not.toContain('--leading-relaxed:');
