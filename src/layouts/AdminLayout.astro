@@ -3,6 +3,8 @@ import '../styles/global.css';
 import ThemeToggle from '../components/ui/ThemeToggle.astro';
 import AdminNavIcon from '../components/admin/AdminNavIcon.astro';
 import AdminCommandPalette from '../components/admin/AdminCommandPalette.astro';
+import AdminNotificationBell from '../components/admin/AdminNotificationBell.astro';
+import AdminToastHost from '../components/admin/AdminToastHost.astro';
 import {
   ADMIN_ROUTES,
   buildAdminBreadcrumbs,
@@ -12,15 +14,17 @@ import {
 } from '../lib/admin/navigation';
 import type { AdminSidebarBadges } from '../lib/admin/dashboard';
 import { authRuntime } from '../lib/auth/runtime';
+import { operationsRuntime } from '../lib/operations/runtime';
 
 export interface Props {
   title: string;
   sectionLabel?: string;
   breadcrumbTitle?: string;
   sidebarBadges?: AdminSidebarBadges;
+  unreadNotifications?: number;
 }
 
-const { title, breadcrumbTitle, sidebarBadges } = Astro.props;
+const { title, breadcrumbTitle, sidebarBadges, unreadNotifications } = Astro.props;
 
 // Defense in depth: admin surfaces are never cacheable (middleware also sets this).
 Astro.response.headers.set('Cache-Control', 'no-store');
@@ -46,6 +50,19 @@ if (!sidebarBadges && user) {
     resolvedBadges = { inquiriesNew: 0, maintenanceEnabled: false };
   }
 }
+
+let resolvedUnreadNotifications = unreadNotifications ?? 0;
+if (unreadNotifications === undefined && user) {
+  try {
+    resolvedUnreadNotifications = await operationsRuntime.countUnreadNotifications(
+      user.id,
+      user.role,
+    );
+  } catch {
+    resolvedUnreadNotifications = 0;
+  }
+}
+const notificationServerTime = new Date().toISOString();
 ---
 
 <!doctype html>
@@ -413,6 +430,12 @@ if (!sidebarBadges && user) {
                   </kbd>
                 </button>
 
+                <AdminNotificationBell
+                  unreadCount={resolvedUnreadNotifications}
+                  serverTime={notificationServerTime}
+                  csrfToken={csrfToken}
+                />
+
                 <a
                   href="/"
                   target="_blank"
@@ -448,6 +471,7 @@ if (!sidebarBadges && user) {
           </div>
 
           <AdminCommandPalette role={user.role} />
+          <AdminToastHost />
         </div>
       ) : (
         <div class="dmo-admin-login-backdrop flex min-h-screen flex-col">

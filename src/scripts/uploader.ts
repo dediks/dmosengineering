@@ -11,6 +11,8 @@
  * - CSRF token travels in `X-CSRF-Token` header; nothing is stored in Web Storage.
  */
 
+import { pushAdminToast } from './admin-toasts';
+
 type StatusTone = 'info' | 'success' | 'error';
 
 const ALLOWED_PREVIEW_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -246,10 +248,13 @@ function bindForm(form: HTMLFormElement): void {
       if (xhr.status === 201) {
         setProgress(form, 100, 'complete');
         setStatus(form, 'Upload complete. Refreshing the list…', 'success');
+        pushAdminToast({ tone: 'success', message: 'Upload complete. Refreshing list…' });
         window.setTimeout(() => window.location.reload(), 900);
       } else {
+        const message = parseError(xhr);
         setProgress(form, 0, 'error');
-        setStatus(form, parseError(xhr), 'error');
+        setStatus(form, message, 'error');
+        pushAdminToast({ tone: 'error', message });
       }
     });
 
@@ -257,7 +262,9 @@ function bindForm(form: HTMLFormElement): void {
       showProcessing(form, false);
       finish();
       setProgress(form, 0, 'error');
-      setStatus(form, 'Network error. The upload was not completed.', 'error');
+      const message = 'Network error. The upload was not completed.';
+      setStatus(form, message, 'error');
+      pushAdminToast({ tone: 'error', message });
     });
 
     if (submit) submit.disabled = true;

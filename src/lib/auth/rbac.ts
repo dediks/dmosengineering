@@ -44,6 +44,8 @@ interface RouteRule {
 function buildAdminRouteRules(): readonly RouteRule[] {
   const rules: RouteRule[] = [
     { path: ADMIN_ROUTES.forbidden, exact: true, roles: ALL_ROLES },
+    { path: ADMIN_ROUTES.notifications, exact: true, roles: ALL_ROLES },
+    { path: ADMIN_ROUTES.notificationsApi, roles: ALL_ROLES },
     { path: ADMIN_ROUTES.uploadApi, roles: CONTENT_ROLES },
   ];
 

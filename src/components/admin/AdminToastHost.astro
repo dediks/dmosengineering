@@ -1,0 +1,19 @@
+---
+/**
+ * Global Floating UI Toast Region for DMOS Admin Console.
+ * - Mobile (`< 640px`): top-center stack below the 56px topbar.
+ * - Desktop (`>= 640px`): bottom-right stack (`max-w-[380px]`).
+ * - Populated exclusively via safe DOM APIs in `src/scripts/admin-toasts.ts` (zero `innerHTML`).
+ */
+---
+
+<div
+  id="admin-toast-host"
+  data-admin-toast-host="true"
+  role="region"
+  aria-label="Notifications and status messages"
+  aria-live="polite"
+  aria-atomic="false"
+  class="pointer-events-none fixed top-16 left-3 right-3 z-50 flex flex-col items-center gap-2.5 sm:top-auto sm:right-5 sm:bottom-5 sm:left-auto sm:w-[380px] sm:items-end"
+>
+</div>

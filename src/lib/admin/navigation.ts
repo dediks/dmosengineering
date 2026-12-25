@@ -12,6 +12,7 @@ export type AdminNavGroupId = 'overview' | 'catalog' | 'assets' | 'content' | 's
 
 export type AdminNavIconId =
   | 'dashboard'
+  | 'notifications'
   | 'products'
   | 'categories'
   | 'spec-groups'
@@ -33,6 +34,7 @@ export type AdminSidebarBadgeKey = 'inquiriesNew';
  */
 export const ADMIN_ROUTES = {
   dashboard: '/admin',
+  notifications: '/admin/notifications',
   login: '/admin/login',
   logout: '/admin/logout',
   forbidden: '/admin/forbidden',
@@ -61,6 +63,7 @@ export const ADMIN_ROUTES = {
   uiKit: '/admin/system/ui-kit',
 
   uploadApi: '/api/admin/upload',
+  notificationsApi: '/api/admin/notifications',
 } as const;
 
 export interface AdminNavItem {
@@ -355,6 +358,12 @@ export function buildAdminBreadcrumbs(
   currentTitle?: string,
 ): readonly AdminBreadcrumbItem[] {
   const normalized = normalizePathSlashes(pathname);
+  if (normalized.toLowerCase() === ADMIN_ROUTES.notifications) {
+    return [
+      { label: 'Overview', href: ADMIN_ROUTES.dashboard },
+      { label: 'Notifications', current: true },
+    ];
+  }
   const active = resolveActiveAdminNav(normalized);
 
   if (!active) {

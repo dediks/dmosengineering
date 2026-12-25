@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import type { AppDatabase } from '../../db/index.ts';
 import { users } from '../../db/schema/index.ts';
 import { RATE_LIMIT_POLICIES, type SlidingWindowRateLimiter } from '../security/rate-limiter.ts';
+import { notifyLoginBlocked } from '../operations/notifications.ts';
 import { AUDIT_ACTIONS, recordAuditLog } from './audit.ts';
 import { hashPassword, verifyPassword } from './password.ts';
 import {
@@ -71,6 +72,7 @@ export async function authenticateAdmin(
       metadata: { email },
       ipAddress: input.ipAddress,
     });
+    await notifyLoginBlocked(db, { email, ipAddress: input.ipAddress, now });
     return { ok: false, reason: 'rate_limited', retryAfterSeconds: gate.retryAfterSeconds };
   }
 

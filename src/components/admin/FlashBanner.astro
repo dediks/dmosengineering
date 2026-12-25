@@ -5,6 +5,11 @@ export interface Props {
   role?: 'status' | 'alert';
   errors?: Readonly<Record<string, string>>;
   dismissible?: boolean;
+  /**
+   * When true, client hydration promotes this transient banner into a floating toast
+   * and hides the inline copy. Defaults to `true` for dismissible banners without field errors.
+   */
+  promoteToToast?: boolean;
   class?: string;
 }
 
@@ -14,6 +19,7 @@ const {
   role = 'status',
   errors,
   dismissible = false,
+  promoteToToast,
   class: className = '',
 } = Astro.props;
 
@@ -28,6 +34,7 @@ const toneClasses: Record<Props['tone'], string> = {
 };
 
 const errorEntries = errors ? Object.entries(errors) : [];
+const shouldPromoteToToast = promoteToToast ?? (dismissible && errorEntries.length === 0);
 const classes = [
   'mb-6 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm',
   tone === 'info' ? 'font-normal' : 'font-medium',
@@ -38,7 +45,14 @@ const classes = [
   .join(' ');
 ---
 
-<div role={role} data-flash-banner="true" class={classes}>
+<div
+  role={role}
+  data-flash-banner="true"
+  data-promote-toast={shouldPromoteToToast ? 'true' : undefined}
+  data-flash-tone={shouldPromoteToToast ? tone : undefined}
+  data-flash-message={shouldPromoteToToast ? message : undefined}
+  class={classes}
+>
   <span aria-hidden="true" class="mt-0.5 shrink-0">
     {
       tone === 'success' ? (

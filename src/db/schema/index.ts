@@ -29,10 +29,16 @@ import {
   solutions,
   solutionTranslations,
 } from './content.ts';
-import { inquiries, siteSettings, slugRedirects } from './operations.ts';
+import {
+  inquiries,
+  notificationRecipients,
+  notifications,
+  siteSettings,
+  slugRedirects,
+} from './operations.ts';
 
 /**
- * Canonical registry of all 25 PostgreSQL tables defined in `docs/PRD.md` Section 9.2.
+ * Canonical registry of all 27 PostgreSQL tables (25 core PRD tables + 2 Admin Notification tables).
  */
 export const ALL_SCHEMA_TABLES = {
   users,
@@ -60,6 +66,8 @@ export const ALL_SCHEMA_TABLES = {
   inquiries,
   site_settings: siteSettings,
   slug_redirects: slugRedirects,
+  notifications,
+  notification_recipients: notificationRecipients,
 } as const;
 
 export const SCHEMA_TABLE_NAMES = Object.keys(ALL_SCHEMA_TABLES) as ReadonlyArray<

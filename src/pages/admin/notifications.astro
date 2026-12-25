@@ -1,0 +1,350 @@
+---
+import { z } from 'astro/zod';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
+import AdminCard from '../../components/admin/AdminCard.astro';
+import FlashBanner from '../../components/admin/FlashBanner.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
+import Pagination from '../../components/admin/Pagination.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import { ADMIN_ROUTES } from '../../lib/admin/navigation';
+import {
+  getAllowedNotificationCategoriesForRole,
+  NOTIFICATION_PAGE_SIZE,
+  NOTIFICATION_RETENTION_DAYS,
+  type AdminNotificationItem,
+  type NotificationCategory,
+} from '../../lib/operations/notifications';
+import { operationsRuntime } from '../../lib/operations/runtime';
+import { formString } from '../../lib/catalog/schemas';
+
+const user = Astro.locals.user;
+if (!user) {
+  return Astro.redirect(ADMIN_ROUTES.login, 302);
+}
+
+const csrfToken = Astro.locals.csrfToken ?? '';
+const allowedCategories = getAllowedNotificationCategoriesForRole(user.role);
+
+const statusParam = Astro.url.searchParams.get('filter') === 'unread' ? 'unread' : 'all';
+const rawCategory = (Astro.url.searchParams.get('category') ?? '').trim();
+const activeCategory = (allowedCategories as readonly string[]).includes(rawCategory)
+  ? (rawCategory as NotificationCategory)
+  : '';
+const pageParam = z.coerce
+  .number()
+  .int()
+  .min(1)
+  .max(10_000)
+  .safeParse(Astro.url.searchParams.get('page') ?? '1');
+const page = pageParam.success ? pageParam.data : 1;
+
+function buildNotificationsHref(overrides: {
+  readonly filter?: 'all' | 'unread';
+  readonly category?: string;
+  readonly status?: string;
+}): string {
+  const sp = new URLSearchParams();
+  const nextFilter = overrides.filter ?? statusParam;
+  const nextCat = overrides.category ?? activeCategory;
+  if (nextFilter === 'unread') sp.set('filter', 'unread');
+  if (nextCat) sp.set('category', nextCat);
+  if (overrides.status) sp.set('status', overrides.status);
+  const qs = sp.toString();
+  return qs ? `${ADMIN_ROUTES.notifications}?${qs}` : ADMIN_ROUTES.notifications;
+}
+
+let flash: { tone: 'success' | 'error'; text: string } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const intent = formString(form, 'intent');
+
+  if (intent === 'mark_all_read') {
+    try {
+      await operationsRuntime.markAllNotificationsRead({ userId: user.id, role: user.role });
+      return Astro.redirect(buildNotificationsHref({ status: 'all_read' }), 303);
+    } catch {
+      flash = { tone: 'error', text: 'Unable to mark notifications as read.' };
+      Astro.response.status = 500;
+    }
+  } else if (intent === 'mark_read' || intent === 'mark_unread') {
+    const idParsed = z.uuid().safeParse(formString(form, 'notificationId'));
+    if (!idParsed.success) {
+      flash = { tone: 'error', text: 'Invalid notification identifier.' };
+      Astro.response.status = 400;
+    } else {
+      try {
+        await operationsRuntime.setNotificationReadState({
+          userId: user.id,
+          role: user.role,
+          notificationId: idParsed.data,
+          read: intent === 'mark_read',
+        });
+        return Astro.redirect(
+          buildNotificationsHref({ status: intent === 'mark_read' ? 'marked_read' : 'marked_unread' }),
+          303,
+        );
+      } catch {
+        flash = { tone: 'error', text: 'Unable to update notification status.' };
+        Astro.response.status = 500;
+      }
+    }
+  }
+} else {
+  const statusFlag = Astro.url.searchParams.get('status');
+  if (statusFlag === 'all_read') flash = { tone: 'success', text: 'All notifications marked as read.' };
+  else if (statusFlag === 'marked_read') flash = { tone: 'success', text: 'Notification marked as read.' };
+  else if (statusFlag === 'marked_unread') flash = { tone: 'success', text: 'Notification marked as unread.' };
+}
+
+let items: readonly AdminNotificationItem[] = [];
+let total = 0;
+let unreadCount = 0;
+let loadFailed = false;
+
+try {
+  const result = await operationsRuntime.listUserNotifications({
+    userId: user.id,
+    role: user.role,
+    page,
+    status: statusParam,
+    category: activeCategory || undefined,
+  });
+  items = result.items;
+  total = result.total;
+  unreadCount = result.unreadCount;
+} catch {
+  loadFailed = true;
+}
+
+const lastPage = Math.max(1, Math.ceil(total / NOTIFICATION_PAGE_SIZE));
+
+const categoryLabels: Record<NotificationCategory, string> = {
+  inquiry: 'B2B Inquiries',
+  system: 'System',
+  security: 'Security',
+};
+
+const categoryTone = (category: NotificationCategory): 'accent' | 'warning' | 'destructive' =>
+  category === 'inquiry' ? 'accent' : category === 'security' ? 'destructive' : 'warning';
+
+const severityDotClass = (severity: AdminNotificationItem['severity']): string => {
+  switch (severity) {
+    case 'critical':
+      return 'bg-[var(--destructive)]';
+    case 'warning':
+      return 'bg-[var(--status-warning-dot)]';
+    case 'success':
+      return 'bg-[var(--status-success-dot)]';
+    default:
+      return 'bg-[var(--brand-accent)]';
+  }
+};
+
+function formatDateTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 16).replace('T', ' ');
+  }
+}
+
+const queryParams: Record<string, string> = {};
+if (statusParam === 'unread') queryParams.filter = 'unread';
+if (activeCategory) queryParams.category = activeCategory;
+---
+
+<AdminLayout title="Notifications" sectionLabel="Overview">
+  <AdminPageHeader
+    title="Notifications"
+    subtitle="Role-scoped operational alerts for B2B inquiries, platform status, and security events."
+  >
+    {
+      unreadCount > 0 && (
+        <form slot="actions" method="POST" action={buildNotificationsHref({})}>
+          <input type="hidden" name="csrf_token" value={csrfToken} />
+          <input type="hidden" name="intent" value="mark_all_read" />
+          <Button type="submit" variant="outline" size="sm">
+            Mark all read ({unreadCount})
+          </Button>
+        </form>
+      )
+    }
+  </AdminPageHeader>
+
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
+
+  {loadFailed && (
+    <FlashBanner tone="info" message="Notifications are temporarily unavailable." />
+  )}
+
+  <!-- Status & RBAC-Scoped Category Filter Bar -->
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div
+      role="tablist"
+      aria-label="Notification read status"
+      class="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--card)] p-1"
+    >
+      <a
+        href={buildNotificationsHref({ filter: 'all' })}
+        aria-current={statusParam === 'all' ? 'page' : undefined}
+        class={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+          statusParam === 'all'
+            ? 'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-text)]'
+            : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+        }`}
+      >
+        All
+      </a>
+      <a
+        href={buildNotificationsHref({ filter: 'unread' })}
+        aria-current={statusParam === 'unread' ? 'page' : undefined}
+        class={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+          statusParam === 'unread'
+            ? 'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-text)]'
+            : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+        }`}
+      >
+        <span>Unread</span>
+        {unreadCount > 0 && (
+          <span class="tabular-specs rounded-full bg-[var(--brand-accent)] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
+      </a>
+    </div>
+
+    {allowedCategories.length > 1 && (
+      <div class="flex flex-wrap items-center gap-1.5" aria-label="Filter by category">
+        <a
+          href={buildNotificationsHref({ category: '' })}
+          aria-current={!activeCategory ? 'page' : undefined}
+          class={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+            !activeCategory
+              ? 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--brand-accent-text)]'
+              : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+          }`}
+        >
+          All categories
+        </a>
+        {allowedCategories.map((cat) => (
+          <a
+            href={buildNotificationsHref({ category: cat })}
+            aria-current={activeCategory === cat ? 'page' : undefined}
+            class={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              activeCategory === cat
+                ? 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--brand-accent-text)]'
+                : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            {categoryLabels[cat]}
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+
+  {items.length === 0 ? (
+    <EmptyState
+      message={
+        statusParam === 'unread'
+          ? 'You are all caught up — no unread notifications.'
+          : 'No notifications yet. New inquiry, system, and security alerts will appear here.'
+      }
+    />
+  ) : (
+    <AdminCard padding="none" class="overflow-hidden">
+      <ul class="divide-y divide-[var(--border)]" data-notifications-history-list="true">
+        {items.map((item) => (
+          <li
+            data-notification-row-id={item.id}
+            data-notification-read={item.isRead ? 'true' : 'false'}
+            class={`flex flex-col gap-3 px-4 py-4 transition-colors sm:flex-row sm:items-start sm:justify-between sm:px-5 ${
+              item.isRead
+                ? 'bg-[var(--card)] hover:bg-[var(--brand-paper)]/45'
+                : 'bg-[var(--brand-accent-soft)]/35 hover:bg-[var(--brand-accent-soft)]/55'
+            }`}
+          >
+            <div class="flex min-w-0 flex-1 items-start gap-3">
+              <span
+                aria-hidden="true"
+                class={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                  item.isRead ? 'bg-[var(--border)]' : severityDotClass(item.severity)
+                }`}
+              />
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class={`text-sm ${item.isRead ? 'font-medium text-[var(--foreground)]/85' : 'font-semibold text-[var(--foreground)]'}`}>
+                    {item.title}
+                  </p>
+                  <Badge variant={categoryTone(item.category)}>
+                    {categoryLabels[item.category]}
+                  </Badge>
+                  {!item.isRead && (
+                    <Badge variant="accent">
+                      Unread
+                    </Badge>
+                  )}
+                </div>
+                <p class="text-sm text-[var(--foreground-muted)]">{item.body}</p>
+                <p class="text-xs text-[var(--foreground-muted)]/80">
+                  <time datetime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
+                </p>
+              </div>
+            </div>
+
+            <div class="flex shrink-0 flex-wrap items-center gap-2 pl-5 sm:pl-0">
+              {item.actionUrl && (
+                <a
+                  href={item.actionUrl}
+                  data-notif-open-id={item.id}
+                  data-notif-is-read={item.isRead ? 'true' : 'false'}
+                  class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                >
+                  <span>View</span>
+                  <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" class="h-3 w-3">
+                    <path d="M6 3.5 10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              )}
+
+              <form method="POST" action={buildNotificationsHref({})}>
+                <input type="hidden" name="csrf_token" value={csrfToken} />
+                <input type="hidden" name="notificationId" value={item.id} />
+                <input
+                  type="hidden"
+                  name="intent"
+                  value={item.isRead ? 'mark_unread' : 'mark_read'}
+                />
+                <button
+                  type="submit"
+                  class="inline-flex h-8 cursor-pointer items-center rounded-lg px-2.5 text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                >
+                  {item.isRead ? 'Mark unread' : 'Mark read'}
+                </button>
+              </form>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </AdminCard>
+  )}
+
+  <Pagination
+    page={page}
+    lastPage={lastPage}
+    basePath={ADMIN_ROUTES.notifications}
+    params={queryParams}
+  />
+
+  <p class="mt-4 text-xs text-[var(--foreground-muted)]">
+    Read notifications are automatically removed after {NOTIFICATION_RETENTION_DAYS} days.
+  </p>
+</AdminLayout>

@@ -7,6 +7,12 @@ import { CatalogError } from '../catalog/errors.ts';
 import { extractPgErrorCode } from '../catalog/pg-errors.ts';
 import { maskEmail, maskPhone } from '../security/pii-masker.ts';
 import { sendInquiryNotificationEmail, type InquiryEmailPayload, type MailSendResult } from './mailer.ts';
+import {
+  notifyInquiryAssigned,
+  notifyInquiryCreated,
+  notifyInquiryStatusChanged,
+  notifySmtpDeliveryFailed,
+} from './notifications.ts';
 import type { AllSiteSettings, InquirySubmitInput, InquiryUpdateInput } from './schemas.ts';
 import { getSiteSettings } from './settings.ts';
 
@@ -172,6 +178,7 @@ export async function submitInquiry(
   }
 
   let emailSent = false;
+  let smtpDeliveryFailed = false;
   if (settings.inquiryRouting.notifyOnNewInquiry) {
     const sendFn = options.mailer ?? sendInquiryNotificationEmail;
     const mailResult = await sendFn(
@@ -199,6 +206,8 @@ export async function submitInquiry(
         .update(inquiries)
         .set({ emailNotifiedAt: new Date(), updatedAt: new Date() })
         .where(eq(inquiries.id, insertedId));
+    } else if (mailResult.reason === 'send_failed') {
+      smtpDeliveryFailed = true;
     }
   }
 
@@ -214,6 +223,22 @@ export async function submitInquiry(
     },
     ipAddress: options.ipAddress ?? null,
   });
+
+  await notifyInquiryCreated(db, {
+    inquiryId: insertedId,
+    referenceNo,
+    companyName: input.companyName,
+    inquiryType: input.inquiryType,
+    country: input.country,
+  });
+
+  if (smtpDeliveryFailed) {
+    await notifySmtpDeliveryFailed(db, {
+      inquiryId: insertedId,
+      referenceNo,
+      companyName: input.companyName,
+    });
+  }
 
   return { referenceNo, emailSent, spamDropped: false };
 }
@@ -322,7 +347,13 @@ export async function updateInquiry(
   actor: { readonly userId: string; readonly ipAddress?: string | null },
 ): Promise<void> {
   const [existing] = await db
-    .select({ id: inquiries.id, status: inquiries.status, referenceNo: inquiries.referenceNo })
+    .select({
+      id: inquiries.id,
+      status: inquiries.status,
+      referenceNo: inquiries.referenceNo,
+      companyName: inquiries.companyName,
+      assignedTo: inquiries.assignedTo,
+    })
     .from(inquiries)
     .where(eq(inquiries.id, input.id))
     .limit(1);
@@ -357,6 +388,28 @@ export async function updateInquiry(
       ipAddress: actor.ipAddress ?? null,
     });
   });
+
+  if (input.assignedTo && input.assignedTo !== existing.assignedTo) {
+    await notifyInquiryAssigned(db, {
+      inquiryId: existing.id,
+      referenceNo: existing.referenceNo,
+      companyName: existing.companyName,
+      assigneeUserId: input.assignedTo,
+      actorUserId: actor.userId,
+    });
+  }
+
+  if (input.status !== existing.status) {
+    await notifyInquiryStatusChanged(db, {
+      inquiryId: existing.id,
+      referenceNo: existing.referenceNo,
+      companyName: existing.companyName,
+      previousStatus: existing.status,
+      nextStatus: input.status,
+      assignedTo: input.assignedTo,
+      actorUserId: actor.userId,
+    });
+  }
 }
 
 export async function deleteInquiry(

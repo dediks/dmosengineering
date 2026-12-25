@@ -4,6 +4,7 @@ import type { AppDatabase } from '../../db/index.ts';
 import { siteSettings } from '../../db/schema/index.ts';
 import { recordAuditLog } from '../auth/audit.ts';
 import { hashPassword, verifyPassword } from '../auth/password.ts';
+import { notifyMaintenanceToggled } from './notifications.ts';
 import {
   maintenanceModeSettingSchema,
   type MaintenanceContentUpdate,
@@ -207,13 +208,17 @@ export async function setMaintenanceEnabled(
     ...current,
     enabled,
   };
-  return saveMaintenanceRow(
+  const saved = await saveMaintenanceRow(
     db,
     next,
     enabled ? 'maintenance.enable' : 'maintenance.disable',
     { enabled, hasBypassKey: Boolean(next.bypassKeyHash) },
     actor,
   );
+  if (current.enabled !== enabled) {
+    await notifyMaintenanceToggled(db, { enabled, actorUserId: actor.userId });
+  }
+  return saved;
 }
 
 /**

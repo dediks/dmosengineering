@@ -8,6 +8,7 @@ import { revokeAllUserSessions } from '../auth/session.ts';
 import { CatalogError } from '../catalog/errors.ts';
 import { extractPgErrorCode } from '../catalog/pg-errors.ts';
 import { maskEmail } from '../security/pii-masker.ts';
+import { notifyUserChanged } from './notifications.ts';
 import type { CreateUserInput } from './schemas.ts';
 
 export interface MaskedUserListItem {
@@ -72,7 +73,7 @@ export async function createAdminUser(
   );
 
   try {
-    return await db.transaction(async (tx) => {
+    const created = await db.transaction(async (tx) => {
       const [inserted] = await tx
         .insert(users)
         .values({
@@ -95,6 +96,17 @@ export async function createAdminUser(
 
       return { id: inserted!.id };
     });
+
+    await notifyUserChanged(db, {
+      targetUserId: created.id,
+      fullName: input.fullName,
+      email: input.email,
+      changeKind: 'created',
+      role: input.role,
+      actorUserId: actor.userId,
+    });
+
+    return created;
   } catch (err) {
     if (extractPgErrorCode(err) === '23505') {
       throw new CatalogError('DUPLICATE', 'An account with this email already exists.', {
@@ -141,6 +153,18 @@ export async function changeAdminUserRole(
       ipAddress: input.ipAddress ?? null,
     });
   });
+
+  if (target.role !== input.role) {
+    await notifyUserChanged(db, {
+      targetUserId: target.id,
+      fullName: target.fullName,
+      email: target.email,
+      changeKind: 'role_changed',
+      role: input.role,
+      previousRole: target.role,
+      actorUserId: input.actorUserId,
+    });
+  }
 }
 
 export async function toggleAdminUserActive(
@@ -183,6 +207,17 @@ export async function toggleAdminUserActive(
     metadata: { revokedSessions },
     ipAddress: input.ipAddress ?? null,
   });
+
+  if (target.isActive !== input.isActive) {
+    await notifyUserChanged(db, {
+      targetUserId: target.id,
+      fullName: target.fullName,
+      email: target.email,
+      changeKind: input.isActive ? 'activated' : 'deactivated',
+      role: target.role,
+      actorUserId: input.actorUserId,
+    });
+  }
 
   return { revokedSessions };
 }

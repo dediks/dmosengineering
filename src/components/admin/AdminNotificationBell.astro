@@ -1,0 +1,154 @@
+---
+import AdminNavIcon from './AdminNavIcon.astro';
+import LinearActivityBar from '../ui/LinearActivityBar.astro';
+import { ADMIN_ROUTES } from '../../lib/admin/navigation';
+
+/**
+ * Topbar Notification Bell & Popover for DMOS Admin Console.
+ * - Accessible popover (`Unread` / `All` tabs, `Mark all read`, individual read toggle, deep link).
+ * - Progressive enhancement: falls back cleanly to `/admin/notifications` if JS is disabled.
+ * - Zero rotating spinners (`LinearActivityBar` used while loading); zero `innerHTML` in client script.
+ */
+export interface Props {
+  unreadCount: number;
+  serverTime: string;
+  csrfToken: string;
+}
+
+const { unreadCount, serverTime, csrfToken } = Astro.props;
+const safeUnread = Math.max(0, Math.floor(unreadCount));
+const badgeLabel = safeUnread > 99 ? '99+' : String(safeUnread);
+---
+
+<div
+  class="relative"
+  data-admin-notifications="true"
+  data-unread-count={String(safeUnread)}
+  data-server-time={serverTime}
+  data-summary-endpoint={`${ADMIN_ROUTES.notificationsApi}/summary`}
+  data-read-endpoint={`${ADMIN_ROUTES.notificationsApi}/read`}
+>
+  <input type="hidden" data-notif-csrf="true" value={csrfToken} />
+
+  <button
+    type="button"
+    data-notif-trigger="true"
+    aria-haspopup="true"
+    aria-expanded="false"
+    aria-controls="admin-notif-popover"
+    aria-label={safeUnread > 0 ? `Notifications (${safeUnread} unread)` : 'Notifications'}
+    title="Notifications"
+    class="relative inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+  >
+    <AdminNavIcon name="notifications" class="h-4 w-4 shrink-0" />
+    <span
+      data-notif-badge="true"
+      hidden={safeUnread === 0}
+      class="tabular-specs pointer-events-none absolute -top-1.5 -right-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-[var(--card)] bg-[var(--brand-accent)] px-1 text-[10px] font-bold leading-none text-white"
+    >
+      {badgeLabel}
+    </span>
+  </button>
+
+  <section
+    id="admin-notif-popover"
+    data-notif-popover="true"
+    aria-label="Notification center"
+    hidden
+    class="fixed top-15 right-3 left-3 z-50 flex max-h-[min(32rem,calc(100vh-5rem))] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-panel)] sm:absolute sm:top-[calc(100%+0.5rem)] sm:right-0 sm:left-auto sm:w-[384px]"
+  >
+    <!-- Header -->
+    <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
+      <div class="flex items-center gap-2">
+        <h2 class="text-sm font-bold text-[var(--foreground)]">Notifications</h2>
+        <span
+          data-notif-header-count="true"
+          hidden={safeUnread === 0}
+          class="tabular-specs inline-flex items-center rounded-full bg-[var(--brand-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--brand-accent-text)]"
+        >
+          {safeUnread} unread
+        </span>
+      </div>
+
+      <button
+        type="button"
+        data-notif-mark-all="true"
+        hidden={safeUnread === 0}
+        class="cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-[var(--brand-accent-text)] transition-colors hover:bg-[var(--brand-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+      >
+        Mark all read
+      </button>
+    </div>
+
+    <!-- Unread / All Tabs -->
+    <div
+      role="tablist"
+      aria-label="Filter notifications"
+      class="flex items-center gap-1 border-b border-[var(--border)] bg-[var(--brand-paper)]/55 px-3 py-1.5"
+    >
+      <button
+        type="button"
+        role="tab"
+        data-notif-tab="unread"
+        aria-selected="true"
+        class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-colors aria-selected:bg-[var(--card)] aria-selected:text-[var(--foreground)] aria-selected:shadow-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+      >
+        Unread
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-notif-tab="all"
+        aria-selected="false"
+        class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-colors aria-selected:bg-[var(--card)] aria-selected:text-[var(--foreground)] aria-selected:shadow-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+      >
+        All
+      </button>
+    </div>
+
+    <!-- Indeterminate Linear Activity Scanner (zero spinners) -->
+    <div data-notif-loading="true" hidden class="border-b border-[var(--border)] px-4 py-2.5">
+      <LinearActivityBar label="Refreshing notifications" />
+    </div>
+
+    <!-- Scrollable Feed -->
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <ul
+        data-notif-list="true"
+        class="divide-y divide-[var(--border)]"
+      >
+      </ul>
+
+      <p
+        data-notif-empty="true"
+        hidden
+        class="px-5 py-10 text-center text-xs leading-relaxed text-[var(--foreground-muted)]"
+      >
+        You are all caught up.
+      </p>
+
+      <p
+        data-notif-error="true"
+        hidden
+        role="alert"
+        class="px-5 py-8 text-center text-xs text-[var(--destructive)]"
+      >
+        Unable to load notifications right now.
+      </p>
+    </div>
+
+    <!-- Footer Link to Full Inbox -->
+    <div class="flex items-center justify-between border-t border-[var(--border)] bg-[var(--brand-paper)]/60 px-4 py-2.5">
+      <a
+        href={ADMIN_ROUTES.notifications}
+        class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-accent-text)] transition-opacity hover:opacity-80"
+      >
+        <span>View all notifications</span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" class="h-3.5 w-3.5">
+          <path d="M3.5 8h9M8.5 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <span class="text-[11px] text-[var(--foreground-muted)]">Auto-sync · 30s</span>
+    </div>
+  </section>
+</div>

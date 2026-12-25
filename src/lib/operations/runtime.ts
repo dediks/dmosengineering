@@ -10,6 +10,13 @@ import {
   setMaintenanceEnabled,
   updateMaintenanceContent,
 } from './maintenance.ts';
+import {
+  countUnreadNotifications,
+  getNotificationSummary,
+  listUserNotifications,
+  markAllNotificationsRead,
+  setNotificationReadState,
+} from './notifications.ts';
 import type {
   CompanyProfileSetting,
   CreateUserInput,
@@ -89,4 +96,29 @@ export const operationsRuntime = {
 
   listAuditLogs: (options?: { page?: number; actionFilter?: string; entityType?: string }) =>
     listAuditLogs(getDb(), options),
+
+  countUnreadNotifications: (userId: string, role: AdminRole) =>
+    countUnreadNotifications(getDb(), userId, role),
+  getNotificationSummary: (input: {
+    readonly userId: string;
+    readonly role: AdminRole;
+    readonly limit?: number;
+    readonly unreadOnly?: boolean;
+    readonly since?: Date | null;
+  }) => getNotificationSummary(getDb(), input),
+  listUserNotifications: (input: {
+    readonly userId: string;
+    readonly role: AdminRole;
+    readonly page?: number;
+    readonly status?: 'all' | 'unread';
+    readonly category?: string;
+  }) => listUserNotifications(getDb(), input),
+  setNotificationReadState: (input: {
+    readonly userId: string;
+    readonly role: AdminRole;
+    readonly notificationId: string;
+    readonly read: boolean;
+  }) => setNotificationReadState(getDb(), input),
+  markAllNotificationsRead: (input: { readonly userId: string; readonly role: AdminRole }) =>
+    markAllNotificationsRead(getDb(), input),
 };

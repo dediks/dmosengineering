@@ -23,13 +23,15 @@ import {
   solutions,
   solutionTranslations,
 } from './content.ts';
-import { inquiries } from './operations.ts';
+import { inquiries, notificationRecipients, notifications } from './operations.ts';
 
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   auditLogs: many(auditLogs),
   articles: many(articles),
   assignedInquiries: many(inquiries),
+  triggeredNotifications: many(notifications),
+  notificationDeliveries: many(notificationRecipients),
 }));
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
@@ -243,6 +245,25 @@ export const inquiriesRelations = relations(inquiries, ({ one }) => ({
   }),
   assignee: one(users, {
     fields: [inquiries.assignedTo],
+    references: [users.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one, many }) => ({
+  actor: one(users, {
+    fields: [notifications.actorUserId],
+    references: [users.id],
+  }),
+  recipients: many(notificationRecipients),
+}));
+
+export const notificationRecipientsRelations = relations(notificationRecipients, ({ one }) => ({
+  notification: one(notifications, {
+    fields: [notificationRecipients.notificationId],
+    references: [notifications.id],
+  }),
+  user: one(users, {
+    fields: [notificationRecipients.userId],
     references: [users.id],
   }),
 }));

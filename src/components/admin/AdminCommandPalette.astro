@@ -162,6 +162,22 @@ const quickCreateCommands: QuickCommand[] = canAuthorContent
           Navigation
         </p>
         <ul class="space-y-0.5">
+          <li>
+            <a
+              href={ADMIN_ROUTES.notifications}
+              data-cmd-item="true"
+              data-cmd-search="notifications inbox bell alerts unread activity history"
+              class="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+            >
+              <span class="flex min-w-0 items-center gap-2.5">
+                <AdminNavIcon name="notifications" class="h-4 w-4 shrink-0 text-[var(--foreground-muted)]" />
+                <span class="truncate">Notifications</span>
+              </span>
+              <span class="shrink-0 text-xs text-[var(--foreground-muted)]">
+                Overview
+              </span>
+            </a>
+          </li>
           {
             navGroups.flatMap((group) =>
               group.items.map((item) => (

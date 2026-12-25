@@ -53,3 +53,16 @@ export const redirectEntityTypeEnum = pgEnum('redirect_entity_type', [
   'article',
   'page',
 ]);
+
+export const notificationCategoryEnum = pgEnum('notification_category', [
+  'inquiry',
+  'system',
+  'security',
+]);
+
+export const notificationSeverityEnum = pgEnum('notification_severity', [
+  'info',
+  'success',
+  'warning',
+  'critical',
+]);

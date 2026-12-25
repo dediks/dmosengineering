@@ -84,11 +84,11 @@ describe('M1.3 — Native Node 26 Argon2id Password Hashing', () => {
   });
 });
 
-describe('M1.3 — Drizzle 25-Table Migration, Bilingual Seeder & Real PostgreSQL Constraints', () => {
-  it('applies generated SQL migrations cleanly creating all 25 tables in PostgreSQL', async () => {
+describe('M1.3 — Drizzle 27-Table Migration, Bilingual Seeder & Real PostgreSQL Constraints', () => {
+  it('applies generated SQL migrations cleanly creating all 27 tables in PostgreSQL', async () => {
     const { client, db } = await createMigratedTestDb();
     try {
-      expect(SCHEMA_TABLE_NAMES).toHaveLength(25);
+      expect(SCHEMA_TABLE_NAMES).toHaveLength(27);
 
       const res = await db.execute<{ table_name: string }>(
         sql`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`,
@@ -100,7 +100,7 @@ describe('M1.3 — Drizzle 25-Table Migration, Bilingual Seeder & Real PostgreSQ
           expectedTable,
         );
       }
-      expect(createdTables).toHaveLength(25);
+      expect(createdTables).toHaveLength(27);
     } finally {
       await client.close();
     }

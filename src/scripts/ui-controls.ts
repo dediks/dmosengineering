@@ -15,6 +15,9 @@
  *   `localStorage`; never store session IDs, CSRF tokens, or user PII in Web Storage.
  */
 
+import { initAdminNotifications } from './admin-notifications';
+import { initFlashToasts, pushAdminToast } from './admin-toasts';
+
 const THEME_STORAGE_KEY = 'dmo-theme';
 const SIDEBAR_STORAGE_KEY = 'dmo-admin-sidebar';
 
@@ -634,6 +637,7 @@ export function initCopyButtons(): void {
       try {
         await navigator.clipboard.writeText(value);
         labelNode.textContent = 'Copied';
+        pushAdminToast({ tone: 'success', message: 'Copied to clipboard.' });
         window.setTimeout(() => {
           labelNode.textContent = original;
         }, 2000);
@@ -655,4 +659,6 @@ if (typeof document !== 'undefined') {
   initDismissibleBanners();
   initRowActionMenus();
   initCopyButtons();
+  initFlashToasts();
+  initAdminNotifications();
 }
