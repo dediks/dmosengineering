@@ -370,7 +370,8 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('dmo-hero-title');
     expect(homeSource).toContain('dmo-hero-actions mt-5 flex flex-row flex-wrap items-center');
     expect(homeSource).not.toContain('data-hero-reveal="4" class="mt-5 flex flex-col');
-    expect(homeSource).toContain('inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base sm:font-medium');
+    expect(homeSource).toContain('inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base');
+    expect(homeSource).toContain('inline-block border-b border-white/20 pb-1.5 text-sm font-normal text-white/90 sm:text-base');
     expect(homeSource).toContain('min-h-[max(38rem,88svh)]');
     expect(homeSource).toContain('dmo-display-1');
     expect(homeSource).toContain('dmo-lead');
@@ -429,6 +430,8 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('dmo-product-card-arrow');
     expect(homeSource).toContain('data-media-focus={card.mediaFocus}');
     expect(homeSource).toContain("prodCatalogLabel: 'Product Catalog'");
+    expect((homeSource.match(/\{t\.prodCatalogLabel\}/g) ?? []).length).toBe(1);
+    expect(homeSource).toContain('col-start-2 row-start-3 mt-4 justify-self-end sm:row-start-1');
     expect(homeSource).not.toContain('Explore Product Catalog');
     expect(homeSource).not.toContain('quoteCite');
     expect(homeSource).not.toContain('Regional Pro-Audio Manufacturer');
@@ -564,9 +567,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('.dmo-hero-title');
     expect(globalCss).toContain('.dmo-hero-eyebrow');
     expect(globalCss).toContain('.dmo-hero-actions .dmo-btn');
-    expect(globalCss).toContain('--leading-relaxed: 1.44;');
-    expect(globalCss).toContain("html[data-public-theme='monochrome-blue'] .dmo-lead");
-    expect(globalCss).toContain("html[data-public-theme='monochrome-blue'] .dmo-prose");
+    expect(globalCss).not.toContain('--leading-relaxed:');
     expect(globalCss).toContain('.dmo-product-showcase-card');
     expect(globalCss).toContain('.dmo-product-media');
     expect(globalCss).toContain('.dmo-product-card-arrow');

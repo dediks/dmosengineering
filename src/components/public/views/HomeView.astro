@@ -346,10 +346,7 @@ const t = isId
       companyBody:
         'Berfokus pada perancangan dan manufaktur modul amplifier Class-D berdensitas tinggi, model bisnis DMOS Engineering didedikasikan untuk menyediakan solusi OEM dan ODM+ yang andal bagi industri speaker profesional.',
       // Section 5: Explore Our Products (Mobile horizontal peek showcase -> 2-col tablet -> 4-col desktop)
-      prodEyebrow: 'Lini Produk',
       prodHeading: 'Jelajahi produk kami',
-      prodSub:
-        'Empat platform inti—dari modul Class-D ringkas, amplifier rak, DSP, hingga perangkat lunak kontrol.',
       prodExploreLabel: 'Jelajahi lini',
       prodCatalogLabel: 'Katalog Produk',
       prodRailAria: 'Pilih lini produk',
@@ -385,10 +382,7 @@ const t = isId
       companyBody:
         'Specializing in the design and manufacture of compact, high-density Class-D amplifier modules and networked rack platforms, DMOS Engineering serves professional loudspeaker makers and AV system integrators.',
       // Section 5: Explore Our Products (Mobile horizontal peek showcase -> 2-col tablet -> 4-col desktop)
-      prodEyebrow: 'Product Lineup',
       prodHeading: 'Explore our products',
-      prodSub:
-        'Four core platforms—from compact Class-D modules and 1U rack amps to DSP and control software.',
       prodExploreLabel: 'Explore lineup',
       prodCatalogLabel: 'Product Catalog',
       prodRailAria: 'Jump to product lineup',
@@ -538,7 +532,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
                 </p>
               )}
 
-              <p data-hero-reveal="3" class="mt-3 max-w-lg text-[13.5px] leading-relaxed text-white/82 sm:mt-4 sm:text-[15px] lg:text-white/80">
+              <p data-hero-reveal="3" class="mt-3 max-w-lg text-sm leading-normal text-white/82 sm:mt-4 sm:text-base sm:leading-relaxed lg:text-white/80">
                 {slide.body}
               </p>
 
@@ -627,15 +621,15 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
     spacing="editorial"
     ariaLabelledby="home-intro-heading"
   >
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center xl:gap-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center xl:gap-16">
       <div class="flex flex-col gap-5">
         <div>
-          <p class="inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base sm:font-medium">
+          <p class="inline-block border-b border-[var(--border)] pb-1.5 text-sm font-normal text-[var(--foreground)] sm:text-base">
             {t.introEyebrow}
           </p>
           <h2
             id="home-intro-heading"
-            class="dmo-display-2 mt-3.5 max-w-lg text-balance text-[var(--foreground)] sm:mt-5"
+            class="dmo-display-2 mt-3 max-w-lg text-balance text-[var(--foreground)] sm:mt-5"
           >
             {t.introHeading}
           </h2>
@@ -645,7 +639,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
           <p class="dmo-lead text-[var(--foreground-muted)]">
             <strong class="font-bold text-[var(--foreground)]">DMOS Engineering</strong>{t.introBody1Tail}
           </p>
-          <p class="text-[15px] leading-relaxed text-[var(--foreground-muted)]">
+          <p class="text-sm leading-normal text-[var(--foreground-muted)] sm:text-base sm:leading-relaxed">
             {t.introBody2}
           </p>
         </div>
@@ -669,12 +663,12 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
         {t.solHeadingLine1}
         <span class="block text-white/60">{t.solHeadingLine2}</span>
       </h2>
-      <p class="max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
+      <p class="max-w-md text-sm leading-normal text-white/75 sm:text-base sm:leading-relaxed">
         {t.solSub}
       </p>
     </div>
 
-    <div class="dmo-no-scrollbar -mx-6 mt-8 grid snap-x snap-mandatory scroll-px-6 grid-flow-col auto-cols-[78%] gap-4 overflow-x-auto px-6 py-2 sm:auto-cols-[44%] lg:mx-0 lg:mt-14 lg:snap-none lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:py-0">
+    <div class="dmo-no-scrollbar -mx-6 mt-10 grid snap-x snap-mandatory scroll-px-6 grid-flow-col auto-cols-[78%] gap-4 overflow-x-auto px-6 py-2 sm:mt-12 sm:auto-cols-[44%] lg:mx-0 lg:mt-15 lg:snap-none lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:py-0">
       {homeApps.map((sol) => (
         <SolutionCard
           variant="editorial"
@@ -707,12 +701,12 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
           <span class="text-white">DMOS Engineering</span>{t.companyHeadingLine2Tail}
         </span>
       </h2>
-      <p class="max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
+      <p class="max-w-lg text-sm leading-normal text-white/75 sm:text-base sm:leading-relaxed">
         {t.companyBody}
       </p>
     </div>
 
-    <div class="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:mt-16 xl:grid-cols-4 xl:gap-5">
+    <div class="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:mt-15 xl:grid-cols-4 xl:gap-5">
       {featuredBlocks.map((block) => (
         <article class="dmo-editorial-tile group relative flex aspect-square flex-col overflow-hidden bg-[var(--surface-charcoal)] text-white sm:aspect-[4/3]">
           <img
@@ -758,25 +752,20 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
     spacing="editorial"
     ariaLabelledby="home-products-heading"
   >
-    <div data-product-rail="true">
-      <div class="mb-5 max-w-xl sm:mb-9 lg:mb-12">
-        <p class="dmo-eyebrow text-[var(--brand-accent-hover)]">
-          {t.prodEyebrow}
-        </p>
-        <h2
-          id="home-products-heading"
-          class="dmo-display-2 mt-1.5 text-balance text-[var(--foreground)] sm:mt-2"
-        >
-          {t.prodHeading}
-        </h2>
-        <p class="mt-1.5 text-sm leading-relaxed text-[var(--foreground-muted)] sm:mt-2 sm:text-[15px]">
-          {t.prodSub}
-        </p>
-      </div>
+    <div
+      data-product-rail="true"
+      class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4"
+    >
+      <h2
+        id="home-products-heading"
+        class="dmo-display-2 col-span-2 row-start-1 mb-10 text-balance text-[var(--foreground)] sm:col-span-1 sm:mb-12 lg:mb-15"
+      >
+        {t.prodHeading}
+      </h2>
 
       <div
         data-product-rail-track="true"
-        class="dmo-no-scrollbar -mx-6 grid snap-x snap-mandatory scroll-px-6 grid-flow-col auto-cols-[82%] gap-3.5 overflow-x-auto px-6 pb-1 sm:mx-0 sm:snap-none sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:py-0 lg:grid-cols-4 lg:gap-5"
+        class="dmo-no-scrollbar col-span-2 row-start-2 -mx-6 grid min-w-0 snap-x snap-mandatory scroll-px-6 grid-flow-col auto-cols-[82%] gap-3.5 overflow-x-auto px-6 pb-1 sm:mx-0 sm:snap-none sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:py-0 lg:grid-cols-4 lg:gap-5"
       >
         {productShowcaseCards.map((card, idx) => (
           <article
@@ -796,7 +785,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
 
             <div class="flex flex-1 flex-col p-4 sm:p-5">
               <div class="mb-4">
-                <h3 class="text-[17px] font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)] sm:text-base lg:text-[17px]">
+                <h3 class="text-lg font-bold leading-snug tracking-[-0.02em] text-[var(--foreground)]">
                   <a
                     href={card.href}
                     class="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-[var(--brand-accent-hover)] focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-[var(--brand-accent)]"
@@ -806,7 +795,7 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
                 </h3>
 
                 {card.tagline && (
-                  <p class="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-[var(--foreground-muted)] sm:mt-2 sm:line-clamp-3 sm:text-sm">
+                  <p class="mt-1.5 line-clamp-2 text-sm leading-normal text-[var(--foreground-muted)] sm:mt-2 sm:line-clamp-3 sm:leading-relaxed">
                     {card.tagline}
                   </p>
                 )}
@@ -826,27 +815,27 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
         ))}
       </div>
 
-      <!-- Compact mobile rail indicator + single Product Catalog link (zero duplicate buttons) -->
-      <div class="mt-3 flex items-center justify-between gap-4 sm:mt-6 sm:justify-end">
-        <div
-          role="group"
-          aria-label={t.prodRailAria}
-          class="flex items-center gap-1 sm:hidden"
-        >
-          {productShowcaseCards.map((card, idx) => (
-            <button
-              type="button"
-              data-product-rail-dot={String(idx)}
-              data-active={idx === 0 ? 'true' : 'false'}
-              aria-current={idx === 0 ? 'true' : 'false'}
-              aria-label={`${card.name} (${idx + 1} / ${productShowcaseCards.length})`}
-              class="dmo-product-rail-dot inline-flex h-8 cursor-pointer items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
-            >
-              <span class="dmo-product-rail-pill block h-1.5 rounded-full" aria-hidden="true"></span>
-            </button>
-          ))}
-        </div>
+      <!-- Mobile rail indicator + single Product Catalog link (bottom-right on mobile, top-right of heading on sm+/desktop; zero duplicate buttons) -->
+      <div
+        role="group"
+        aria-label={t.prodRailAria}
+        class="col-start-1 row-start-3 mt-4 flex items-center gap-1 sm:hidden"
+      >
+        {productShowcaseCards.map((card, idx) => (
+          <button
+            type="button"
+            data-product-rail-dot={String(idx)}
+            data-active={idx === 0 ? 'true' : 'false'}
+            aria-current={idx === 0 ? 'true' : 'false'}
+            aria-label={`${card.name} (${idx + 1} / ${productShowcaseCards.length})`}
+            class="dmo-product-rail-dot inline-flex h-8 cursor-pointer items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          >
+            <span class="dmo-product-rail-pill block h-1.5 rounded-full" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
 
+      <div class="col-start-2 row-start-3 mt-4 justify-self-end sm:row-start-1 sm:mt-0 sm:mb-12 lg:mb-15">
         <Button
           href={localePath(locale, '/products')}
           variant="link"
@@ -866,15 +855,15 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
     spacing="editorial"
     ariaLabelledby="home-proof-heading"
   >
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center xl:gap-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center xl:gap-16">
       <div class="flex flex-col gap-5">
         <div>
-          <p class="text-sm font-semibold text-white/60 sm:text-base">
+          <p class="inline-block border-b border-white/20 pb-1.5 text-sm font-normal text-white/90 sm:text-base">
             {t.proofEyebrow}
           </p>
           <h2
             id="home-proof-heading"
-            class="dmo-display-2 mt-4 max-w-xl text-balance text-white sm:mt-5"
+            class="dmo-display-2 mt-3 max-w-xl text-balance text-white sm:mt-5"
           >
             {t.proofHeading}
           </h2>
@@ -884,12 +873,12 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
           <p class="dmo-lead text-white/75">
             {t.proofBody1}
           </p>
-          <p class="text-[15px] leading-relaxed text-white/75">
+          <p class="text-sm leading-normal text-white/75 sm:text-base sm:leading-relaxed">
             {t.proofBody2}
           </p>
         </div>
 
-        <div class="mt-2 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+        <div class="grid grid-cols-1 gap-3 sm:mt-2 sm:flex sm:flex-wrap sm:items-center">
           <Button
             href={localePath(locale, '/solutions/how-we-partner')}
             variant="primary"

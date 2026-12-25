@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Self-Hosted Typography — 2 UI fonts: Manrope Variable (200–800) & JetBrains Mono (400, 600 technical specs/SKUs) + 1 Brand wordmark font: Michroma (400) */
+/* Self-Hosted Typography — 1 UI font: Lato (300, 400, 700, with tabular-nums for specs/SKUs) + 1 Brand wordmark font: Michroma (400); system ui-monospace for code */
 @font-face {
   font-family: 'Michroma';
   font-style: normal;
@@ -12,27 +12,27 @@
 }
 
 @font-face {
-  font-family: 'Manrope';
+  font-family: 'Lato';
   font-style: normal;
-  font-weight: 200 800;
+  font-weight: 300;
   font-display: swap;
-  src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  src: url('/fonts/lato-latin-300-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'JetBrains Mono';
+  font-family: 'Lato';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  src: url('/fonts/lato-latin-400-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'JetBrains Mono';
+  font-family: 'Lato';
   font-style: normal;
-  font-weight: 600;
+  font-weight: 700;
   font-display: swap;
-  src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+  src: url('/fonts/lato-latin-700-normal.woff2') format('woff2');
 }
 
 /* Official Design Tokens — Pascal Audio Scandinavian Industrial + Soft Green (#A3D9B1) */
@@ -189,24 +189,13 @@ html[data-public-theme='monochrome-blue'] {
   --radius-4xl: 3rem;
 }
 
-/* Tighter corner radii and closer body text line-height on narrow mobile viewports */
+/* Tighter corner radii on narrow mobile viewports so cards & tiles stay crisp rather than overly rounded */
 @media (max-width: 639px) {
   html[data-public-theme='monochrome-blue'] {
     --radius: 0.75rem;
     --radius-sm: 0.5rem;
     --radius-md: 0.625rem;
     --radius-lg: 0.875rem;
-    --leading-relaxed: 1.44;
-    --leading-normal: 1.4;
-    --text-base--line-height: 1.44;
-  }
-
-  html[data-public-theme='monochrome-blue'] .dmo-lead {
-    line-height: 1.46;
-  }
-
-  html[data-public-theme='monochrome-blue'] .dmo-prose {
-    line-height: 1.52;
   }
 }
 
@@ -216,9 +205,9 @@ html[data-public-theme='monochrome-blue'] .dmo-btn {
 }
 
 @theme inline {
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-brand: 'Michroma', 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-brand: 'Michroma', 'Lato', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--background);
   --color-background-muted: var(--background-muted);
@@ -311,9 +300,13 @@ html[data-public-theme='monochrome-blue'] .dmo-btn {
 
   code,
   pre,
-  kbd,
-  .tabular-specs {
+  kbd {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-specs {
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -527,7 +520,7 @@ progress.dmo-progress-bar::-moz-progress-bar {
   color: var(--foreground-muted);
 }
 .dmo-prose code {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-mono);
   font-size: 0.875em;
   background: var(--surface-stone);
   padding: 0.12rem 0.35rem;

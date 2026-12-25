@@ -89,16 +89,21 @@ describe('M1.1 — Pascal Audio + Soft Green Design Tokens & Self-Hosted Fonts',
   });
 
   it('serves genuine self-hosted WOFF2 binaries from public/fonts without external font CDNs', () => {
-    // Strictly 2 UI fonts (Manrope + JetBrains Mono) + 1 Brand wordmark font (Michroma).
+    // Strictly 1 UI font (Lato 300/400/700 with tabular-nums) + 1 Brand wordmark font (Michroma); system ui-monospace for code.
     const expectedFonts = [
-      'manrope-latin-wght-normal.woff2',
+      'lato-latin-300-normal.woff2',
+      'lato-latin-400-normal.woff2',
+      'lato-latin-700-normal.woff2',
       'michroma-latin-400-normal.woff2',
-      'jetbrains-mono-latin-400-normal.woff2',
-      'jetbrains-mono-latin-600-normal.woff2',
     ];
 
     const actualFonts = fs.readdirSync(path.join(ROOT_DIR, 'public/fonts')).sort();
     expect(actualFonts).toEqual([...expectedFonts].sort());
+
+    const globalCss = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/global.css'), 'utf-8');
+    expect(globalCss).not.toContain('JetBrains Mono');
+    expect(globalCss).toMatch(/\.tabular-specs\s*\{[^}]*font-family:\s*var\(--font-sans\);[^}]*font-variant-numeric:\s*tabular-nums;/);
+    expect(globalCss).toContain('--font-mono: ui-monospace,');
 
     for (const fileName of expectedFonts) {
       const fontPath = path.join(ROOT_DIR, 'public/fonts', fileName);
