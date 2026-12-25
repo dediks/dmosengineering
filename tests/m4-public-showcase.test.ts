@@ -416,7 +416,17 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('lg:grid-cols-4');
     expect(homeSource).toContain('<AmpModule3D');
     expect(homeSource).toContain('aspect-[16/10] w-full object-cover object-center lg:aspect-[5/4]');
-    expect(homeSource).toContain('grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4');
+    expect(homeSource).toContain('auto-cols-[82%]');
+    expect(homeSource).toContain('sm:grid-cols-2 sm:gap-5');
+    expect(homeSource).toContain('data-product-rail="true"');
+    expect(homeSource).toContain('data-product-rail-dot=');
+    expect(homeSource).toContain('dmo-product-showcase-card');
+    expect(homeSource).not.toContain('dmo-product-stage-scrim');
+    expect(homeSource).toContain('dmo-product-media');
+    expect(homeSource).toContain('dmo-product-card-arrow');
+    expect(homeSource).toContain('data-media-focus={card.mediaFocus}');
+    expect(homeSource).toContain("prodCatalogLabel: 'Product Catalog'");
+    expect(homeSource).not.toContain('Explore Product Catalog');
     expect(homeSource).not.toContain('quoteCite');
     expect(homeSource).not.toContain('Regional Pro-Audio Manufacturer');
     expect(homeSource).not.toContain('border-t-2 border-t-[var(--brand-accent)]');
@@ -530,6 +540,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('--radius-sm: 0.75rem;');
     expect(globalCss).toContain('--radius-md: 1rem;');
     expect(globalCss).toContain('--radius-lg: 1.75rem;');
+    expect(globalCss).toContain('--radius-lg: 0.875rem;');
     expect(globalCss).toContain("html[data-public-theme='monochrome-blue'] .dmo-btn");
     expect(globalCss).not.toContain('.dmo-page-hero::before');
     expect(globalCss).not.toContain('rgb(163 217 177');
@@ -547,6 +558,10 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(globalCss).toContain('.dmo-nav-wordmark');
     expect(globalCss).toContain('.dmo-hero-title');
     expect(globalCss).toContain('.dmo-hero-eyebrow');
+    expect(globalCss).toContain('.dmo-product-showcase-card');
+    expect(globalCss).toContain('.dmo-product-media');
+    expect(globalCss).toContain('.dmo-product-card-arrow');
+    expect(globalCss).toContain('.dmo-product-rail-pill');
     expect(globalCss).toMatch(/@utility dmo-display-1\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-page-title\s*\{[^}]*font-weight:\s*700/);
     expect(globalCss).toMatch(/@utility dmo-display-2\s*\{[^}]*font-weight:\s*700/);
@@ -576,6 +591,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).toContain('IntersectionObserver');
     expect(navScript).toContain('initSearchToolbars');
     expect(navScript).toContain('initAmp3DLoaders');
+    expect(navScript).toContain('initProductShowcaseRail');
     expect(navScript).toContain("mobileToggle.setAttribute('aria-label', ariaLabel)");
     expect(navScript).not.toContain('mobileToggle.textContent =');
     expect(navScript).not.toContain('setInterval');

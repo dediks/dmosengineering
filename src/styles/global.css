@@ -189,6 +189,16 @@ html[data-public-theme='monochrome-blue'] {
   --radius-4xl: 3rem;
 }
 
+/* Tighter corner radii on narrow mobile viewports so cards & tiles stay crisp rather than overly rounded */
+@media (max-width: 639px) {
+  html[data-public-theme='monochrome-blue'] {
+    --radius: 0.75rem;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 0.875rem;
+  }
+}
+
 /* Apple-style full-pill buttons across public showcase (keeps inputs/tables at 16px and Admin CMS at 6px) */
 html[data-public-theme='monochrome-blue'] .dmo-btn {
   border-radius: 9999px;
@@ -1228,4 +1238,76 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
 
 .dmo-3d-explode-btn[data-state='exploded']:hover {
   background-color: var(--brand-accent-hover);
+}
+
+/* Mobile-first Product Showcase Cards (Home Section 5: Explore Our Products — flat crisp border, zero shadow) */
+.dmo-product-showcase-card,
+html[data-public-theme='monochrome-blue'] .dmo-product-showcase-card,
+.dmo-product-showcase-card:hover,
+html[data-public-theme='monochrome-blue'] .dmo-product-showcase-card:hover {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 1023px) {
+    .dmo-product-showcase-card:active {
+      transform: scale(0.988);
+    }
+  }
+}
+
+/* Subject-calibrated framing for widescreen 16:9 studio product renders (custom CMS uploads keep center framing) */
+.dmo-product-media {
+  object-position: center;
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dmo-product-media[data-media-focus='right'] {
+  object-position: 92% center;
+  transform-origin: 94% 52%;
+  transform: scale(1.14);
+}
+
+.dmo-product-media[data-media-focus='mid-right'] {
+  object-position: 68% center;
+  transform-origin: 68% 52%;
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dmo-product-showcase-card:hover .dmo-product-media {
+    transform: scale(1.04);
+  }
+
+  .dmo-product-showcase-card:hover .dmo-product-media[data-media-focus='right'] {
+    transform: scale(1.18);
+  }
+
+  .dmo-product-showcase-card:hover .dmo-product-media[data-media-focus='mid-right'] {
+    transform: scale(1.08);
+  }
+}
+
+@media (max-width: 639px) {
+  .dmo-product-card-arrow {
+    background-color: var(--brand-accent);
+    color: var(--primary-foreground);
+  }
+}
+
+.dmo-product-rail-pill {
+  width: 0.5rem;
+  background-color: rgb(29 29 31 / 22%);
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease;
+}
+
+.dark .dmo-product-rail-pill {
+  background-color: rgb(244 244 244 / 24%);
+}
+
+.dmo-product-rail-dot[data-active='true'] .dmo-product-rail-pill {
+  width: 1.75rem;
+  background-color: var(--brand-accent);
 }

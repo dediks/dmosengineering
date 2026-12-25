@@ -584,6 +584,63 @@ function initAmp3DLoaders(): void {
   }
 }
 
+function initProductShowcaseRail(): void {
+  const rails = document.querySelectorAll<HTMLElement>('[data-product-rail]');
+  rails.forEach((rail) => {
+    if (rail.dataset.boundProductRail === 'true') return;
+    rail.dataset.boundProductRail = 'true';
+
+    const track = rail.querySelector<HTMLElement>('[data-product-rail-track]');
+    const items = Array.from(rail.querySelectorAll<HTMLElement>('[data-product-rail-item]'));
+    const dots = Array.from(rail.querySelectorAll<HTMLButtonElement>('[data-product-rail-dot]'));
+    if (!track || items.length === 0 || dots.length !== items.length) return;
+
+    const setActive = (activeIndex: number): void => {
+      dots.forEach((dot, idx) => {
+        const active = idx === activeIndex;
+        dot.dataset.active = active ? 'true' : 'false';
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+    };
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        const target = items[idx];
+        if (!target) return;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'nearest',
+          inline: 'start',
+        });
+        setActive(idx);
+      });
+    });
+
+    if (typeof IntersectionObserver === 'function') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          let bestIndex = -1;
+          let bestRatio = 0;
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.55) return;
+            const idx = Number((entry.target as HTMLElement).dataset.productRailItem ?? -1);
+            if (idx >= 0 && entry.intersectionRatio > bestRatio) {
+              bestRatio = entry.intersectionRatio;
+              bestIndex = idx;
+            }
+          });
+          if (bestIndex >= 0) {
+            setActive(bestIndex);
+          }
+        },
+        { root: track, threshold: [0.55, 0.8] },
+      );
+      items.forEach((item) => observer.observe(item));
+    }
+  });
+}
+
 function initHeaderScrollState(): void {
   const header = document.querySelector<HTMLElement>('.dmo-site-header');
   if (!header || header.dataset.boundScroll === 'true') return;
@@ -605,5 +662,6 @@ if (typeof document !== 'undefined') {
   initCatalogLiveFilter();
   initProductGallery();
   initHeroCarousel();
+  initProductShowcaseRail();
   initAmp3DLoaders();
 }

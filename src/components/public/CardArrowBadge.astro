@@ -2,15 +2,21 @@
 export interface Props {
   size?: 'sm' | 'md' | 'lg';
   tone?: 'light' | 'dark';
+  shape?: 'rounded' | 'circle';
   class?: string;
 }
 
-const { size = 'md', tone = 'light', class: className = '' } = Astro.props;
+const { size = 'md', tone = 'light', shape = 'rounded', class: className = '' } = Astro.props;
 
 const sizeClasses: Record<'sm' | 'md' | 'lg', string> = {
   sm: 'h-7 w-7',
   md: 'h-8 w-8',
   lg: 'h-9 w-9',
+};
+
+const shapeClasses: Record<'rounded' | 'circle', string> = {
+  rounded: 'rounded-md',
+  circle: 'rounded-full',
 };
 
 const toneClasses: Record<'light' | 'dark', string> = {
@@ -23,7 +29,7 @@ const toneClasses: Record<'light' | 'dark', string> = {
 
 <span
   aria-hidden="true"
-  class={`inline-flex shrink-0 items-center justify-center rounded-md transition-colors duration-200 ${sizeClasses[size]} ${toneClasses[tone]} ${className}`.trim()}
+  class={`inline-flex shrink-0 items-center justify-center transition-colors duration-200 ${shapeClasses[shape]} ${sizeClasses[size]} ${toneClasses[tone]} ${className}`.trim()}
 >
   <svg
     class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
