@@ -12,6 +12,7 @@ import {
   formatApplicationTag,
   formatArticleType,
   formatDocCategory,
+  formatMediaRole,
   formatSolutionKind,
   formatTelHref,
   formatWhatsAppHref,
@@ -57,6 +58,7 @@ import PartnershipStepper from '../src/components/public/PartnershipStepper.astr
 import ClosingCtaSection from '../src/components/public/ClosingCtaSection.astro';
 import SoftwareShowcaseView from '../src/components/public/views/SoftwareShowcaseView.astro';
 import SolutionDetailView from '../src/components/public/views/SolutionDetailView.astro';
+import ProductDetailView from '../src/components/public/views/ProductDetailView.astro';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
@@ -79,6 +81,11 @@ describe('M4 — Locale Routing & Query Sanitization Helpers', () => {
     expect(formatDocCategory('user_manual', 'id')).toBe('Panduan Pengguna');
     expect(formatDocCategory('cad_drawing', 'id')).toBe('Gambar CAD');
     expect(formatDocCategory('software', 'id')).toBe('Perangkat Lunak');
+    expect(formatMediaRole('primary', 'en')).toBe('Primary View');
+    expect(formatMediaRole('primary', 'id')).toBe('Tampilan Utama');
+    expect(formatMediaRole('dimension_diagram', 'en')).toBe('Dimension Diagram');
+    expect(formatMediaRole('dimension_diagram', 'id')).toBe('Diagram Dimensi');
+    expect(formatMediaRole('block_diagram', 'id')).toBe('Diagram Blok');
     expect(formatApplicationTag('residential', 'en')).toBe('Residential Audio');
     expect(formatApplicationTag('residential', 'id')).toBe('Audio Residensial');
     expect(formatApplicationTag('live', 'id')).toBe('Pertunjukan Langsung');
@@ -288,6 +295,12 @@ describe('M4 — Seeded Public Showcase Queries & Global Search (PostgreSQL PGli
     expect(prod).not.toBeNull();
     expect(prod?.specGroups.length).toBeGreaterThan(0);
     expect(prod?.documents.length).toBeGreaterThan(0);
+    expect(prod?.relatedProducts.length).toBeGreaterThan(0);
+    expect(prod?.relatedProducts.length).toBeLessThanOrEqual(3);
+    expect(prod?.relatedProducts.some((p) => p.slug === 'dmo-x2500-dsp')).toBe(false);
+    expect(prod?.relatedProducts[0]?.skuCode).toBe('DMO-X1200-PFC');
+    expect(prod?.relatedSolutions.length).toBeGreaterThan(0);
+    expect(prod?.relatedSolutions.every((s) => s.kind === 'application' || s.kind === 'partnership_model')).toBe(true);
 
     const sol = await getPublicSolutionBySlug(db, 'custom-solutions', 'en');
     expect(sol?.solutionKind).toBe('partnership_model');
@@ -506,9 +519,19 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(solutionsView).toContain('footerTopSpacing={false}');
 
     const productDetailView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/ProductDetailView.astro'), 'utf8');
+    expect(productDetailView).toContain('transparentAtTop={Boolean(product)}');
+    expect(productDetailView).toContain('<PageHero');
+    expect(productDetailView).toContain('data-product-studio-stage="true"');
+    expect(productDetailView).toContain('data-product-quick-specs="true"');
+    expect(productDetailView).toContain('data-product-subnav="true"');
+    expect(productDetailView).toContain('data-product-spec-sheet="true"');
+    expect(productDetailView).toContain('data-product-lightbox="true"');
+    expect(productDetailView).toContain('formatMediaRole(');
+    expect(productDetailView).toContain('<ProductCard');
     expect(productDetailView).toContain('<TechnicalDocumentsTable');
     expect(productDetailView).toContain('formatApplicationTag(');
     expect(productDetailView).toContain('<ClosingCtaSection');
+    expect(productDetailView).not.toContain('<script');
 
     const downloadsView = fs.readFileSync(path.join(ROOT_DIR, 'src/components/public/views/DownloadsView.astro'), 'utf8');
     expect(downloadsView).toContain('<FilterChipRail');
@@ -619,6 +642,9 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).toContain('saveData');
     expect(navScript).toContain("viewer.dataset.amp3dState = 'fallback'");
     expect(navScript).toContain('initProductShowcaseRail');
+    expect(navScript).toContain('initProductSubnav');
+    expect(navScript).toContain('isSafeMediaSrc');
+    expect(navScript).toContain('data-product-lightbox');
     expect(navScript).toContain("mobileToggle.setAttribute('aria-label', ariaLabel)");
     expect(navScript).not.toContain('mobileToggle.textContent =');
     expect(navScript).not.toContain('setInterval');
@@ -713,7 +739,111 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(docsHtml).toContain('Panduan Pengguna');
     expect(docsHtml).toContain('/id/products/x-pro-series/dmo-x2500-dsp');
     expect(docsHtml).toContain('/api/downloads/doc-1');
+    expect(docsHtml).toContain('data-tech-docs-mobile="true"');
+    expect(docsHtml).toContain('data-tech-docs-desktop="true"');
+    expect(docsHtml).toContain('md:hidden');
+    expect(docsHtml).toContain('hidden md:block');
     expect(docsHtml).not.toContain('text-[11px]');
+
+    // Product Detail view renders Light Studio Hero, quick-specs, sticky subnav, editorial spec sheet,
+    // mobile-safe documents, related models & solutions, concise SKU CTA, and native lightbox dialog.
+    const productDetailHtml = await container.renderToString(ProductDetailView, {
+      props: {
+        categorySlug: 'x-pro-series',
+        productSlug: 'dmo-x2500-dsp',
+        locale: 'en',
+        product: {
+          id: '50000000-0000-4000-8000-000000000001',
+          skuCode: 'DMO-X2500-DSP',
+          slug: 'dmo-x2500-dsp',
+          categorySlug: 'x-pro-series',
+          categoryName: 'X-PRO High-Density Series',
+          name: 'DMO-X2500-DSP Dual-Channel OEM Amplifier Module',
+          shortTagline: '2 x 1250 W @ 4Ω Class-D power stage with universal PFC.',
+          summary: 'Flagship self-powered loudspeaker module.',
+          descriptionMarkdown: '## Engineered for Active Line Arrays\n\nIntegrated PFC and DSP.',
+          keyFeatures: ['2 x 1250 W @ 4Ω', '96 kHz FIR DSP'],
+          seoTitle: '',
+          seoDescription: '',
+          applicationTags: ['live', 'commercial'],
+          heroMediaId: '20000000-0000-4000-8000-000000000002',
+          heroWidth: 1600,
+          heroHeight: 1000,
+          gallery: [
+            {
+              mediaId: '20000000-0000-4000-8000-000000000003',
+              role: 'dimension_diagram',
+              alt: 'Mechanical drawing',
+              width: 1600,
+              height: 1000,
+            },
+          ],
+          specGroups: [
+            {
+              code: 'output_power',
+              name: 'Output Power & Load',
+              specs: [
+                { key: 'channels', label: 'Output Channels', value: '2', unit: 'ch', isHighlight: true },
+                { key: 'max_power', label: 'Max Output Power @ 4Ω', value: '2 x 1250', unit: 'W', isHighlight: true },
+              ],
+            },
+          ],
+          documents: [
+            {
+              id: '60000000-0000-4000-8000-000000000001',
+              title: 'DMO-X2500-DSP Technical Datasheet',
+              docCategory: 'datasheet',
+              versionLabel: 'v2.4',
+              originalFilename: 'DMO-X2500-DSP_Datasheet_v2.4.pdf',
+              fileSizeBytes: 2458624,
+              sha256Hash: '5ab5729bd71890abcdef1234',
+              downloadCount: 4,
+            },
+          ],
+          relatedSolutions: [
+            {
+              slug: 'live-performance',
+              kind: 'application',
+              title: 'Live Performance',
+              subtitle: 'High-headroom touring arrays.',
+            },
+          ],
+          relatedProducts: [
+            {
+              id: '50000000-0000-4000-8000-000000000002',
+              skuCode: 'DMO-X1200-PFC',
+              slug: 'dmo-x1200-pfc',
+              categorySlug: 'x-pro-series',
+              categoryName: 'X-PRO High-Density Series',
+              name: 'DMO-X1200-PFC Compact Touring Module',
+              shortTagline: '2 x 600 W @ 4Ω bi-amp OEM module.',
+              heroMediaId: null,
+              heroWidth: null,
+              heroHeight: null,
+              applicationTags: ['live'],
+              isFeatured: true,
+              datasheetId: null,
+              documentCount: 0,
+              highlights: [],
+              matrixSpecs: [],
+            },
+          ],
+          isFallbackUsed: false,
+        },
+      },
+    });
+    expect(productDetailHtml).toContain('dmo-page-hero');
+    expect(productDetailHtml).toContain('data-product-studio-stage="true"');
+    expect(productDetailHtml).toContain('data-product-quick-specs="true"');
+    expect(productDetailHtml).toContain('data-product-subnav="true"');
+    expect(productDetailHtml).toContain('data-product-spec-sheet="true"');
+    expect(productDetailHtml).toContain('data-product-related-models="true"');
+    expect(productDetailHtml).toContain('data-product-related-solutions="true"');
+    expect(productDetailHtml).toContain('data-product-lightbox="true"');
+    expect(productDetailHtml).toContain('Dimension Diagram');
+    expect(productDetailHtml).toContain('DMO-X1200-PFC Compact Touring Module');
+    expect(productDetailHtml).toContain('Evaluate DMO-X2500-DSP for Your Platform');
+    expect(productDetailHtml).not.toContain('Evaluate DMO-X2500-DSP Dual-Channel OEM Amplifier Module for Your Platform');
 
     const stepperHtml = await container.renderToString(PartnershipStepper, {
       props: {

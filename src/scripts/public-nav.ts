@@ -24,6 +24,10 @@ function isSafeRelativeHref(raw: string): boolean {
   return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\');
 }
 
+function isSafeMediaSrc(raw: string): boolean {
+  return isSafeRelativeHref(raw) && /^\/api\/media\/[A-Za-z0-9-]+$/.test(raw);
+}
+
 import { initCatalogLiveFilter } from './catalog-live';
 
 function initMegaMenus(): void {
@@ -138,32 +142,253 @@ function initProductGallery(): void {
 
   const mainImg = root.querySelector<HTMLImageElement>('[data-gallery-main-img]');
   const mainCaption = root.querySelector<HTMLElement>('[data-gallery-main-caption]');
+  const stage = root.querySelector<HTMLElement>('[data-gallery-stage]');
   const thumbs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
-  if (!mainImg || thumbs.length === 0) return;
+  const zoomTriggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-zoom-trigger]'));
+  const lightbox = document.querySelector<HTMLDialogElement>('[data-product-lightbox]');
+  const lightboxImg = lightbox?.querySelector<HTMLImageElement>('[data-lightbox-img]') ?? null;
+  const lightboxCaption = lightbox?.querySelector<HTMLElement>('[data-lightbox-caption]') ?? null;
+  const lightboxCounter = lightbox?.querySelector<HTMLElement>('[data-lightbox-counter]') ?? null;
+  const lightboxPanel = lightbox?.querySelector<HTMLElement>('[data-lightbox-panel]') ?? null;
+  const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('[data-lightbox-close]') ?? null;
+  const lightboxPrev = lightbox?.querySelector<HTMLButtonElement>('[data-lightbox-prev]') ?? null;
+  const lightboxNext = lightbox?.querySelector<HTMLButtonElement>('[data-lightbox-next]') ?? null;
 
-  thumbs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const src = btn.dataset.gallerySrc ?? '';
-      if (!isSafeRelativeHref(src)) return;
-      const alt = btn.dataset.galleryAlt ?? '';
-      const roleLabel = btn.dataset.galleryCaption ?? '';
-      const width = Number(btn.dataset.galleryWidth ?? '');
-      const height = Number(btn.dataset.galleryHeight ?? '');
+  if (!mainImg) return;
 
-      mainImg.src = src;
-      mainImg.alt = alt;
-      if (Number.isFinite(width) && width > 0) mainImg.width = width;
-      if (Number.isFinite(height) && height > 0) mainImg.height = height;
-      if (mainCaption) {
-        mainCaption.textContent = roleLabel;
+  interface GallerySlide {
+    readonly src: string;
+    readonly alt: string;
+    readonly caption: string;
+    readonly width: number;
+    readonly height: number;
+  }
+
+  const slides: GallerySlide[] =
+    thumbs.length > 0
+      ? thumbs
+          .map((btn) => ({
+            src: btn.dataset.gallerySrc ?? '',
+            alt: btn.dataset.galleryAlt ?? '',
+            caption: btn.dataset.galleryCaption ?? '',
+            width: Number(btn.dataset.galleryWidth ?? ''),
+            height: Number(btn.dataset.galleryHeight ?? ''),
+          }))
+          .filter((slide) => isSafeMediaSrc(slide.src))
+      : isSafeMediaSrc(mainImg.getAttribute('src') ?? '')
+        ? [
+            {
+              src: mainImg.getAttribute('src') ?? '',
+              alt: mainImg.alt,
+              caption: mainCaption?.textContent?.trim() ?? '',
+              width: mainImg.width,
+              height: mainImg.height,
+            },
+          ]
+        : [];
+
+  if (slides.length === 0) return;
+
+  let activeIndex = 0;
+
+  const formatCaptionText = (slide: GallerySlide, idx: number): string =>
+    slides.length > 1 ? `${slide.caption} · ${idx + 1} / ${slides.length}` : slide.caption;
+
+  const syncLightbox = (): void => {
+    const slide = slides[activeIndex];
+    if (!slide || !lightboxImg) return;
+    if (!isSafeMediaSrc(slide.src)) return;
+    lightboxImg.src = slide.src;
+    lightboxImg.alt = slide.alt;
+    if (lightboxCaption) {
+      lightboxCaption.textContent = formatCaptionText(slide, activeIndex);
+    }
+    if (lightboxCounter) {
+      lightboxCounter.textContent = `${activeIndex + 1} / ${slides.length}`;
+    }
+  };
+
+  const selectSlide = (index: number): void => {
+    activeIndex = (index + slides.length) % slides.length;
+    const slide = slides[activeIndex];
+    if (!slide || !isSafeMediaSrc(slide.src)) return;
+
+    mainImg.src = slide.src;
+    mainImg.alt = slide.alt;
+    if (Number.isFinite(slide.width) && slide.width > 0) mainImg.width = slide.width;
+    if (Number.isFinite(slide.height) && slide.height > 0) mainImg.height = slide.height;
+    if (mainCaption) {
+      mainCaption.textContent = formatCaptionText(slide, activeIndex);
+    }
+
+    thumbs.forEach((t, idx) => {
+      t.setAttribute('aria-pressed', idx === activeIndex ? 'true' : 'false');
+    });
+
+    if (lightbox?.open) {
+      syncLightbox();
+    }
+  };
+
+  thumbs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => selectSlide(idx));
+  });
+
+  // Passive horizontal touch swipe on mobile gallery stage for natural browsing across views/diagrams.
+  if (stage && slides.length > 1) {
+    let startX = 0;
+    let startY = 0;
+    let startAt = 0;
+    let swiping = false;
+
+    stage.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length !== 1) {
+          swiping = false;
+          return;
+        }
+        const touch = event.touches[0];
+        if (!touch) return;
+        startX = touch.clientX;
+        startY = touch.clientY;
+        startAt = Date.now();
+        swiping = true;
+      },
+      { passive: true },
+    );
+
+    stage.addEventListener(
+      'touchend',
+      (event) => {
+        if (!swiping) return;
+        swiping = false;
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        const elapsed = Date.now() - startAt;
+        if (elapsed <= 700 && Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          selectSlide(dx < 0 ? activeIndex + 1 : activeIndex - 1);
+        }
+      },
+      { passive: true },
+    );
+
+    stage.addEventListener(
+      'touchcancel',
+      () => {
+        swiping = false;
+      },
+      { passive: true },
+    );
+  }
+
+  // Native <dialog> Lightbox inspector for high-resolution product photos and CAD dimension diagrams.
+  if (lightbox && lightboxImg) {
+    const openLightbox = (): void => {
+      syncLightbox();
+      if (!lightbox.open) {
+        lightbox.showModal();
+        lightboxClose?.focus();
       }
+    };
 
-      thumbs.forEach((t) => {
-        const active = t === btn;
-        t.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
+    zoomTriggers.forEach((btn) => {
+      btn.addEventListener('click', openLightbox);
+    });
+
+    lightboxClose?.addEventListener('click', () => lightbox.close('close'));
+    lightboxPrev?.addEventListener('click', () => selectSlide(activeIndex - 1));
+    lightboxNext?.addEventListener('click', () => selectSlide(activeIndex + 1));
+
+    lightbox.addEventListener('click', (event) => {
+      if (lightboxPanel && event.target instanceof Node && !lightboxPanel.contains(event.target)) {
+        lightbox.close('backdrop');
+      }
+    });
+
+    lightbox.addEventListener('keydown', (event) => {
+      if (slides.length <= 1) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        selectSlide(activeIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        selectSlide(activeIndex + 1);
+      }
+    });
+  }
+}
+
+function initProductSubnav(): void {
+  const nav = document.querySelector<HTMLElement>('[data-product-subnav]');
+  if (!nav || nav.dataset.boundSubnav === 'true') return;
+  nav.dataset.boundSubnav = 'true';
+
+  const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-product-subnav-link]'));
+  if (links.length === 0) return;
+
+  const sections = links
+    .map((link) => {
+      const id = link.dataset.targetId ?? '';
+      const el = id ? document.getElementById(id) : null;
+      return el ? { id, el, link } : null;
+    })
+    .filter((item): item is { id: string; el: HTMLElement; link: HTMLAnchorElement } => item !== null);
+
+  if (sections.length === 0) return;
+
+  const setActive = (activeId: string): void => {
+    links.forEach((link) => {
+      const active = link.dataset.targetId === activeId;
+      link.dataset.active = active ? 'true' : 'false';
+      if (active) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  links.forEach((link) => {
+    link.addEventListener('click', () => {
+      const id = link.dataset.targetId ?? '';
+      if (id) setActive(id);
     });
   });
+
+  if (typeof IntersectionObserver !== 'function') return;
+
+  const visible = new Map<string, number>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const id = entry.target.id;
+        if (entry.isIntersecting) {
+          visible.set(id, entry.boundingClientRect.top);
+        } else {
+          visible.delete(id);
+        }
+      });
+
+      if (visible.size > 0) {
+        let bestId = '';
+        let bestDist = Number.POSITIVE_INFINITY;
+        visible.forEach((top, id) => {
+          const dist = Math.abs(top - 140);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestId = id;
+          }
+        });
+        if (bestId) setActive(bestId);
+      }
+    },
+    { rootMargin: '-128px 0px -55% 0px', threshold: [0, 0.2, 0.5] },
+  );
+
+  sections.forEach((s) => observer.observe(s.el));
 }
 
 function initGlobalSearch(): void {
@@ -735,6 +960,7 @@ if (typeof document !== 'undefined') {
   initAutoSubmitSelects();
   initCatalogLiveFilter();
   initProductGallery();
+  initProductSubnav();
   initHeroCarousel();
   initProductShowcaseRail();
   initAmp3DLoaders();

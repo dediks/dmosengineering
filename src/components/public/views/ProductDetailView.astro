@@ -5,14 +5,21 @@ import PublicLayout from '../../../layouts/PublicLayout.astro';
 import Badge from '../../ui/Badge.astro';
 import Button from '../../ui/Button.astro';
 import SafeMarkdown from '../../ui/SafeMarkdown.astro';
-import Table from '../../ui/Table.astro';
+import CardArrowBadge from '../CardArrowBadge.astro';
 import ClosingCtaSection from '../ClosingCtaSection.astro';
 import PageHero from '../PageHero.astro';
 import PageSection from '../PageSection.astro';
+import ProductCard from '../ProductCard.astro';
 import PublicStateCard from '../PublicStateCard.astro';
 import SectionHeader from '../SectionHeader.astro';
 import TechnicalDocumentsTable from '../TechnicalDocumentsTable.astro';
-import { PUBLIC_COPY, formatApplicationTag, localePath } from '../../../lib/public/i18n';
+import {
+  PUBLIC_COPY,
+  formatApplicationTag,
+  formatMediaRole,
+  formatSolutionKind,
+  localePath,
+} from '../../../lib/public/i18n';
 import { publicRuntime } from '../../../lib/public/runtime';
 import type { PublicProductDetail } from '../../../lib/public/queries';
 import type { SupportedLocale } from '../../../i18n/config';
@@ -42,11 +49,93 @@ const siteOrigin = (
   'http://127.0.0.1:4321'
 ).replace(/\/$/, '');
 const prodPath = localePath(locale, `/products/${categorySlug}/${productSlug}`);
-const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0);
+const quoteHref = product
+  ? localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)
+  : localePath(locale, '/contact');
+
+const thumbItems = product
+  ? [
+      ...(product.heroMediaId
+        ? [
+            {
+              mediaId: product.heroMediaId,
+              roleLabel: formatMediaRole('primary', locale),
+              alt: product.name,
+              width: product.heroWidth,
+              height: product.heroHeight,
+            },
+          ]
+        : []),
+      ...product.gallery
+        .filter((g) => g.mediaId !== product.heroMediaId)
+        .map((g) => ({
+          mediaId: g.mediaId,
+          roleLabel: formatMediaRole(g.role, locale),
+          alt: g.alt,
+          width: g.width,
+          height: g.height,
+        })),
+    ]
+  : [];
+
+const allSpecs = product ? product.specGroups.flatMap((g) => g.specs) : [];
+const flaggedHighlights = allSpecs.filter((s) => s.isHighlight).slice(0, 4);
+const highlightSpecs = flaggedHighlights.length > 0 ? flaggedHighlights : allSpecs.slice(0, 4);
+const highlightGridCols = highlightSpecs.length === 1 ? 'grid-cols-1' : 'grid-cols-2';
+
+const heroLead = product?.shortTagline || product?.summary || '';
+const stageSummary = product?.shortTagline && product?.summary ? product.summary : '';
+
+const hasOverview = Boolean(
+  product && (product.descriptionMarkdown || product.keyFeatures.length > 0),
+);
+const hasSpecs = Boolean(product && product.specGroups.length > 0);
+const hasDocs = Boolean(product && product.documents.length > 0);
+const hasRelatedModels = Boolean(product && product.relatedProducts.length > 0);
+const hasRelatedSolutions = Boolean(product && product.relatedSolutions.length > 0);
+const hasRelated = hasRelatedModels || hasRelatedSolutions;
+const hasStoneBeforeCta = hasRelated;
+
+const secondaryHeroHref = hasDocs ? '#technical-downloads' : hasSpecs ? '#specifications' : null;
+const secondaryHeroLabel = hasDocs
+  ? `${isId ? 'Dokumen' : 'Downloads'} (${product!.documents.length})`
+  : isId
+    ? 'Spesifikasi'
+    : 'Specifications';
+const secondaryHeroIcon = hasDocs ? ('download' as const) : ('sliders' as const);
+
+const subnavItems = product
+  ? [
+      ...(hasOverview ? [{ id: 'overview', label: isId ? 'Ikhtisar' : 'Overview' }] : []),
+      ...(hasSpecs ? [{ id: 'specifications', label: isId ? 'Spesifikasi' : 'Specifications' }] : []),
+      {
+        id: 'technical-downloads',
+        label: hasDocs
+          ? `${isId ? 'Dokumen' : 'Downloads'} (${product.documents.length})`
+          : isId
+            ? 'Dokumen'
+            : 'Downloads',
+      },
+      ...(hasRelated ? [{ id: 'related', label: isId ? 'Terkait' : 'Related' }] : []),
+    ]
+  : [];
+
+const primaryThumb = thumbItems[0] ?? null;
+const initialCaption = primaryThumb
+  ? thumbItems.length > 1
+    ? `${primaryThumb.roleLabel} · 1 / ${thumbItems.length}`
+    : primaryThumb.roleLabel
+  : '';
 ---
 
 <PublicLayout
-  title={product ? (product.seoTitle || `${product.name} (${product.skuCode}) — DMOS Engineering`) : (isId ? 'Produk Tidak Ditemukan' : 'Product Not Found')}
+  title={
+    product
+      ? product.seoTitle || `${product.name} (${product.skuCode}) — DMOS Engineering`
+      : isId
+        ? 'Produk Tidak Ditemukan'
+        : 'Product Not Found'
+  }
   description={product?.seoDescription || product?.shortTagline || product?.summary || undefined}
   locale={locale}
   canonicalPath={prodPath}
@@ -96,10 +185,14 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
     </PageSection>
   ) : (
     <>
-      <!-- Dark Obsidian Studio Hardware Showcase Hero -->
+      <!-- Band 1: Unified Site PageHero (Product Title, Category Eyebrow, Tagline, SKU & Breadcrumb) -->
       <PageHero
         locale={locale}
-        variant="showcase"
+        maxWidth="4xl"
+        eyebrow={product.categoryName}
+        title={product.name}
+        subtitle={heroLead || undefined}
+        fallbackLabel={product.isFallbackUsed ? copy.common.fallbackNotice : undefined}
         breadcrumbs={[
           { label: isId ? 'Beranda' : 'Home', href: localePath(locale, '/') },
           { label: isId ? 'Produk' : 'Products', href: localePath(locale, '/products') },
@@ -107,71 +200,132 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
           { label: product.skuCode, mono: true },
         ]}
       >
-        <div class="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
-          <div class="space-y-4 lg:col-span-6" data-product-gallery="true">
-            <figure class="overflow-hidden rounded-lg border border-white/12 bg-[var(--surface-charcoal)] shadow-[0_24px_56px_rgb(8_12_10/36%)]">
-              <div class="flex aspect-[16/10] items-center justify-center overflow-hidden bg-[var(--surface-charcoal-deep)]">
-                {product.heroMediaId ? (
-                  <img
-                    data-gallery-main-img="true"
-                    src={`/api/media/${product.heroMediaId}`}
-                    alt={product.name}
-                    width={product.heroWidth ?? undefined}
-                    height={product.heroHeight ?? undefined}
-                    class="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span class="tabular-specs text-sm font-semibold uppercase tracking-widest text-white/60">
-                    {product.skuCode}
-                  </span>
-                )}
-              </div>
-              {product.heroMediaId && (
-                <figcaption
-                  data-gallery-main-caption="true"
-                  class="border-t border-white/10 bg-black/20 px-5 py-3 text-xs font-medium uppercase tracking-[0.12em] text-white/75"
-                >
-                  {isId ? 'Tampilan Utama' : 'Primary View'}
-                </figcaption>
-              )}
-            </figure>
+        <div slot="meta" class="mt-4 flex flex-wrap items-center gap-2">
+          <Badge variant="dark-glass" class="tabular-specs">
+            {product.skuCode}
+          </Badge>
+          {hasDocs && (
+            <span class="tabular-specs text-xs text-white/70">
+              {product.documents.length}{' '}
+              {isId
+                ? 'dokumen teknis'
+                : product.documents.length === 1
+                  ? 'technical file'
+                  : 'technical files'}
+            </span>
+          )}
+        </div>
+      </PageHero>
 
-            {(() => {
-              const thumbItems = [
-                ...(product.heroMediaId
-                  ? [
-                      {
-                        mediaId: product.heroMediaId,
-                        role: isId ? 'Tampilan Utama' : 'Primary View',
-                        alt: product.name,
-                        width: product.heroWidth,
-                        height: product.heroHeight,
-                      },
-                    ]
-                  : []),
-                ...product.gallery
-                  .filter((g) => g.mediaId !== product.heroMediaId)
-                  .map((g) => ({
-                    mediaId: g.mediaId,
-                    role: g.role.replaceAll('_', ' '),
-                    alt: g.alt,
-                    width: g.width,
-                    height: g.height,
-                  })),
-              ];
-              return thumbItems.length > 1 ? (
-                <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <!-- Band 2: Light Studio Hardware Showcase (Gallery + Lightbox · Quick Specs · Actions) -->
+      <section
+        data-product-studio-stage="true"
+        class="border-b border-[var(--surface-hairline)] bg-[var(--background)]"
+      >
+        <div class="dmo-container py-7 sm:py-9 lg:py-12">
+          <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-14">
+            <!-- Left: Unobstructed Studio Gallery + Lightbox Trigger -->
+            <div
+              class="lg:col-span-6 xl:col-span-7"
+              data-product-gallery="true"
+              data-gallery-count={String(thumbItems.length)}
+            >
+              <figure class="m-0">
+                <div
+                  data-gallery-stage="true"
+                  class="overflow-hidden rounded-lg border border-[var(--border)] bg-[#F5F5F7]"
+                >
+                  {primaryThumb ? (
+                    <button
+                      type="button"
+                      data-gallery-zoom-trigger="true"
+                      aria-label={isId ? `Perbesar ${primaryThumb.roleLabel}` : `Inspect ${primaryThumb.roleLabel} full size`}
+                      class="group relative flex aspect-[16/10] w-full cursor-zoom-in items-center justify-center overflow-hidden bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-accent)]"
+                    >
+                      <img
+                        data-gallery-main-img="true"
+                        src={`/api/media/${primaryThumb.mediaId}`}
+                        alt={primaryThumb.alt}
+                        width={primaryThumb.width ?? undefined}
+                        height={primaryThumb.height ?? undefined}
+                        decoding="async"
+                        fetchpriority="high"
+                        class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                      />
+                    </button>
+                  ) : (
+                    <div class="flex aspect-[16/10] flex-col items-center justify-center gap-3 bg-[#F5F5F7] text-[var(--foreground-muted)]">
+                      <svg
+                        class="h-10 w-10 text-[var(--foreground)]/45"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="6" width="18" height="12" rx="2" />
+                        <circle cx="8" cy="12" r="2" />
+                        <path d="M13 10h5M13 14h3" />
+                      </svg>
+                      <span class="tabular-specs text-xs font-semibold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+                        {product.skuCode}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {primaryThumb && (
+                  <figcaption class="mt-2.5 flex items-center justify-between gap-3">
+                    <span
+                      data-gallery-main-caption="true"
+                      class="tabular-specs min-w-0 truncate text-xs font-medium text-[var(--foreground-muted)]"
+                    >
+                      {initialCaption}
+                    </span>
+                    <button
+                      type="button"
+                      data-gallery-zoom-trigger="true"
+                      class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/30 hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                    >
+                      <svg
+                        class="h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.25 4.25M2.5 13.5l4.25-4.25" />
+                      </svg>
+                      <span>{isId ? 'Perbesar' : 'Inspect'}</span>
+                    </button>
+                  </figcaption>
+                )}
+              </figure>
+
+              {thumbItems.length > 1 && (
+                <div
+                  role="group"
+                  aria-label={isId ? 'Galeri produk' : 'Product gallery thumbnails'}
+                  class="dmo-no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:pb-0"
+                >
                   {thumbItems.map((item, idx) => (
                     <button
                       type="button"
                       data-gallery-thumb="true"
+                      data-gallery-index={String(idx)}
                       data-gallery-src={`/api/media/${item.mediaId}`}
                       data-gallery-alt={item.alt}
-                      data-gallery-caption={item.role}
+                      data-gallery-caption={item.roleLabel}
                       data-gallery-width={item.width ?? ''}
                       data-gallery-height={item.height ?? ''}
+                      aria-label={item.roleLabel}
                       aria-pressed={idx === 0 ? 'true' : 'false'}
-                      class="cursor-pointer overflow-hidden rounded-md border border-white/12 bg-[var(--surface-charcoal)] text-left transition-colors hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent-on-dark)] aria-pressed:border-[var(--brand-accent-on-dark)] aria-pressed:ring-2 aria-pressed:ring-[var(--brand-accent-on-dark)]/30"
+                      class="w-24 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[var(--border)] bg-[#F5F5F7] text-left transition-colors hover:border-[var(--foreground)]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-pressed:border-[var(--brand-accent)] aria-pressed:ring-2 aria-pressed:ring-[var(--brand-accent)]/20 sm:w-auto"
                     >
                       <img
                         src={`/api/media/${item.mediaId}`}
@@ -179,103 +333,212 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                         width={item.width ?? undefined}
                         height={item.height ?? undefined}
                         loading="lazy"
+                        decoding="async"
                         class="aspect-[16/10] w-full object-cover"
                       />
-                      <span class="block truncate px-2.5 py-1.5 text-xs font-medium capitalize text-white/80">
-                        {item.role}
+                      <span class="hidden truncate border-t border-[var(--surface-hairline)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-medium text-[var(--foreground-muted)] sm:block">
+                        {item.roleLabel}
                       </span>
                     </button>
                   ))}
                 </div>
-              ) : null;
-            })()}
-          </div>
-
-          <div class="space-y-5 lg:col-span-6">
-            {product.isFallbackUsed && (
-              <div class="flex flex-wrap items-center gap-3">
-                <Badge variant="dark-glass">{copy.common.fallbackNotice}</Badge>
-              </div>
-            )}
-
-            <div class="space-y-2">
-              <h1 class="dmo-page-title text-balance text-white">{product.name}</h1>
-              <p class="tabular-specs text-xs font-medium uppercase tracking-[0.12em] text-white/70">
-                {product.skuCode}
-              </p>
+              )}
             </div>
-            {product.shortTagline && <p class="dmo-lead text-white/85">{product.shortTagline}</p>}
-            {product.summary && <p class="text-sm leading-relaxed text-white/75 sm:text-[15px]">{product.summary}</p>}
 
-            <div class="dmo-hero-actions flex flex-row flex-wrap items-center gap-2 pt-2 sm:gap-3">
-              <Button
-                href={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
-                variant="primary"
-                size="cta"
-                icon="quote"
+            <!-- Right: Platform Snapshot, At-a-Glance Quick Specs, CTAs & Applications -->
+            <div class="lg:col-span-6 xl:col-span-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="dmo-eyebrow inline-block border-b border-[var(--border)] pb-1.5 text-[var(--foreground)]/75">
+                  {isId ? 'Ringkasan Platform' : 'Platform Snapshot'}
+                </p>
+                <span class="tabular-specs rounded-xs bg-[var(--surface-stone)] px-2 py-0.5 text-xs font-semibold text-[var(--foreground)]">
+                  {product.skuCode}
+                </span>
+              </div>
+
+              {stageSummary && (
+                <p class="mt-4 text-sm leading-relaxed text-[var(--foreground-muted)] sm:text-[15px]">
+                  {stageSummary}
+                </p>
+              )}
+
+              {highlightSpecs.length > 0 && (
+                <dl
+                  data-product-quick-specs="true"
+                  class={`mt-4 grid ${highlightGridCols} gap-px overflow-hidden rounded-md border border-[var(--border)] bg-[var(--border)] sm:mt-5`}
+                >
+                  {highlightSpecs.map((spec, idx) => (
+                    <div
+                      class={`min-w-0 bg-[var(--surface-stone)]/65 px-3.5 py-3 ${
+                        idx === 2 && highlightSpecs.length === 3 ? 'col-span-2' : ''
+                      }`}
+                    >
+                      <dt
+                        class="truncate text-xs leading-snug text-[var(--foreground-muted)]"
+                        title={spec.label}
+                      >
+                        {spec.label}
+                      </dt>
+                      <dd class="tabular-specs mt-0.5 text-sm font-bold leading-snug text-[var(--foreground)] sm:text-[15px]">
+                        {spec.value}
+                        {spec.unit && (
+                          <span class="ml-1 font-normal text-[var(--foreground-muted)]">{spec.unit}</span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              <div
+                class={`dmo-pd-hero-actions mt-5 sm:mt-6 ${
+                  secondaryHeroHref
+                    ? 'grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3'
+                    : 'flex flex-col sm:flex-row sm:items-center'
+                }`}
               >
+                <Button
+                  href={quoteHref}
+                  variant="primary"
+                  size="cta"
+                  icon="quote"
+                  class="w-full justify-center sm:w-auto"
+                >
+                  {copy.common.requestQuote}
+                </Button>
+                {secondaryHeroHref && (
+                  <Button
+                    href={secondaryHeroHref}
+                    variant="surface"
+                    size="cta"
+                    icon={secondaryHeroIcon}
+                    class="w-full justify-center sm:w-auto"
+                  >
+                    {secondaryHeroLabel}
+                  </Button>
+                )}
+              </div>
+
+              {product.applicationTags.length > 0 && (
+                <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--surface-hairline)] pt-4">
+                  <span class="text-xs font-medium text-[var(--foreground-muted)]">
+                    {isId ? 'Aplikasi:' : 'Applications:'}
+                  </span>
+                  {product.applicationTags.map((tag) => (
+                    <a
+                      href={localePath(locale, `/products?app=${encodeURIComponent(tag)}`)}
+                      class="inline-flex items-center rounded-sm border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/35 hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                    >
+                      {formatApplicationTag(tag, locale)}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Band 2: Slim Sticky In-Page Section Jump Bar -->
+      {subnavItems.length > 1 && (
+        <div
+          data-product-subnav="true"
+          class="sticky top-[72px] z-30 border-b border-[var(--border)] bg-[var(--background)]/95 backdrop-blur-md"
+        >
+          <div class="dmo-container flex h-12 items-center justify-between gap-4">
+            <div class="hidden min-w-0 items-center gap-2.5 lg:flex">
+              <span class="tabular-specs shrink-0 text-xs font-bold text-[var(--foreground)]">
+                {product.skuCode}
+              </span>
+              <span aria-hidden="true" class="text-xs text-[var(--border)]">·</span>
+              <span class="truncate text-xs text-[var(--foreground-muted)]">
+                {product.name}
+              </span>
+            </div>
+
+            <nav
+              aria-label={isId ? 'Navigasi bagian produk' : 'Product sections'}
+              class="dmo-no-scrollbar -mx-2 flex min-w-0 items-center gap-0.5 overflow-x-auto px-2 sm:gap-2"
+            >
+              {subnavItems.map((item, idx) => (
+                <a
+                  href={`#${item.id}`}
+                  data-product-subnav-link="true"
+                  data-target-id={item.id}
+                  data-active={idx === 0 ? 'true' : 'false'}
+                  aria-current={idx === 0 ? 'location' : undefined}
+                  class="whitespace-nowrap border-b-2 border-transparent px-2 py-3.5 text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-accent)] data-[active=true]:border-[var(--brand-accent)] data-[active=true]:text-[var(--foreground)] sm:px-3"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            <div class="hidden shrink-0 lg:block">
+              <Button href={quoteHref} variant="primary" size="sm" icon="quote">
                 {copy.common.requestQuote}
               </Button>
-              {product.documents.length > 0 && (
-                <Button
-                  href="#technical-downloads"
-                  variant="outline-dark"
-                  size="cta"
-                  icon="download"
-                >
-                  {copy.common.jumpToDownloads}
-                </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <!-- Band 3: Technical Overview + Key Features Architectural Split -->
+      {hasOverview && (
+        <PageSection id="overview" surface="white" spacing="default" class="scroll-mt-32">
+          <div class="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-16">
+            <div class={product.keyFeatures.length > 0 ? 'lg:col-span-7' : 'lg:col-span-9'}>
+              <SectionHeader
+                align="stack"
+                eyebrow={isId ? 'Arsitektur & Aplikasi' : 'Architecture & Integration'}
+                heading={isId ? 'Ikhtisar Teknis' : 'Technical Overview'}
+                class="mb-5 sm:mb-6"
+              />
+              {product.descriptionMarkdown && (
+                <SafeMarkdown markdown={product.descriptionMarkdown} />
               )}
             </div>
 
             {product.keyFeatures.length > 0 && (
-              <div class="rounded-lg border border-white/12 bg-white/[0.04] p-6 backdrop-blur-xs">
-                <h2 class="dmo-eyebrow mb-3.5 text-[var(--brand-accent-on-dark)]">
-                  {isId ? 'Fitur Utama' : 'Key Features'}
-                </h2>
-                <ul class="space-y-2.5 text-sm text-white/85">
-                  {product.keyFeatures.map((feat) => (
-                    <li class="flex items-start gap-2.5">
-                      <span class="mt-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-accent-on-dark)]" aria-hidden="true"></span>
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <aside class="lg:col-span-5">
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--surface-stone)] p-6 sm:p-7">
+                  <h3 class="dmo-eyebrow inline-block border-b border-[var(--border)] pb-1.5 text-[var(--foreground)]/75">
+                    {isId ? 'Fitur Utama' : 'Key Features'}
+                  </h3>
+                  <ul class="mt-5 divide-y divide-[var(--border)]/75 text-sm">
+                    {product.keyFeatures.map((feat) => (
+                      <li class="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                        <svg
+                          class="mt-0.5 h-4 w-4 shrink-0 text-[var(--foreground)]"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="m3.25 8.5 3 3 6.5-6.75" />
+                        </svg>
+                        <span class="leading-relaxed text-[var(--foreground)]">{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
             )}
-
-            {product.applicationTags.length > 0 && (
-              <div class="flex flex-wrap gap-2">
-                {product.applicationTags.map((tag) => (
-                  <Badge variant="dark-glass">{formatApplicationTag(tag, locale)}</Badge>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </PageHero>
-
-      {product.descriptionMarkdown && (
-        <PageSection surface="white" spacing="default">
-          <div class="max-w-4xl">
-            <SectionHeader
-              align="stack"
-              eyebrow={isId ? 'Arsitektur & Aplikasi' : 'Architecture & Integration'}
-              heading={isId ? 'Ikhtisar Teknis' : 'Technical Overview'}
-              class="mb-8"
-            />
-            <SafeMarkdown markdown={product.descriptionMarkdown} />
           </div>
         </PageSection>
       )}
 
-      {/* Grouped Technical Specifications ("Same facts, same order") */}
-      {product.specGroups.length > 0 && (
+      <!-- Band 4: Unified Editorial Technical Specifications Sheet ("Same facts, same order") -->
+      {hasSpecs && (
         <PageSection
           id="specifications"
           surface="stone"
           spacing="default"
-          borderTop={Boolean(product.descriptionMarkdown)}
+          borderTop={hasOverview}
+          class="scroll-mt-32"
         >
           <SectionHeader
             align="stack"
@@ -286,34 +549,73 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                 ? 'Disusun dalam urutan standar agar mudah dibandingkan dengan platform DMOS lainnya.'
                 : 'Structured in a consistent parameter order for rapid side-by-side engineering review.'
             }
-            class="mb-10"
+            class="mb-8 lg:mb-10"
           />
-          <div class="space-y-6">
+
+          <div
+            data-product-spec-sheet="true"
+            class="divide-y divide-[var(--border)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card)]"
+          >
             {product.specGroups.map((group) => (
-              <Table
-                caption={group.name}
-                headers={[
-                  { label: 'Parameter' },
-                  { label: isId ? 'Nilai' : 'Value', align: 'right' as const, mono: true },
-                  { label: isId ? 'Satuan' : 'Unit', align: 'right' as const, mono: true },
-                ]}
-                dense
-              >
-                {group.specs.map((spec) => (
-                  <tr class="transition-colors hover:bg-[var(--surface-stone)]/45">
-                    <td class="px-3.5 py-3 font-semibold text-[var(--foreground)]">{spec.label}</td>
-                    <td class="tabular-specs px-3.5 py-3 text-right font-semibold text-[var(--foreground)]">{spec.value}</td>
-                    <td class="tabular-specs px-3.5 py-3 text-right text-xs text-[var(--foreground-muted)]">{spec.unit || '—'}</td>
-                  </tr>
-                ))}
-              </Table>
+              <section class="lg:grid lg:grid-cols-12" aria-label={group.name}>
+                <div class="border-b border-[var(--border)] bg-[var(--surface-stone)]/75 px-4 py-2.5 lg:col-span-4 lg:border-r lg:border-b-0 lg:border-[var(--surface-hairline)] lg:bg-[var(--surface-stone)]/35 lg:px-7 lg:py-5">
+                  <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--foreground)] lg:text-sm lg:normal-case lg:tracking-[-0.01em]">
+                    {group.name}
+                  </h3>
+                  <p class="mt-1 hidden text-xs text-[var(--foreground-muted)] lg:block">
+                    {group.specs.length}{' '}
+                    {isId
+                      ? 'parameter'
+                      : group.specs.length === 1
+                        ? 'parameter'
+                        : 'parameters'}
+                  </p>
+                </div>
+
+                <div class="lg:col-span-8">
+                  <table class="w-full border-collapse text-sm">
+                    <thead class="sr-only">
+                      <tr>
+                        <th scope="col">Parameter</th>
+                        <th scope="col">{isId ? 'Spesifikasi' : 'Specification'}</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--surface-hairline)]">
+                      {group.specs.map((spec) => (
+                        <tr class="transition-colors hover:bg-[var(--surface-stone)]/45">
+                          <th
+                            scope="row"
+                            class="px-4 py-3 text-left font-medium text-[var(--foreground-muted)] sm:px-6 lg:py-3.5"
+                          >
+                            {spec.label}
+                          </th>
+                          <td class="tabular-specs px-4 py-3 text-right font-semibold text-[var(--foreground)] sm:whitespace-nowrap sm:px-6 lg:py-3.5">
+                            {spec.value}
+                            {spec.unit && (
+                              <span class="ml-1 font-normal text-[var(--foreground-muted)]">
+                                {spec.unit}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             ))}
           </div>
         </PageSection>
       )}
 
-      {/* Technical Downloads */}
-      <PageSection id="technical-downloads" surface="white" spacing="default">
+      <!-- Band 5: Technical Downloads -->
+      <PageSection
+        id="technical-downloads"
+        surface="white"
+        spacing="default"
+        borderTop={!hasSpecs && hasOverview}
+        class="scroll-mt-32"
+      >
         <SectionHeader
           eyebrow={isId ? 'Berkas Terverifikasi' : 'Verified Files'}
           heading={isId ? 'Dokumen Teknis & Datasheet' : 'Technical Downloads'}
@@ -343,7 +645,10 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
                 ? 'Hubungi tim sales engineering kami untuk meminta datasheet, gambar CAD, atau laporan uji model ini.'
                 : 'Contact our sales engineers to request datasheets, 3D CAD envelopes, or compliance reports for this model.'
             }
-            actionHref={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=technical_question`)}
+            actionHref={localePath(
+              locale,
+              `/contact?product=${encodeURIComponent(product.slug)}&type=technical_question`,
+            )}
             actionLabel={copy.nav.getInTouch}
           />
         ) : (
@@ -355,53 +660,214 @@ const hasStoneBeforeCta = Boolean(product && product.relatedSolutions.length > 0
         )}
       </PageSection>
 
-      {product.relatedSolutions.length > 0 && (
-        <PageSection surface="stone" spacing="compact" borderTop={true}>
-          <div class="flex flex-wrap items-center justify-between gap-6">
-            <div>
-              <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
-                {isId ? 'Aplikasi & Kemitraan' : 'Applications & Partnerships'}
-              </p>
-              <h2 class="mt-2 text-lg font-semibold tracking-[-0.015em] text-[var(--foreground)] sm:text-xl">
-                {isId ? 'Solusi Terkait' : 'Related Solutions'}
-              </h2>
-            </div>
-            <div class="flex flex-wrap gap-3">
-              {product.relatedSolutions.map((sol) => (
+      <!-- Band 6: Related Models & Related Solutions -->
+      {hasRelated && (
+        <PageSection id="related" surface="stone" spacing="default" borderTop={true} class="scroll-mt-32">
+          {hasRelatedModels && (
+            <div data-product-related-models="true">
+              <SectionHeader
+                eyebrow={isId ? 'Jelajahi Platform Lain' : 'Explore More Platforms'}
+                heading={isId ? 'Model Terkait' : 'Related Models'}
+                description={
+                  isId
+                    ? 'Platform perangkat keras lain dalam seri atau aplikasi serupa untuk perbandingan sistem.'
+                    : 'Comparable hardware platforms in the same series or application envelope.'
+                }
+              >
                 <Button
-                  href={localePath(locale, `/solutions/${sol.slug}`)}
+                  slot="action"
+                  href={localePath(locale, `/products/${product.categorySlug}`)}
                   variant="surface"
                   size="compact"
-                  icon="cpu"
+                  icon="catalog"
                 >
-                  {sol.title}
+                  {isId ? `Lihat ${product.categoryName}` : `Browse ${product.categoryName}`}
                 </Button>
-              ))}
+              </SectionHeader>
+
+              <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+                {product.relatedProducts.map((rel) => (
+                  <ProductCard product={rel} locale={locale} />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {hasRelatedSolutions && (
+            <div
+              data-product-related-solutions="true"
+              class={hasRelatedModels ? 'mt-12 border-t border-[var(--border)] pt-10 lg:mt-14 lg:pt-12' : ''}
+            >
+              <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p class="dmo-eyebrow text-[var(--brand-eucalyptus)]">
+                    {isId ? 'Aplikasi & Kemitraan' : 'Applications & Partnerships'}
+                  </p>
+                  <h2 class="mt-2 text-lg font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-xl">
+                    {isId ? 'Solusi Terkait' : 'Related Solutions'}
+                  </h2>
+                </div>
+                <Button
+                  href={localePath(locale, '/solutions')}
+                  variant="link"
+                  size="compact"
+                  arrow="right"
+                  class="px-0"
+                >
+                  {isId ? 'Semua Solusi' : 'All Solutions'}
+                </Button>
+              </div>
+
+              <div class="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                {product.relatedSolutions.map((sol) => (
+                  <a
+                    href={localePath(locale, `/solutions/${sol.slug}`)}
+                    class="dmo-card-interactive group flex items-center justify-between gap-4 p-4 sm:p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                  >
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium text-[var(--foreground-muted)]">
+                        {formatSolutionKind(sol.kind, locale)}
+                      </p>
+                      <h3 class="mt-1 text-sm font-bold leading-snug text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-accent-hover)] sm:text-[15px]">
+                        {sol.title}
+                      </h3>
+                      {sol.subtitle && (
+                        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--foreground-muted)]">
+                          {sol.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <CardArrowBadge class="shrink-0" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </PageSection>
       )}
 
+      <!-- Band 7: Closing CTA -->
       <ClosingCtaSection
         locale={locale}
         surface="white"
-        spacing={hasStoneBeforeCta ? 'default' : 'closing'}
-        eyebrow={product.skuCode}
+        spacing={hasStoneBeforeCta ? 'compact' : 'closing'}
+        eyebrow={isId ? 'Sampel Evaluasi & OEM' : 'Evaluation Samples & OEM'}
         heading={
           isId
-            ? `Evaluasi ${product.name} untuk Proyek Anda`
-            : `Evaluate ${product.name} for Your Platform`
+            ? `Evaluasi ${product.skuCode} untuk Proyek Anda`
+            : `Evaluate ${product.skuCode} for Your Platform`
         }
         description={
           isId
             ? 'Minta sampel evaluasi teknik, harga volume OEM, atau penyesuaian konektor dan DSP bersama engineer kami.'
             : 'Request engineering evaluation samples, OEM volume pricing, or mechanical and DSP tailoring directly from our team.'
         }
-        primaryHref={localePath(locale, `/contact?product=${encodeURIComponent(product.slug)}&type=request_quote`)}
+        primaryHref={quoteHref}
         primaryLabel={copy.common.requestQuote}
         secondaryHref={localePath(locale, '/products')}
         secondaryLabel={copy.common.backToCatalog}
       />
+
+      <!-- Native <dialog> Full-Resolution Gallery & CAD Lightbox -->
+      {primaryThumb && (
+        <dialog
+          data-product-lightbox="true"
+          aria-labelledby="product-lightbox-title"
+          class="dmo-lightbox-dialog m-auto max-h-[92vh] w-[min(94vw,68rem)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-0 text-[var(--foreground)] shadow-[0_24px_64px_rgb(0_0_0/32%)]"
+        >
+          <div data-lightbox-panel="true" class="flex max-h-[92vh] flex-col">
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--border)] px-4 py-3 sm:px-6">
+              <div class="min-w-0">
+                <p id="product-lightbox-title" class="truncate text-sm font-bold text-[var(--foreground)]">
+                  {product.skuCode}
+                </p>
+                <p
+                  data-lightbox-caption="true"
+                  class="tabular-specs truncate text-xs text-[var(--foreground-muted)]"
+                >
+                  {initialCaption}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-lightbox-close="true"
+                aria-label={isId ? 'Tutup pratinjau gambar' : 'Close image viewer'}
+                class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+              >
+                <svg
+                  class="h-4 w-4"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[#F5F5F7] p-4 sm:p-6">
+              <img
+                data-lightbox-img="true"
+                src={`/api/media/${primaryThumb.mediaId}`}
+                alt={primaryThumb.alt}
+                class="max-h-[70vh] w-auto max-w-full rounded-sm object-contain"
+              />
+            </div>
+
+            {thumbItems.length > 1 && (
+              <div class="flex items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--card)] px-4 py-3 sm:px-6">
+                <button
+                  type="button"
+                  data-lightbox-prev="true"
+                  class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                >
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M10 4 6 8l4 4" />
+                  </svg>
+                  <span>{isId ? 'Sebelumnya' : 'Previous'}</span>
+                </button>
+                <span
+                  data-lightbox-counter="true"
+                  class="tabular-specs text-xs font-medium text-[var(--foreground-muted)]"
+                >
+                  1 / {thumbItems.length}
+                </span>
+                <button
+                  type="button"
+                  data-lightbox-next="true"
+                  class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-stone)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                >
+                  <span>{isId ? 'Berikutnya' : 'Next'}</span>
+                  <svg
+                    class="h-3.5 w-3.5"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 4 4 4-4 4" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>
+        </dialog>
+      )}
     </>
   )}
 </PublicLayout>

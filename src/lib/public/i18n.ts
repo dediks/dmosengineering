@@ -77,6 +77,31 @@ export function formatDocCategory(docCategory: string, locale: SupportedLocale):
   return DOC_CATEGORY_LABELS[locale][key] ?? key.replaceAll('_', ' ');
 }
 
+const MEDIA_ROLE_LABELS: Readonly<Record<SupportedLocale, Readonly<Record<string, string>>>> = {
+  en: {
+    primary: 'Primary View',
+    gallery: 'Product View',
+    dimension_diagram: 'Dimension Diagram',
+    block_diagram: 'Block Diagram',
+  },
+  id: {
+    primary: 'Tampilan Utama',
+    gallery: 'Tampilan Produk',
+    dimension_diagram: 'Diagram Dimensi',
+    block_diagram: 'Diagram Blok',
+  },
+};
+
+export function formatMediaRole(role: string, locale: SupportedLocale): string {
+  const key = role.trim().toLowerCase();
+  return (
+    MEDIA_ROLE_LABELS[locale][key] ??
+    key
+      .replaceAll('_', ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+  );
+}
+
 interface ApplicationLabelMap {
   readonly residential: string;
   readonly commercial: string;

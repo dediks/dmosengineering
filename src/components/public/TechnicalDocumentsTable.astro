@@ -38,6 +38,8 @@ const {
 const isId = locale === 'id';
 const copy = PUBLIC_COPY[locale];
 
+const resolvedCaption = caption ?? (isId ? 'Dokumen Teknis Terverifikasi' : 'Verified Technical Documents');
+
 const headers: TableHeaderItem[] = [
   { label: showProductLink ? (isId ? 'Dokumen / Model' : 'Document / Model') : (isId ? 'Dokumen' : 'Document') },
   { label: isId ? 'Kategori' : 'Category' },
@@ -49,57 +51,120 @@ const headers: TableHeaderItem[] = [
 ];
 ---
 
-<Table
-  caption={caption ?? (isId ? 'Dokumen Teknis Terverifikasi' : 'Verified Technical Documents')}
-  headers={headers}
-  dense
+<!-- Mobile (< 768px): Flat bordered stacked cards so every Download CTA & checksum is immediately reachable with 0px horizontal overflow -->
+<ul
+  aria-label={resolvedCaption}
+  data-tech-docs-mobile="true"
+  class="divide-y divide-[var(--border)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card)] md:hidden"
 >
   {documents.map((doc) => (
-    <tr class="transition-colors hover:bg-[var(--surface-stone)]/45">
-      <td class="px-3.5 py-3">
-        <p class="font-semibold text-[var(--foreground)]">{doc.title}</p>
-        {showProductLink && (doc.originalFilename || doc.productSku) && (
-          <p class="mt-0.5 text-xs text-[var(--foreground-muted)]">
-            {doc.originalFilename}
-            {doc.productSku && doc.productHref && (
-              <>
-                {doc.originalFilename ? ' · ' : ''}
-                <a
-                  href={localePath(locale, doc.productHref)}
-                  class="tabular-specs font-semibold text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/40 underline-offset-2 transition-colors hover:decoration-[var(--brand-accent-hover)]"
-                >
-                  {doc.productSku}
-                </a>
-              </>
-            )}
-          </p>
+    <li class="space-y-3 p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-semibold leading-snug text-[var(--foreground)]">{doc.title}</p>
+          {showProductLink && (doc.originalFilename || doc.productSku) && (
+            <p class="mt-1 break-words text-xs text-[var(--foreground-muted)]">
+              {doc.originalFilename}
+              {doc.productSku && doc.productHref && (
+                <>
+                  {doc.originalFilename ? ' · ' : ''}
+                  <a
+                    href={localePath(locale, doc.productHref)}
+                    class="tabular-specs font-semibold text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/40 underline-offset-2 transition-colors hover:decoration-[var(--brand-accent-hover)]"
+                  >
+                    {doc.productSku}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+        </div>
+        <Badge variant="paper" class="shrink-0">
+          {formatDocCategory(doc.docCategory, locale)}
+        </Badge>
+      </div>
+
+      <div class="tabular-specs flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--foreground-muted)]">
+        <span class="font-medium text-[var(--foreground)]">{formatVersionLabel(doc.versionLabel)}</span>
+        <span aria-hidden="true">·</span>
+        <span>{formatBytes(doc.fileSizeBytes)}</span>
+        {showDownloadCount && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              {doc.downloadCount ?? 0} {isId ? 'unduhan' : 'downloads'}
+            </span>
+          </>
         )}
-      </td>
-      <td class="px-3.5 py-3">
-        <Badge variant="paper">{formatDocCategory(doc.docCategory, locale)}</Badge>
-      </td>
-      <td class="tabular-specs px-3.5 py-3 text-xs font-medium text-[var(--foreground)]">
-        {formatVersionLabel(doc.versionLabel)}
-      </td>
-      <td class="tabular-specs px-3.5 py-3 text-right text-xs text-[var(--foreground-muted)]">
-        {formatBytes(doc.fileSizeBytes)}
-      </td>
-      <td
-        class="tabular-specs px-3.5 py-3 text-xs text-[var(--foreground-muted)]"
-        title={doc.sha256Hash}
-      >
-        {doc.sha256Hash.slice(0, 12)}…
-      </td>
-      {showDownloadCount && (
-        <td class="tabular-specs px-3.5 py-3 text-right text-xs font-medium text-[var(--foreground)]">
-          {doc.downloadCount ?? 0}
-        </td>
-      )}
-      <td class="px-3.5 py-3 text-right">
-        <Button href={`/api/downloads/${doc.id}`} variant="outline-accent" size="sm" icon="download">
+        <span aria-hidden="true">·</span>
+        <span title={doc.sha256Hash}>SHA-256: {doc.sha256Hash.slice(0, 10)}…</span>
+      </div>
+
+      <div>
+        <Button
+          href={`/api/downloads/${doc.id}`}
+          variant="outline-accent"
+          size="compact"
+          icon="download"
+          class="w-full justify-center"
+        >
           {copy.common.download}
         </Button>
-      </td>
-    </tr>
+      </div>
+    </li>
   ))}
-</Table>
+</ul>
+
+<!-- Tablet & Desktop (>= 768px): Crisp semantic data table -->
+<div class="hidden md:block" data-tech-docs-desktop="true">
+  <Table caption={resolvedCaption} headers={headers} dense>
+    {documents.map((doc) => (
+      <tr class="transition-colors hover:bg-[var(--surface-stone)]/45">
+        <td class="px-3.5 py-3">
+          <p class="font-semibold text-[var(--foreground)]">{doc.title}</p>
+          {showProductLink && (doc.originalFilename || doc.productSku) && (
+            <p class="mt-0.5 text-xs text-[var(--foreground-muted)]">
+              {doc.originalFilename}
+              {doc.productSku && doc.productHref && (
+                <>
+                  {doc.originalFilename ? ' · ' : ''}
+                  <a
+                    href={localePath(locale, doc.productHref)}
+                    class="tabular-specs font-semibold text-[var(--brand-accent-hover)] underline decoration-[var(--brand-accent-hover)]/40 underline-offset-2 transition-colors hover:decoration-[var(--brand-accent-hover)]"
+                  >
+                    {doc.productSku}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+        </td>
+        <td class="whitespace-nowrap px-3.5 py-3">
+          <Badge variant="paper">{formatDocCategory(doc.docCategory, locale)}</Badge>
+        </td>
+        <td class="tabular-specs whitespace-nowrap px-3.5 py-3 text-xs font-medium text-[var(--foreground)]">
+          {formatVersionLabel(doc.versionLabel)}
+        </td>
+        <td class="tabular-specs whitespace-nowrap px-3.5 py-3 text-right text-xs text-[var(--foreground-muted)]">
+          {formatBytes(doc.fileSizeBytes)}
+        </td>
+        <td
+          class="tabular-specs whitespace-nowrap px-3.5 py-3 text-xs text-[var(--foreground-muted)]"
+          title={doc.sha256Hash}
+        >
+          {doc.sha256Hash.slice(0, 12)}…
+        </td>
+        {showDownloadCount && (
+          <td class="tabular-specs whitespace-nowrap px-3.5 py-3 text-right text-xs font-medium text-[var(--foreground)]">
+            {doc.downloadCount ?? 0}
+          </td>
+        )}
+        <td class="whitespace-nowrap px-3.5 py-3 text-right">
+          <Button href={`/api/downloads/${doc.id}`} variant="outline-accent" size="sm" icon="download">
+            {copy.common.download}
+          </Button>
+        </td>
+      </tr>
+    ))}
+  </Table>
+</div>

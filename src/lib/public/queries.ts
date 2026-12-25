@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, or, ilike } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne, or, ilike } from 'drizzle-orm';
 import type { AppDatabase } from '../../db/index.ts';
 import {
   articleTranslations,
@@ -557,7 +557,13 @@ export interface PublicProductDetail {
     readonly sha256Hash: string;
     readonly downloadCount: number;
   }[];
-  readonly relatedSolutions: readonly { readonly slug: string; readonly title: string }[];
+  readonly relatedSolutions: readonly {
+    readonly slug: string;
+    readonly kind: 'application' | 'partnership_model';
+    readonly title: string;
+    readonly subtitle: string;
+  }[];
+  readonly relatedProducts: readonly PublicProductCard[];
   readonly isFallbackUsed: boolean;
 }
 
@@ -573,6 +579,7 @@ export async function getPublicProductDetail(
       skuCode: products.skuCode,
       slug: products.slug,
       categoryId: products.categoryId,
+      categoryParentId: productCategories.parentId,
       categorySlug: productCategories.slug,
       heroMediaId: products.heroMediaId,
       heroWidth: mediaAssets.width,
@@ -586,46 +593,116 @@ export async function getPublicProductDetail(
     .limit(1);
   if (!prod) return null;
 
-  const [trRows, catTrRows, galRows, specRows, groupRows, groupTrRows, docRows, solLinks] = await Promise.all([
-    db.select().from(productTranslations).where(eq(productTranslations.productId, prod.id)),
-    db.select().from(productCategoryTranslations).where(eq(productCategoryTranslations.categoryId, prod.categoryId)),
-    db
-      .select({
-        mediaId: productMedia.mediaId,
-        role: productMedia.mediaRole,
-        altEn: mediaAssets.altEn,
-        altId: mediaAssets.altId,
-        width: mediaAssets.width,
-        height: mediaAssets.height,
-      })
-      .from(productMedia)
-      .innerJoin(mediaAssets, eq(mediaAssets.id, productMedia.mediaId))
-      .where(eq(productMedia.productId, prod.id))
-      .orderBy(asc(productMedia.sortOrder)),
-    db.select().from(productSpecifications).where(eq(productSpecifications.productId, prod.id)).orderBy(asc(productSpecifications.sortOrder)),
-    db.select().from(specGroups).orderBy(asc(specGroups.sortOrder)),
-    db.select().from(specGroupTranslations),
-    db
-      .select()
-      .from(productDocuments)
-      .where(and(eq(productDocuments.productId, prod.id), eq(productDocuments.isPublished, true)))
-      .orderBy(asc(productDocuments.docCategory), asc(productDocuments.originalFilename)),
-    db
-      .select({ solutionId: solutionProducts.solutionId, slug: solutions.slug })
-      .from(solutionProducts)
-      .innerJoin(solutions, eq(solutions.id, solutionProducts.solutionId))
-      .where(and(eq(solutionProducts.productId, prod.id), eq(solutions.isPublished, true))),
-  ]);
+  const [trRows, catTrRows, galRows, specRows, groupRows, groupTrRows, docRows, solLinks, activeCats, candidateSiblings] =
+    await Promise.all([
+      db.select().from(productTranslations).where(eq(productTranslations.productId, prod.id)),
+      db.select().from(productCategoryTranslations).where(eq(productCategoryTranslations.categoryId, prod.categoryId)),
+      db
+        .select({
+          mediaId: productMedia.mediaId,
+          role: productMedia.mediaRole,
+          altEn: mediaAssets.altEn,
+          altId: mediaAssets.altId,
+          width: mediaAssets.width,
+          height: mediaAssets.height,
+        })
+        .from(productMedia)
+        .innerJoin(mediaAssets, eq(mediaAssets.id, productMedia.mediaId))
+        .where(eq(productMedia.productId, prod.id))
+        .orderBy(asc(productMedia.sortOrder)),
+      db
+        .select()
+        .from(productSpecifications)
+        .where(eq(productSpecifications.productId, prod.id))
+        .orderBy(asc(productSpecifications.sortOrder)),
+      db.select().from(specGroups).orderBy(asc(specGroups.sortOrder)),
+      db.select().from(specGroupTranslations),
+      db
+        .select()
+        .from(productDocuments)
+        .where(and(eq(productDocuments.productId, prod.id), eq(productDocuments.isPublished, true)))
+        .orderBy(asc(productDocuments.docCategory), asc(productDocuments.originalFilename)),
+      db
+        .select({
+          solutionId: solutionProducts.solutionId,
+          slug: solutions.slug,
+          kind: solutions.solutionKind,
+        })
+        .from(solutionProducts)
+        .innerJoin(solutions, eq(solutions.id, solutionProducts.solutionId))
+        .where(and(eq(solutionProducts.productId, prod.id), eq(solutions.isPublished, true)))
+        .orderBy(asc(solutions.sortOrder)),
+      db
+        .select({ id: productCategories.id, parentId: productCategories.parentId })
+        .from(productCategories)
+        .where(eq(productCategories.isActive, true)),
+      db
+        .select({
+          id: products.id,
+          categoryId: products.categoryId,
+          applicationTags: products.applicationTags,
+          isFeatured: products.isFeatured,
+          sortOrder: products.sortOrder,
+          skuCode: products.skuCode,
+        })
+        .from(products)
+        .where(and(eq(products.status, 'published'), ne(products.id, prod.id)))
+        .orderBy(asc(products.sortOrder), asc(products.skuCode)),
+    ]);
+
+  // Rank sibling/related hardware models: 1) same series/category, 2) same parent family, 3) shared application tags.
+  const familyCategoryIds = new Set<string>([prod.categoryId]);
+  if (prod.categoryParentId) {
+    familyCategoryIds.add(prod.categoryParentId);
+    for (const c of activeCats) {
+      if (c.parentId === prod.categoryParentId) familyCategoryIds.add(c.id);
+    }
+  } else {
+    for (const c of activeCats) {
+      if (c.parentId === prod.categoryId) familyCategoryIds.add(c.id);
+    }
+  }
+  const prodTagSet = new Set(prod.applicationTags);
+
+  const rankedRelatedIds = candidateSiblings
+    .map((cand) => {
+      const sharedTags = cand.applicationTags.filter((tag) => prodTagSet.has(tag)).length;
+      const tier =
+        cand.categoryId === prod.categoryId
+          ? 0
+          : familyCategoryIds.has(cand.categoryId)
+            ? 1
+            : sharedTags > 0
+              ? 2
+              : 3;
+      return { id: cand.id, tier, sharedTags, isFeatured: cand.isFeatured, sortOrder: cand.sortOrder, skuCode: cand.skuCode };
+    })
+    .filter((item) => item.tier <= 2)
+    .sort((a, b) => {
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      if (b.sharedTags !== a.sharedTags) return b.sharedTags - a.sharedTags;
+      if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+      return a.skuCode.localeCompare(b.skuCode, 'en', { numeric: true, sensitivity: 'base' });
+    })
+    .slice(0, 3)
+    .map((item) => item.id);
 
   const specIds = specRows.map((s) => s.id);
   const docIds = docRows.map((d) => d.id);
   const solIds = solLinks.map((s) => s.solutionId);
 
-  const [specTrRows, docTrRows, solTrRows] = await Promise.all([
+  const [specTrRows, docTrRows, solTrRows, hydratedRelated] = await Promise.all([
     specIds.length === 0 ? [] : db.select().from(productSpecTranslations).where(inArray(productSpecTranslations.specificationId, specIds)),
     docIds.length === 0 ? [] : db.select().from(productDocumentTranslations).where(inArray(productDocumentTranslations.documentId, docIds)),
     solIds.length === 0 ? [] : db.select().from(solutionTranslations).where(inArray(solutionTranslations.solutionId, solIds)),
+    hydrateProductCards(db, rankedRelatedIds, locale),
   ]);
+
+  const relatedRank = new Map(rankedRelatedIds.map((id, idx) => [id, idx]));
+  const relatedProducts = [...hydratedRelated].sort(
+    (a, b) => (relatedRank.get(a.id) ?? 999) - (relatedRank.get(b.id) ?? 999),
+  );
 
   const tr = pickLocalizedRow(trRows, locale);
   const catTr = pickLocalizedRow(catTrRows, locale);
@@ -693,8 +770,14 @@ export async function getPublicProductDetail(
     }),
     relatedSolutions: solLinks.map((s) => {
       const sTr = pickLocalizedRow(solTrRows.filter((t) => t.solutionId === s.solutionId), locale);
-      return { slug: s.slug, title: sTr?.title ?? s.slug };
+      return {
+        slug: s.slug,
+        kind: s.kind,
+        title: sTr?.title ?? s.slug,
+        subtitle: sTr?.subtitle ?? '',
+      };
     }),
+    relatedProducts,
     isFallbackUsed,
   };
 }
