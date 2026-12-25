@@ -1,0 +1,99 @@
+---
+/**
+ * HeroAmpMotion — Zero-LCP-impact Amplifier Technology Motion Graphic backdrop.
+ *
+ * Renders an instant, zero-JS architectural Class-D / Dante / DSP SVG backdrop
+ * paired with a lazy-loaded 2D Canvas motion engine (`src/scripts/hero-amp-motion.ts`)
+ * that is only fetched and animated when its parent hero slide becomes active.
+ *
+ * Strictly CSP-safe (zero inline scripts or inline style attributes) and honors
+ * `prefers-reduced-motion`, Save-Data, offscreen visibility, and carousel Pause.
+ */
+
+export interface Props {
+  variant?: 'rack-dante';
+  class?: string;
+}
+
+const { variant = 'rack-dante', class: className = '' } = Astro.props;
+---
+
+<div
+  data-hero-amp-motion={variant}
+  data-motion-state="idle"
+  aria-hidden="true"
+  class:list={['dmo-amp-motion-stage absolute inset-0 overflow-hidden select-none', className]}
+>
+  <!-- Instant Zero-JS / Reduced-Motion Architectural Fallback Backdrop -->
+  <svg
+    class="dmo-amp-motion-fallback absolute inset-0 h-full w-full"
+    viewBox="0 0 1440 860"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <radialGradient id="dmo-amp-bg-glow" cx="72%" cy="48%" r="54%">
+        <stop offset="0%" stop-color="#2997FF" stop-opacity="0.14" />
+        <stop offset="45%" stop-color="#0071E3" stop-opacity="0.05" />
+        <stop offset="100%" stop-color="#09090A" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="dmo-amp-wave-stroke" x1="520" y1="0" x2="1380" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2997FF" stop-opacity="0" />
+        <stop offset="18%" stop-color="#2997FF" stop-opacity="0.72" />
+        <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.88" />
+        <stop offset="84%" stop-color="#2997FF" stop-opacity="0.68" />
+        <stop offset="100%" stop-color="#2997FF" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="dmo-amp-rail-fade" x1="520" y1="0" x2="1380" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+        <stop offset="20%" stop-color="#FFFFFF" stop-opacity="0.16" />
+        <stop offset="80%" stop-color="#FFFFFF" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+
+    <rect width="1440" height="860" fill="url(#dmo-amp-bg-glow)" />
+
+    <!-- Subtle Toroidal Output Inductor CAD Geometry -->
+    <g stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1">
+      <circle cx="1115" cy="430" r="240" />
+      <circle cx="1115" cy="430" r="188" stroke-dasharray="4 8" />
+      <circle cx="1115" cy="430" r="134" />
+    </g>
+
+    <!-- Dual Redundant Dante/AES67 Bus Rails -> DSP Core -> 4-Ch Output Traces -->
+    <g stroke="url(#dmo-amp-rail-fade)" stroke-width="1.25">
+      <path d="M540 388 H745 L778 416 H848" />
+      <path d="M540 472 H745 L778 444 H848" />
+      <path d="M972 400 H1028 L1068 310 H1360" />
+      <path d="M972 420 H1042 L1076 388 H1360" />
+      <path d="M972 440 H1042 L1076 472 H1360" />
+      <path d="M972 460 H1028 L1068 550 H1360" />
+    </g>
+
+    <!-- Central 96 kHz DSP Core Silicon Outline -->
+    <g>
+      <rect x="848" y="368" width="124" height="124" rx="10" fill="#121213" fill-opacity="0.72" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.25" />
+      <rect x="866" y="386" width="88" height="88" rx="6" fill="#09090A" fill-opacity="0.85" stroke="#2997FF" stroke-opacity="0.45" stroke-width="1" />
+    </g>
+
+    <!-- Static Class-D Harmonic Audio Reference Curve -->
+    <path
+      d="M540 430 C610 342, 680 342, 750 430 C820 518, 890 518, 960 430 C1030 342, 1100 342, 1170 430 C1240 518, 1300 500, 1360 430"
+      stroke="url(#dmo-amp-wave-stroke)"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <path
+      d="M540 430 C610 375, 680 375, 750 430 C820 485, 890 485, 960 430 C1030 375, 1100 375, 1170 430 C1240 485, 1300 475, 1360 430"
+      stroke="#FFFFFF"
+      stroke-opacity="0.16"
+      stroke-width="1"
+      stroke-linecap="round"
+    />
+  </svg>
+
+  <!-- High-Precision Lazy-Loaded 2D Canvas Stage -->
+  <canvas data-hero-amp-canvas="true" class="dmo-amp-motion-canvas absolute inset-0 h-full w-full"></canvas>
+</div>

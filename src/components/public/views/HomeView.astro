@@ -5,6 +5,7 @@ import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '../../../lib/public
 import PublicLayout from '../../../layouts/PublicLayout.astro';
 import AmpModule3D from '../AmpModule3D.astro';
 import CardArrowBadge from '../CardArrowBadge.astro';
+import HeroAmpMotion from '../HeroAmpMotion.astro';
 import PageSection from '../PageSection.astro';
 import SolutionCard from '../SolutionCard.astro';
 import { PUBLIC_COPY, localePath } from '../../../lib/public/i18n';
@@ -31,9 +32,10 @@ const homeApps = sortApplicationsByOrder(rawApps).slice(0, 3);
 
 interface HeroSlide {
   readonly id: string;
-  readonly image: string;
-  readonly imageAlt: string;
-  readonly scrimTone?: 'dark' | 'vivid' | 'daylight';
+  readonly image?: string;
+  readonly imageAlt?: string;
+  readonly motionBackground?: 'rack-dante';
+  readonly scrimTone?: 'dark' | 'vivid' | 'daylight' | 'motion';
   readonly eyebrow: string;
   readonly titleLine1: string;
   readonly titleLine2: string;
@@ -68,8 +70,8 @@ const heroSlides: readonly HeroSlide[] = isId
       },
       {
         id: 'rack-amplifiers',
-        image: '/images/hero-r4800-dark.webp',
-        imageAlt: 'Amplifier rak jaringan 1U DMO-R4800-DANTE',
+        motionBackground: 'rack-dante',
+        scrimTone: 'motion',
         eyebrow: 'Amplifier Rak Jaringan 1U',
         titleLine1: 'Daya Rak 4-Kanal.',
         titleLine2: 'Dante & AES67 Redundan.',
@@ -136,8 +138,8 @@ const heroSlides: readonly HeroSlide[] = isId
       },
       {
         id: 'rack-amplifiers',
-        image: '/images/hero-r4800-dark.webp',
-        imageAlt: 'DMO-R4800-DANTE 1U networked rack amplifier',
+        motionBackground: 'rack-dante',
+        scrimTone: 'motion',
         eyebrow: '1U Networked Rack Amplifiers',
         titleLine1: 'Four-Channel Density.',
         titleLine2: 'Redundant Dante & AES67.',
@@ -492,14 +494,20 @@ const productShowcaseCards: readonly ProductShowcaseCard[] =
           aria-hidden={idx === 0 ? 'false' : 'true'}
           class="dmo-hero-slide relative col-start-1 row-start-1 flex items-end overflow-hidden lg:items-center"
         >
-          <img
-            src={slide.image}
-            alt={slide.imageAlt}
-            loading={idx === 0 ? 'eager' : 'lazy'}
-            decoding={idx === 0 ? 'sync' : 'async'}
-            fetchpriority={idx === 0 ? 'high' : 'low'}
-            class="dmo-hero-media absolute inset-0 h-full w-full object-cover object-[68%_center] lg:object-center"
-          />
+          {slide.motionBackground ? (
+            <HeroAmpMotion variant={slide.motionBackground} />
+          ) : (
+            slide.image && (
+              <img
+                src={slide.image}
+                alt={slide.imageAlt ?? ''}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding={idx === 0 ? 'sync' : 'async'}
+                fetchpriority={idx === 0 ? 'high' : 'low'}
+                class="dmo-hero-media absolute inset-0 h-full w-full object-cover object-[68%_center] lg:object-center"
+              />
+            )
+          )}
           <div
             class="dmo-hero-scrim absolute inset-0"
             data-scrim-tone={slide.scrimTone ?? 'dark'}

@@ -1189,6 +1189,73 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background: linear-gradient(to top, rgb(16 22 24 / 60%) 0%, transparent 100%);
 }
 
+/* Precision obsidian motion scrim: keeps upper mobile showcase & right desktop stage crystal clear while backing white hero copy */
+.dmo-hero-scrim[data-scrim-tone='motion'] {
+  background: linear-gradient(
+    0deg,
+    rgb(9 9 10 / 95%) 0%,
+    rgb(9 9 10 / 88%) 44%,
+    rgb(9 9 10 / 56%) 58%,
+    rgb(9 9 10 / 8%) 72%,
+    rgb(9 9 10 / 0%) 86%,
+    rgb(9 9 10 / 42%) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .dmo-hero-scrim[data-scrim-tone='motion'] {
+    background:
+      linear-gradient(180deg, rgb(9 9 10 / 46%) 0%, rgb(9 9 10 / 0%) 20%),
+      linear-gradient(
+        90deg,
+        rgb(9 9 10 / 94%) 0%,
+        rgb(9 9 10 / 78%) 36%,
+        rgb(9 9 10 / 28%) 50%,
+        rgb(9 9 10 / 0%) 64%
+      );
+  }
+}
+
+.dmo-hero-bottom-fade[data-scrim-tone='motion'] {
+  background: linear-gradient(to top, rgb(9 9 10 / 74%) 0%, transparent 100%);
+}
+
+/* Amplifier Technology Hero Motion Graphic Stage (Slide 2: DMO-R4800-DANTE Class-D / Dante / DSP) */
+.dmo-amp-motion-stage {
+  background-color: #09090a;
+  background-image:
+    radial-gradient(ellipse 68% 52% at 50% 28%, rgb(41 151 255 / 11%) 0%, rgb(0 113 227 / 3%) 44%, transparent 74%),
+    linear-gradient(165deg, #121215 0%, #0b0b0d 48%, #070708 100%);
+}
+
+@media (min-width: 1024px) {
+  .dmo-amp-motion-stage {
+    background-image:
+      radial-gradient(ellipse 56% 72% at 72% 48%, rgb(41 151 255 / 12%) 0%, rgb(0 113 227 / 4%) 42%, transparent 74%),
+      linear-gradient(145deg, #111114 0%, #0b0b0d 52%, #070708 100%);
+  }
+}
+
+.dmo-amp-motion-fallback {
+  opacity: 0.92;
+  transition: opacity 420ms ease-out;
+}
+
+.dmo-amp-motion-canvas {
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+
+[data-hero-amp-motion][data-motion-state='ready'] .dmo-amp-motion-canvas,
+[data-hero-amp-motion][data-motion-state='static'] .dmo-amp-motion-canvas {
+  opacity: 1;
+}
+
+[data-hero-amp-motion][data-motion-state='ready'] .dmo-amp-motion-fallback,
+[data-hero-amp-motion][data-motion-state='static'] .dmo-amp-motion-fallback {
+  opacity: 0;
+}
+
 .dmo-hero-slide {
   opacity: 0;
   pointer-events: none;
@@ -1266,7 +1333,9 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dmo-hero-slide {
+  .dmo-hero-slide,
+  .dmo-amp-motion-fallback,
+  .dmo-amp-motion-canvas {
     transition: none;
   }
   .dmo-hero-slide[data-slide-active='true'] .dmo-hero-media,

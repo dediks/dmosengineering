@@ -44,10 +44,16 @@ import {
   getPartneringShowcase,
 } from '../src/lib/public/partnering-showcase.ts';
 import { parseSafeCatalogUrl } from '../src/scripts/catalog-live.ts';
+import {
+  computeAsymmetricChannelShares,
+  computePwmDutyCycle,
+  evaluateAudioWave,
+} from '../src/scripts/hero-amp-motion.ts';
 import { calculateContrastRatio } from '../src/lib/theme/tokens.ts';
 import SolutionCard from '../src/components/public/SolutionCard.astro';
 import ProductCard from '../src/components/public/ProductCard.astro';
 import AmpModule3D from '../src/components/public/AmpModule3D.astro';
+import HeroAmpMotion from '../src/components/public/HeroAmpMotion.astro';
 import ArticleCard from '../src/components/public/ArticleCard.astro';
 import PageSection from '../src/components/public/PageSection.astro';
 import PublicStateCard from '../src/components/public/PublicStateCard.astro';
@@ -353,6 +359,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
       path.join(ROOT_DIR, 'src/scripts/public-nav.ts'),
       path.join(ROOT_DIR, 'src/scripts/catalog-live.ts'),
       path.join(ROOT_DIR, 'src/scripts/amp-3d-viewer.ts'),
+      path.join(ROOT_DIR, 'src/scripts/hero-amp-motion.ts'),
       path.join(ROOT_DIR, 'src/layouts/PublicLayout.astro'),
       ...walk(path.join(ROOT_DIR, 'src/components/public')),
     ];
@@ -432,6 +439,9 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(homeSource).toContain('variant="outline-dark"');
     expect(homeSource).toContain('lg:grid-cols-4');
     expect(homeSource).toContain('<AmpModule3D');
+    expect(homeSource).toContain('<HeroAmpMotion');
+    expect(homeSource).toContain("motionBackground: 'rack-dante'");
+    expect(homeSource).toContain("scrimTone: 'motion'");
     expect(homeSource).toContain('aspect-[16/10] w-full object-cover object-center lg:aspect-[5/4]');
     expect(homeSource).toContain('auto-cols-[82%]');
     expect(homeSource).toContain('sm:grid-cols-2 sm:gap-5');
@@ -654,6 +664,8 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(navScript).toContain('IntersectionObserver');
     expect(navScript).toContain('initSearchToolbars');
     expect(navScript).toContain('initAmp3DLoaders');
+    expect(navScript).toContain("import('./hero-amp-motion')");
+    expect(navScript).toContain('[data-hero-amp-motion]');
     expect(navScript).toContain('WebGLRenderingContext');
     expect(navScript).toContain('saveData');
     expect(navScript).toContain("viewer.dataset.amp3dState = 'fallback'");
@@ -1202,5 +1214,27 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     });
     expect(artIdHtml).toContain('Catatan Rekayasa');
     expect(artIdHtml).not.toContain('engineering insight');
+
+    // Slide 2 Amplifier Technology Motion Graphic (zero-LCP-impact CSP-safe backdrop + math invariants)
+    const ampMotionHtml = await container.renderToString(HeroAmpMotion, {
+      props: { variant: 'rack-dante' },
+    });
+    expect(ampMotionHtml).toContain('data-hero-amp-motion="rack-dante"');
+    expect(ampMotionHtml).toContain('data-motion-state="idle"');
+    expect(ampMotionHtml).toContain('data-hero-amp-canvas="true"');
+    expect(ampMotionHtml).toContain('aria-hidden="true"');
+    expect(ampMotionHtml).not.toContain('<script');
+    expect(ampMotionHtml).not.toContain('style="');
+
+    const powerSample = computeAsymmetricChannelShares(4.25);
+    const shareSum = powerSample.shares.reduce((acc, value) => acc + value, 0);
+    expect(shareSum).toBeCloseTo(1, 5);
+    expect(powerSample.totalWatts).toBeGreaterThan(3200);
+    expect(powerSample.totalWatts).toBeLessThanOrEqual(4800);
+    expect(Math.abs(evaluateAudioWave(0, 4.25))).toBeLessThan(1e-6);
+    expect(Math.abs(evaluateAudioWave(1, 4.25))).toBeLessThan(1e-6);
+    expect(computePwmDutyCycle(-1)).toBeCloseTo(0.14, 5);
+    expect(computePwmDutyCycle(0)).toBeCloseTo(0.5, 5);
+    expect(computePwmDutyCycle(1)).toBeCloseTo(0.86, 5);
   });
 });

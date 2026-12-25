@@ -29,6 +29,7 @@ function isSafeMediaSrc(raw: string): boolean {
 }
 
 import { initCatalogLiveFilter } from './catalog-live';
+import type { HeroAmpMotionController } from './hero-amp-motion';
 
 function initMegaMenus(): void {
   const header = document.querySelector<HTMLElement>('.dmo-site-header');
@@ -579,6 +580,37 @@ function initHeroCarousel(): void {
   const PROGRESS_ANIMATION = 'dmo-hero-progress';
   let current = 0;
   const pauseReasons = new Set<'offscreen' | 'user'>();
+  const motionControllers = new Map<number, HeroAmpMotionController>();
+  const mountingSlides = new Set<number>();
+  let motionModulePromise: Promise<typeof import('./hero-amp-motion')> | null = null;
+
+  const syncSlideMotions = (): void => {
+    const paused = pauseReasons.size > 0;
+    motionControllers.forEach((controller, slideIdx) => {
+      controller.setPaused(paused);
+      controller.setActive(slideIdx === current);
+    });
+  };
+
+  const ensureSlideMotion = (slideIndex: number): void => {
+    const slide = slides[slideIndex];
+    const stage = slide?.querySelector<HTMLElement>('[data-hero-amp-motion]');
+    if (!stage || motionControllers.has(slideIndex) || mountingSlides.has(slideIndex)) return;
+    mountingSlides.add(slideIndex);
+    motionModulePromise ??= import('./hero-amp-motion');
+    void motionModulePromise
+      .then((mod) => {
+        mountingSlides.delete(slideIndex);
+        const controller = mod.mountHeroAmpMotion(stage);
+        if (!controller) return;
+        motionControllers.set(slideIndex, controller);
+        controller.setPaused(pauseReasons.size > 0);
+        controller.setActive(slideIndex === current);
+      })
+      .catch(() => {
+        mountingSlides.delete(slideIndex);
+      });
+  };
 
   const syncPaused = (): void => {
     carousel.dataset.heroPaused = pauseReasons.size > 0 ? 'true' : 'false';
@@ -589,6 +621,7 @@ function initHeroCarousel(): void {
       toggle.setAttribute('aria-label', label);
       toggle.title = label;
     }
+    syncSlideMotions();
   };
 
   const pause = (reason: 'offscreen' | 'user'): void => {
@@ -626,6 +659,9 @@ function initHeroCarousel(): void {
       seg.setAttribute('aria-selected', active ? 'true' : 'false');
       seg.tabIndex = active ? 0 : -1;
     });
+
+    ensureSlideMotion(current);
+    syncSlideMotions();
   };
 
   carousel.addEventListener('animationend', (event) => {
