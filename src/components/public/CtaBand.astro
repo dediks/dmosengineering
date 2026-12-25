@@ -17,18 +17,18 @@ const {
 
 const isPaper = variant === 'paper';
 const surfaceClasses = isPaper
-  ? 'rounded-lg border border-[rgb(51_47_41/6%)] bg-[var(--surface-stone)] text-[var(--foreground)] shadow-[var(--shadow-card)]'
+  ? 'rounded-lg border border-[var(--border)] bg-[var(--surface-stone)] text-[var(--foreground)]'
   : 'rounded-lg border border-white/8 bg-[var(--surface-charcoal)] text-[var(--on-dark)]';
 const eyebrowClass = isPaper
   ? 'dmo-eyebrow text-[var(--brand-eucalyptus)]'
   : 'dmo-eyebrow text-[var(--brand-accent-on-dark)]';
 const descriptionClass = isPaper
-  ? 'mt-3.5 text-[15px] leading-relaxed text-[var(--foreground-muted)] sm:text-base'
-  : 'mt-3.5 text-[15px] leading-relaxed text-[var(--on-dark-muted)] sm:text-base';
+  ? 'mt-2.5 text-sm leading-normal text-[var(--foreground-muted)] sm:mt-3.5 sm:text-base sm:leading-relaxed'
+  : 'mt-2.5 text-sm leading-normal text-[var(--on-dark-muted)] sm:mt-3.5 sm:text-base sm:leading-relaxed';
 ---
 
 <div
-  class={`${surfaceClasses} p-8 sm:flex sm:items-center sm:justify-between sm:gap-10 sm:p-11 lg:p-14 ${className}`.trim()}
+  class={`${surfaceClasses} p-5 sm:flex sm:items-center sm:justify-between sm:gap-10 sm:p-11 lg:p-14 ${className}`.trim()}
 >
   <div class="max-w-2xl">
     {eyebrow && <p class={eyebrowClass}>{eyebrow}</p>}
@@ -37,7 +37,7 @@ const descriptionClass = isPaper
     </h2>
     {description && <p class={descriptionClass}>{description}</p>}
   </div>
-  <div class="mt-7 flex shrink-0 flex-wrap gap-3 sm:mt-0">
+  <div class="mt-5 flex shrink-0 flex-wrap gap-2.5 sm:mt-0 sm:gap-3">
     <slot name="actions" />
   </div>
 </div>

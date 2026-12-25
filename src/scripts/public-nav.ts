@@ -519,11 +519,38 @@ function initSearchToolbars(): void {
     const panel = container.querySelector<HTMLElement>('[data-toolbar-filter-panel]');
     if (!toggle || !panel) return;
 
+    const isDrawer = panel.dataset.toolbarFilterDrawer === 'true';
+    const sheet = panel.querySelector<HTMLElement>('[data-toolbar-filter-sheet]');
+    const floatingWrap = container.querySelector<HTMLElement>('[data-catalog-floating-filter="true"]');
+
     const setOpen = (open: boolean, focusToggle = false): void => {
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.classList.toggle('hidden', !open);
+
+      if (isDrawer) {
+        panel.classList.toggle('flex', open);
+        panel.dataset.drawerOpen = open ? 'true' : 'false';
+        if (floatingWrap) {
+          floatingWrap.dataset.hiddenByDrawer = open ? 'true' : 'false';
+        }
+        document.body.classList.toggle('overflow-hidden', open && window.innerWidth < 1024);
+        if (sheet) {
+          if (open && window.innerWidth < 1024) {
+            sheet.setAttribute('role', 'dialog');
+            sheet.setAttribute('aria-modal', 'true');
+            sheet.setAttribute('aria-labelledby', 'catalog-filter-heading');
+          } else {
+            sheet.removeAttribute('role');
+            sheet.removeAttribute('aria-modal');
+            sheet.removeAttribute('aria-labelledby');
+          }
+        }
+      }
+
       if (open) {
-        const firstControl = panel.querySelector<HTMLElement>('select, input, a');
+        const firstControl = Array.from(
+          panel.querySelectorAll<HTMLElement>('select, input, a, button'),
+        ).find((el) => el.offsetParent !== null);
         firstControl?.focus();
       } else if (focusToggle) {
         toggle.focus();
@@ -535,11 +562,41 @@ function initSearchToolbars(): void {
       setOpen(!isOpen);
     });
 
-    panel.addEventListener('keydown', (event) => {
+    panel.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const hitClose =
+        Boolean(event.target.closest('[data-toolbar-filter-close="true"]')) ||
+        Boolean(event.target.closest('[data-toolbar-filter-backdrop="true"]'));
+      if (hitClose) {
+        setOpen(false, true);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
         setOpen(false, true);
       }
     });
+
+    if (isDrawer) {
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024 && toggle.getAttribute('aria-expanded') === 'true') {
+          setOpen(false, false);
+        }
+      });
+
+      const closingCta = document.querySelector<HTMLElement>('[data-catalog-closing-cta="true"]');
+      if (floatingWrap && closingCta && typeof IntersectionObserver === 'function') {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const ctaVisible = entries.some((entry) => entry.isIntersecting);
+            floatingWrap.dataset.visible = ctaVisible ? 'false' : 'true';
+          },
+          { threshold: 0.12 },
+        );
+        observer.observe(closingCta);
+      }
+    }
   });
 }
 

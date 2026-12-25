@@ -475,6 +475,17 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(catalogView).toContain('data-search-toolbar-form="true"');
     expect(catalogView).toContain('data-auto-submit-select="true"');
     expect(catalogView).toContain('aria-expanded="false"');
+    expect(catalogView).not.toContain('data-catalog-mobile-cats');
+    expect(catalogView).toContain('data-catalog-category-select="true"');
+    expect(catalogView).toContain('data-catalog-floating-filter="true"');
+    expect(catalogView).toContain('grid grid-cols-2 gap-1.5 lg:block');
+    expect(catalogView).toContain('text-base text-[var(--foreground)]');
+    expect(catalogView).toContain('data-toolbar-filter-drawer="true"');
+    expect(catalogView).toContain('data-toolbar-filter-backdrop="true"');
+    expect(catalogView).toContain('data-toolbar-filter-sheet="true"');
+    expect(catalogView).toContain('data-catalog-drawer-progress="true"');
+    expect(catalogView).toContain('data-catalog-mobile-drawer-footer="true"');
+    expect(catalogView).toContain('data-toolbar-filter-close="true"');
     expect(catalogView).not.toContain('series-matrix-heading');
     expect(catalogView).toContain('layout="list"');
     expect(catalogView).not.toContain('dmo-filter-console');
@@ -951,6 +962,7 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     // SKU appears only once in the metadata row, never duplicated inside the media placeholder.
     expect((prodHtml.match(/DMO-X2500-DSP/g) ?? []).length).toBe(1);
     expect(prodHtml).toContain('<svg');
+    expect(prodHtml).toContain('dmo-product-card-arrow');
 
     const prodListHtml = await container.renderToString(ProductCard, {
       props: {
@@ -986,6 +998,8 @@ describe('M4 — Public Frontend Static Security & UX Invariants', () => {
     expect(prodListHtml).toContain('4 × 1200 W');
     expect(prodListHtml).toContain('/api/downloads/60000000-0000-4000-8000-000000000002');
     expect(prodListHtml).toContain('Request Quote');
+    expect(prodListHtml).toContain('grid-cols-[5.75rem_minmax(0,1fr)]');
+    expect(prodListHtml).not.toContain('aspect-[21/9]');
 
     const artHtml = await container.renderToString(ArticleCard, {
       props: {

@@ -129,6 +129,7 @@ export function initCatalogLiveFilter(): void {
   root.dataset.boundCatalogLive = 'true';
 
   const progressBar = root.querySelector<HTMLElement>('[data-catalog-progress="true"]');
+  const drawerProgressBar = root.querySelector<HTMLElement>('[data-catalog-drawer-progress="true"]');
   const liveStatus = root.querySelector<HTMLElement>('[data-catalog-live-status="true"]');
   const searchForm = root.querySelector<HTMLFormElement>('[data-catalog-search-form="true"]');
   const searchInput = searchForm?.querySelector<HTMLInputElement>('input[name="q"]') ?? null;
@@ -141,6 +142,7 @@ export function initCatalogLiveFilter(): void {
   const setLoading = (busy: boolean): void => {
     const workspace = root.querySelector<HTMLElement>('[data-catalog-workspace="true"]');
     if (progressBar) progressBar.hidden = !busy;
+    if (drawerProgressBar) drawerProgressBar.hidden = !busy;
     if (workspace) {
       workspace.setAttribute('aria-busy', busy ? 'true' : 'false');
       workspace.classList.toggle('opacity-65', busy);
@@ -153,6 +155,15 @@ export function initCatalogLiveFilter(): void {
     if (mobileFilterToggle.getAttribute('aria-expanded') === 'true') {
       mobileFilterToggle.setAttribute('aria-expanded', 'false');
       mobileFilterPanel.classList.add('hidden');
+      mobileFilterPanel.classList.remove('flex');
+      mobileFilterPanel.dataset.drawerOpen = 'false';
+      const floatingWrap = root.querySelector<HTMLElement>('[data-catalog-floating-filter="true"]');
+      if (floatingWrap) floatingWrap.dataset.hiddenByDrawer = 'false';
+      document.body.classList.remove('overflow-hidden');
+      const sheet = mobileFilterPanel.querySelector<HTMLElement>('[data-toolbar-filter-sheet]');
+      sheet?.removeAttribute('role');
+      sheet?.removeAttribute('aria-modal');
+      sheet?.removeAttribute('aria-labelledby');
     }
   };
 
@@ -182,8 +193,9 @@ export function initCatalogLiveFilter(): void {
         searchInput.value = incomingQuery;
       }
       const hasQuery = Boolean(searchInput.value.trim());
-      searchInput.classList.toggle('pr-9', hasQuery);
-      searchInput.classList.toggle('pr-4', !hasQuery);
+      searchInput.classList.toggle('pr-10', hasQuery);
+      searchInput.classList.toggle('pr-3', !hasQuery);
+      searchInput.classList.toggle('sm:pr-4', !hasQuery);
     }
   };
 
@@ -228,13 +240,17 @@ export function initCatalogLiveFilter(): void {
         throw new Error('Catalog root missing in response');
       }
 
-      // Preserve horizontal scroll position of the mobile quick-category pill rail across swaps.
-      const prevMobileRailScroll =
-        root.querySelector<HTMLElement>('[data-catalog-mobile-cats="true"] nav')?.scrollLeft ?? 0;
+      // Preserve vertical scroll position inside the open mobile filter drawer across swaps.
+      const facetsEl = root.querySelector<HTMLElement>('[data-catalog-facets="true"]');
+      const prevFacetsScrollTop = facetsEl?.scrollTop ?? 0;
 
       swapRegion(
         root.querySelector('[data-catalog-hero="true"]'),
         incomingRoot.querySelector('[data-catalog-hero="true"]'),
+      );
+      swapRegion(
+        root.querySelector('[data-catalog-mobile-category="true"]'),
+        incomingRoot.querySelector('[data-catalog-mobile-category="true"]'),
       );
       swapRegion(
         root.querySelector('[data-catalog-controls="true"]'),
@@ -249,20 +265,20 @@ export function initCatalogLiveFilter(): void {
         incomingRoot.querySelector('[data-catalog-mobile-filter-badge="true"]'),
       );
       swapRegion(
-        root.querySelector('[data-catalog-facets="true"]'),
+        facetsEl,
         incomingRoot.querySelector('[data-catalog-facets="true"]'),
+      );
+      if (facetsEl && prevFacetsScrollTop > 0) {
+        facetsEl.scrollTop = prevFacetsScrollTop;
+      }
+      swapRegion(
+        root.querySelector('[data-catalog-mobile-drawer-footer="true"]'),
+        incomingRoot.querySelector('[data-catalog-mobile-drawer-footer="true"]'),
       );
       swapRegion(
         root.querySelector('[data-catalog-workspace="true"]'),
         incomingRoot.querySelector('[data-catalog-workspace="true"]'),
       );
-
-      const nextMobileRail = root.querySelector<HTMLElement>(
-        '[data-catalog-mobile-cats="true"] nav',
-      );
-      if (nextMobileRail && prevMobileRailScroll > 0) {
-        nextMobileRail.scrollLeft = prevMobileRailScroll;
-      }
 
       syncSearchFormState(incomingDoc, opts.syncSearchInput);
       syncHeadAndLocaleLinks(incomingDoc, window.location.origin);
@@ -336,11 +352,10 @@ export function initCatalogLiveFilter(): void {
       searchDebounceTimer = null;
     }
 
-    const clickedInsideMobilePanel = Boolean(target.closest('[data-toolbar-filter-panel="true"]'));
     void applyCatalogUpdate(safeUrl, {
       pushHistory: true,
       syncSearchInput: true,
-      closeMobileDrawer: clickedInsideMobilePanel,
+      closeMobileDrawer: false,
       fallbackToNavigation: true,
     });
   });
@@ -368,8 +383,9 @@ export function initCatalogLiveFilter(): void {
         window.clearTimeout(searchDebounceTimer);
       }
       const hasQuery = Boolean(searchInput.value.trim());
-      searchInput.classList.toggle('pr-9', hasQuery);
-      searchInput.classList.toggle('pr-4', !hasQuery);
+      searchInput.classList.toggle('pr-10', hasQuery);
+      searchInput.classList.toggle('pr-3', !hasQuery);
+      searchInput.classList.toggle('sm:pr-4', !hasQuery);
 
       searchDebounceTimer = window.setTimeout(() => {
         searchDebounceTimer = null;
@@ -385,16 +401,29 @@ export function initCatalogLiveFilter(): void {
     });
   }
 
-  // 3. Intercept Sort selector changes via event delegation (survives workspace DOM swaps).
+  // 3. Intercept Mobile Category Selector & Sort selector changes via event delegation.
   root.addEventListener('change', (event) => {
-    const select =
-      event.target instanceof HTMLSelectElement &&
-      event.target.matches('[data-auto-submit-select="true"]')
-        ? event.target
-        : null;
-    if (!select) return;
+    if (!(event.target instanceof HTMLSelectElement)) return;
 
-    const form = select.closest('form');
+    if (event.target.matches('[data-catalog-category-select="true"]')) {
+      const selectedOption = event.target.selectedOptions[0];
+      const safeUrl = parseSafeCatalogUrl(event.target.value, window.location.origin);
+      if (!safeUrl) return;
+      if (selectedOption?.dataset.fullNav === 'true') {
+        window.location.assign(safeUrl.href);
+        return;
+      }
+      void applyCatalogUpdate(safeUrl, {
+        pushHistory: true,
+        syncSearchInput: true,
+        closeMobileDrawer: false,
+        fallbackToNavigation: true,
+      });
+      return;
+    }
+
+    if (!event.target.matches('[data-auto-submit-select="true"]')) return;
+    const form = event.target.closest('form');
     if (!form) return;
     const safeUrl = buildCatalogFormUrl(form, window.location.origin);
     if (!safeUrl) return;

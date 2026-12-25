@@ -155,7 +155,13 @@ const heroBackgroundImage = resolveCategoryHeroImage(
 
 const sidebarFilterCount = (categoryParam ? 1 : 0) + (appFilter ? 1 : 0) + (chFilter ? 1 : 0);
 const hasActiveFilters = Boolean(queryFilter || sidebarFilterCount > 0);
+const hasMobileSecondaryChips = Boolean(queryFilter || appFilter || chFilter);
 const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: null, sort: 'default' });
+const isOddLastParent = (parentCategories.length + 1) % 2 === 1;
+const modelCountWord = !isId && catalog.products.length === 1 ? 'model' : copy.common.modelsWord;
+const mobileApplyLabel = isId
+  ? `Tampilkan ${catalog.products.length} ${modelCountWord}`
+  : `Show ${catalog.products.length} ${modelCountWord}`;
 ---
 
 {isDedicatedSoftwareShowcase ? (
@@ -212,12 +218,12 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
       />
     </div>
 
-    <PageSection surface="stone" spacing="none" containerClass="pt-5 pb-12 sm:pt-6 lg:pt-7 lg:pb-16">
+    <PageSection surface="stone" spacing="none" containerClass="pt-4 pb-16 sm:pt-6 lg:pt-7 lg:pb-16">
       <div data-search-toolbar-form="true">
-        <!-- Full-Width Top Command Bar: Wide Search + Mobile Filter Trigger + Sort + Grid/Specs Switcher -->
-        <div class="mb-4 rounded-lg border border-[rgb(29_29_31/8%)] bg-[var(--card)] p-2.5 dark:border-[var(--border)] sm:p-3 lg:mb-6">
-          <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3">
-            <!-- Search Form (stays mounted across live swaps so keyboard & cursor focus never drop) + Mobile Filter Trigger -->
+        <!-- Full-Width Top Command Bar: Wide Search + Mobile Category Selector + Sort + Grid/Specs Switcher -->
+        <div class="mb-3.5 rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 sm:p-3 lg:mb-6">
+          <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
+            <!-- Search Form (stays mounted across live swaps so keyboard & cursor focus never drop) -->
             <div class="flex min-w-0 flex-1 items-center gap-2">
               <form
                 method="GET"
@@ -245,9 +251,9 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                     type="search"
                     maxlength="80"
                     value={queryFilter}
-                    placeholder={isId ? 'Cari model, SKU, atau kata kunci…' : 'Search model, SKU, or keyword…'}
-                    class={`h-10 w-full rounded-full border border-[var(--border)] bg-[var(--surface-stone)] pl-10 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/75 transition-colors hover:border-[var(--foreground-muted)]/45 focus-visible:border-[var(--brand-accent)] focus-visible:bg-[var(--card)] focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden ${
-                      queryFilter ? 'pr-9' : 'pr-4'
+                    placeholder={isId ? 'Cari produk, model, atau SKU…' : 'Search products, model, or SKU…'}
+                    class={`h-10 w-full rounded-full border border-[var(--border)] bg-[var(--surface-stone)] pl-9 text-base text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/75 transition-colors hover:border-[var(--foreground-muted)]/45 focus-visible:border-[var(--brand-accent)] focus-visible:bg-[var(--card)] focus-visible:outline-none sm:pl-10 sm:text-sm [&::-webkit-search-cancel-button]:hidden ${
+                      queryFilter ? 'pr-10' : 'pr-3 sm:pr-4'
                     }`}
                   />
                   <button
@@ -275,7 +281,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                         data-catalog-nav="true"
                         aria-label={isId ? 'Hapus pencarian' : 'Clear search'}
                         title={isId ? 'Hapus pencarian' : 'Clear search'}
-                        class="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--card)] hover:text-[var(--foreground)]"
+                        class="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--card)] hover:text-[var(--foreground)]"
                       >
                         <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                           <path d="M4.5 4.5l7 7m0-7l-7 7" stroke-linecap="round" />
@@ -285,57 +291,98 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                   </div>
                 </div>
               </form>
+            </div>
 
-              <!-- Mobile Filter Drawer Trigger (collapsed by default so products stay above the fold) -->
-              <button
-                type="button"
-                data-toolbar-filter-toggle="true"
-                aria-expanded="false"
-                aria-controls="catalog-filter-panel"
-                class="group inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-stone)] px-3 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] aria-expanded:border-transparent aria-expanded:bg-[var(--foreground)] aria-expanded:text-[var(--background)] lg:hidden"
-              >
-                <svg
-                  class="h-3.5 w-3.5 shrink-0"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  aria-hidden="true"
-                >
-                  <path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" stroke-linecap="round" />
-                </svg>
-                <span>{copy.common.filter}</span>
-                <span data-catalog-mobile-filter-badge="true" class="contents">
-                  {sidebarFilterCount > 0 && (
-                    <span class="tabular-nums inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-accent)] px-1 text-xs font-bold leading-none text-white">
-                      {sidebarFilterCount}
-                    </span>
-                  )}
-                </span>
-                <svg
-                  class="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-aria-expanded:rotate-180"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  aria-hidden="true"
-                >
-                  <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
+            <!-- Visible Mobile Category Selector Dropdown (1 clean row, zero mid-word clipping, full hierarchy) -->
+            <div data-catalog-mobile-category="true" class="lg:hidden">
+              {!loadFailed && parentCategories.length > 0 && (
+                <div class="relative">
+                  <label for="cat-mobile-category" class="sr-only">
+                    {isId ? 'Pilih kategori produk' : 'Select product category'}
+                  </label>
+                  <svg
+                    class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground-muted)]"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="2.5" width="5" height="4.5" rx="1" />
+                    <rect x="9" y="2.5" width="5" height="4.5" rx="1" />
+                    <rect x="2" y="9" width="5" height="4.5" rx="1" />
+                    <rect x="9" y="9" width="5" height="4.5" rx="1" />
+                  </svg>
+                  <select
+                    id="cat-mobile-category"
+                    data-catalog-category-select="true"
+                    aria-label={isId ? 'Kategori produk' : 'Product category'}
+                    class="h-10 w-full cursor-pointer appearance-none rounded-full border border-[var(--border)] bg-[var(--surface-stone)] pl-9 pr-9 text-base font-medium text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/35 focus-visible:border-[var(--brand-accent)] focus-visible:bg-[var(--card)] focus-visible:outline-none sm:text-sm"
+                  >
+                    <option
+                      value={buildCatalogHref({ catSlug: null })}
+                      selected={!categoryParam}
+                    >
+                      {isId
+                        ? `Semua Kategori (${catalog.totalMatchingAllCategories})`
+                        : `All Categories (${catalog.totalMatchingAllCategories})`}
+                    </option>
+                    {parentCategories.map((cat) => {
+                      const isSoftwareLink = cat.slug === 'software';
+                      const children = childrenByParent.get(cat.slug) ?? [];
+                      const parentHref = isSoftwareLink
+                        ? localePath(locale, '/products/software')
+                        : buildCatalogHref({ catSlug: cat.slug });
+                      const countSuffix =
+                        isSoftwareLink && cat.productCount === 0
+                          ? ' (Suite)'
+                          : ` (${cat.productCount})`;
+                      return (
+                        <>
+                          <option
+                            value={parentHref}
+                            selected={categoryParam === cat.slug}
+                            data-full-nav={isSoftwareLink ? 'true' : undefined}
+                          >
+                            {`${cat.name}${countSuffix}`}
+                          </option>
+                          {children.map((child) => (
+                            <option
+                              value={buildCatalogHref({ catSlug: child.slug })}
+                              selected={categoryParam === child.slug}
+                            >
+                              {`↳ ${child.name} (${child.productCount})`}
+                            </option>
+                          ))}
+                        </>
+                      );
+                    })}
+                  </select>
+                  <svg
+                    class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground-muted)]"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              )}
             </div>
 
             <!-- Sort & Grid/Specs Controls (live-swapped on update so hidden params & active state stay synced) -->
             <div
               data-catalog-controls="true"
-              class="flex items-center justify-between gap-2.5 border-t border-[var(--surface-hairline)] pt-2.5 lg:shrink-0 lg:justify-end lg:border-t-0 lg:border-l lg:border-[var(--border)] lg:pt-0 lg:pl-3"
+              class="flex items-center justify-between gap-2.5 border-t border-[var(--surface-hairline)] pt-2 lg:shrink-0 lg:justify-end lg:border-t-0 lg:border-l lg:border-[var(--border)] lg:pt-0 lg:pl-3"
             >
               <p data-catalog-count="true" class="tabular-nums text-xs font-bold text-[var(--foreground)] lg:hidden">
                 {catalog.products.length}{' '}
-                <span class="font-medium text-[var(--foreground-muted)]">{copy.common.modelsWord}</span>
+                <span class="font-normal text-[var(--foreground-muted)]">{modelCountWord}</span>
               </p>
 
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2">
                 <!-- Sort Selector (intercepted live by catalog-live.ts; GET form fallback without JS) -->
                 <form method="GET" action={formAction} class="flex items-center gap-2">
                   {!categorySlug && categoryParam && (
@@ -346,7 +393,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                   {queryFilter && <input type="hidden" name="q" value={queryFilter} />}
                   {viewMode === 'list' && <input type="hidden" name="view" value="list" />}
 
-                  <label for="cat-sort" class="hidden text-xs font-medium text-[var(--foreground-muted)] sm:inline">
+                  <label for="cat-sort" class="hidden text-xs font-normal text-[var(--foreground-muted)] sm:inline">
                     {isId ? 'Urutkan:' : 'Sort:'}
                   </label>
                   <div class="relative">
@@ -355,7 +402,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                       name="sort"
                       data-auto-submit-select="true"
                       aria-label={isId ? 'Urutkan produk' : 'Sort products'}
-                      class="h-9 cursor-pointer appearance-none rounded-full border border-[var(--border)] bg-[var(--surface-stone)] pl-3.5 pr-8 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/35 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)] lg:h-10"
+                      class="h-9 cursor-pointer appearance-none rounded-full border border-[var(--border)] bg-[var(--surface-stone)] pl-3.5 pr-8 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/35 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--brand-accent)] lg:h-10"
                     >
                       <option value="default" selected={sortFilter === 'default'}>
                         {isId ? 'Unggulan' : 'Featured'}
@@ -392,10 +439,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                     aria-current={viewMode === 'grid' ? 'true' : undefined}
                     aria-label={isId ? 'Tampilan grid kartu' : 'Grid card view'}
                     title={isId ? 'Tampilan grid' : 'Grid view'}
-                    class={`inline-flex h-full items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
+                    class={`inline-flex h-full items-center gap-1.5 rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
                       viewMode === 'grid'
-                        ? 'bg-[var(--foreground)] text-[var(--background)]'
-                        : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+                        ? 'bg-[var(--foreground)] font-bold text-[var(--background)]'
+                        : 'font-medium text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                     }`}
                   >
                     <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -412,10 +459,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                     aria-current={viewMode === 'list' ? 'true' : undefined}
                     aria-label={isId ? 'Tampilan daftar spesifikasi' : 'Technical list view'}
                     title={isId ? 'Tampilan daftar spesifikasi' : 'Spec list view'}
-                    class={`inline-flex h-full items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
+                    class={`inline-flex h-full items-center gap-1.5 rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] ${
                       viewMode === 'list'
-                        ? 'bg-[var(--foreground)] text-[var(--background)]'
-                        : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
+                        ? 'bg-[var(--foreground)] font-bold text-[var(--background)]'
+                        : 'font-medium text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                     }`}
                   >
                     <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -429,19 +476,50 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
           </div>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8 xl:gap-10">
-          <!-- Architectural Left Filter Rail (hidden drawer on mobile until toggled; sticky elevated card on desktop) -->
+        <div class="grid gap-4 lg:grid-cols-12 lg:items-start lg:gap-8 xl:gap-10">
+          <!-- Mobile Bottom-Sheet Drawer (< 1024px) / Sticky Left Filter Rail (lg+) -->
           <aside
             id="catalog-filter-panel"
             data-toolbar-filter-panel="true"
+            data-toolbar-filter-drawer="true"
+            data-drawer-open="false"
             aria-label={isId ? 'Filter katalog produk' : 'Product catalog filters'}
-            class="hidden space-y-4 lg:sticky lg:top-24 lg:col-span-3 lg:block"
+            class="dmo-catalog-drawer fixed inset-0 z-50 hidden flex-col justify-end lg:sticky lg:inset-auto lg:top-24 lg:z-auto lg:col-span-3 lg:block lg:space-y-4"
           >
-            <div class="rounded-lg border border-[rgb(29_29_31/8%)] bg-[var(--card)] p-4 dark:border-[var(--border)] sm:p-5 xl:p-6">
-              <!-- Rail Header -->
-              <div data-catalog-desktop-header="true" class="mb-5 flex items-center justify-between gap-3 border-b border-[var(--surface-hairline)] pb-4">
+            <!-- Dimmed Backdrop Scrim (mobile bottom sheet only) -->
+            <div
+              data-toolbar-filter-backdrop="true"
+              aria-hidden="true"
+              class="dmo-catalog-drawer-backdrop absolute inset-0 lg:hidden"
+            ></div>
+
+            <!-- Sheet Panel (mobile) / Architectural Card (desktop) -->
+            <div
+              data-toolbar-filter-sheet="true"
+              class="dmo-catalog-drawer-sheet relative z-10 flex max-h-[84svh] flex-col overflow-hidden rounded-t-lg border-t border-[var(--border)] bg-[var(--card)] lg:max-h-none lg:overflow-visible lg:rounded-lg lg:border lg:p-5 xl:p-6"
+            >
+              <!-- Linear Activity Scanner along Sheet Top Edge during Live Mobile Filtering -->
+              <div
+                data-catalog-drawer-progress="true"
+                hidden
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] overflow-hidden bg-[var(--brand-accent)]/15 lg:hidden"
+              >
+                <div class="dmo-linear-scanner-bar h-full bg-[var(--brand-accent)]"></div>
+              </div>
+
+              <!-- Mobile Sheet Handle Indicator -->
+              <div class="flex shrink-0 justify-center pt-2.5 pb-1 lg:hidden" aria-hidden="true">
+                <span class="h-1 w-9 rounded-full bg-[var(--border)]"></span>
+              </div>
+
+              <!-- Pinned Header (Sheet Header on Mobile / Sidebar Header on Desktop) -->
+              <div
+                data-catalog-desktop-header="true"
+                class="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--surface-hairline)] px-5 py-3 lg:mb-5 lg:px-0 lg:pt-0 lg:pb-4"
+              >
                 <div class="flex items-center gap-2">
-                  <h2 class="dmo-eyebrow text-[var(--foreground)]">
+                  <h2 id="catalog-filter-heading" class="dmo-eyebrow text-[var(--foreground)]">
                     {copy.common.filter}
                   </h2>
                   {sidebarFilterCount > 0 && (
@@ -451,47 +529,63 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                   )}
                 </div>
 
-                {hasActiveFilters && (
-                  <a
-                    href={resetAllHref}
-                    data-catalog-nav="true"
-                    class="text-xs font-semibold text-[var(--brand-accent-hover)] transition-colors hover:underline"
+                <div class="flex items-center gap-3">
+                  {hasActiveFilters && (
+                    <a
+                      href={resetAllHref}
+                      data-catalog-nav="true"
+                      class="text-xs font-bold text-[var(--brand-accent-hover)] transition-colors hover:underline"
+                    >
+                      {copy.common.reset}
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    data-toolbar-filter-close="true"
+                    aria-label={isId ? 'Tutup filter' : 'Close filters'}
+                    title={isId ? 'Tutup' : 'Close'}
+                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-stone)] text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] lg:hidden"
                   >
-                    {copy.common.reset}
-                  </a>
-                )}
+                    <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M4.25 4.25l7.5 7.5m0-7.5l-7.5 7.5" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
-              <div data-catalog-facets="true" class="space-y-5 lg:space-y-6">
-                <!-- Category Hierarchy Facet with Live Counts -->
+              <div
+                data-catalog-facets="true"
+                class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-3.5 lg:space-y-6 lg:overflow-visible lg:p-0"
+              >
+                <!-- Category Hierarchy Facet (Compact 2-col tiles in mobile bottom sheet; hierarchical tree in desktop sidebar) -->
                 {catalog.categories.length > 0 && (
                   <nav aria-label={isId ? 'Filter kategori produk' : 'Filter by product category'}>
-                    <p class="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                    <p class="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)] lg:mb-2.5">
                       {isId ? 'Kategori Produk' : 'Product Category'}
                     </p>
-                    <ul class="space-y-1">
+                    <ul class="grid grid-cols-2 gap-1.5 lg:block lg:space-y-1">
                       <li>
                         <a
                           href={buildCatalogHref({ catSlug: null })}
                           data-catalog-nav="true"
                           aria-current={!categoryParam ? 'page' : undefined}
-                          class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                          class={`flex h-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-xs leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] lg:h-auto lg:border-0 lg:px-3 lg:py-2 lg:text-sm ${
                             !categoryParam
-                              ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
-                              : 'font-medium text-[var(--foreground)] hover:bg-[var(--surface-stone)]/75'
+                              ? 'border-[var(--brand-accent)] bg-[var(--surface-stone)] font-bold text-[var(--foreground)] lg:border-transparent'
+                              : 'border-[var(--border)] bg-[var(--card)] font-normal text-[var(--foreground)] hover:border-[var(--foreground)]/35 lg:border-transparent lg:bg-transparent lg:hover:bg-[var(--surface-stone)]/75'
                           }`}
                         >
                           <span class="flex min-w-0 items-center gap-2">
                             {!categoryParam && (
-                              <span class="h-3.5 w-[3px] shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                              <span class="hidden h-3.5 w-[3px] shrink-0 rounded-full bg-[var(--brand-accent)] lg:inline-block" aria-hidden="true"></span>
                             )}
-                            <span class="truncate">{isId ? 'Semua Produk' : 'All Products'}</span>
+                            <span class="lg:truncate">{isId ? 'Semua Produk' : 'All Products'}</span>
                           </span>
                           <span
-                            class={`tabular-nums shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold leading-none ${
+                            class={`tabular-nums shrink-0 rounded-full px-1.5 py-0.5 text-xs leading-none lg:px-2 ${
                               !categoryParam
-                                ? 'bg-[var(--foreground)] text-[var(--background)]'
-                                : 'text-[var(--foreground-muted)]'
+                                ? 'bg-[var(--foreground)] font-bold text-[var(--background)]'
+                                : 'font-normal text-[var(--foreground-muted)]'
                             }`}
                           >
                             {catalog.totalMatchingAllCategories}
@@ -499,51 +593,51 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                         </a>
                       </li>
 
-                      {parentCategories.map((cat) => {
+                      {parentCategories.map((cat, idx) => {
                         const isSoftwareLink = cat.slug === 'software';
                         const isActive = categoryParam === cat.slug;
+                        const isBranchActive = isActive || activeParentSlug === cat.slug;
                         const isEmpty = !isSoftwareLink && cat.productCount === 0 && !isActive;
                         const children = childrenByParent.get(cat.slug) ?? [];
+                        const spanFullMobile = isOddLastParent && idx === parentCategories.length - 1;
                         return (
-                          <li>
+                          <li class={spanFullMobile ? 'col-span-2 lg:col-span-1' : ''}>
                             <a
                               href={isSoftwareLink ? localePath(locale, '/products/software') : buildCatalogHref({ catSlug: cat.slug })}
                               data-catalog-nav={isSoftwareLink ? undefined : 'true'}
                               data-catalog-full-nav={isSoftwareLink ? 'true' : undefined}
                               aria-current={isActive ? 'page' : undefined}
-                              class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
-                                isActive
-                                  ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
+                              class={`flex h-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-xs leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] lg:h-auto lg:border-0 lg:px-3 lg:py-2 lg:text-sm ${
+                                isBranchActive
+                                  ? 'border-[var(--brand-accent)] bg-[var(--surface-stone)] font-bold text-[var(--foreground)] lg:border-transparent'
                                   : isEmpty
-                                    ? 'text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)]/60 hover:text-[var(--foreground-muted)]'
-                                    : 'font-medium text-[var(--foreground)] hover:bg-[var(--surface-stone)]/75'
+                                    ? 'border-[var(--border)]/60 bg-[var(--card)] text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)]/60 hover:text-[var(--foreground-muted)] lg:border-transparent lg:bg-transparent'
+                                    : 'border-[var(--border)] bg-[var(--card)] font-normal text-[var(--foreground)] hover:border-[var(--foreground)]/35 lg:border-transparent lg:bg-transparent lg:hover:bg-[var(--surface-stone)]/75'
                               }`}
                             >
                               <span class="flex min-w-0 items-center gap-2">
                                 {isActive && (
-                                  <span class="h-3.5 w-[3px] shrink-0 rounded-full bg-[var(--brand-accent)]" aria-hidden="true"></span>
+                                  <span class="hidden h-3.5 w-[3px] shrink-0 rounded-full bg-[var(--brand-accent)] lg:inline-block" aria-hidden="true"></span>
                                 )}
-                                <span class="truncate">{cat.name}</span>
+                                <span class="lg:truncate">{cat.name}</span>
                               </span>
                               <span
-                                class={`tabular-nums shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold leading-none ${
-                                  isActive
-                                    ? 'bg-[var(--foreground)] text-[var(--background)]'
+                                class={`tabular-nums shrink-0 rounded-full px-1.5 py-0.5 text-xs leading-none lg:px-2 ${
+                                  isBranchActive
+                                    ? 'bg-[var(--foreground)] font-bold text-[var(--background)]'
                                     : isEmpty
-                                      ? 'text-[var(--foreground-muted)]/45'
-                                      : 'text-[var(--foreground-muted)]'
+                                      ? 'font-normal text-[var(--foreground-muted)]/45'
+                                      : 'font-normal text-[var(--foreground-muted)]'
                                 }`}
                               >
                                 {isSoftwareLink && cat.productCount === 0
-                                  ? isId
-                                    ? 'Suite'
-                                    : 'Suite'
+                                  ? 'Suite'
                                   : cat.productCount}
                               </span>
                             </a>
 
                             {children.length > 0 && (
-                              <ul class="mt-1 ml-3.5 space-y-0.5 border-l border-[var(--border)] pl-2.5">
+                              <ul class="mt-1 ml-3.5 hidden space-y-0.5 border-l border-[var(--border)] pl-2.5 lg:block">
                                 {children.map((child) => {
                                   const isChildActive = categoryParam === child.slug;
                                   const isChildEmpty = child.productCount === 0 && !isChildActive;
@@ -555,10 +649,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                                         aria-current={isChildActive ? 'page' : undefined}
                                         class={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                                           isChildActive
-                                            ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
+                                            ? 'bg-[var(--surface-stone)] font-bold text-[var(--foreground)]'
                                             : isChildEmpty
                                               ? 'text-[var(--foreground-muted)]/50 hover:bg-[var(--surface-stone)]/60 hover:text-[var(--foreground-muted)]'
-                                              : 'text-[var(--foreground-muted)] hover:bg-[var(--surface-stone)]/75 hover:text-[var(--foreground)]'
+                                              : 'font-normal text-[var(--foreground-muted)] hover:bg-[var(--surface-stone)]/75 hover:text-[var(--foreground)]'
                                         }`}
                                       >
                                         <span class="flex min-w-0 items-center gap-2">
@@ -568,8 +662,8 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                                           <span class="truncate">{child.name}</span>
                                         </span>
                                         <span
-                                          class={`tabular-nums shrink-0 text-xs font-semibold ${
-                                            isChildActive ? 'text-[var(--foreground)]' : 'text-[var(--foreground-muted)]/75'
+                                          class={`tabular-nums shrink-0 text-xs ${
+                                            isChildActive ? 'font-bold text-[var(--foreground)]' : 'font-normal text-[var(--foreground-muted)]/75'
                                           }`}
                                         >
                                           {child.productCount}
@@ -584,18 +678,61 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                         );
                       })}
                     </ul>
+
+                    <!-- Compact Mobile Sub-Series Selector (shown inside drawer only when parent has sub-series) -->
+                    {activeSubSeries.length > 0 && (
+                      <div class="mt-2.5 rounded-md bg-[var(--surface-stone)]/75 p-2.5 lg:hidden">
+                        <p class="mb-1.5 text-xs font-medium text-[var(--foreground-muted)]">
+                          {isId ? 'Seri Produk' : 'Product Series'}
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                          <a
+                            href={buildCatalogHref({ catSlug: activeParentSlug })}
+                            data-catalog-nav="true"
+                            aria-current={categoryParam === activeParentSlug ? 'page' : undefined}
+                            class={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition-colors ${
+                              categoryParam === activeParentSlug
+                                ? 'bg-[var(--brand-accent)] font-bold text-white'
+                                : 'border border-[var(--border)] bg-[var(--card)] font-normal text-[var(--foreground)]'
+                            }`}
+                          >
+                            <span>{copy.common.all}</span>
+                          </a>
+                          {activeSubSeries.map((sub) => {
+                            const isSubActive = categoryParam === sub.slug;
+                            return (
+                              <a
+                                href={buildCatalogHref({ catSlug: sub.slug })}
+                                data-catalog-nav="true"
+                                aria-current={isSubActive ? 'page' : undefined}
+                                class={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition-colors ${
+                                  isSubActive
+                                    ? 'bg-[var(--brand-accent)] font-bold text-white'
+                                    : 'border border-[var(--border)] bg-[var(--card)] font-normal text-[var(--foreground)]'
+                                }`}
+                              >
+                                <span>{sub.name}</span>
+                                <span class={`tabular-nums ${isSubActive ? 'text-white/80' : 'text-[var(--foreground-muted)]'}`}>
+                                  {sub.productCount}
+                                </span>
+                              </a>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </nav>
                 )}
 
-                <!-- Application Environment Facet with Live Counts -->
+                <!-- Application Environment Facet (Compact 2-col tiles on mobile; vertical list on desktop) -->
                 <nav
                   aria-label={isId ? 'Filter lingkungan aplikasi' : 'Filter by application'}
-                  class={catalog.categories.length > 0 ? 'border-t border-[var(--surface-hairline)] pt-5' : ''}
+                  class={catalog.categories.length > 0 ? 'border-t border-[var(--surface-hairline)] pt-4 lg:pt-5' : ''}
                 >
-                  <p class="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                  <p class="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)] lg:mb-2.5">
                     {isId ? 'Lingkungan Aplikasi' : 'Application'}
                   </p>
-                  <ul class="space-y-1">
+                  <ul class="grid grid-cols-2 gap-1.5 lg:block lg:space-y-1">
                     {applicationOptions.map((opt) => {
                       const isActive = appFilter === opt.value;
                       const isEmpty = opt.count === 0 && !isActive && opt.value !== '';
@@ -605,18 +742,18 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                             href={buildCatalogHref({ app: opt.value || null })}
                             data-catalog-nav="true"
                             aria-current={isActive ? 'true' : undefined}
-                            class={`flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                            class={`flex h-full items-center justify-between gap-1.5 rounded-md border px-2.5 py-2 text-xs leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] lg:h-auto lg:gap-2 lg:border-0 lg:px-3 lg:py-2 lg:text-sm ${
                               isActive
-                                ? 'bg-[var(--surface-stone)] font-semibold text-[var(--foreground)]'
+                                ? 'border-[var(--brand-accent)] bg-[var(--surface-stone)] font-bold text-[var(--foreground)] lg:border-transparent'
                                 : isEmpty
-                                  ? 'text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)]/60 hover:text-[var(--foreground-muted)]'
-                                  : 'text-[var(--foreground-muted)] hover:bg-[var(--surface-stone)]/75 hover:text-[var(--foreground)]'
+                                  ? 'border-[var(--border)]/60 bg-[var(--card)] text-[var(--foreground-muted)]/55 hover:bg-[var(--surface-stone)]/60 hover:text-[var(--foreground-muted)] lg:border-transparent lg:bg-transparent'
+                                  : 'border-[var(--border)] bg-[var(--card)] font-normal text-[var(--foreground-muted)] hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)] lg:border-transparent lg:bg-transparent lg:hover:bg-[var(--surface-stone)]/75'
                             }`}
                           >
-                            <span class="flex min-w-0 items-center gap-2.5">
+                            <span class="flex min-w-0 items-center gap-2 lg:gap-2.5">
                               <span
                                 aria-hidden="true"
-                                class={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-xs border transition-colors ${
+                                class={`inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-xs border transition-colors lg:h-4 lg:w-4 ${
                                   isActive
                                     ? 'border-[var(--brand-accent)] bg-[var(--brand-accent)] text-white'
                                     : 'border-[var(--border)] bg-[var(--card)]'
@@ -628,11 +765,11 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                                   </svg>
                                 )}
                               </span>
-                              <span class="truncate">{opt.label}</span>
+                              <span class="lg:truncate">{opt.label}</span>
                             </span>
                             <span
-                              class={`tabular-nums shrink-0 text-xs font-semibold ${
-                                isActive ? 'text-[var(--foreground)]' : 'text-[var(--foreground-muted)]/75'
+                              class={`tabular-nums shrink-0 text-xs ${
+                                isActive ? 'font-bold text-[var(--foreground)]' : 'font-normal text-[var(--foreground-muted)]/75'
                               }`}
                             >
                               {opt.count}
@@ -648,9 +785,9 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                 {catalog.channelCounts.length > 0 && (
                   <nav
                     aria-label={isId ? 'Filter jumlah kanal keluaran' : 'Filter by output channels'}
-                    class="border-t border-[var(--surface-hairline)] pt-5"
+                    class="border-t border-[var(--surface-hairline)] pt-4 lg:pt-5"
                   >
-                    <p class="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                    <p class="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-[var(--foreground-muted)] lg:mb-2.5">
                       {isId ? 'Jumlah Kanal' : 'Output Channels'}
                     </p>
                     <div class="flex flex-wrap gap-1.5">
@@ -658,10 +795,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                         href={buildCatalogHref({ ch: null })}
                         data-catalog-nav="true"
                         aria-current={!chFilter ? 'true' : undefined}
-                        class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                        class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                           !chFilter
-                            ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-                            : 'border-[var(--border)] bg-[var(--surface-stone)] text-[var(--foreground-muted)] hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)]'
+                            ? 'border-transparent bg-[var(--foreground)] font-bold text-[var(--background)]'
+                            : 'border-[var(--border)] bg-[var(--surface-stone)] font-medium text-[var(--foreground-muted)] hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)]'
                         }`}
                       >
                         <span>{copy.common.all}</span>
@@ -673,10 +810,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                             href={buildCatalogHref({ ch: isActive ? null : opt.value })}
                             data-catalog-nav="true"
                             aria-current={isActive ? 'true' : undefined}
-                            class={`tabular-specs inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
+                            class={`tabular-specs inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
                               isActive
-                                ? 'border-transparent bg-[var(--brand-accent)] text-white'
-                                : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--foreground)]/35'
+                                ? 'border-transparent bg-[var(--brand-accent)] font-bold text-white'
+                                : 'border-[var(--border)] bg-[var(--card)] font-medium text-[var(--foreground)] hover:border-[var(--foreground)]/35'
                             }`}
                           >
                             <span>{opt.value} ch</span>
@@ -689,6 +826,24 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                     </div>
                   </nav>
                 )}
+              </div>
+
+              <!-- Pinned Bottom-Sheet Action Footer (live-swapped count + safe-area bottom inset) -->
+              <div
+                data-catalog-mobile-drawer-footer="true"
+                class="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--surface-hairline)] bg-[var(--card)] px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
+              >
+                <p class="tabular-nums text-xs text-[var(--foreground-muted)]">
+                  <strong class="font-bold text-[var(--foreground)]">{catalog.products.length}</strong>{' '}
+                  {modelCountWord}
+                </p>
+                <button
+                  type="button"
+                  data-toolbar-filter-close="true"
+                  class="dmo-btn inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[var(--brand-accent)] px-6 text-xs font-bold text-white transition-colors hover:bg-[var(--brand-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                >
+                  {mobileApplyLabel}
+                </button>
               </div>
             </div>
 
@@ -720,64 +875,6 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
             data-catalog-workspace="true"
             class="min-w-0 transition-opacity duration-150 lg:col-span-9"
           >
-            <!-- Mobile Quick-Category Swipe Rail (sits below collapsible mobile Filter drawer, directly above products) -->
-            <div data-catalog-mobile-cats="true">
-              {!loadFailed && parentCategories.length > 0 && (
-                <nav
-                  aria-label={isId ? 'Navigasi cepat kategori produk' : 'Quick product category filter'}
-                  class="dmo-no-scrollbar -mx-6 mb-4 flex snap-x items-center gap-2 overflow-x-auto px-6 pb-1 lg:hidden"
-                >
-                  <a
-                    href={buildCatalogHref({ catSlug: null })}
-                    data-catalog-nav="true"
-                    aria-current={!categoryParam ? 'page' : undefined}
-                    class={`inline-flex shrink-0 snap-start items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
-                      !categoryParam
-                        ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-                        : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--foreground)]/35'
-                    }`}
-                  >
-                    <span>{isId ? 'Semua' : 'All'}</span>
-                    <span
-                      class={`tabular-nums text-xs ${
-                        !categoryParam ? 'opacity-75' : 'text-[var(--foreground-muted)]'
-                      }`}
-                    >
-                      {catalog.totalMatchingAllCategories}
-                    </span>
-                  </a>
-
-                  {parentCategories.map((cat) => {
-                    const isSoftwareLink = cat.slug === 'software';
-                    const isBranchActive = categoryParam === cat.slug || activeParentSlug === cat.slug;
-                    return (
-                      <a
-                        href={isSoftwareLink ? localePath(locale, '/products/software') : buildCatalogHref({ catSlug: cat.slug })}
-                        data-catalog-nav={isSoftwareLink ? undefined : 'true'}
-                        data-catalog-full-nav={isSoftwareLink ? 'true' : undefined}
-                        aria-current={categoryParam === cat.slug ? 'page' : undefined}
-                        class={`inline-flex shrink-0 snap-start items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
-                          isBranchActive
-                            ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-                            : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--foreground)]/35'
-                        }`}
-                      >
-                        <span>{cat.name}</span>
-                        {!(isSoftwareLink && cat.productCount === 0) && (
-                          <span
-                            class={`tabular-nums text-xs ${
-                              isBranchActive ? 'opacity-75' : 'text-[var(--foreground-muted)]'
-                            }`}
-                          >
-                            {cat.productCount}
-                          </span>
-                        )}
-                      </a>
-                    );
-                  })}
-                </nav>
-              )}
-            </div>
             {loadFailed ? (
               <PublicStateCard
                 variant="unavailable"
@@ -792,20 +889,20 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
               />
             ) : (
               <>
-                <!-- Sub-Series Quick Navigation Strip (stays visible across parent & sibling child series) -->
+                <!-- Sub-Series Quick Navigation Strip (Desktop workspace; mobile uses the compact Bottom-Sheet Filter Drawer) -->
                 {activeSubSeries.length > 0 && (
-                  <div class="dmo-no-scrollbar -mx-6 mb-4 flex items-center gap-2 overflow-x-auto px-6 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
-                    <span class="shrink-0 text-xs font-semibold uppercase tracking-[0.11em] text-[var(--foreground-muted)]">
+                  <div class="mb-4 hidden flex-wrap items-center gap-2 lg:flex">
+                    <span class="shrink-0 text-xs font-medium uppercase tracking-[0.11em] text-[var(--foreground-muted)]">
                       {isId ? 'Seri:' : 'Series:'}
                     </span>
                     <a
                       href={buildCatalogHref({ catSlug: activeParentSlug })}
                       data-catalog-nav="true"
                       aria-current={categoryParam === activeParentSlug ? 'page' : undefined}
-                      class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                         categoryParam === activeParentSlug
-                          ? 'bg-[var(--brand-accent)] text-white'
-                          : 'border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--foreground)]/35'
+                          ? 'bg-[var(--brand-accent)] font-bold text-white'
+                          : 'border border-[var(--border)] bg-[var(--card)] font-medium text-[var(--foreground)] hover:border-[var(--foreground)]/35'
                       }`}
                     >
                       <span>{copy.common.all}</span>
@@ -817,10 +914,10 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                           href={buildCatalogHref({ catSlug: sub.slug })}
                           data-catalog-nav="true"
                           aria-current={isSubActive ? 'page' : undefined}
-                          class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          class={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                             isSubActive
-                              ? 'bg-[var(--brand-accent)] text-white'
-                              : 'border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--foreground)]/35'
+                              ? 'bg-[var(--brand-accent)] font-bold text-white'
+                              : 'border border-[var(--border)] bg-[var(--card)] font-medium text-[var(--foreground)] hover:border-[var(--foreground)]/35'
                           }`}
                         >
                           <span>{sub.name}</span>
@@ -837,12 +934,12 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                   </div>
                 )}
 
-                <!-- Compact Workspace Status Strip (model count & active filter chips) -->
+                <!-- Compact Workspace Status Strip (mobile hides category chip since Category dropdown already displays it; desktop shows full chips) -->
                 {(hasActiveFilters || catalog.products.length > 0) && (
-                  <div class={`mb-5 flex flex-wrap items-center justify-between gap-3 ${!hasActiveFilters ? 'hidden lg:flex' : ''}`}>
+                  <div class={`mb-4 flex flex-wrap items-center justify-between gap-3 lg:mb-5 ${!hasMobileSecondaryChips ? 'hidden lg:flex' : ''}`}>
                     <p class="tabular-nums hidden text-sm font-bold text-[var(--foreground)] lg:block">
                       {catalog.products.length}{' '}
-                      <span class="font-medium text-[var(--foreground-muted)]">{copy.common.modelsWord}</span>
+                      <span class="font-normal text-[var(--foreground-muted)]">{modelCountWord}</span>
                     </p>
 
                     {hasActiveFilters && (
@@ -852,7 +949,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                             href={buildCatalogHref({ catSlug: null })}
                             data-catalog-nav="true"
                             title={isId ? 'Hapus filter kategori' : 'Clear category filter'}
-                            class="group inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-semibold text-[var(--background)] transition-colors hover:opacity-90"
+                            class="group hidden items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-medium text-[var(--background)] transition-colors hover:opacity-90 lg:inline-flex"
                           >
                             <span>{activeCategoryName}</span>
                             <span aria-hidden="true" class="opacity-70 transition-opacity group-hover:opacity-100">×</span>
@@ -864,7 +961,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                             href={buildCatalogHref({ app: null })}
                             data-catalog-nav="true"
                             title={isId ? 'Hapus filter aplikasi' : 'Clear application filter'}
-                            class="group inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-semibold text-[var(--background)] transition-colors hover:opacity-90"
+                            class="group inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-medium text-[var(--background)] transition-colors hover:opacity-90"
                           >
                             <span>{activeAppLabel}</span>
                             <span aria-hidden="true" class="opacity-70 transition-opacity group-hover:opacity-100">×</span>
@@ -876,7 +973,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                             href={buildCatalogHref({ ch: null })}
                             data-catalog-nav="true"
                             title={isId ? 'Hapus filter kanal' : 'Clear channel filter'}
-                            class="tabular-specs group inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-semibold text-[var(--background)] transition-colors hover:opacity-90"
+                            class="tabular-specs group inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-medium text-[var(--background)] transition-colors hover:opacity-90"
                           >
                             <span>{chFilter} ch</span>
                             <span aria-hidden="true" class="opacity-70 transition-opacity group-hover:opacity-100">×</span>
@@ -888,7 +985,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                             href={buildCatalogHref({ q: null })}
                             data-catalog-nav="true"
                             title={isId ? 'Hapus kata kunci' : 'Clear search query'}
-                            class="group inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-semibold text-[var(--background)] transition-colors hover:opacity-90"
+                            class="group inline-flex items-center gap-1.5 rounded-full bg-[var(--foreground)] px-3 py-1 font-medium text-[var(--background)] transition-colors hover:opacity-90"
                           >
                             <span class="tabular-nums">“{queryFilter}”</span>
                             <span aria-hidden="true" class="opacity-70 transition-opacity group-hover:opacity-100">×</span>
@@ -898,7 +995,7 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                         <a
                           href={resetAllHref}
                           data-catalog-nav="true"
-                          class="ml-0.5 font-semibold text-[var(--brand-accent-hover)] transition-colors hover:underline"
+                          class="ml-0.5 font-bold text-[var(--brand-accent-hover)] transition-colors hover:underline"
                         >
                           {isId ? 'Hapus semua' : 'Clear all'}
                         </a>
@@ -916,13 +1013,13 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
                     actionLabel={copy.common.reset}
                   />
                 ) : viewMode === 'list' ? (
-                  <div class="space-y-4">
+                  <div class="space-y-3.5 sm:space-y-4">
                     {catalog.products.map((prod) => (
                       <ProductCard product={prod} locale={locale} layout="list" />
                     ))}
                   </div>
                 ) : (
-                  <div class="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3 lg:gap-6">
+                  <div class="grid gap-4 sm:grid-cols-2 sm:gap-5 2xl:grid-cols-3 lg:gap-6">
                     {catalog.products.map((prod) => (
                       <ProductCard product={prod} locale={locale} layout="grid" />
                     ))}
@@ -932,29 +1029,68 @@ const resetAllHref = buildCatalogHref({ catSlug: null, app: null, ch: null, q: n
             )}
           </div>
         </div>
+        <!-- Floating Mobile Filter FAB (circular bottom-right thumb zone; auto-hides over drawer & closing CTA) -->
+        <div
+          data-catalog-floating-filter="true"
+          data-visible="true"
+          data-hidden-by-drawer="false"
+          class="dmo-floating-filter pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex justify-end px-6 lg:hidden"
+        >
+          <button
+            type="button"
+            data-toolbar-filter-toggle="true"
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-controls="catalog-filter-panel"
+            aria-label={copy.common.filter}
+            title={copy.common.filter}
+            class="pointer-events-auto relative inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[var(--surface-charcoal)] text-white shadow-[0_10px_28px_rgb(9_9_10/34%)] transition-transform duration-150 active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+          >
+            <svg
+              class="h-5 w-5 shrink-0"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" stroke-linecap="round" />
+            </svg>
+            <span class="sr-only">{copy.common.filter}</span>
+            <span data-catalog-mobile-filter-badge="true" class="contents">
+              {sidebarFilterCount > 0 && (
+                <span class="tabular-nums absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-accent)] px-1 text-xs font-bold leading-none text-white ring-2 ring-white">
+                  {sidebarFilterCount}
+                </span>
+              )}
+            </span>
+          </button>
+        </div>
       </div>
     </PageSection>
 
-    <ClosingCtaSection
-      locale={locale}
-      surface="white"
-      spacing="closing"
-      eyebrow={isId ? 'Sampel Evaluasi & OEM' : 'Evaluation Samples & OEM'}
-      heading={
-        isId
-          ? 'Butuh Sampel Evaluasi atau Adaptasi Spesifikasi?'
-          : 'Need Evaluation Samples or Adapted Specs?'
-      }
-      description={
-        isId
-          ? 'Diskusikan kebutuhan daya, konektor I/O, atau paket CAD bersama tim sales engineering kami.'
-          : 'Discuss power rails, mechanical fitment, CAD packages, or volume pricing directly with our engineers.'
-      }
-      primaryHref={localePath(locale, '/contact?type=request_quote')}
-      primaryLabel={copy.common.requestQuote}
-      secondaryHref={localePath(locale, '/downloads')}
-      secondaryLabel={copy.nav.downloadsCenter}
-    />
+    <div data-catalog-closing-cta="true">
+      <ClosingCtaSection
+        locale={locale}
+        surface="white"
+        spacing="closing"
+        eyebrow={isId ? 'Sampel Evaluasi & OEM' : 'Evaluation Samples & OEM'}
+        heading={
+          isId
+            ? 'Butuh Sampel Evaluasi atau Adaptasi Spesifikasi?'
+            : 'Need Evaluation Samples or Adapted Specs?'
+        }
+        description={
+          isId
+            ? 'Diskusikan kebutuhan daya, konektor I/O, atau paket CAD bersama tim sales engineering kami.'
+            : 'Discuss power rails, mechanical fitment, CAD packages, or volume pricing directly with our engineers.'
+        }
+        primaryHref={localePath(locale, '/contact?type=request_quote')}
+        primaryLabel={copy.common.requestQuote}
+        secondaryHref={localePath(locale, '/downloads')}
+        secondaryLabel={copy.nav.downloadsCenter}
+      />
+    </div>
   </div>
 </PublicLayout>
 )}

@@ -681,10 +681,10 @@ html[data-public-theme='monochrome-blue'] .dmo-card-interactive:hover {
   background:
     linear-gradient(
       180deg,
-      rgb(9 9 10 / 58%) 0%,
-      rgb(9 9 10 / 14%) 34%,
-      rgb(9 9 10 / 58%) 70%,
-      rgb(9 9 10 / 84%) 100%
+      rgb(9 9 10 / 60%) 0%,
+      rgb(9 9 10 / 34%) 32%,
+      rgb(9 9 10 / 68%) 62%,
+      rgb(9 9 10 / 88%) 100%
     );
 }
 
@@ -1332,4 +1332,74 @@ html[data-public-theme='monochrome-blue'] .dmo-product-showcase-card:hover {
 .dmo-product-rail-dot[data-active='true'] .dmo-product-rail-pill {
   width: 1.75rem;
   background-color: var(--brand-accent);
+}
+
+/* Mobile Bottom-Sheet Filter Drawer (CatalogView < 1024px; desktop lg+ remains sticky sidebar) */
+@media (max-width: 1023px) {
+  @keyframes dmo-drawer-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dmo-sheet-rise {
+    from {
+      opacity: 0.92;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .dmo-catalog-drawer-backdrop {
+    background-color: var(--backdrop-scrim);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+
+  .dmo-catalog-drawer[data-drawer-open='true'] .dmo-catalog-drawer-backdrop {
+    animation: dmo-drawer-fade-in 180ms ease-out both;
+  }
+
+  .dmo-catalog-drawer[data-drawer-open='true'] .dmo-catalog-drawer-sheet {
+    box-shadow: 0 -16px 40px rgb(0 0 0 / 22%);
+    animation: dmo-sheet-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dmo-catalog-drawer[data-drawer-open='true'] .dmo-catalog-drawer-backdrop,
+    .dmo-catalog-drawer[data-drawer-open='true'] .dmo-catalog-drawer-sheet {
+      animation: none;
+    }
+  }
+}
+
+/* Floating Mobile Catalog Filter Button (glides smoothly away when drawer opens or closing CTA enters) */
+.dmo-floating-filter {
+  transition:
+    opacity 200ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dmo-floating-filter[data-visible='false'],
+.dmo-floating-filter[data-hidden-by-drawer='true'] {
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+}
+
+.dmo-floating-filter[data-visible='false'] button,
+.dmo-floating-filter[data-hidden-by-drawer='true'] button {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmo-floating-filter {
+    transition: none;
+  }
 }

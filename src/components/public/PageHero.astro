@@ -37,8 +37,8 @@ const containerSpacingClass =
   density === 'cinematic'
     ? 'flex min-h-[24rem] flex-col justify-end pt-[calc(4rem+72px)] pb-14 lg:min-h-[30rem] lg:pt-[calc(5.5rem+72px)] lg:pb-20'
     : safeBgImage
-      ? 'flex min-h-[16.5rem] flex-col justify-end pt-[calc(2.75rem+72px)] pb-11 lg:min-h-[20rem] lg:pt-[calc(3.5rem+72px)] lg:pb-14'
-      : 'pt-[calc(2.5rem+72px)] pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16';
+      ? 'flex min-h-[13.5rem] flex-col justify-end pt-[calc(1.75rem+72px)] pb-7 sm:min-h-[16.5rem] sm:pt-[calc(2.75rem+72px)] sm:pb-11 lg:min-h-[20rem] lg:pt-[calc(3.5rem+72px)] lg:pb-14'
+      : 'pt-[calc(1.75rem+72px)] pb-8 sm:pt-[calc(2.5rem+72px)] sm:pb-12 lg:pt-[calc(3rem+72px)] lg:pb-16';
 ---
 
 <section
@@ -83,7 +83,7 @@ const containerSpacingClass =
         )}
         {subtitle && (
           <p
-            class={`${maxWidth === '4xl' ? 'max-w-2xl' : 'max-w-xl'} mt-3.5 text-sm leading-relaxed text-white/85 sm:text-[15px]`}
+            class={`${maxWidth === '4xl' ? 'max-w-2xl' : 'max-w-xl'} mt-2.5 text-sm leading-normal text-white/85 sm:mt-3.5 sm:text-[15px] sm:leading-relaxed`}
           >
             {subtitle}
           </p>
@@ -96,7 +96,7 @@ const containerSpacingClass =
 </section>
 
 <div class="border-b border-[var(--surface-hairline)] bg-[var(--surface-stone)]">
-  <div class="dmo-container py-3">
+  <div class="dmo-container py-2 sm:py-3">
     <Breadcrumb locale={locale} items={breadcrumbs} />
   </div>
 </div>
