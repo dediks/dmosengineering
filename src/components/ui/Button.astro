@@ -11,6 +11,7 @@ export type ButtonVariant =
   | 'surface'
   | 'outline'
   | 'outline-accent'
+  | 'outline-destructive'
   | 'ghost'
   | 'link'
   | 'destructive'
@@ -104,6 +105,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--brand-paper)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   'outline-accent':
     'bg-transparent text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] hover:text-[var(--primary-foreground)] font-medium focus-visible:outline-[var(--brand-accent)]',
+  'outline-destructive':
+    'bg-transparent text-[var(--destructive)] border border-[var(--border)] hover:border-[var(--destructive)]/45 hover:bg-[var(--destructive-soft)] font-semibold focus-visible:outline-[var(--destructive)]',
   ghost:
     'bg-transparent text-[var(--foreground-muted)] border border-transparent hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] font-semibold focus-visible:outline-[var(--brand-accent)]',
   link:

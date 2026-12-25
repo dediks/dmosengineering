@@ -11,26 +11,36 @@ const { title, subtitle, backHref, backLabel, class: className = '' } = Astro.pr
 const hasActions = Astro.slots.has('actions');
 ---
 
-<header class={`mb-8 flex flex-wrap items-end justify-between gap-4 ${className}`.trim()}>
+<header class={`mb-6 flex flex-wrap items-end justify-between gap-4 ${className}`.trim()}>
   <div class="min-w-0">
     {
       backHref && backLabel && (
         <a
           href={backHref}
-          class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] hover:underline"
+          class="mb-2 inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 -ml-1.5 text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:border-[var(--border)] hover:bg-[var(--card)] hover:text-[var(--foreground)]"
         >
-          ← {backLabel}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            class="h-3.5 w-3.5 shrink-0"
+          >
+            <path d="M10 3.5 5.5 8 10 12.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{backLabel}</span>
         </a>
       )
     }
-    <h1
-      class={`${backHref ? 'mt-2 ' : ''}text-3xl font-bold tracking-tight text-[var(--foreground)]`}
-    >
+    <h1 class="text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-[1.625rem]">
       {title}
     </h1>
     {
       subtitle && (
-        <p class="mt-2 max-w-3xl text-sm text-[var(--foreground-muted)]">{subtitle}</p>
+        <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--foreground-muted)]">
+          {subtitle}
+        </p>
       )
     }
     <slot name="meta" />

@@ -71,55 +71,60 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
 
 <AdminLayout title="Sign in" sectionLabel="Back-Office">
   <section class="w-full" aria-labelledby="login-heading">
-    <AdminCard as="div" padding="lg" class="shadow-xs">
-      <div class="mb-5 flex items-center gap-3">
+    <div class="mb-6 flex flex-col items-center text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)]">
         <img
           src="/images/dmo-logo-hd.webp"
           alt="DMOS Engineering"
-          width="48"
-          height="48"
+          width="32"
+          height="32"
           decoding="async"
-          class="h-12 w-12 shrink-0 object-contain dark:hidden"
+          class="h-8 w-8 object-contain dark:hidden"
         />
         <img
           src="/images/dmo-logo-hd-light.webp"
           alt="DMOS Engineering"
-          width="48"
-          height="48"
+          width="32"
+          height="32"
           decoding="async"
-          class="hidden h-12 w-12 shrink-0 object-contain dark:block"
+          class="hidden h-8 w-8 object-contain dark:block"
         />
-        <span class="text-sm font-bold tracking-[0.08em] text-[var(--foreground)]">DMOS ENGINEERING</span>
       </div>
-      <h1 id="login-heading" class="text-2xl font-bold tracking-tight text-[var(--foreground)]">
-        Sign in
-      </h1>
-      <p class="mt-2 text-sm text-[var(--foreground-muted)]">
-        Internal access for DMOS Engineering staff only.
+      <p class="mt-3 font-[var(--font-brand)] text-xs tracking-[0.16em] text-[var(--foreground)]">
+        DMOS ENGINEERING
       </p>
+      <h1 id="login-heading" class="mt-2 text-2xl font-bold tracking-tight text-[var(--foreground)]">
+        Sign in to Admin Console
+      </h1>
+      <p class="mt-1 text-sm text-[var(--foreground-muted)]">
+        Internal access for authorized staff only.
+      </p>
+    </div>
 
+    <AdminCard as="div" padding="lg" class="shadow-[var(--shadow-panel)]">
       {
         errorMessage && (
           <FlashBanner
             tone="error"
             role="alert"
             message={errorMessage}
-            class="mt-5 mb-0"
+            class="mb-5"
           >
             {retryAfterSeconds > 0 && ` Retry in about ${Math.ceil(retryAfterSeconds / 60)} min.`}
           </FlashBanner>
         )
       }
 
-      <form method="POST" action="/admin/login" class="mt-6 space-y-5" autocomplete="on">
+      <form method="POST" action="/admin/login" class="space-y-4" autocomplete="on">
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <input type="hidden" name="next" value={safeNext} />
 
         <FormField
           id="login-email"
           name="email"
-          label="Email"
+          label="Work Email"
           type="email"
+          placeholder="name@dmosengineering.com"
           required
           maxlength="255"
           autocomplete="username"
@@ -130,15 +135,23 @@ const safeNext = nextValue !== '' && resolvePostLoginTarget(nextValue) === nextV
           name="password"
           label="Password"
           type="password"
+          placeholder="••••••••••••"
           required
           maxlength="128"
           autocomplete="current-password"
+          revealToggle
         />
 
-        <Button type="submit" variant="primary" size="lg" class="w-full" id="login-submit">
-          Sign in
-        </Button>
+        <div class="pt-1">
+          <Button type="submit" variant="primary" size="cta" class="w-full" id="login-submit">
+            Sign in
+          </Button>
+        </div>
       </form>
     </AdminCard>
+
+    <p class="mt-5 text-center text-xs text-[var(--foreground-muted)]">
+      Protected session · Audit-logged · No public indexing
+    </p>
   </section>
 </AdminLayout>

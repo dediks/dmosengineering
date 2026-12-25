@@ -2,11 +2,12 @@
 import { z } from 'astro/zod';
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
-import AdminCard from '../../../../components/admin/AdminCard.astro';
+import FilterBar from '../../../../components/admin/FilterBar.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import FormField from '../../../../components/admin/FormField.astro';
 import EmptyState from '../../../../components/admin/EmptyState.astro';
 import Pagination from '../../../../components/admin/Pagination.astro';
+import RowActionsMenu from '../../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../../components/ui/Badge.astro';
 import Button from '../../../../components/ui/Button.astro';
 import Table from '../../../../components/ui/Table.astro';
@@ -59,6 +60,7 @@ const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
 const statusFilter = (Astro.url.searchParams.get('statusFilter') ?? '').trim();
 const categoryParam = Astro.url.searchParams.get('categoryId') ?? '';
 const categoryId = z.uuid().safeParse(categoryParam).success ? categoryParam : '';
+const activeFilterCount = [query, statusFilter, categoryId].filter(Boolean).length;
 
 let items: ProductListItem[] = [];
 let total = 0;
@@ -92,7 +94,7 @@ const headers = [
   { label: 'Actions', align: 'right' as const },
 ];
 const statusBadge = (status: ProductListItem['status']) =>
-  status === 'published' ? 'eucalyptus' : status === 'archived' ? 'sage' : 'paper';
+  status === 'published' ? 'success' : status === 'archived' ? 'neutral' : 'paper';
 ---
 
 <AdminLayout title="Products" sectionLabel="Catalog">
@@ -100,20 +102,14 @@ const statusBadge = (status: ProductListItem['status']) =>
     title="Products"
     subtitle="Manage B2B engineering products, OEM modules, Dynamic Spec Builder tables, galleries, and datasheets."
   >
-    <Button slot="actions" href="/admin/catalog/products/new" variant="primary" size="md">
+    <Button slot="actions" href="/admin/catalog/products/new" variant="primary" size="sm">
       + New product
     </Button>
   </AdminPageHeader>
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
-  <AdminCard
-    as="form"
-    padding="sm"
-    method="GET"
-    action="/admin/catalog/products"
-    class="mb-6 flex flex-wrap items-end gap-3"
-  >
+  <FilterBar action="/admin/catalog/products" activeCount={activeFilterCount}>
     <FormField
       id="filter-q"
       name="q"
@@ -132,6 +128,7 @@ const statusBadge = (status: ProductListItem['status']) =>
       size="filter"
       labelTone="uppercase"
       label="Category"
+      class="min-w-44"
     >
       <option value="">All categories</option>
       {categoryOptions.map((opt) => (
@@ -145,17 +142,17 @@ const statusBadge = (status: ProductListItem['status']) =>
       size="filter"
       labelTone="uppercase"
       label="Status"
+      class="min-w-36"
     >
       <option value="">All statuses</option>
       <option value="published" selected={statusFilter === 'published'}>Published</option>
       <option value="draft" selected={statusFilter === 'draft'}>Draft</option>
       <option value="archived" selected={statusFilter === 'archived'}>Archived</option>
     </FormField>
-    <Button type="submit" variant="outline" size="md">Filter</Button>
-  </AdminCard>
+  </FilterBar>
 
   <div class="mb-3 flex items-baseline justify-between">
-    <h2 class="text-sm font-semibold uppercase tracking-wider text-[var(--foreground-muted)]">Catalog list</h2>
+    <h2 class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">Catalog list</h2>
     <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} products</span>
   </div>
 
@@ -163,44 +160,92 @@ const statusBadge = (status: ProductListItem['status']) =>
     loadFailed ? (
       <FlashBanner tone="info" message="Products are temporarily unavailable." />
     ) : items.length === 0 ? (
-      <EmptyState message="No products match the current filter." />
+      <EmptyState
+        message="No products match the current filter."
+        hint={activeFilterCount > 0 ? 'Try clearing or adjusting your active search filters.' : 'Create your first hardware product to populate the catalog.'}
+      >
+        <div slot="action">
+          {activeFilterCount > 0 ? (
+            <Button href="/admin/catalog/products" variant="outline" size="sm">Clear filters</Button>
+          ) : (
+            <Button href="/admin/catalog/products/new" variant="primary" size="sm">+ New product</Button>
+          )}
+        </div>
+      </EmptyState>
     ) : (
       <Table caption="Engineering products" headers={headers} dense>
         {items.map((item) => (
           <tr>
             <td class="px-3.5 py-2.5">
-              <a href={`/admin/catalog/products/${item.id}`} class="font-bold text-[var(--foreground)] hover:underline">
-                {item.nameEn}
-              </a>
-              <p class="tabular-specs text-xs text-[var(--foreground-muted)]">
-                {item.skuCode} · /{item.slug}
-              </p>
+              <div class="flex items-center gap-3">
+                <a
+                  href={`/admin/catalog/products/${item.id}`}
+                  aria-label={`Edit ${item.nameEn}`}
+                  class="dmo-media-checker flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)]"
+                >
+                  {item.heroMediaId ? (
+                    <img
+                      src={`/api/media/${item.heroMediaId}`}
+                      alt=""
+                      width="44"
+                      height="44"
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-contain p-0.5"
+                    />
+                  ) : (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      class="h-4 w-4 text-[var(--foreground-muted)]/60"
+                    >
+                      <path d="M12 2.8 4 7.2v9.6l8 4.4 8-4.4V7.2L12 2.8Z" />
+                      <path d="M4 7.2 12 11.6l8-4.4" />
+                      <path d="M12 11.6v9.6" />
+                    </svg>
+                  )}
+                </a>
+                <div class="min-w-0">
+                  <a href={`/admin/catalog/products/${item.id}`} class="block font-semibold text-[var(--foreground)] hover:text-[var(--brand-accent-text)] hover:underline">
+                    {item.nameEn}
+                  </a>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <p class="tabular-specs text-xs text-[var(--foreground-muted)]">
+                      {item.skuCode} · /{item.slug}
+                    </p>
+                    {item.isFeatured && (
+                      <Badge variant="accent" class="!px-1.5 !py-0 !text-[10px]">Featured</Badge>
+                    )}
+                  </div>
+                </div>
+              </div>
             </td>
             <td class="px-3.5 py-2.5 text-sm text-[var(--foreground)]">{item.categoryName}</td>
-            <td class="tabular-specs px-3.5 py-2.5 text-right">{item.specCount}</td>
-            <td class="tabular-specs px-3.5 py-2.5 text-right">{item.docCount}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right text-sm text-[var(--foreground-muted)]">{item.specCount}</td>
+            <td class="tabular-specs px-3.5 py-2.5 text-right text-sm text-[var(--foreground-muted)]">{item.docCount}</td>
             <td class="px-3.5 py-2.5 text-center">
               <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>
                 {item.hasIdTranslation ? 'EN+ID' : 'EN'}
               </Badge>
             </td>
             <td class="px-3.5 py-2.5 text-center">
-              <Badge variant={statusBadge(item.status)}>{item.status}</Badge>
+              <Badge variant={statusBadge(item.status)} dot>{item.status}</Badge>
             </td>
             <td class="px-3.5 py-2.5">
-              <div class="flex items-center justify-end gap-2">
-                <Button variant="outline" size="sm" href={`/admin/catalog/products/${item.id}`}>Edit</Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  type="button"
-                  dataOpenImpactModal={`delete-prod-${item.id}`}
-                  ariaHaspopup="dialog"
-                  ariaControls={`delete-prod-${item.id}`}
-                >
-                  Delete…
-                </Button>
-              </div>
+              <RowActionsMenu
+                id={`prod-${item.id}`}
+                entityLabel={item.nameEn}
+                primary={{ label: 'Edit', href: `/admin/catalog/products/${item.id}`, icon: 'edit' }}
+                items={[
+                  ...(item.status === 'published'
+                    ? [{ kind: 'link' as const, label: 'View live', href: `/products/${item.categorySlug}/${item.slug}`, icon: 'external' as const, external: true }]
+                    : []),
+                  { kind: 'modal', label: 'Delete…', modalId: `delete-prod-${item.id}`, icon: 'trash' },
+                ]}
+              />
             </td>
           </tr>
         ))}

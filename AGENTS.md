@@ -19,9 +19,9 @@ This file is the persistent architectural, UX, security, and workflow contract f
 - `src/db/**`: Drizzle table schemas, migrations (`drizzle/`), and seed scripts.
 
 ## 4. Brand Themes & Mandatory UX Rules
-- **Dual-Surface Brand Palette:**
+- **Unified Monochrome + Action Blue Brand Palette:**
   - **Public Showcase (`PublicLayout.astro`, `data-public-theme="monochrome-blue"`):** 95% neutral monochrome surfaces (`#FFFFFF`, `#ECECEF`, `#E0E0E5`, `#1D1D1F`, `#121213`) + 5% surgical Apple Action Blue (`#0071E3` primary, `#0066CC` hover/link, `#2997FF` on dark).
-  - **Admin CMS (`:root` / `.dark`):** Pascal Scandinavian Industrial + Soft Green accent `#A3D9B1` (hover `#8EC99D`, soft tint `#EAF5ED`) paired with Warm Ink `#332F29` (`8.31:1` WCAG AAA contrast), Warm Paper `#F4F4F4`, Nordic Jade `#B8C0A9`, Deep Sage `#70796B`, Deep Eucalyptus `#4A6353`, with full Light / Dark Mode support and zero theme flash.
+  - **Admin Console (`AdminLayout.astro`, `data-admin-theme="console"`, `:root` / `.dark`):** Aligned Clean Monochrome + Action Blue (`#0071E3` primary / `#FFFFFF` text `4.70:1` WCAG AA, `#0066CC` hover `5.56:1`, `#EEF5FF` / `#13233A` soft active tint, `#F5F5F7` light canvas / `#0B0B0D` dark canvas, `#FFFFFF` / `#141418` cards) paired with semantic Emerald/Amber/Red status indicators, full Light / Dark Mode support, collapsible desktop icon-rail sidebar, and zero theme/layout flash.
 - **Public Mobile & Card Design Invariants:**
   - **Prevent mobile scroll fatigue:** For multi-item showcase sections on mobile (`< 640px`), prefer compact horizontal snap-scroll peek rails (`snap-x snap-mandatory`, `auto-cols-[78%–82%]`) over long 1-column stacks of tall cards.
   - **Flat, shadow-free product cards:** Keep public showcase cards flat (`box-shadow: none`) with crisp borders and surface contrast—do not add drop-shadow elevation effects unless explicitly requested.

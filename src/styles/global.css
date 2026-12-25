@@ -35,101 +35,133 @@
   src: url('/fonts/lato-latin-700-normal.woff2') format('woff2');
 }
 
-/* Official Design Tokens — Pascal Audio Scandinavian Industrial + Soft Green (#A3D9B1) */
+/* Official Design Tokens — Unified DMOS Clean Monochrome + Action Blue (#0071E3) */
 :root {
   color-scheme: light;
 
-  --brand-ink: #332F29;
-  --foreground: #332F29;
-  --foreground-muted: #5C564E;
+  --brand-ink: #1D1D1F;
+  --foreground: #1D1D1F;
+  --foreground-muted: #5C5C60;
 
-  --brand-paper: #F4F4F4;
-  --background-muted: #F4F4F4;
+  --brand-paper: #F5F5F7;
+  --background-muted: #F5F5F7;
   --background: #FFFFFF;
   --card: #FFFFFF;
+  --admin-canvas: #F5F5F7;
+  --admin-sidebar: #FAFAFC;
 
   --brand-black: #000000;
   --brand-black-foreground: #FFFFFF;
 
-  --brand-accent: #A3D9B1;
-  --primary: #A3D9B1;
-  --primary-foreground: #332F29;
-  --brand-accent-hover: #8EC99D;
-  --brand-accent-soft: #EAF5ED;
-  --brand-accent-on-dark: #A3D9B1;
+  --brand-accent: #0071E3;
+  --primary: #0071E3;
+  --primary-foreground: #FFFFFF;
+  --brand-accent-hover: #0066CC;
+  --brand-accent-soft: #EEF5FF;
+  --brand-accent-text: #0055B3;
+  --brand-accent-on-dark: #3898FF;
 
-  --brand-jade: #B8C0A9;
-  --secondary: #B8C0A9;
-  --brand-jade-foreground: #332F29;
+  --brand-jade: #E8E8ED;
+  --secondary: #E8E8ED;
+  --brand-jade-foreground: #1D1D1F;
 
-  --brand-sage: #70796B;
-  --brand-eucalyptus: #4A6353;
+  --brand-sage: #6E6E73;
+  --brand-eucalyptus: #166534;
 
-  /* Dark obsidian-charcoal & warm editorial stone surfaces (cohesive warm temperature with #332F29 ink) */
-  --surface-charcoal: #1B1E1C;
-  --surface-charcoal-deep: #141614;
-  --surface-stone: #F5F3EE;
-  --surface-stone-deep: #ECE8E0;
-  --surface-hairline: rgb(51 47 41 / 7%);
-  --on-dark: #F4F6F4;
-  --on-dark-muted: #CED4D0;
+  /* Semantic Status Surfaces (Light) */
+  --status-success-bg: #ECFDF3;
+  --status-success-fg: #166534;
+  --status-success-border: #BBF7D0;
+  --status-success-dot: #16A34A;
 
-  --border: #DAD9D7;
-  --destructive: #C93B2B;
+  --status-warning-bg: #FFFBEB;
+  --status-warning-fg: #92400E;
+  --status-warning-border: #FDE68A;
+  --status-warning-dot: #D97706;
+
+  /* Dark obsidian-charcoal & crisp neutral stone surfaces */
+  --surface-charcoal: #121213;
+  --surface-charcoal-deep: #09090A;
+  --surface-stone: #F5F5F7;
+  --surface-stone-deep: #E8E8ED;
+  --surface-hairline: rgb(29 29 31 / 8%);
+  --on-dark: #F5F5F7;
+  --on-dark-muted: #A1A1A6;
+
+  --border: #E2E2E8;
+  --destructive: #D92D20;
+  --destructive-soft: #FEF3F2;
+  --destructive-border: #FECACA;
   --destructive-foreground: #FFFFFF;
 
   --radius: 0.75rem;
-  --shadow-panel: 0 14px 28px rgb(27 30 28 / 7%);
-  --shadow-card: 0 2px 10px rgb(51 47 41 / 4%), 0 1px 2px rgb(51 47 41 / 3%);
-  --shadow-card-hover: 0 20px 42px rgb(27 30 28 / 10%), 0 4px 12px rgb(51 47 41 / 5%);
-  --backdrop-scrim: rgb(27 30 28 / 44%);
+  --shadow-panel: 0 12px 28px rgb(0 0 0 / 6%), 0 2px 6px rgb(0 0 0 / 4%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 4%), 0 1px 3px rgb(0 0 0 / 2%);
+  --shadow-card-hover: 0 12px 28px rgb(0 0 0 / 8%), 0 2px 8px rgb(0 0 0 / 4%);
+  --backdrop-scrim: rgb(9 9 10 / 48%);
 }
 
 .dark {
   color-scheme: dark;
 
-  --brand-ink: #F4F4F4;
-  --foreground: #F4F4F4;
-  --foreground-muted: #B8B3AC;
+  --brand-ink: #F5F5F7;
+  --foreground: #F5F5F7;
+  --foreground-muted: #9E9EA8;
 
-  --brand-paper: #171614;
-  --background-muted: #171614;
-  --background: #0D0D0C;
-  --card: #141311;
+  --brand-paper: #1C1C22;
+  --background-muted: #1C1C22;
+  --background: #0B0B0D;
+  --card: #141418;
+  --admin-canvas: #0B0B0D;
+  --admin-sidebar: #101014;
 
   --brand-black: #000000;
   --brand-black-foreground: #FFFFFF;
 
-  --brand-accent: #A3D9B1;
-  --primary: #A3D9B1;
-  --primary-foreground: #332F29;
-  --brand-accent-hover: #B5E3C1;
-  --brand-accent-soft: #1E2D23;
-  --brand-accent-on-dark: #A3D9B1;
+  --brand-accent: #0071E3;
+  --primary: #0071E3;
+  --primary-foreground: #FFFFFF;
+  --brand-accent-hover: #005EC4;
+  --brand-accent-soft: #13233A;
+  --brand-accent-text: #6CB2FF;
+  --brand-accent-on-dark: #3898FF;
 
-  --brand-jade: #2A2F28;
-  --secondary: #2A2F28;
-  --brand-jade-foreground: #E7ECE0;
+  --brand-jade: #23232B;
+  --secondary: #23232B;
+  --brand-jade-foreground: #F5F5F7;
 
-  --brand-sage: #70796B;
-  --brand-eucalyptus: #35493C;
+  --brand-sage: #8E8E98;
+  --brand-eucalyptus: #166534;
 
-  --surface-charcoal: #1B1E1C;
-  --surface-charcoal-deep: #141614;
-  --surface-stone: #1C1B19;
-  --surface-stone-deep: #242320;
-  --surface-hairline: rgb(244 244 244 / 10%);
-  --on-dark: #F4F6F4;
-  --on-dark-muted: #CED4D0;
+  /* Semantic Status Surfaces (Dark) */
+  --status-success-bg: #0F291E;
+  --status-success-fg: #6EE7B7;
+  --status-success-border: #166534;
+  --status-success-dot: #34D399;
 
-  --border: rgba(244, 244, 244, 0.14);
-  --destructive: #E05243;
-  --destructive-foreground: #0D0D0C;
+  --status-warning-bg: #2A200B;
+  --status-warning-fg: #FCD34D;
+  --status-warning-border: #78350F;
+  --status-warning-dot: #FBBF24;
 
-  --shadow-panel: 0 16px 32px rgb(0 0 0 / 45%);
-  --shadow-card: 0 2px 10px rgb(0 0 0 / 28%), 0 1px 2px rgb(0 0 0 / 20%);
-  --shadow-card-hover: 0 20px 42px rgb(0 0 0 / 45%), 0 4px 12px rgb(0 0 0 / 25%);
-  --backdrop-scrim: rgb(0 0 0 / 68%);
+  --surface-charcoal: #121213;
+  --surface-charcoal-deep: #09090A;
+  --surface-stone: #18181D;
+  --surface-stone-deep: #222229;
+  --surface-hairline: rgb(255 255 255 / 9%);
+  --on-dark: #F5F5F7;
+  --on-dark-muted: #A1A1A6;
+
+  --border: rgba(255, 255, 255, 0.11);
+  --destructive: #F04438;
+  --destructive-soft: #2D1416;
+  --destructive-border: #7A271A;
+  --destructive-foreground: #FFFFFF;
+
+  --shadow-panel: 0 18px 38px rgb(0 0 0 / 55%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 1px 3px rgb(0 0 0 / 25%);
+  --shadow-card-hover: 0 16px 36px rgb(0 0 0 / 50%), 0 4px 12px rgb(0 0 0 / 30%);
+  --backdrop-scrim: rgb(0 0 0 / 70%);
 }
 
 /* Public Showcase Brand Theme — Architectural Monochrome (#1D1D1F / #FFFFFF / #ECECEF) + Apple Action Blue (#0071E3)
@@ -1424,4 +1456,112 @@ html[data-public-theme='monochrome-blue'] .dmo-product-showcase-card:hover {
   .dmo-floating-filter {
     transition: none;
   }
+}
+
+/* ============================================================================
+ * Admin Console Surfaces, Collapsible Icon Rail, Command Palette & Dropzone
+ * Scoped cleanly to `html[data-admin-theme='console']` so Public Showcase stays unaffected.
+ * ============================================================================ */
+
+dialog.dmo-command-dialog::backdrop {
+  background-color: rgb(9 9 11 / 52%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.dmo-admin-login-backdrop {
+  background-color: var(--admin-canvas);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgb(0 113 227 / 7%), transparent 52%),
+    linear-gradient(to right, var(--surface-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--surface-hairline) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+.dark .dmo-admin-login-backdrop {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgb(56 152 255 / 11%), transparent 52%),
+    linear-gradient(to right, var(--surface-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--surface-hairline) 1px, transparent 1px);
+}
+
+/* Collapsible Desktop Sidebar Rail (`>= 1024px`) — restored pre-paint with zero flicker */
+@media (min-width: 1024px) {
+  html[data-sidebar-collapsed='true'] [data-admin-sidebar='true'] {
+    width: 4.5rem;
+  }
+
+  html[data-sidebar-collapsed='true'] [data-sidebar-label='true'] {
+    display: none;
+  }
+
+  html[data-sidebar-collapsed='true'] [data-sidebar-group-heading='true'] {
+    height: 1px;
+    margin: 0.5rem 0.5rem 0.625rem;
+    padding: 0;
+    overflow: hidden;
+    text-indent: -9999px;
+    background-color: var(--border);
+  }
+
+  html[data-sidebar-collapsed='true'] [data-sidebar-brand-row='true'] {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  html[data-sidebar-collapsed='true'] [data-admin-nav-link='true'] {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  html[data-sidebar-collapsed='true'] [data-sidebar-badge] {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    height: 1rem;
+    min-width: 1rem;
+    padding-inline: 0.25rem;
+    font-size: 0.625rem;
+  }
+
+  html[data-sidebar-collapsed='true'] [data-sidebar-account-row='true'] {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  html[data-sidebar-collapsed='true'] [data-sidebar-logout-btn='true'] {
+    padding-inline: 0;
+  }
+
+  html[data-sidebar-collapsed='true'] [data-sidebar-collapse-icon='true'] {
+    transform: rotate(180deg);
+  }
+}
+
+/* Drag-and-drop File Uploader active drag highlight */
+[data-upload-dropzone='true'][data-drag-active='true'] {
+  border-color: var(--brand-accent);
+  background-color: var(--brand-accent-soft);
+}
+
+/* Media checkerboard studio frame for transparent WebP/PNG assets in Admin */
+.dmo-media-checker {
+  background-color: var(--brand-paper);
+  background-image:
+    linear-gradient(45deg, var(--surface-hairline) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--surface-hairline) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--surface-hairline) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--surface-hairline) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Command palette active keyboard row highlight */
+[data-cmd-item][data-cmd-active='true'] {
+  background-color: var(--brand-accent-soft);
+  color: var(--brand-accent-text);
+}
+
+html[data-admin-theme='console'] .dmo-table-frame {
+  border-radius: 0.75rem;
 }

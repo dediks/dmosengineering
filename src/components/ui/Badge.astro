@@ -3,6 +3,9 @@ export interface Props {
   variant?:
     | 'accent'
     | 'accent-solid'
+    | 'success'
+    | 'warning'
+    | 'neutral'
     | 'jade'
     | 'eucalyptus'
     | 'sage'
@@ -10,27 +13,51 @@ export interface Props {
     | 'dark-glass'
     | 'destructive'
     | 'mono';
+  dot?: boolean;
   class?: string;
 }
 
-const { variant = 'accent', class: className = '' } = Astro.props;
+const { variant = 'accent', dot = false, class: className = '' } = Astro.props;
 
 const variantClasses: Record<NonNullable<Props['variant']>, string> = {
   accent:
-    'bg-[var(--brand-accent-soft)] text-[var(--foreground)] border border-[var(--brand-accent)]/45',
-  'accent-solid': 'bg-[var(--brand-accent)] text-[var(--primary-foreground)] border border-transparent',
+    'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-text,var(--foreground))] border border-[var(--brand-accent)]/25',
+  'accent-solid':
+    'bg-[var(--brand-accent)] text-[var(--primary-foreground)] border border-transparent',
+  success:
+    'bg-[var(--status-success-bg)] text-[var(--status-success-fg)] border border-[var(--status-success-border)]',
+  warning:
+    'bg-[var(--status-warning-bg)] text-[var(--status-warning-fg)] border border-[var(--status-warning-border)]',
+  neutral:
+    'bg-[var(--brand-paper)] text-[var(--foreground-muted)] border border-[var(--border)]',
   jade: 'bg-[var(--brand-jade)] text-[var(--brand-jade-foreground)] border border-transparent',
-  eucalyptus: 'bg-[var(--brand-eucalyptus)] text-[#FFFFFF] border border-transparent',
+  eucalyptus:
+    'bg-[var(--status-success-bg)] text-[var(--status-success-fg)] border border-[var(--status-success-border)]',
   sage: 'bg-[var(--brand-sage)] text-[#FFFFFF] border border-transparent',
-  paper: 'bg-[var(--brand-paper)] text-[var(--foreground)] border border-[var(--border)]',
+  paper: 'bg-[var(--brand-paper)] text-[var(--foreground-muted)] border border-[var(--border)]',
   'dark-glass': 'bg-white/[0.08] text-white/90 border border-white/15',
   destructive:
-    'bg-[var(--destructive)]/12 text-[var(--destructive)] border border-[var(--destructive)]/35',
+    'bg-[var(--destructive-soft)] text-[var(--destructive)] border border-[var(--destructive-border)]',
   mono: 'tabular-specs bg-[var(--brand-paper)] text-[var(--foreground)] border border-[var(--border)] tracking-tight',
 };
 
+const dotClasses: Record<NonNullable<Props['variant']>, string> = {
+  accent: 'bg-[var(--brand-accent)]',
+  'accent-solid': 'bg-white',
+  success: 'bg-[var(--status-success-dot)]',
+  warning: 'bg-[var(--status-warning-dot)]',
+  neutral: 'bg-[var(--foreground-muted)]/60',
+  jade: 'bg-[var(--foreground-muted)]',
+  eucalyptus: 'bg-[var(--status-success-dot)]',
+  sage: 'bg-white/80',
+  paper: 'bg-[var(--foreground-muted)]/55',
+  'dark-glass': 'bg-white/80',
+  destructive: 'bg-[var(--destructive)]',
+  mono: 'bg-[var(--foreground-muted)]',
+};
+
 const classes = [
-  'inline-flex items-center gap-1.5 rounded-sm px-2.5 py-0.5 text-xs font-semibold leading-5',
+  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-semibold leading-5',
   variantClasses[variant],
   className,
 ]
@@ -39,5 +66,6 @@ const classes = [
 ---
 
 <span class={classes}>
+  {dot && <span aria-hidden="true" class={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClasses[variant]}`} />}
   <slot />
 </span>

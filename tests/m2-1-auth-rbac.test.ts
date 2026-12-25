@@ -48,7 +48,7 @@ import {
   validateSession,
 } from '../src/lib/auth/session.ts';
 import { setUserActive } from '../src/lib/auth/users.ts';
-import { getDashboardStats, getSidebarBadges } from '../src/lib/admin/dashboard.ts';
+import { formatAuditEvent, getDashboardStats, getSidebarBadges } from '../src/lib/admin/dashboard.ts';
 import { clearEphemeralSecretsForTests } from '../src/lib/security/secrets.ts';
 import { SlidingWindowRateLimiter } from '../src/lib/security/rate-limiter.ts';
 import { resolveRouteRateLimitPolicy } from '../src/lib/security/rate-limiter.ts';
@@ -508,9 +508,17 @@ describe('M2.1 — Role-Scoped Dashboard Stats', () => {
     await recordAuditLog(db, { action: 'test.dashboard' });
 
     const root = await getDashboardStats(db, 'super_admin');
+    expect(root.maintenanceEnabled).toBe(false);
     expect(root.catalog).not.toBeNull();
     expect(root.leads).toMatchObject({ inquiriesNew: 1, inquiriesTotal: 1 });
+    expect(root.leads?.recentInquiries).toHaveLength(1);
+    expect(root.leads?.recentInquiries[0]?.workEmailMasked).toBe('j***@acme.test');
+    expect(JSON.stringify(root)).not.toContain('jane@acme.test');
     expect(root.recentAudit?.length).toBeGreaterThan(0);
+    expect(root.recentAudit?.[0]?.actorName).toBe('System');
+
+    expect(formatAuditEvent('auth.login_success')).toEqual({ label: 'Admin signed in', tone: 'success' });
+    expect(formatAuditEvent('product.delete')).toEqual({ label: 'Deleted product', tone: 'destructive' });
 
     const editor = await getDashboardStats(db, 'editor');
     expect(editor.catalog).not.toBeNull();
@@ -527,6 +535,15 @@ describe('M2.1 — Role-Scoped Dashboard Stats', () => {
     expect(await getSidebarBadges(db, 'super_admin')).toEqual({ inquiriesNew: 1 });
     expect(await getSidebarBadges(db, 'sales')).toEqual({ inquiriesNew: 1 });
     expect(await getSidebarBadges(db, 'editor')).toEqual({ inquiriesNew: 0 });
+
+    // Maintenance Mode status surfaces cleanly in sidebar badges when enabled
+    await db.insert(schema.siteSettings).values({
+      key: 'maintenance_mode',
+      valueJson: { enabled: true },
+    });
+    expect(await getSidebarBadges(db, 'super_admin')).toEqual({ inquiriesNew: 1, maintenanceEnabled: true });
+    expect(await getSidebarBadges(db, 'editor')).toEqual({ inquiriesNew: 0, maintenanceEnabled: true });
+    await db.delete(schema.siteSettings).where(eq(schema.siteSettings.key, 'maintenance_mode'));
   });
 });
 
@@ -804,10 +821,10 @@ describe('M2.1 — Admin Page Rendering', () => {
     expect(html).not.toContain('>Users<');
     expect(html).not.toContain('animate-spin');
 
-    // Live inquiry badge renders for sales/super_admin with 99+ cap and active-state styling
+    // Live inquiry badge + maintenance pill + command palette + collapsible sidebar render cleanly
     const withBadge = await container.renderToResponse(AdminLayout, {
       request: new Request('http://127.0.0.1:4321/admin/sales/inquiries'),
-      props: { title: 'B2B Inquiries', sidebarBadges: { inquiriesNew: 120 } },
+      props: { title: 'B2B Inquiries', sidebarBadges: { inquiriesNew: 120, maintenanceEnabled: true } },
       locals: {
         cspNonce: 'n-badge',
         csrfToken: 'csrf.value',
@@ -815,6 +832,11 @@ describe('M2.1 — Admin Page Rendering', () => {
       },
     });
     const badgeHtml = await withBadge.text();
+    expect(badgeHtml).toContain('data-admin-theme="console"');
+    expect(badgeHtml).toContain('data-admin-sidebar-collapse="true"');
+    expect(badgeHtml).toContain('data-open-command-palette="true"');
+    expect(badgeHtml).toContain('data-admin-command-palette="true"');
+    expect(badgeHtml).toContain('data-topbar-maintenance="true"');
     expect(badgeHtml).toContain('data-sidebar-badge="inquiriesNew"');
     expect(badgeHtml).toContain('99+');
     expect(badgeHtml).toContain('aria-label="120 new inquiries"');

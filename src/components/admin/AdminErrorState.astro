@@ -16,8 +16,8 @@ const { code, title, description, requestedPath } = Astro.props;
 
 <section class="mx-auto max-w-xl py-10" aria-labelledby="admin-error-heading">
   <AdminCard padding="lg" class="space-y-5">
-    <div class="flex items-center gap-2.5">
-      <Badge variant={code === 403 ? 'destructive' : 'paper'}>{`HTTP ${code}`}</Badge>
+    <div class="flex items-center gap-2">
+      <Badge variant={code === 403 ? 'destructive' : 'neutral'} dot>{`HTTP ${code}`}</Badge>
       <Badge variant="jade">{code === 403 ? 'Access Restricted' : 'Route Not Found'}</Badge>
     </div>
 
@@ -35,7 +35,7 @@ const { code, title, description, requestedPath } = Astro.props;
       }
     </div>
 
-    <div class="flex flex-wrap items-center gap-3 pt-1">
+    <div class="flex flex-wrap items-center gap-2.5 pt-1">
       <Button href={ADMIN_ROUTES.dashboard} variant="primary" size="md">
         Return to Dashboard
       </Button>

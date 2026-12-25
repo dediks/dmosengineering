@@ -1,13 +1,23 @@
 /**
- * Progressive-enhancement controls for catalog CMS forms (`/admin/categories/*`,
- * `/admin/products/*`, `/admin/spec-groups`):
+ * Progressive-enhancement controls for catalog & content CMS editors:
  * - Accessible EN / ID locale tabs (all inputs stay in DOM so both locales submit together).
  * - Explicit slug generator button (never overwrites an existing slug implicitly while typing).
+ * - Live visual thumbnail previews for `MediaSelectField` dropdowns (strict UUID allow-list).
  * - Dynamic Spec Builder & Gallery repeaters powered by `<template>` cloning (zero `innerHTML`).
+ * - Sticky `EditorActionBar` unsaved-changes indicator (never auto-saves implicitly).
  * - Zero `alert()`, `confirm()`, `prompt()`, or Web Storage usage.
  */
 
 import { slugify } from '../lib/catalog/slug';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function notifyEditorDirty(node: Element | null): void {
+  const form = node?.closest('form');
+  if (form) {
+    form.dispatchEvent(new CustomEvent('dmo:editor-dirty', { bubbles: false }));
+  }
+}
 
 function initLocaleTabs(): void {
   const groups = document.querySelectorAll<HTMLElement>('[data-locale-tabs]');
@@ -61,8 +71,40 @@ function initSlugGenerators(): void {
       const generated = slugify(source.value);
       if (!generated) return;
       target.value = generated;
+      notifyEditorDirty(target);
       target.focus();
     });
+  });
+}
+
+function syncMediaPreview(select: HTMLSelectElement): void {
+  const wrapper = select.closest<HTMLElement>('[data-media-select-field="true"]');
+  if (!wrapper) return;
+  const img = wrapper.querySelector<HTMLImageElement>('[data-media-preview-img="true"]');
+  const empty = wrapper.querySelector<HTMLElement>('[data-media-preview-empty="true"]');
+  if (!img) return;
+
+  const value = select.value.trim();
+  if (UUID_RE.test(value)) {
+    img.src = `/api/media/${value}`;
+    const selectedOpt = select.selectedOptions[0];
+    img.alt = selectedOpt?.textContent?.trim() ?? '';
+    img.hidden = false;
+    if (empty) empty.hidden = true;
+  } else {
+    img.hidden = true;
+    img.removeAttribute('src');
+    img.alt = '';
+    if (empty) empty.hidden = false;
+  }
+}
+
+function initMediaPreviewSelects(root: ParentNode = document): void {
+  const selects = root.querySelectorAll<HTMLSelectElement>('select[data-media-preview-select="true"]');
+  selects.forEach((select) => {
+    if (select.dataset.boundMediaPreview === 'true') return;
+    select.dataset.boundMediaPreview = 'true';
+    select.addEventListener('change', () => syncMediaPreview(select));
   });
 }
 
@@ -84,8 +126,10 @@ function bindRowActions(row: HTMLElement, list: HTMLElement, updateEmpty: () => 
 
   const removeBtn = row.querySelector<HTMLButtonElement>('[data-row-remove]');
   removeBtn?.addEventListener('click', () => {
+    const form = row.closest('form');
     row.remove();
     updateEmpty();
+    notifyEditorDirty(form);
   });
 
   const upBtn = row.querySelector<HTMLButtonElement>('[data-row-move="up"]');
@@ -93,6 +137,7 @@ function bindRowActions(row: HTMLElement, list: HTMLElement, updateEmpty: () => 
     const prev = row.previousElementSibling;
     if (prev) {
       list.insertBefore(row, prev);
+      notifyEditorDirty(row);
       upBtn.focus();
     }
   });
@@ -102,6 +147,7 @@ function bindRowActions(row: HTMLElement, list: HTMLElement, updateEmpty: () => 
     const next = row.nextElementSibling;
     if (next) {
       list.insertBefore(next, row);
+      notifyEditorDirty(row);
       downBtn.focus();
     }
   });
@@ -143,7 +189,9 @@ function initRepeaters(): void {
       if (!row) return;
       list.appendChild(fragment);
       bindRowActions(row, list, updateEmpty);
+      initMediaPreviewSelects(row);
       updateEmpty();
+      notifyEditorDirty(row);
 
       const firstInput = row.querySelector<HTMLElement>('input, select, textarea');
       firstInput?.focus();
@@ -151,8 +199,39 @@ function initRepeaters(): void {
   });
 }
 
+function initEditorDirtyState(): void {
+  const bars = document.querySelectorAll<HTMLElement>('[data-editor-action-bar="true"]');
+  bars.forEach((bar) => {
+    const form = bar.closest('form');
+    if (!form || form.dataset.boundDirty === 'true') return;
+    form.dataset.boundDirty = 'true';
+
+    const indicator = bar.querySelector<HTMLElement>('[data-editor-dirty-indicator="true"]');
+    const dot = bar.querySelector<HTMLElement>('[data-editor-dirty-dot="true"]');
+    if (!indicator) return;
+
+    const markDirty = (): void => {
+      if (indicator.dataset.dirty === 'true') return;
+      indicator.dataset.dirty = 'true';
+      indicator.textContent = 'Unsaved changes';
+      indicator.classList.remove('text-[var(--foreground-muted)]');
+      indicator.classList.add('text-[var(--status-warning-fg)]');
+      if (dot) {
+        dot.classList.remove('bg-[var(--status-success-dot)]');
+        dot.classList.add('bg-[var(--status-warning-dot)]');
+      }
+    };
+
+    form.addEventListener('input', markDirty);
+    form.addEventListener('change', markDirty);
+    form.addEventListener('dmo:editor-dirty', markDirty);
+  });
+}
+
 if (typeof document !== 'undefined') {
   initLocaleTabs();
   initSlugGenerators();
+  initMediaPreviewSelects();
   initRepeaters();
+  initEditorDirtyState();
 }

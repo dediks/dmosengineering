@@ -6,6 +6,7 @@ import AdminCard from '../../../components/admin/AdminCard.astro';
 import FlashBanner from '../../../components/admin/FlashBanner.astro';
 import FormField from '../../../components/admin/FormField.astro';
 import EmptyState from '../../../components/admin/EmptyState.astro';
+import RowActionsMenu from '../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import Button from '../../../components/ui/Button.astro';
 import Table from '../../../components/ui/Table.astro';
@@ -107,11 +108,11 @@ const headers = [
     subtitle={'Canonical technical groups ("Same facts, same order") shared across all product datasheets and comparison matrices.'}
   />
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
-  <AdminCard class="mb-10">
+  <AdminCard class="mb-8">
     <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-lg font-bold text-[var(--foreground)]">
+      <h2 class="text-base font-bold text-[var(--foreground)]">
         {editing ? `Edit group: ${editing.code}` : 'Add specification group'}
       </h2>
       {editing && (
@@ -169,7 +170,7 @@ const headers = [
           mono
           class="min-w-0 flex-1"
         />
-        <Button type="submit" variant="primary" size="md" class="mt-[1.625rem] shrink-0">
+        <Button type="submit" variant="primary" size="md" class="mt-[1.625rem] !h-10 shrink-0">
           {editing ? 'Save' : 'Add'}
         </Button>
       </div>
@@ -195,21 +196,19 @@ const headers = [
             <td class="tabular-specs px-3.5 py-2.5 text-right">{group.sortOrder}</td>
             <td class="tabular-specs px-3.5 py-2.5 text-right">{group.usageCount}</td>
             <td class="px-3.5 py-2.5">
-              <div class="flex items-center justify-end gap-2">
-                <Button variant="outline" size="sm" href={`/admin/catalog/spec-groups?edit=${group.id}`}>
-                  Edit
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  type="button"
-                  dataOpenImpactModal={`delete-sg-${group.id}`}
-                  ariaHaspopup="dialog"
-                  ariaControls={`delete-sg-${group.id}`}
-                >
-                  {group.blockedDelete ? 'In use…' : 'Delete…'}
-                </Button>
-              </div>
+              <RowActionsMenu
+                id={`sg-${group.id}`}
+                entityLabel={group.nameEn}
+                primary={{ label: 'Edit', href: `/admin/catalog/spec-groups?edit=${group.id}`, icon: 'edit' }}
+                items={[
+                  {
+                    kind: 'modal',
+                    label: group.blockedDelete ? 'In use…' : 'Delete…',
+                    modalId: `delete-sg-${group.id}`,
+                    icon: 'trash',
+                  },
+                ]}
+              />
             </td>
           </tr>
         ))}

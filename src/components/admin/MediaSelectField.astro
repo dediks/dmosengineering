@@ -1,0 +1,135 @@
+---
+import type { MediaOption } from '../../lib/catalog/products';
+
+/**
+ * Reusable media selector with live visual thumbnail preview (`/api/media/<uuid>`).
+ * Used across Product Hero, Gallery slots, Category Cover, Solution Hero, and Article Cover.
+ * Security: strictly validates UUID format on both SSR and client (`catalog-admin.ts`), zero `innerHTML`.
+ */
+export interface Props {
+  id: string;
+  name: string;
+  label: string;
+  value?: string;
+  options: readonly MediaOption[];
+  emptyLabel?: string;
+  required?: boolean;
+  compact?: boolean;
+  error?: string;
+  showUploadHint?: boolean;
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  value = '',
+  options,
+  emptyLabel = '— None —',
+  required = false,
+  compact = false,
+  error,
+  showUploadHint = false,
+  class: className = '',
+} = Astro.props;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const safeSelectedId = UUID_RE.test(value) ? value : '';
+const selectedMedia = safeSelectedId ? options.find((m) => m.id === safeSelectedId) ?? null : null;
+const thumbSize = compact ? 'h-12 w-16' : 'h-16 w-24';
+const selectHeight = compact ? 'h-9' : 'h-10';
+---
+
+<div class={className} data-media-select-field="true">
+  <div class="flex items-baseline justify-between gap-2">
+    <label
+      for={id}
+      class={compact ? 'block text-xs font-semibold text-[var(--foreground)]' : 'block text-[13px] font-semibold text-[var(--foreground)]'}
+    >
+      {label}
+    </label>
+    {
+      showUploadHint && (
+        <a
+          href="/admin/assets/media"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[11px] font-semibold text-[var(--brand-accent-text,var(--brand-accent))] hover:underline"
+        >
+          Media Library ↗
+        </a>
+      )
+    }
+  </div>
+
+  <div class={`${compact ? 'mt-1' : 'mt-1.5'} flex items-center gap-2.5`.trim()}>
+    <div
+      class={`dmo-media-checker relative flex ${thumbSize} shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)]`}
+    >
+      <img
+        data-media-preview-img="true"
+        src={safeSelectedId ? `/api/media/${safeSelectedId}` : undefined}
+        alt={selectedMedia?.altEn || selectedMedia?.originalFilename || ''}
+        loading="lazy"
+        decoding="async"
+        hidden={!safeSelectedId}
+        class="h-full w-full object-contain p-0.5"
+      />
+      <span
+        data-media-preview-empty="true"
+        hidden={Boolean(safeSelectedId)}
+        aria-hidden="true"
+        class="text-[var(--foreground-muted)]/60"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8.5" cy="9.5" r="1.5" />
+          <path d="m21 15-5-4.5L7 19" />
+        </svg>
+      </span>
+    </div>
+
+    <div class="relative min-w-0 flex-1">
+      <select
+        id={id}
+        name={name}
+        required={required}
+        data-media-preview-select="true"
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        class={`w-full cursor-pointer appearance-none rounded-lg border bg-[var(--background)] pl-3 pr-9 text-sm text-[var(--foreground)] transition-[border-color,box-shadow] duration-150 hover:border-[var(--foreground-muted)]/40 focus-visible:border-[var(--brand-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/20 ${selectHeight} ${
+          error ? 'border-[var(--destructive)]' : 'border-[var(--border)]'
+        }`}
+      >
+        <option value="">{emptyLabel}</option>
+        {
+          options.map((m) => (
+            <option value={m.id} selected={value === m.id}>
+              {m.originalFilename}
+              {m.width && m.height ? ` (${m.width}×${m.height})` : ''}
+            </option>
+          ))
+        }
+      </select>
+      <svg
+        class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground-muted)]"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+
+  {
+    error && (
+      <p id={`${id}-error`} class="mt-1 text-xs font-semibold text-[var(--destructive)]">
+        {error}
+      </p>
+    )
+  }
+</div>

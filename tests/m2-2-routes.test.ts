@@ -398,10 +398,12 @@ describe('M2.2 — Static Security & UX Checks', () => {
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^\s*\/\/.*$/gm, '');
 
-  it('client uploader: no innerHTML/alert/spinner/web-storage; CSRF via header; progress then activity bar', () => {
+  it('client uploader: no innerHTML/alert/spinner/web-storage/blob-URLs; CSRF via header; progress then activity bar', () => {
     const script = read('src/scripts/uploader.ts');
     expect(script).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|alert\(|confirm\(|prompt\(/);
     expect(script).not.toMatch(/localStorage|sessionStorage|spinner/i);
+    expect(script).not.toContain('createObjectURL');
+    expect(script).toContain('readAsDataURL');
     expect(script).toContain("setRequestHeader('X-CSRF-Token'");
     expect(script).toContain('xhr.upload.addEventListener(\'progress\'');
     expect(script).toContain('showProcessing');

@@ -3,6 +3,7 @@ import { z } from 'astro/zod';
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
 import AdminCard from '../../../../components/admin/AdminCard.astro';
+import AdminActionIcon from '../../../../components/admin/AdminActionIcon.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import FormField from '../../../../components/admin/FormField.astro';
 import Badge from '../../../../components/ui/Badge.astro';
@@ -100,14 +101,15 @@ if (!loadError && detail && Astro.request.method === 'POST') {
     {detail && (
       <Button
         slot="actions"
-        variant="destructive"
+        variant="outline-destructive"
         size="sm"
         type="button"
         dataOpenImpactModal="delete-inquiry"
         ariaHaspopup="dialog"
         ariaControls="delete-inquiry"
       >
-        Delete inquiry…
+        <AdminActionIcon name="trash" />
+        <span>Delete inquiry…</span>
       </Button>
     )}
   </AdminPageHeader>
@@ -116,13 +118,13 @@ if (!loadError && detail && Astro.request.method === 'POST') {
 
   {!loadError && detail && (
     <>
-      {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+      {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
       <div class="grid gap-6 lg:grid-cols-3">
         <AdminCard class="space-y-4 lg:col-span-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-            <h2 class="text-lg font-bold text-[var(--foreground)]">{detail.companyName}</h2>
-            <Badge variant={detail.emailNotifiedAt ? 'eucalyptus' : 'paper'}>
+            <h2 class="text-base font-bold text-[var(--foreground)]">{detail.companyName}</h2>
+            <Badge variant={detail.emailNotifiedAt ? 'success' : 'neutral'} dot>
               {detail.emailNotifiedAt ? 'Email notified' : 'No SMTP alert sent'}
             </Badge>
           </div>
@@ -145,7 +147,7 @@ if (!loadError && detail && Astro.request.method === 'POST') {
         </AdminCard>
 
         <AdminCard>
-          <h2 class="mb-4 text-lg font-bold text-[var(--foreground)]">Sales Workflow</h2>
+          <h2 class="mb-4 text-base font-bold text-[var(--foreground)]">Sales Workflow</h2>
           <form method="POST" action={`/admin/sales/inquiries/${detail.id}`} class="space-y-4">
             <input type="hidden" name="csrf_token" value={csrfToken} />
 

@@ -52,7 +52,7 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.updateSettings({ companyProfile: parsed.data }, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/system/settings?status=saved', 303);
+        return Astro.redirect('/admin/system/settings?status=saved&tab=company', 303);
       }
     } else if (section === 'seo') {
       const parsed = seoDefaultsSettingSchema.safeParse({
@@ -67,7 +67,7 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.updateSettings({ seoDefaults: parsed.data }, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/system/settings?status=saved', 303);
+        return Astro.redirect('/admin/system/settings?status=saved&tab=seo', 303);
       }
     } else if (section === 'routing') {
       const parsed = inquiryRoutingSettingSchema.safeParse({
@@ -82,14 +82,14 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.updateSettings({ inquiryRouting: parsed.data }, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/system/settings?status=saved', 303);
+        return Astro.redirect('/admin/system/settings?status=saved&tab=routing', 303);
       }
     } else if (section === 'maintenance_toggle') {
       const toggleAction = formString(form, 'toggleAction');
       const enable = toggleAction === 'enable';
       await operationsRuntime.setMaintenanceEnabled(enable, { userId: user.id, ipAddress });
       return Astro.redirect(
-        `/admin/system/settings?status=${enable ? 'maintenance_enabled' : 'maintenance_disabled'}`,
+        `/admin/system/settings?status=${enable ? 'maintenance_enabled' : 'maintenance_disabled'}&tab=maintenance`,
         303,
       );
     } else if (section === 'maintenance_content') {
@@ -108,7 +108,7 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 422;
       } else {
         await operationsRuntime.updateMaintenanceContent(parsed.data, { userId: user.id, ipAddress });
-        return Astro.redirect('/admin/system/settings?status=saved', 303);
+        return Astro.redirect('/admin/system/settings?status=saved&tab=maintenance', 303);
       }
     } else if (section === 'maintenance_key_generate') {
       const generated = generateMaintenancePreviewKey();
@@ -180,6 +180,19 @@ const hasBypassKey = Boolean(maintenance.bypassKeyHash && maintenance.bypassKeyV
 const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
   ? maintenance.bypassKeyUpdatedAt.slice(0, 16).replace('T', ' ') + ' UTC'
   : null;
+
+const rawTab = Astro.url.searchParams.get('tab') ?? '';
+const activeTab = ['maintenance', 'company', 'seo', 'routing'].includes(rawTab)
+  ? rawTab
+  : 'maintenance';
+const settingsTabs = [
+  { id: 'maintenance', label: 'Maintenance & Access' },
+  { id: 'company', label: 'Company Profile' },
+  { id: 'seo', label: 'SEO Defaults' },
+  { id: 'routing', label: 'Inquiry Routing' },
+] as const;
+const tabBtnClass =
+  'cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold text-[var(--foreground-muted)] transition-all hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] aria-selected:bg-[var(--card)] aria-selected:text-[var(--foreground)] aria-selected:shadow-xs';
 ---
 
 <AdminLayout title="Site Settings" sectionLabel="System">
@@ -188,16 +201,16 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
     subtitle="Global company profile, SEO defaults, B2B inquiry notification routing, and Maintenance Mode controls. SMTP credentials remain strictly in server environment variables."
   />
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
   {oneTimeGeneratedKey && (
     <div
       role="status"
-      class="mb-6 rounded-2xl border border-[var(--brand-eucalyptus)]/40 bg-[var(--brand-accent-soft)] p-5 text-[var(--foreground)]"
+      class="mb-6 rounded-xl border border-[var(--status-success-border)] bg-[var(--status-success-bg)] p-5 text-[var(--foreground)]"
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-[var(--brand-eucalyptus)]">
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--status-success-fg)]">
             One-Time Preview Access Key (Not Stored in Plaintext)
           </p>
           <p class="mt-1 text-xs text-[var(--foreground-muted)]">
@@ -215,38 +228,70 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
       </div>
       <div
         id="generated-maintenance-key"
-        class="tabular-specs mt-3 select-all rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 font-mono text-sm font-bold tracking-wider text-[var(--foreground)]"
+        class="tabular-specs mt-3 select-all rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3 font-mono text-sm font-bold tracking-wider text-[var(--foreground)]"
       >
         {oneTimeGeneratedKey}
       </div>
     </div>
   )}
 
-  <div class="space-y-8">
-    <!-- Maintenance Mode & Stakeholder Preview Access -->
-    <AdminCard class="space-y-6">
-      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h2 class="text-lg font-bold text-[var(--foreground)]">Maintenance Mode &amp; Preview Access</h2>
-            <span
-              class={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                maintenance.enabled
-                  ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                  : 'bg-[var(--brand-accent-soft)] text-[var(--brand-ink)]'
-              }`}
-            >
+  <div data-admin-tabs="true" class="space-y-6">
+    <!-- Horizontal Settings Tabs -->
+    <div
+      role="tablist"
+      aria-label="Settings sections"
+      class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--brand-paper)] p-1"
+    >
+      {settingsTabs.map((tab) => {
+        const selected = activeTab === tab.id;
+        return (
+          <button
+            type="button"
+            role="tab"
+            id={`settings-tab-${tab.id}`}
+            aria-selected={selected ? 'true' : 'false'}
+            aria-controls={`settings-panel-${tab.id}`}
+            tabindex={selected ? 0 : -1}
+            data-section-tab={tab.id}
+            class={tabBtnClass}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- Tab 1: Maintenance Mode & Stakeholder Preview Access -->
+    <div
+      id="settings-panel-maintenance"
+      role="tabpanel"
+      aria-labelledby="settings-tab-maintenance"
+      data-section-panel="maintenance"
+      hidden={activeTab !== 'maintenance'}
+    >
+      <AdminCard class="space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-base font-bold text-[var(--foreground)]">Maintenance Mode &amp; Preview Access</h2>
               <span
-                class={`h-2 w-2 rounded-full ${maintenance.enabled ? 'bg-amber-500' : 'bg-emerald-600'}`}
-                aria-hidden="true"
-              ></span>
-              {maintenance.enabled ? 'Active · HTTP 503' : 'Off · Site Live'}
-            </span>
+                class={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-semibold ${
+                  maintenance.enabled
+                    ? 'border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-fg)]'
+                    : 'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-fg)]'
+                }`}
+              >
+                <span
+                  class={`h-1.5 w-1.5 rounded-full ${maintenance.enabled ? 'bg-[var(--status-warning-dot)]' : 'bg-[var(--status-success-dot)]'}`}
+                  aria-hidden="true"
+                ></span>
+                {maintenance.enabled ? 'Active · HTTP 503' : 'Off · Site Live'}
+              </span>
+            </div>
+            <p class="mt-1 text-sm text-[var(--foreground-muted)]">
+              Temporarily serve an SEO-safe HTTP 503 maintenance screen to public visitors while keeping <code>/admin</code> open and allowing invited reviewers to unlock the site with a Preview Access Key.
+            </p>
           </div>
-          <p class="mt-1 text-sm text-[var(--foreground-muted)]">
-            Temporarily serve an SEO-safe HTTP 503 maintenance screen to public visitors while keeping <code>/admin</code> open and allowing invited reviewers to unlock the site with a Preview Access Key.
-          </p>
-        </div>
 
         <div class="flex flex-wrap items-center gap-2">
           {maintenance.enabled && (
@@ -326,6 +371,7 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
               minlength="8"
               maxlength="128"
               autocomplete="new-password"
+              revealToggle
               required
             />
           </div>
@@ -395,11 +441,20 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
         </div>
       </form>
     </AdminCard>
+    </div>
 
+    <!-- Tab 2: Company Profile -->
+    <div
+      id="settings-panel-company"
+      role="tabpanel"
+      aria-labelledby="settings-tab-company"
+      data-section-panel="company"
+      hidden={activeTab !== 'company'}
+    >
     <AdminCard as="form" method="POST" action="/admin/system/settings" class="space-y-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="company" />
-      <h2 class="text-lg font-bold text-[var(--foreground)]">Company Profile</h2>
+      <h2 class="text-base font-bold text-[var(--foreground)]">Company Profile</h2>
       <div class="grid gap-4 sm:grid-cols-2">
         <FormField id="cp-brand" name="brandName" label="Brand Name" required value={settings.companyProfile.brandName} />
         <FormField id="cp-legal" name="legalName" label="Legal Name" required value={settings.companyProfile.legalName} />
@@ -415,11 +470,20 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
       </div>
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Company Profile</Button></div>
     </AdminCard>
+    </div>
 
+    <!-- Tab 3: SEO Defaults -->
+    <div
+      id="settings-panel-seo"
+      role="tabpanel"
+      aria-labelledby="settings-tab-seo"
+      data-section-panel="seo"
+      hidden={activeTab !== 'seo'}
+    >
     <AdminCard as="form" method="POST" action="/admin/system/settings" class="space-y-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="seo" />
-      <h2 class="text-lg font-bold text-[var(--foreground)]">SEO Defaults</h2>
+      <h2 class="text-base font-bold text-[var(--foreground)]">SEO Defaults</h2>
       <div class="grid gap-4 sm:grid-cols-2">
         <FormField as="select" id="seo-loc" name="defaultLocale" label="Default Locale">
           <option value="en" selected={settings.seoDefaults.defaultLocale === 'en'}>English (EN)</option>
@@ -433,11 +497,20 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
       </div>
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save SEO Defaults</Button></div>
     </AdminCard>
+    </div>
 
+    <!-- Tab 4: Inquiry Routing -->
+    <div
+      id="settings-panel-routing"
+      role="tabpanel"
+      aria-labelledby="settings-tab-routing"
+      data-section-panel="routing"
+      hidden={activeTab !== 'routing'}
+    >
     <AdminCard as="form" method="POST" action="/admin/system/settings" class="space-y-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="section" value="routing" />
-      <h2 class="text-lg font-bold text-[var(--foreground)]">Inquiry Routing</h2>
+      <h2 class="text-base font-bold text-[var(--foreground)]">Inquiry Routing</h2>
       <p class="text-xs text-[var(--foreground-muted)]">
         By default, <strong>Technical Question</strong> inquiries route to <code>Technical Support Email</code>, while Quotes, OEM projects, and General inquiries route to <code>Sales &amp; OEM Email</code>. Leave overrides blank to use Company Profile addresses.
       </p>
@@ -470,16 +543,17 @@ const bypassKeyUpdatedDisplay = maintenance.bypassKeyUpdatedAt
           value={settings.inquiryRouting.supportRecipientEmail}
         />
         <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" name="notifyOnNewInquiry" checked={settings.inquiryRouting.notifyOnNewInquiry} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
+          <input type="checkbox" name="notifyOnNewInquiry" checked={settings.inquiryRouting.notifyOnNewInquiry} class="h-4 w-4 accent-[var(--brand-accent)]" />
           Send SMTP alert on new inquiry
         </label>
         <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" name="autoAcknowledgeSender" checked={settings.inquiryRouting.autoAcknowledgeSender} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
+          <input type="checkbox" name="autoAcknowledgeSender" checked={settings.inquiryRouting.autoAcknowledgeSender} class="h-4 w-4 accent-[var(--brand-accent)]" />
           Auto-acknowledge sender (reserved)
         </label>
       </div>
       <div class="flex justify-end"><Button type="submit" variant="primary" size="md">Save Routing</Button></div>
     </AdminCard>
+    </div>
   </div>
 
   <!-- Explicit Impact Confirmation Modals (Deliberate User-Controlled Actions) -->

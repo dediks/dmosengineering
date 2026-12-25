@@ -3,9 +3,12 @@ import { z } from 'astro/zod';
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
 import AdminCard from '../../../../components/admin/AdminCard.astro';
+import AdminActionIcon from '../../../../components/admin/AdminActionIcon.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import FormField from '../../../../components/admin/FormField.astro';
 import SlugField from '../../../../components/admin/SlugField.astro';
+import MediaSelectField from '../../../../components/admin/MediaSelectField.astro';
+import EditorActionBar from '../../../../components/admin/EditorActionBar.astro';
 import LocaleTabs from '../../../../components/admin/LocaleTabs.astro';
 import Button from '../../../../components/ui/Button.astro';
 import ImpactModal from '../../../../components/ui/ImpactModal.astro';
@@ -155,14 +158,15 @@ if (!loadError && Astro.request.method === 'POST') {
       existing && (
         <Button
           slot="actions"
-          variant="destructive"
+          variant="outline-destructive"
           size="sm"
           type="button"
           dataOpenImpactModal="delete-current-category"
           ariaHaspopup="dialog"
           ariaControls="delete-current-category"
         >
-          {existing.blockedDelete ? 'In use…' : 'Delete category…'}
+          <AdminActionIcon name="trash" />
+          <span>{existing.blockedDelete ? 'In use…' : 'Delete category…'}</span>
         </Button>
       )
     }
@@ -173,14 +177,14 @@ if (!loadError && Astro.request.method === 'POST') {
   {
     !loadError && (
       <>
-        {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+        {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
-        <form method="POST" action={`/admin/catalog/categories/${isNew ? 'new' : routeId}`} class="space-y-8">
+        <form method="POST" action={`/admin/catalog/categories/${isNew ? 'new' : routeId}`} class="space-y-6 pb-8">
           <input type="hidden" name="csrf_token" value={csrfToken} />
           <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
           <AdminCard class="space-y-5">
-            <h2 class="text-lg font-bold text-[var(--foreground)]">Structure & URL</h2>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Structure &amp; URL</h2>
 
             <div class="grid gap-4 sm:grid-cols-2">
               <SlugField
@@ -211,20 +215,15 @@ if (!loadError && Astro.request.method === 'POST') {
                 ))}
               </FormField>
 
-              <FormField
-                as="select"
+              <MediaSelectField
                 id="cat-cover"
                 name="coverMediaId"
                 label="Cover image"
+                value={formValues.coverMediaId}
+                options={mediaOptions}
                 error={fieldErrors.coverMediaId}
-              >
-                <option value="">— None —</option>
-                {mediaOptions.map((m) => (
-                  <option value={m.id} selected={formValues.coverMediaId === m.id}>
-                    {m.originalFilename}
-                  </option>
-                ))}
-              </FormField>
+                showUploadHint
+              />
 
               <div class="grid grid-cols-2 gap-4">
                 <FormField
@@ -243,7 +242,7 @@ if (!loadError && Astro.request.method === 'POST') {
                       type="checkbox"
                       name="isActive"
                       checked={formValues.isActive}
-                      class="h-4 w-4 rounded border-[var(--border)] accent-[var(--brand-eucalyptus)]"
+                      class="h-4 w-4 rounded border-[var(--border)] accent-[var(--brand-accent)]"
                     />
                     Active
                   </label>
@@ -341,12 +340,11 @@ if (!loadError && Astro.request.method === 'POST') {
             </Fragment>
           </LocaleTabs>
 
-          <div class="flex flex-wrap items-center justify-end gap-3">
-            <Button href="/admin/catalog/categories" variant="outline" size="md">Cancel</Button>
-            <Button type="submit" variant="primary" size="md">
-              {isNew ? 'Create category' : 'Save changes'}
-            </Button>
-          </div>
+          <EditorActionBar
+            cancelHref="/admin/catalog/categories"
+            submitLabel={isNew ? 'Create category' : 'Save changes'}
+            liveHref={existing?.isActive ? `/products/${existing.slug}` : undefined}
+          />
         </form>
 
         {existing && (

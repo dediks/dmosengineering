@@ -7,8 +7,8 @@ import FormField from '../../../components/admin/FormField.astro';
 import EmptyState from '../../../components/admin/EmptyState.astro';
 import Pagination from '../../../components/admin/Pagination.astro';
 import FileUploader from '../../../components/admin/FileUploader.astro';
+import RowActionsMenu from '../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
 import Table from '../../../components/ui/Table.astro';
 import ImpactModal from '../../../components/ui/ImpactModal.astro';
 import { adminRuntime } from '../../../lib/admin/runtime';
@@ -111,10 +111,10 @@ const headers = [
 <AdminLayout title="Technical Documents" sectionLabel="Assets">
   <AdminPageHeader
     title="Technical Documents"
-    subtitle={`PDF (datasheets, manuals, certificates) or ZIP (CAD / software) up to ${Math.round(limits.maxDocumentBytes / (1024 * 1024))} MB. Files are verified by content, not by name.`}
+    subtitle={`PDF (datasheets, manuals, certificates) or ZIP (CAD / software) up to ${Math.round(limits.maxDocumentBytes / (1024 * 1024))} MB. Files are verified by binary magic bytes, not extension.`}
   />
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
   <FileUploader
     id="document-upload-form"
@@ -125,7 +125,7 @@ const headers = [
     submitLabel="Upload document"
     fileLabel="Document file"
   >
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <FormField as="select" id="doc-category" name="docCategory" label="Category" required>
         {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option value={value}>{label}</option>)}
       </FormField>
@@ -138,22 +138,24 @@ const headers = [
         pattern="[A-Za-z0-9._\-]{1,50}"
         mono
       />
+      <FormField as="select" id="doc-visibility" name="isPublished" label="Visibility">
+        <option value="true">Published (public download)</option>
+        <option value="false">Hidden (admin only)</option>
+      </FormField>
       <FormField id="doc-title-en" name="titleEn" label="Title (EN)" maxlength="220" />
       <FormField id="doc-title-id" name="titleId" label="Title (ID)" maxlength="220" />
       <FormField as="select" id="doc-product" name="productId" label="Linked product (optional)">
         <option value="">— None —</option>
         {productOptions.map((option) => <option value={option.id}>{option.skuCode}</option>)}
       </FormField>
-      <FormField as="select" id="doc-visibility" name="isPublished" label="Visibility">
-        <option value="true">Published (public download)</option>
-        <option value="false">Hidden (admin only)</option>
-      </FormField>
     </div>
   </FileUploader>
 
-  <section class="mt-10" aria-labelledby="doc-list-heading">
-    <div class="mb-4 flex items-baseline justify-between">
-      <h2 id="doc-list-heading" class="text-lg font-bold text-[var(--foreground)]">Library</h2>
+  <section class="mt-8" aria-labelledby="doc-list-heading">
+    <div class="mb-3 flex items-baseline justify-between">
+      <h2 id="doc-list-heading" class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+        Document Library
+      </h2>
       <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} documents</span>
     </div>
 
@@ -161,48 +163,56 @@ const headers = [
 
     {
       !loadFailed && items.length === 0 ? (
-        <EmptyState variant="plain" message="No documents uploaded yet." />
+        <EmptyState message="No documents uploaded yet." hint="Upload a PDF datasheet, user manual, or CAD ZIP package above." />
       ) : (
         <Table caption="Technical documents" headers={headers} dense>
           {items.map((item) => (
             <tr>
               <td class="px-3.5 py-2.5">
-                <p class="font-bold text-[var(--foreground)]">{item.title}</p>
+                <p class="font-semibold text-[var(--foreground)]">{item.title}</p>
                 <p class="text-xs text-[var(--foreground-muted)]">
                   {item.originalFilename}{item.productSku ? ` · ${item.productSku}` : ''}
                 </p>
               </td>
-              <td class="px-3.5 py-2.5">{CATEGORY_LABELS[item.docCategory] ?? item.docCategory}</td>
-              <td class="tabular-specs px-3.5 py-2.5">{item.versionLabel}</td>
-              <td class="tabular-specs px-3.5 py-2.5 text-right">{formatBytes(item.fileSizeBytes)}</td>
-              <td class="tabular-specs px-3.5 py-2.5 text-right">{item.downloadCount}</td>
+              <td class="px-3.5 py-2.5 text-sm text-[var(--foreground)]">
+                {CATEGORY_LABELS[item.docCategory] ?? item.docCategory}
+              </td>
+              <td class="tabular-specs px-3.5 py-2.5 text-xs text-[var(--foreground-muted)]">
+                v{item.versionLabel}
+              </td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right text-xs text-[var(--foreground-muted)]">
+                {formatBytes(item.fileSizeBytes)}
+              </td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right text-sm text-[var(--foreground)]">
+                {item.downloadCount}
+              </td>
               <td class="px-3.5 py-2.5 text-center">
-                <Badge variant={item.isPublished ? 'eucalyptus' : 'paper'}>
+                <Badge variant={item.isPublished ? 'success' : 'neutral'} dot>
                   {item.isPublished ? 'Published' : 'Hidden'}
                 </Badge>
               </td>
               <td class="px-3.5 py-2.5">
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" href={`/api/downloads/${item.id}`}>Download</Button>
-                  <form method="POST" action="/admin/assets/documents" class="inline-flex">
-                    <input type="hidden" name="csrf_token" value={csrfToken} />
-                    <input type="hidden" name="publishId" value={item.id} />
-                    <input type="hidden" name="publish" value={item.isPublished ? 'false' : 'true'} />
-                    <Button variant="outline" size="sm" type="submit">
-                      {item.isPublished ? 'Hide' : 'Publish'}
-                    </Button>
-                  </form>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    type="button"
-                    dataOpenImpactModal={`delete-doc-${item.id}`}
-                    ariaHaspopup="dialog"
-                    ariaControls={`delete-doc-${item.id}`}
-                  >
-                    Review & delete…
-                  </Button>
-                </div>
+                <RowActionsMenu
+                  id={`doc-${item.id}`}
+                  entityLabel={item.title}
+                  primary={{ label: 'Download', href: `/api/downloads/${item.id}`, icon: 'download' }}
+                  items={[
+                    {
+                      kind: 'form',
+                      label: item.isPublished ? 'Hide from public' : 'Publish publicly',
+                      action: '/admin/assets/documents',
+                      csrfToken,
+                      fields: { publishId: item.id, publish: item.isPublished ? 'false' : 'true' },
+                      icon: item.isPublished ? 'eye-off' : 'eye',
+                    },
+                    {
+                      kind: 'modal',
+                      label: 'Review & delete…',
+                      modalId: `delete-doc-${item.id}`,
+                      icon: 'trash',
+                    },
+                  ]}
+                />
               </td>
             </tr>
           ))}

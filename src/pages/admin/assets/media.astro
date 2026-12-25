@@ -7,8 +7,8 @@ import FormField from '../../../components/admin/FormField.astro';
 import EmptyState from '../../../components/admin/EmptyState.astro';
 import Pagination from '../../../components/admin/Pagination.astro';
 import FileUploader from '../../../components/admin/FileUploader.astro';
+import RowActionsMenu from '../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../components/ui/Badge.astro';
-import Button from '../../../components/ui/Button.astro';
 import ImpactModal from '../../../components/ui/ImpactModal.astro';
 import { adminRuntime } from '../../../lib/admin/runtime';
 import { MEDIA_PAGE_SIZE, type MediaListItem } from '../../../lib/admin/media';
@@ -72,10 +72,10 @@ const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
 <AdminLayout title="Media Library" sectionLabel="Assets">
   <AdminPageHeader
     title="Media Library"
-    subtitle={`PNG, JPEG or WebP up to ${Math.round(limits.maxImageBytes / (1024 * 1024))} MB. Images are converted to WebP (max 1920 px wide) with metadata removed.`}
+    subtitle={`PNG, JPEG or WebP up to ${Math.round(limits.maxImageBytes / (1024 * 1024))} MB. Images are automatically converted to WebP (max 1920 px wide) with EXIF metadata stripped.`}
   />
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
   <FileUploader
     id="media-upload-form"
@@ -87,75 +87,86 @@ const lastPage = Math.max(1, Math.ceil(total / MEDIA_PAGE_SIZE));
     fileLabel="Image file"
   >
     <div class="grid gap-4 sm:grid-cols-2">
-      <FormField id="media-alt-en" name="altEn" label="Alt text (EN)" maxlength="255" />
-      <FormField id="media-alt-id" name="altId" label="Alt text (ID)" maxlength="255" />
+      <FormField id="media-alt-en" name="altEn" label="Alt text (EN)" placeholder="Front panel view of DMO-X2500-DSP" maxlength="255" />
+      <FormField id="media-alt-id" name="altId" label="Alt text (ID)" placeholder="Tampak depan DMO-X2500-DSP" maxlength="255" />
     </div>
   </FileUploader>
 
-  <section class="mt-10" aria-labelledby="media-grid-heading">
+  <section class="mt-8" aria-labelledby="media-grid-heading">
     <div class="mb-4 flex items-baseline justify-between">
-      <h2 id="media-grid-heading" class="text-lg font-bold text-[var(--foreground)]">Library</h2>
+      <h2 id="media-grid-heading" class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+        Uploaded Assets
+      </h2>
       <span class="tabular-specs text-xs font-semibold text-[var(--foreground-muted)]">{total} assets</span>
     </div>
 
     {loadFailed && <FlashBanner tone="info" message="The media library is temporarily unavailable." />}
 
-    {!loadFailed && items.length === 0 && <EmptyState variant="plain" message="No media uploaded yet." />}
+    {!loadFailed && items.length === 0 && (
+      <EmptyState message="No media uploaded yet." hint="Drop an image above to optimize and store your first WebP asset." />
+    )}
 
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
-        items.map((item) => (
-          <li class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-            <div class="flex aspect-video items-center justify-center bg-[var(--brand-paper)]">
-              <img
-                src={`/api/media/${item.id}`}
-                alt={item.altEn || item.originalFilename}
-                width={item.width ?? undefined}
-                height={item.height ?? undefined}
-                loading="lazy"
-                decoding="async"
-                class="max-h-full max-w-full object-contain"
-              />
-            </div>
-            <div class="space-y-2 p-4">
-              <p class="truncate text-sm font-bold text-[var(--foreground)]" title={item.originalFilename}>
-                {item.originalFilename}
-              </p>
-              <p class="tabular-specs text-xs text-[var(--foreground-muted)]">
-                {item.width ?? '?'} × {item.height ?? '?'} px · {formatBytes(item.sizeBytes)}
-              </p>
-              <div class="flex items-center justify-between gap-2">
-                <Badge variant={item.impacts.length > 0 ? 'accent' : 'paper'}>
-                  {item.impacts.length > 0 ? 'In use' : 'Unused'}
-                </Badge>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  type="button"
-                  dataOpenImpactModal={`delete-media-${item.id}`}
-                  ariaHaspopup="dialog"
-                  ariaControls={`delete-media-${item.id}`}
-                >
-                  Review & delete…
-                </Button>
+        items.map((item) => {
+          const mediaUrl = `/api/media/${item.id}`;
+          return (
+            <li class="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-colors hover:border-[var(--foreground-muted)]/30">
+              <div class="dmo-media-checker relative flex aspect-video items-center justify-center border-b border-[var(--border)] p-3">
+                <img
+                  src={mediaUrl}
+                  alt={item.altEn || item.originalFilename}
+                  width={item.width ?? undefined}
+                  height={item.height ?? undefined}
+                  loading="lazy"
+                  decoding="async"
+                  class="max-h-full max-w-full object-contain"
+                />
+                <div class="absolute right-2.5 top-2.5">
+                  <Badge variant={item.impacts.length > 0 ? 'success' : 'neutral'} dot>
+                    {item.impacts.length > 0 ? 'In use' : 'Unused'}
+                  </Badge>
+                </div>
               </div>
-            </div>
+              <div class="flex flex-1 flex-col justify-between gap-3 p-4">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-semibold text-[var(--foreground)]" title={item.originalFilename}>
+                    {item.originalFilename}
+                  </p>
+                  <p class="tabular-specs mt-0.5 text-xs text-[var(--foreground-muted)]">
+                    {item.width ?? '?'} × {item.height ?? '?'} px · {formatBytes(item.sizeBytes)}
+                  </p>
+                </div>
+                <div class="border-t border-[var(--surface-hairline)] pt-3">
+                  <RowActionsMenu
+                    id={`media-${item.id}`}
+                    entityLabel={item.originalFilename}
+                    align="between"
+                    primaryCopy={{ label: 'Copy URL', copyText: mediaUrl, icon: 'copy' }}
+                    items={[
+                      { kind: 'link', label: 'Open image', href: mediaUrl, icon: 'external', external: true },
+                      { kind: 'modal', label: 'Review & delete…', modalId: `delete-media-${item.id}`, icon: 'trash' },
+                    ]}
+                  />
+                </div>
+              </div>
 
-            <ImpactModal
-              id={`delete-media-${item.id}`}
-              title="Delete media asset?"
-              entityName={item.originalFilename}
-              description="The file is permanently removed from storage. Linked records below are updated automatically."
-              impacts={item.impacts.length > 0 ? item.impacts : [{ relation: 'No linked records', count: 0 }]}
-              confirmLabel="Delete permanently"
-              cancelLabel="Keep asset"
-              formAction="/admin/assets/media"
-              csrfToken={csrfToken}
-              targetInputName="deleteId"
-              targetInputValue={item.id}
-            />
-          </li>
-        ))
+              <ImpactModal
+                id={`delete-media-${item.id}`}
+                title="Delete media asset?"
+                entityName={item.originalFilename}
+                description="The file is permanently removed from storage. Linked records below are updated automatically."
+                impacts={item.impacts.length > 0 ? item.impacts : [{ relation: 'No linked records', count: 0 }]}
+                confirmLabel="Delete permanently"
+                cancelLabel="Keep asset"
+                formAction="/admin/assets/media"
+                csrfToken={csrfToken}
+                targetInputName="deleteId"
+                targetInputValue={item.id}
+              />
+            </li>
+          );
+        })
       }
     </ul>
 

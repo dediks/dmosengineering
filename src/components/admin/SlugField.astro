@@ -31,29 +31,47 @@ const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 ---
 
 <div class={className}>
-  <label for={id} class="block text-sm font-semibold text-[var(--foreground)]">{label}</label>
+  <label for={id} class="block text-[13px] font-semibold text-[var(--foreground)]">{label}</label>
   <div class="mt-1.5 flex gap-2">
-    <input
-      id={id}
-      name={name}
-      type="text"
-      required={required}
-      maxlength={maxlength}
-      value={value}
-      placeholder={placeholder}
-      aria-invalid={error ? 'true' : undefined}
-      aria-describedby={describedBy}
-      class={`tabular-specs h-10.5 min-w-0 flex-1 rounded-lg border bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] ${
-        error ? 'border-[var(--destructive)]' : 'border-[var(--border)]'
-      }`}
-    />
+    <div class="relative flex min-w-0 flex-1 items-center">
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute left-3 font-mono text-xs text-[var(--foreground-muted)]/70"
+      >
+        /
+      </span>
+      <input
+        id={id}
+        name={name}
+        type="text"
+        required={required}
+        maxlength={maxlength}
+        value={value}
+        placeholder={placeholder}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        class={`tabular-specs h-10 w-full min-w-0 rounded-lg border bg-[var(--background)] pl-6 pr-3 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/60 transition-[border-color,box-shadow] duration-150 hover:border-[var(--foreground-muted)]/40 focus-visible:border-[var(--brand-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/20 ${
+          error ? 'border-[var(--destructive)]' : 'border-[var(--border)]'
+        }`}
+      />
+    </div>
     <button
       type="button"
       data-slugify-from={slugifyFrom}
       data-slugify-target={id}
-      class="cursor-pointer rounded-lg border border-[var(--border)] bg-transparent px-3.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+      class="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
     >
-      Generate
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        class="h-3.5 w-3.5 text-[var(--foreground-muted)]"
+      >
+        <path d="M10.5 2.5 13.5 5.5 5.5 13.5H2.5V10.5L10.5 2.5Z" stroke-linejoin="round" />
+      </svg>
+      <span>Generate</span>
     </button>
   </div>
   {

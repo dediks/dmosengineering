@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../src/lib/theme/tokens';
+import { MONOCHROME_BLUE_TOKENS, calculateContrastRatio } from '../src/lib/theme/tokens';
 import Button from '../src/components/ui/Button.astro';
 import Badge from '../src/components/ui/Badge.astro';
 import SelectField from '../src/components/ui/SelectField.astro';
@@ -16,13 +16,19 @@ import LinearActivityBar from '../src/components/ui/LinearActivityBar.astro';
 import ImpactModal from '../src/components/ui/ImpactModal.astro';
 import AdminPageHeader from '../src/components/admin/AdminPageHeader.astro';
 import AdminCard from '../src/components/admin/AdminCard.astro';
+import AdminCommandPalette from '../src/components/admin/AdminCommandPalette.astro';
+import EditorActionBar from '../src/components/admin/EditorActionBar.astro';
+import FileUploader from '../src/components/admin/FileUploader.astro';
+import FilterBar from '../src/components/admin/FilterBar.astro';
 import FlashBanner from '../src/components/admin/FlashBanner.astro';
 import FormField from '../src/components/admin/FormField.astro';
+import MediaSelectField from '../src/components/admin/MediaSelectField.astro';
 import SlugField from '../src/components/admin/SlugField.astro';
 import LocaleTabs from '../src/components/admin/LocaleTabs.astro';
 import Pagination from '../src/components/admin/Pagination.astro';
 import EmptyState from '../src/components/admin/EmptyState.astro';
 import RepeaterRowActions from '../src/components/admin/RepeaterRowActions.astro';
+import RowActionsMenu from '../src/components/admin/RowActionsMenu.astro';
 import HomeEnPage from '../src/pages/index.astro';
 import HomeIdPage from '../src/pages/id/index.astro';
 import UiKitAdminPage from '../src/pages/admin/system/ui-kit.astro';
@@ -63,29 +69,33 @@ describe('M1.1 — Localhost Binding & Project Security Configuration', () => {
   });
 });
 
-describe('M1.1 — Pascal Audio + Soft Green Design Tokens & Self-Hosted Fonts', () => {
-  it('achieves WCAG AAA (8.31:1) contrast for Soft Green (#A3D9B1) with Warm Ink (#332F29)', () => {
-    const ctaContrast = calculateContrastRatio('#332F29', '#A3D9B1');
-    expect(ctaContrast).toBe(8.31);
-    expect(ctaContrast).toBeGreaterThanOrEqual(7.0);
+describe('M1.1 — Unified Monochrome + Action Blue Design Tokens & Self-Hosted Fonts', () => {
+  it('achieves WCAG AA (4.70:1) primary CTA contrast and AAA Light/Dark body contrast', () => {
+    const ctaContrast = calculateContrastRatio('#FFFFFF', '#0071E3');
+    expect(ctaContrast).toBe(4.7);
+    expect(ctaContrast).toBeGreaterThanOrEqual(4.5);
 
-    const lightBodyContrast = calculateContrastRatio('#332F29', '#FFFFFF');
-    const darkBodyContrast = calculateContrastRatio('#F4F4F4', '#0D0D0C');
-    expect(lightBodyContrast).toBeGreaterThan(12.5);
-    expect(darkBodyContrast).toBeGreaterThan(16.0);
+    const hoverContrast = calculateContrastRatio('#FFFFFF', '#0066CC');
+    expect(hoverContrast).toBeGreaterThanOrEqual(5.5);
+
+    const lightBodyContrast = calculateContrastRatio('#1D1D1F', '#FFFFFF');
+    const darkBodyContrast = calculateContrastRatio('#F5F5F7', '#0B0B0D');
+    expect(lightBodyContrast).toBeGreaterThan(16.0);
+    expect(darkBodyContrast).toBeGreaterThan(17.5);
   });
 
-  it('defines all official Pascal + Soft Green CSS tokens for Light and Dark modes', () => {
+  it('defines all official Monochrome + Action Blue CSS tokens for Light and Dark modes', () => {
     const globalCss = fs.readFileSync(path.join(ROOT_DIR, 'src/styles/global.css'), 'utf-8');
 
-    for (const token of PASCAL_SOFT_GREEN_TOKENS) {
+    for (const token of MONOCHROME_BLUE_TOKENS) {
       expect(globalCss).toContain(token.cssVar);
       expect(globalCss.toUpperCase()).toContain(token.lightValue.toUpperCase());
     }
 
     expect(globalCss).toContain('.dark');
     expect(globalCss).toContain('tabular-nums');
-    expect(globalCss).not.toContain('#EBF260'); // Pascal yellow replaced by #A3D9B1
+    expect(globalCss).toContain("html[data-sidebar-collapsed='true']");
+    expect(globalCss).not.toContain('#EBF260');
   });
 
   it('serves genuine self-hosted WOFF2 binaries from public/fonts without external font CDNs', () => {
@@ -512,6 +522,118 @@ describe('M1.1 — Core UI Components & Mandatory UX Rules', () => {
     expect(rowActionsHtml).toContain('data-row-move="up"');
     expect(rowActionsHtml).toContain('data-row-move="down"');
     expect(rowActionsHtml).toContain('data-row-remove="true"');
+
+    // Modernized Admin Console Primitives: outline-destructive, semantic Badge dot, Password revealToggle,
+    // MediaSelectField (UUID allow-list), EditorActionBar, FilterBar, FileUploader dropzone, CommandPalette RBAC.
+    const calmDeleteBtn = await container.renderToString(Button, {
+      props: { variant: 'outline-destructive', size: 'sm' },
+      slots: { default: 'Delete…' },
+    });
+    expect(calmDeleteBtn).toContain('text-[var(--destructive)]');
+    expect(calmDeleteBtn).toContain('bg-transparent');
+
+    const dotBadge = await container.renderToString(Badge, {
+      props: { variant: 'success', dot: true },
+      slots: { default: 'Published' },
+    });
+    expect(dotBadge).toContain('--status-success-dot');
+    expect(dotBadge).toContain('Published');
+
+    const pwField = await container.renderToString(FormField, {
+      props: { id: 'pw-test', name: 'password', label: 'Password', type: 'password', revealToggle: true },
+    });
+    expect(pwField).toContain('data-password-toggle="pw-test"');
+    expect(pwField).toContain('aria-label="Show password"');
+
+    const validUuid = '0b1f6f0e-8a3c-4f5e-9d3a-1c2b3d4e5f60';
+    const mediaSelectHtml = await container.renderToString(MediaSelectField, {
+      props: {
+        id: 'hero-pick',
+        name: 'heroMediaId',
+        label: 'Hero Image',
+        value: validUuid,
+        options: [{ id: validUuid, originalFilename: 'amp.webp', altEn: 'Amp', width: 1200, height: 800 }],
+      },
+    });
+    expect(mediaSelectHtml).toContain(`src="/api/media/${validUuid}"`);
+    expect(mediaSelectHtml).toContain('data-media-preview-select="true"');
+
+    const unsafeMediaSelect = await container.renderToString(MediaSelectField, {
+      props: {
+        id: 'bad-pick',
+        name: 'heroMediaId',
+        label: 'Hero Image',
+        value: '../etc/passwd',
+        options: [],
+      },
+    });
+    expect(unsafeMediaSelect).not.toContain('etc/passwd');
+
+    const actionBarHtml = await container.renderToString(EditorActionBar, {
+      props: { cancelHref: '/admin/catalog/products', submitLabel: 'Save changes', liveHref: '/products/amp' },
+    });
+    expect(actionBarHtml).toContain('data-editor-action-bar="true"');
+    expect(actionBarHtml).toContain('data-editor-dirty-indicator="true"');
+    expect(actionBarHtml).toContain('href="/products/amp"');
+
+    const filterBarHtml = await container.renderToString(FilterBar, {
+      props: { action: '/admin/catalog/products', activeCount: 2 },
+      slots: { default: '<input name="q" />' },
+    });
+    expect(filterBarHtml).toContain('data-admin-filter-bar="true"');
+    expect(filterBarHtml).toContain('data-filter-reset="true"');
+    expect(filterBarHtml).toContain('Clear (2)');
+
+    const uploaderHtml = await container.renderToString(FileUploader, {
+      props: {
+        id: 'test-upload',
+        kind: 'media',
+        accept: 'image/webp',
+        csrfToken: 'tok',
+        maxBytes: 5 * 1024 * 1024,
+        submitLabel: 'Upload image',
+        fileLabel: 'Image file',
+      },
+    });
+    expect(uploaderHtml).toContain('data-upload-dropzone="true"');
+    expect(uploaderHtml).toContain('data-upload-preview="true"');
+    expect(uploaderHtml).toContain('data-upload-clear="true"');
+    expect(uploaderHtml).not.toContain('animate-spin');
+
+    const salesPalette = await container.renderToString(AdminCommandPalette, {
+      props: { role: 'sales' },
+    });
+    expect(salesPalette).toContain('data-admin-command-palette="true"');
+    expect(salesPalette).toContain('B2B Inquiries');
+    expect(salesPalette).not.toContain('New Product');
+    expect(salesPalette).not.toContain('/admin/system/users');
+
+    const editorPalette = await container.renderToString(AdminCommandPalette, {
+      props: { role: 'editor' },
+    });
+    expect(editorPalette).toContain('New Product');
+    expect(editorPalette).not.toContain('B2B Inquiries');
+    expect(editorPalette).not.toContain('/admin/system/users');
+
+    const rowMenuHtml = await container.renderToString(RowActionsMenu, {
+      props: {
+        id: 'prod-1',
+        entityLabel: 'DMO-X2500',
+        primary: { label: 'Edit', href: '/admin/catalog/products/1', icon: 'edit' },
+        items: [
+          { kind: 'link', label: 'View live', href: '/products/amps/x2500', icon: 'external', external: true },
+          { kind: 'modal', label: 'Delete…', modalId: 'delete-prod-1', icon: 'trash' },
+        ],
+      },
+    });
+    expect(rowMenuHtml).toContain('data-row-menu="true"');
+    expect(rowMenuHtml).toContain('data-row-menu-trigger="true"');
+    expect(rowMenuHtml).toContain('data-row-menu-panel="true"');
+    expect(rowMenuHtml).toContain('data-open-impact-modal="delete-prod-1"');
+    expect(rowMenuHtml).toContain('role="menu"');
+    expect(rowMenuHtml).toContain('Edit');
+    expect(rowMenuHtml).toContain('Delete…');
+    expect(rowMenuHtml).not.toContain('style=');
   });
 });
 
@@ -626,7 +748,7 @@ describe('M1.1 — Static Security & Localization Invariants Across Source Files
     expect(uiKitRes.headers.get('Cache-Control')).toBe('no-store');
     const uiKitHtml = await uiKitRes.text();
     expect(uiKitHtml).toContain('DMOS Engineering — Living UI Kit');
-    expect(uiKitHtml).toContain('CTA Contrast 8.31:1 (WCAG AAA)');
+    expect(uiKitHtml).toContain('CTA Contrast 4.70:1 (WCAG AA)');
     expect(uiKitHtml).toContain('id="demo-upload-progress"');
     expect(uiKitHtml).toContain('id="demo-linear-scanner"');
     expect(uiKitHtml).toContain('id="demo-impact-modal"');

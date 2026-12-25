@@ -19,6 +19,7 @@ export interface Props {
   pattern?: string;
   autocomplete?: string;
   mono?: boolean;
+  revealToggle?: boolean;
   error?: string;
   hint?: string;
   class?: string;
@@ -45,6 +46,7 @@ const {
   pattern,
   autocomplete,
   mono = false,
+  revealToggle = false,
   error,
   hint,
   class: className = '',
@@ -55,35 +57,43 @@ const labelClasses: Record<NonNullable<Props['labelTone']>, string> = {
   default:
     size === 'sm'
       ? 'block text-xs font-semibold text-[var(--foreground)]'
-      : 'block text-sm font-semibold text-[var(--foreground)]',
+      : 'block text-[13px] font-semibold text-[var(--foreground)]',
   muted:
     size === 'sm'
       ? 'block text-xs font-semibold text-[var(--foreground-muted)]'
-      : 'block text-sm font-semibold text-[var(--foreground-muted)]',
-  uppercase: 'block text-xs font-semibold uppercase tracking-wider text-[var(--foreground-muted)]',
+      : 'block text-[13px] font-semibold text-[var(--foreground-muted)]',
+  uppercase:
+    'block text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]',
   'sr-only': 'sr-only',
 };
 
 const spacingTop = labelTone === 'sr-only' ? '' : size === 'md' ? 'mt-1.5' : 'mt-1';
 
 const heightClasses: Record<NonNullable<Props['size']>, string> = {
-  sm: 'h-9.5',
-  md: 'h-10.5',
-  filter: 'h-10',
+  sm: 'h-9',
+  md: 'h-10',
+  filter: 'h-9.5',
 };
 
 const baseControl =
-  'w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/60 transition-[border-color,box-shadow,background-color] duration-150 hover:border-[var(--foreground-muted)]/40 focus-visible:border-[var(--brand-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]/20 disabled:cursor-not-allowed disabled:opacity-60';
 
-const errorBorder = error ? 'border-[var(--destructive)]' : '';
+const errorBorder = error ? 'border-[var(--destructive)] hover:border-[var(--destructive)]' : '';
+const showPasswordToggle = as === 'input' && type === 'password' && revealToggle;
 
 const inputClasses = [
   as === 'textarea' ? spacingTop : '',
   baseControl,
   errorBorder,
-  as === 'textarea' ? 'p-3.5' : heightClasses[size],
-  as === 'select' ? 'cursor-pointer appearance-none pl-3.5 pr-9' : as === 'input' ? 'px-3.5' : '',
-  mono ? (as === 'textarea' ? 'font-mono text-xs' : 'tabular-specs') : '',
+  as === 'textarea' ? 'p-3' : heightClasses[size],
+  as === 'select'
+    ? 'cursor-pointer appearance-none pl-3 pr-9'
+    : as === 'input'
+      ? showPasswordToggle
+        ? 'pl-3 pr-10'
+        : 'px-3'
+      : '',
+  mono ? (as === 'textarea' ? 'font-mono text-xs leading-relaxed' : 'tabular-specs') : '',
   inputClass,
 ]
   .filter(Boolean)
@@ -132,6 +142,65 @@ const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
         aria-describedby={describedBy}
         class={inputClasses}
       >{value ?? ''}</textarea>
+    ) : showPasswordToggle ? (
+      <div class={`${spacingTop} relative`.trim()}>
+        <input
+          id={id}
+          name={name}
+          type="password"
+          value={value}
+          placeholder={placeholder}
+          required={required}
+          disabled={disabled}
+          min={min}
+          max={max}
+          minlength={minlength}
+          maxlength={maxlength}
+          pattern={pattern}
+          autocomplete={autocomplete}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          class={inputClasses}
+        />
+        <button
+          type="button"
+          data-password-toggle={id}
+          aria-label="Show password"
+          aria-pressed="false"
+          class="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] cursor-pointer"
+        >
+          <svg
+            data-pw-icon="show"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-4 w-4"
+          >
+            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg
+            data-pw-icon="hide"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="hidden h-4 w-4"
+          >
+            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+            <path d="m2 2 20 20" />
+          </svg>
+        </button>
+      </div>
     ) : (
       <input
         id={id}

@@ -5,6 +5,7 @@ import AdminPageHeader from '../../../components/admin/AdminPageHeader.astro';
 import AdminCard from '../../../components/admin/AdminCard.astro';
 import FlashBanner from '../../../components/admin/FlashBanner.astro';
 import FormField from '../../../components/admin/FormField.astro';
+import RowActionsMenu from '../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import Button from '../../../components/ui/Button.astro';
 import Table from '../../../components/ui/Table.astro';
@@ -126,10 +127,10 @@ const headers = [
     subtitle="Email addresses are masked in the overview table. Deactivating an account immediately revokes all active server sessions."
   />
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
-  <AdminCard class="mb-10">
-    <h2 class="mb-4 text-lg font-bold text-[var(--foreground)]">Create Admin Account</h2>
+  <AdminCard class="mb-8">
+    <h2 class="mb-4 text-base font-bold text-[var(--foreground)]">Create Admin Account</h2>
     <form method="POST" action="/admin/system/users" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <input type="hidden" name="csrf_token" value={csrfToken} />
       <input type="hidden" name="intent" value="create" />
@@ -150,10 +151,11 @@ const headers = [
         minlength="8"
         maxlength="128"
         autocomplete="new-password"
+        revealToggle
         error={fieldErrors.password}
       />
       <div class="flex justify-end sm:col-span-2 lg:col-span-4">
-        <Button type="submit" variant="primary" size="md">Create Account</Button>
+        <Button type="submit" variant="primary" size="sm">Create Account</Button>
       </div>
     </form>
   </AdminCard>
@@ -181,30 +183,36 @@ const headers = [
           </td>
           <td class="tabular-specs px-3.5 py-2.5 text-right">{u.activeSessionCount}</td>
           <td class="px-3.5 py-2.5 text-center">
-            <Badge variant={u.isActive ? 'eucalyptus' : 'destructive'}>
+            <Badge variant={u.isActive ? 'success' : 'destructive'} dot>
               {u.isActive ? 'Active' : 'Inactive'}
             </Badge>
           </td>
-          <td class="px-3.5 py-2.5 text-right">
+          <td class="px-3.5 py-2.5">
             {u.isActive ? (
-              <Button
-                variant="destructive"
-                size="sm"
-                type="button"
-                dataOpenImpactModal={`toggle-user-${u.id}`}
-                ariaHaspopup="dialog"
-                ariaControls={`toggle-user-${u.id}`}
-              >
-                Deactivate…
-              </Button>
+              <RowActionsMenu
+                id={`usr-${u.id}`}
+                entityLabel={u.fullName}
+                items={[
+                  {
+                    kind: 'modal',
+                    label: 'Deactivate…',
+                    modalId: `toggle-user-${u.id}`,
+                    icon: 'user-x',
+                  },
+                ]}
+              />
             ) : (
-              <form method="POST" action="/admin/system/users" class="inline-flex">
-                <input type="hidden" name="csrf_token" value={csrfToken} />
-                <input type="hidden" name="intent" value="toggleActive" />
-                <input type="hidden" name="targetUserId" value={u.id} />
-                <input type="hidden" name="nextActive" value="true" />
-                <Button type="submit" variant="secondary" size="sm">Activate</Button>
-              </form>
+              <RowActionsMenu
+                id={`usr-${u.id}`}
+                entityLabel={u.fullName}
+                primaryForm={{
+                  label: 'Activate',
+                  action: '/admin/system/users',
+                  csrfToken,
+                  fields: { intent: 'toggleActive', targetUserId: u.id, nextActive: 'true' },
+                  icon: 'user-check',
+                }}
+              />
             )}
           </td>
         </tr>

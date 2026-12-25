@@ -1,7 +1,7 @@
 ---
 export interface Props {
   as?: 'section' | 'div' | 'article' | 'form';
-  padding?: 'sm' | 'md' | 'lg';
+  padding?: 'none' | 'sm' | 'md' | 'lg';
   id?: string;
   method?: 'GET' | 'POST';
   action?: string;
@@ -30,13 +30,14 @@ const {
 } = Astro.props;
 
 const paddingClasses: Record<NonNullable<Props['padding']>, string> = {
+  none: '',
   sm: 'p-4',
-  md: 'p-6',
-  lg: 'p-8',
+  md: 'p-5 sm:p-6',
+  lg: 'p-6 sm:p-8',
 };
 
 const classes = [
-  'rounded-2xl border border-[var(--border)] bg-[var(--card)]',
+  'rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)]',
   paddingClasses[padding],
   className,
 ]

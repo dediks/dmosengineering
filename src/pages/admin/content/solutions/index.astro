@@ -4,6 +4,7 @@ import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import EmptyState from '../../../../components/admin/EmptyState.astro';
+import RowActionsMenu from '../../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../../components/ui/Badge.astro';
 import Button from '../../../../components/ui/Button.astro';
 import Table from '../../../../components/ui/Table.astro';
@@ -64,10 +65,10 @@ const headers = [
     title="Solutions & Partnership"
     subtitle="Industry applications (Residential, Commercial, Live) and OEM/Custom partnership pages with recommended products."
   >
-    <Button slot="actions" href="/admin/content/solutions/new" variant="primary" size="md">+ New solution</Button>
+    <Button slot="actions" href="/admin/content/solutions/new" variant="primary" size="sm">+ New solution</Button>
   </AdminPageHeader>
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
   {loadFailed ? (
     <FlashBanner tone="info" message="Solutions are temporarily unavailable." />
@@ -83,7 +84,7 @@ const headers = [
             </a>
           </td>
           <td class="px-3.5 py-2.5 text-xs">
-            <Badge variant={item.solutionKind === 'partnership_model' ? 'eucalyptus' : 'jade'}>
+            <Badge variant={item.solutionKind === 'partnership_model' ? 'accent' : 'jade'}>
               {item.solutionKind === 'partnership_model' ? 'Partnership' : 'Application'}
             </Badge>
           </td>
@@ -95,24 +96,22 @@ const headers = [
             </Badge>
           </td>
           <td class="px-3.5 py-2.5 text-center">
-            <Badge variant={item.isPublished ? 'eucalyptus' : 'paper'}>
+            <Badge variant={item.isPublished ? 'success' : 'neutral'} dot>
               {item.isPublished ? 'Published' : 'Draft'}
             </Badge>
           </td>
           <td class="px-3.5 py-2.5">
-            <div class="flex items-center justify-end gap-2">
-              <Button variant="outline" size="sm" href={`/admin/content/solutions/${item.id}`}>Edit</Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                type="button"
-                dataOpenImpactModal={`delete-solution-${item.id}`}
-                ariaHaspopup="dialog"
-                ariaControls={`delete-solution-${item.id}`}
-              >
-                Delete…
-              </Button>
-            </div>
+            <RowActionsMenu
+              id={`sol-${item.id}`}
+              entityLabel={item.titleEn}
+              primary={{ label: 'Edit', href: `/admin/content/solutions/${item.id}`, icon: 'edit' }}
+              items={[
+                ...(item.isPublished
+                  ? [{ kind: 'link' as const, label: 'View live', href: `/solutions/${item.slug}`, icon: 'external' as const, external: true }]
+                  : []),
+                { kind: 'modal', label: 'Delete…', modalId: `delete-solution-${item.id}`, icon: 'trash' },
+              ]}
+            />
           </td>
         </tr>
       ))}

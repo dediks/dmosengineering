@@ -1,24 +1,36 @@
 ---
 export interface Props {
-  tone: 'success' | 'error' | 'info';
+  tone: 'success' | 'error' | 'info' | 'warning';
   message: string;
   role?: 'status' | 'alert';
   errors?: Readonly<Record<string, string>>;
+  dismissible?: boolean;
   class?: string;
 }
 
-const { tone, message, role = 'status', errors, class: className = '' } = Astro.props;
+const {
+  tone,
+  message,
+  role = 'status',
+  errors,
+  dismissible = false,
+  class: className = '',
+} = Astro.props;
 
 const toneClasses: Record<Props['tone'], string> = {
-  error: 'border-[var(--destructive)] text-[var(--destructive)]',
-  success: 'border-[var(--brand-accent)] bg-[var(--brand-accent-soft)] text-[var(--foreground)]',
+  error:
+    'border-[var(--destructive-border)] bg-[var(--destructive-soft)] text-[var(--destructive)]',
+  success:
+    'border-[var(--status-success-border)] bg-[var(--status-success-bg)] text-[var(--status-success-fg)]',
+  warning:
+    'border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-fg)]',
   info: 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground-muted)]',
 };
 
 const errorEntries = errors ? Object.entries(errors) : [];
 const classes = [
-  'mb-6 rounded-lg border px-4 py-3 text-sm',
-  tone === 'info' ? 'font-normal' : 'font-semibold',
+  'mb-6 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm',
+  tone === 'info' ? 'font-normal' : 'font-medium',
   toneClasses[tone],
   className,
 ]
@@ -26,20 +38,58 @@ const classes = [
   .join(' ');
 ---
 
-<div role={role} class={classes}>
-  <p>
-    {message}
-    <slot />
-  </p>
+<div role={role} data-flash-banner="true" class={classes}>
+  <span aria-hidden="true" class="mt-0.5 shrink-0">
+    {
+      tone === 'success' ? (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" class="h-4 w-4">
+          <circle cx="10" cy="10" r="8" />
+          <path d="m6.75 10.25 2.25 2.25 4.5-4.75" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      ) : tone === 'error' || tone === 'warning' ? (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" class="h-4 w-4">
+          <path d="M10 3.25 17.5 16.5H2.5L10 3.25Z" stroke-linejoin="round" />
+          <path d="M10 8v3.75M10 14.25h.01" stroke-linecap="round" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" class="h-4 w-4">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M10 9v4.5M10 6.5h.01" stroke-linecap="round" />
+        </svg>
+      )
+    }
+  </span>
+
+  <div class="min-w-0 flex-1">
+    <p class={tone === 'info' ? '' : 'font-semibold'}>
+      {message}
+      <slot />
+    </p>
+    {
+      errorEntries.length > 0 && (
+        <ul class="mt-2 list-disc space-y-0.5 pl-5 text-xs font-normal">
+          {errorEntries.map(([path, err]) => (
+            <li>
+              <span class="font-mono font-semibold">{path}</span>: {err}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
   {
-    errorEntries.length > 0 && (
-      <ul class="mt-2 list-disc space-y-0.5 pl-5 text-xs font-normal">
-        {errorEntries.map(([path, err]) => (
-          <li>
-            <span class="font-mono font-semibold">{path}</span>: {err}
-          </li>
-        ))}
-      </ul>
+    dismissible && (
+      <button
+        type="button"
+        data-dismiss-banner="true"
+        aria-label="Dismiss message"
+        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 cursor-pointer"
+      >
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" class="h-3.5 w-3.5">
+          <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+        </svg>
+      </button>
     )
   }
 </div>

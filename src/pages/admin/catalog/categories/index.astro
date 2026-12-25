@@ -4,6 +4,7 @@ import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import EmptyState from '../../../../components/admin/EmptyState.astro';
+import RowActionsMenu from '../../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../../components/ui/Badge.astro';
 import Button from '../../../../components/ui/Button.astro';
 import Table from '../../../../components/ui/Table.astro';
@@ -74,12 +75,12 @@ const headers = [
     title="Categories"
     subtitle="Parent-child engineering product hierarchy with EN/ID localization and automatic 301 redirects when slugs change."
   >
-    <Button slot="actions" href="/admin/catalog/categories/new" variant="primary" size="md">
+    <Button slot="actions" href="/admin/catalog/categories/new" variant="primary" size="sm">
       + New category
     </Button>
   </AdminPageHeader>
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
   {loadFailed && <FlashBanner tone="info" message="Categories are temporarily unavailable." />}
 
@@ -117,26 +118,27 @@ const headers = [
               <td class="tabular-specs px-3.5 py-2.5 text-right">{item.sortOrder}</td>
               <td class="tabular-specs px-3.5 py-2.5 text-right">{item.productCount}</td>
               <td class="px-3.5 py-2.5 text-center">
-                <Badge variant={item.isActive ? 'eucalyptus' : 'paper'}>
+                <Badge variant={item.isActive ? 'success' : 'neutral'} dot>
                   {item.isActive ? 'Active' : 'Hidden'}
                 </Badge>
               </td>
               <td class="px-3.5 py-2.5">
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" href={`/admin/catalog/categories/${item.id}`}>
-                    Edit
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    type="button"
-                    dataOpenImpactModal={`delete-category-${item.id}`}
-                    ariaHaspopup="dialog"
-                    ariaControls={`delete-category-${item.id}`}
-                  >
-                    {item.blockedDelete ? 'In use…' : 'Delete…'}
-                  </Button>
-                </div>
+                <RowActionsMenu
+                  id={`cat-${item.id}`}
+                  entityLabel={item.nameEn}
+                  primary={{ label: 'Edit', href: `/admin/catalog/categories/${item.id}`, icon: 'edit' }}
+                  items={[
+                    ...(item.isActive
+                      ? [{ kind: 'link' as const, label: 'View live', href: `/products/${item.slug}`, icon: 'external' as const, external: true }]
+                      : []),
+                    {
+                      kind: 'modal',
+                      label: item.blockedDelete ? 'In use…' : 'Delete…',
+                      modalId: `delete-category-${item.id}`,
+                      icon: 'trash',
+                    },
+                  ]}
+                />
               </td>
             </tr>
           ))}

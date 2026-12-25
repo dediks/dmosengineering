@@ -15,13 +15,13 @@ import FormField from '../../../components/admin/FormField.astro';
 import SlugField from '../../../components/admin/SlugField.astro';
 import Pagination from '../../../components/admin/Pagination.astro';
 import EmptyState from '../../../components/admin/EmptyState.astro';
-import { PASCAL_SOFT_GREEN_TOKENS, calculateContrastRatio } from '../../../lib/theme/tokens';
+import { MONOCHROME_BLUE_TOKENS, calculateContrastRatio } from '../../../lib/theme/tokens';
 
 // Access control: `/admin/*` is guarded centrally by src/middleware.ts (session + RBAC, all roles allowed here).
 
-const softGreenInkContrast = calculateContrastRatio('#332F29', '#A3D9B1');
-const lightBodyContrast = calculateContrastRatio('#332F29', '#FFFFFF');
-const darkBodyContrast = calculateContrastRatio('#F4F4F4', '#0D0D0C');
+const ctaContrast = calculateContrastRatio('#FFFFFF', '#0071E3').toFixed(2);
+const lightBodyContrast = calculateContrastRatio('#1D1D1F', '#FFFFFF').toFixed(2);
+const darkBodyContrast = calculateContrastRatio('#F5F5F7', '#0B0B0D').toFixed(2);
 
 const sampleSpecHeaders = [
   { label: 'Model / SKU', align: 'left' as const, mono: true },
@@ -79,58 +79,48 @@ const sampleImpacts = [
 ---
 
 <AdminLayout title="Living Design System & UI Kit" sectionLabel="System">
-  <div class="space-y-12">
+  <div class="space-y-10">
     <!-- Hero Intro -->
-    <section
-      class="rounded-2xl border border-[var(--border)] bg-[var(--brand-paper)] p-8 shadow-[var(--shadow-panel)]"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <Badge variant="accent-solid">Pascal-Inspired + Soft Green</Badge>
-            <Badge variant="mono">{`CTA Contrast ${softGreenInkContrast}:1 (WCAG AAA)`}</Badge>
-            <Badge variant="mono">{`Light ${lightBodyContrast}:1 / Dark ${darkBodyContrast}:1`}</Badge>
-          </div>
-          <h1 class="mt-4 text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">
-            DMOS Engineering — Living UI Kit
-          </h1>
-          <p class="mt-2 max-w-3xl text-base leading-relaxed text-[var(--foreground-muted)]">
-            Canonical reference for color tokens, self-hosted Lato &amp; tabular monospace
-            typography, contextual loading bars (strictly zero spinner + progress bar combinations),
-            and deliberate two-step Impact Confirmation Modals.
-          </p>
-        </div>
+    <AdminCard padding="lg" class="bg-[var(--card)]">
+      <div class="flex flex-wrap items-center gap-2">
+        <Badge variant="accent-solid">Clean Monochrome + Action Blue</Badge>
+        <Badge variant="mono">{`CTA Contrast ${ctaContrast}:1 (WCAG AA)`}</Badge>
+        <Badge variant="mono">{`Light ${lightBodyContrast}:1 / Dark ${darkBodyContrast}:1`}</Badge>
       </div>
-    </section>
+      <h1 class="mt-4 text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+        DMOS Engineering — Living UI Kit
+      </h1>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--foreground-muted)]">
+        Canonical reference for DMOS monochrome + Action Blue (#0071E3) tokens, self-hosted Lato
+        &amp; tabular-nums typography, contextual loading indicators (strictly zero spinner +
+        progress bar combinations), and deliberate two-step Impact Confirmation Modals.
+      </p>
+    </AdminCard>
 
     <!-- 1. Official Color Palette Tokens -->
     <section aria-labelledby="palette-heading" class="space-y-4">
-      <div class="flex items-baseline justify-between gap-4">
-        <div>
-          <h2 id="palette-heading" class="text-2xl font-black tracking-tight">
-            1. Color System Tokens (Light &amp; Dark Surfaces)
-          </h2>
-          <p class="text-sm text-[var(--foreground-muted)]">
-            Extracted from Pascal Audio Scandinavian Industrial surfaces with yellow replaced by
-            Soft Green (#A3D9B1) and Deep Eucalyptus (#4A6353).
-          </p>
-        </div>
+      <div>
+        <h2 id="palette-heading" class="text-xl font-bold tracking-tight">
+          1. Color System Tokens (Light &amp; Dark Surfaces)
+        </h2>
+        <p class="mt-1 text-sm text-[var(--foreground-muted)]">
+          Neutral architectural surfaces aligned with the DMOS public showcase, paired with Action
+          Blue (#0071E3) and semantic Emerald, Amber, and Red operational status tones.
+        </p>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {
-          PASCAL_SOFT_GREEN_TOKENS.map((token) => (
-            <article class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
+          MONOCHROME_BLUE_TOKENS.map((token) => (
+            <article class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-card)]">
               <div
-                class={`flex h-24 items-end justify-between p-4 border-b border-[var(--border)] ${token.swatchBgClass}`}
+                class={`flex h-20 items-end justify-between border-b border-[var(--border)] p-3.5 ${token.swatchBgClass}`}
               >
-                <span
-                  class="tabular-specs rounded bg-black/75 px-2 py-0.5 text-xs font-semibold text-white"
-                >
+                <span class="tabular-specs rounded bg-black/75 px-2 py-0.5 text-xs font-semibold text-white">
                   {token.cssVar}
                 </span>
               </div>
-              <div class="p-4 space-y-2">
+              <div class="space-y-1.5 p-4">
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="text-sm font-bold text-[var(--foreground)]">{token.name}</h3>
                   <span class="tabular-specs text-xs text-[var(--foreground-muted)]">
@@ -145,41 +135,41 @@ const sampleImpacts = [
       </div>
     </section>
 
-    <!-- 2. Typography Scale (Lato + Tabular Monospace) -->
+    <!-- 2. Typography Scale -->
     <section aria-labelledby="typography-heading" class="space-y-4">
       <div>
-        <h2 id="typography-heading" class="text-2xl font-semibold tracking-tight">
-          2. Typography — Self-Hosted Lato &amp; Tabular Monospace
+        <h2 id="typography-heading" class="text-xl font-bold tracking-tight">
+          2. Typography — Self-Hosted Lato &amp; Tabular Numerals
         </h2>
-        <p class="text-sm text-[var(--foreground-muted)]">
+        <p class="mt-1 text-sm text-[var(--foreground-muted)]">
           Served locally from /fonts/*.woff2 with font-display: swap and tabular-nums alignment for
           wattage, impedance, decibels, and SKU codes.
         </p>
       </div>
 
-      <div class="grid gap-6 lg:grid-cols-2">
-        <div class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
+      <div class="grid gap-4 lg:grid-cols-2">
+        <AdminCard class="space-y-3.5">
           <Badge variant="paper">--font-sans: Lato (300, 400, 700)</Badge>
-          <p class="text-3xl font-semibold tracking-tight">
-            H1/Display (600): High-Density OEM Power Electronics
+          <p class="text-2xl font-bold tracking-tight">
+            H1/Display (700): High-Density OEM Power Electronics
           </p>
-          <p class="text-xl font-medium tracking-tight">
-            H2/Section (500): Same facts, same order, every time.
+          <p class="text-lg font-semibold tracking-tight">
+            H2/Section (600): Same facts, same order, every time.
           </p>
-          <p class="text-base font-normal leading-relaxed text-[var(--foreground)]">
+          <p class="text-sm font-normal leading-relaxed text-[var(--foreground)]">
             Body Regular (400): Engineered for continuous thermal reliability in mission-critical
             commercial installations, touring loudspeaker systems, and bespoke co-developed OEM
             platforms.
           </p>
-          <p class="text-base font-light leading-relaxed text-[var(--foreground-muted)]">
-            Subtitle Light (300): Clean Scandinavian typographic contrast between bold technical
-            headers and calm supporting prose.
+          <p class="text-sm font-light leading-relaxed text-[var(--foreground-muted)]">
+            Subtitle Light (300): Crisp typographic hierarchy between primary headings and calm
+            supporting metadata.
           </p>
-        </div>
+        </AdminCard>
 
-        <div class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
+        <AdminCard class="space-y-3.5">
           <Badge variant="mono">.tabular-specs: Lato (tabular-nums) · code: ui-monospace</Badge>
-          <div class="space-y-2 rounded-lg bg-[var(--brand-paper)] p-4 text-sm">
+          <div class="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--brand-paper)]/65 p-4 text-sm">
             <div class="flex justify-between border-b border-[var(--border)] pb-2">
               <span class="text-[var(--foreground-muted)]">SKU Identifier</span>
               <span class="tabular-specs font-semibold">DMO-X2500-DSP-REV2</span>
@@ -197,30 +187,33 @@ const sampleImpacts = [
               <span class="tabular-specs font-semibold">9f86d081...a4b2e19c</span>
             </div>
           </div>
-        </div>
+        </AdminCard>
       </div>
     </section>
 
     <!-- 3. Buttons & Badges -->
     <section aria-labelledby="buttons-heading" class="space-y-4">
       <div>
-        <h2 id="buttons-heading" class="text-2xl font-black tracking-tight">
-          3. Action Buttons &amp; Status Badges
+        <h2 id="buttons-heading" class="text-xl font-bold tracking-tight">
+          3. Action Buttons &amp; Semantic Status Badges
         </h2>
-        <p class="text-sm text-[var(--foreground-muted)]">
-          Primary Soft Green CTA (#A3D9B1), Nordic Jade Secondary (#B8C0A9), Outline, Ghost,
-          Destructive, and compact numeric button status slots.
+        <p class="mt-1 text-sm text-[var(--foreground-muted)]">
+          Primary Action Blue (#0071E3), calm neutral controls, quiet outline-destructive row
+          triggers, and solid destructive confirmation buttons inside ImpactModal.
         </p>
       </div>
 
-      <div class="space-y-6 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
-        <div class="flex flex-wrap items-center gap-3">
-          <Button variant="primary">Request a Quote (Primary)</Button>
-          <Button variant="secondary">Compare Series (Nordic Jade)</Button>
-          <Button variant="outline">Download Datasheet PDF</Button>
-          <Button variant="ghost">Reset Filters</Button>
+      <AdminCard class="space-y-5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <Button variant="primary">Save Changes (Primary)</Button>
+          <Button variant="secondary">Secondary Action</Button>
+          <Button variant="outline">Outline Action</Button>
+          <Button variant="ghost">Ghost Action</Button>
+          <Button variant="outline-destructive" dataOpenImpactModal="demo-impact-modal">
+            Delete Row…
+          </Button>
           <Button variant="destructive" dataOpenImpactModal="demo-impact-modal">
-            Delete Document...
+            Confirm Delete
           </Button>
           <Button variant="secondary" size="sm" statusText="3 / 8">
             Batch Queue Counter
@@ -228,35 +221,19 @@ const sampleImpacts = [
         </div>
 
         <div class="space-y-3 border-t border-[var(--border)] pt-5">
-          <p class="text-xs font-medium uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
             Public Precision Industrial Variants
           </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <Button variant="primary" size="cta" icon="mail">
-              Primary CTA
-            </Button>
-            <Button variant="obsidian" size="compact" icon="catalog">
-              Obsidian Catalog
-            </Button>
-            <Button variant="surface" size="compact" icon="download">
-              Download Spec
-            </Button>
-            <Button variant="outline-accent" size="sm" icon="quote">
-              Request Quote
-            </Button>
-            <div class="flex flex-wrap items-center gap-2 rounded-md bg-[#121213] px-4 py-3">
-              <Button variant="primary" size="compact" icon="catalog">
-                Hero Primary
-              </Button>
-              <Button variant="light" size="compact" icon="mail">
-                Light Action
-              </Button>
-              <Button variant="outline-dark" size="compact" icon="shield">
-                Compliance
-              </Button>
-              <Button variant="ghost-dark" size="compact" icon="book">
-                Insights
-              </Button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <Button variant="primary" size="cta" icon="mail">Primary CTA</Button>
+            <Button variant="obsidian" size="compact" icon="catalog">Obsidian Catalog</Button>
+            <Button variant="surface" size="compact" icon="download">Download Spec</Button>
+            <Button variant="outline-accent" size="sm" icon="quote">Request Quote</Button>
+            <div class="flex flex-wrap items-center gap-2 rounded-lg bg-[#121213] px-4 py-3">
+              <Button variant="primary" size="compact" icon="catalog">Hero Primary</Button>
+              <Button variant="light" size="compact" icon="mail">Light Action</Button>
+              <Button variant="outline-dark" size="compact" icon="shield">Compliance</Button>
+              <Button variant="ghost-dark" size="compact" icon="book">Insights</Button>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -270,35 +247,34 @@ const sampleImpacts = [
         </div>
 
         <div class="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
-          <Badge variant="accent-solid">Featured OEM</Badge>
-          <Badge variant="accent">Soft Green Callout</Badge>
-          <Badge variant="jade">Nordic Jade Tag</Badge>
-          <Badge variant="eucalyptus">Deep Eucalyptus</Badge>
-          <Badge variant="sage">Deep Sage</Badge>
-          <Badge variant="paper">Draft Entity</Badge>
-          <Badge variant="destructive">Archived</Badge>
-          <Badge variant="mono">v2.4.0 • 4.8 MB PDF</Badge>
+          <Badge variant="success" dot>Published</Badge>
+          <Badge variant="warning" dot>Maintenance</Badge>
+          <Badge variant="neutral" dot>Draft</Badge>
+          <Badge variant="destructive" dot>Inactive</Badge>
+          <Badge variant="accent">EN+ID</Badge>
+          <Badge variant="accent-solid">New Lead</Badge>
+          <Badge variant="jade">Neutral Tag</Badge>
+          <Badge variant="mono">v2.4.0 · 4.8 MB PDF</Badge>
         </div>
-      </div>
+      </AdminCard>
     </section>
 
-    <!-- 4. Contextual Loading Indicators (NEVER Combine Spinner + Progress Bar) -->
+    <!-- 4. Contextual Loading Indicators -->
     <section aria-labelledby="loading-heading" class="space-y-4">
       <div>
-        <h2 id="loading-heading" class="text-2xl font-black tracking-tight">
+        <h2 id="loading-heading" class="text-xl font-bold tracking-tight">
           4. Contextual Loading Indicators (Zero Spinner-on-Bar)
         </h2>
-        <p class="text-sm text-[var(--foreground-muted)]">
+        <p class="mt-1 text-sm text-[var(--foreground-muted)]">
           Deterministic % bar is used strictly when byte progress is measurable (XHR file upload).
           Linear horizontal activity scanner is used for indeterminate async filtering/search.
         </p>
       </div>
 
-      <div class="grid gap-6 lg:grid-cols-2">
-        <!-- Deterministic % Upload Progress Demo -->
-        <div class="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">
+      <div class="grid gap-4 lg:grid-cols-2">
+        <AdminCard class="space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-base font-bold">Deterministic Byte Upload (`ProgressTrack`)</h3>
+            <h3 class="text-sm font-bold">Deterministic Byte Upload (`ProgressTrack`)</h3>
             <Button
               id="simulate-upload-btn"
               variant="secondary"
@@ -314,15 +290,12 @@ const sampleImpacts = [
             id="demo-upload-progress"
             label="DMO-X2500-DSP_Datasheet_v2.4.pdf"
             percent={64}
-            detailText="16.0 MB / 25.0 MB • SHA-256 verification queued"
+            detailText="16.0 MB / 25.0 MB · SHA-256 verification queued"
             state="uploading"
           />
-        </div>
+        </AdminCard>
 
-        <!-- Indeterminate Linear Activity Scanner Demo -->
-        <div
-          class="relative overflow-hidden space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6"
-        >
+        <AdminCard class="relative overflow-hidden space-y-4">
           <LinearActivityBar
             id="demo-linear-scanner"
             label="Filtering technical specifications matrix"
@@ -330,7 +303,7 @@ const sampleImpacts = [
             docked={true}
           />
           <div class="flex items-center justify-between gap-2 pt-1">
-            <h3 class="text-base font-bold">Indeterminate Async Scanner (`LinearActivityBar`)</h3>
+            <h3 class="text-sm font-bold">Indeterminate Async Scanner (`LinearActivityBar`)</h3>
             <Button
               id="toggle-scanner-btn"
               variant="outline"
@@ -343,38 +316,38 @@ const sampleImpacts = [
           </div>
           <p class="text-sm text-[var(--foreground-muted)]">
             Docked along the top container edge during async catalog filtering, Global Search
-            queries, or tab switches when total response bytes are indeterminate.
+            queries, or server file validation when total response bytes are indeterminate.
           </p>
-        </div>
+        </AdminCard>
       </div>
     </section>
 
-    <!-- 5. Engineering Specifications & CMS Data Table -->
+    <!-- 5. Data Table -->
     <section aria-labelledby="table-heading" class="space-y-4">
       <div>
-        <h2 id="table-heading" class="text-2xl font-black tracking-tight">
+        <h2 id="table-heading" class="text-xl font-bold tracking-tight">
           5. Engineering Specification &amp; CMS Data Table
         </h2>
-        <p class="text-sm text-[var(--foreground-muted)]">
-          1px Pascal warm-border grid with right-aligned tabular-nums engineering values.
+        <p class="mt-1 text-sm text-[var(--foreground-muted)]">
+          Clean monochrome grid with built-in row hover affordance and tabular-nums alignment.
         </p>
       </div>
 
-      <Table caption="Amplifier Series Comparison Matrix Preview" headers={sampleSpecHeaders}>
+      <Table caption="Amplifier Series Comparison Matrix Preview" headers={sampleSpecHeaders} dense>
         {
           sampleSpecs.map((row) => (
-            <tr class="transition-colors hover:bg-[var(--brand-paper)]/50">
-              <td class="tabular-specs px-4 py-3.5 font-semibold text-[var(--foreground)]">
+            <tr>
+              <td class="tabular-specs px-3.5 py-2.5 font-semibold text-[var(--foreground)]">
                 {row.sku}
               </td>
-              <td class="px-4 py-3.5 text-[var(--foreground)]">{row.config}</td>
-              <td class="tabular-specs px-4 py-3.5 text-right font-semibold">{row.power}</td>
-              <td class="tabular-specs px-4 py-3.5 text-right">{row.thd}</td>
-              <td class="tabular-specs px-4 py-3.5 text-right text-[var(--foreground-muted)]">
+              <td class="px-3.5 py-2.5 text-[var(--foreground)]">{row.config}</td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right font-semibold">{row.power}</td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right">{row.thd}</td>
+              <td class="tabular-specs px-3.5 py-2.5 text-right text-[var(--foreground-muted)]">
                 {row.dimensions}
               </td>
-              <td class="px-4 py-3.5 text-center">
-                <Badge variant={row.status === 'Published' ? 'accent' : 'paper'}>
+              <td class="px-3.5 py-2.5 text-center">
+                <Badge variant={row.status === 'Published' ? 'success' : 'neutral'} dot>
                   {row.status}
                 </Badge>
               </td>
@@ -384,21 +357,19 @@ const sampleImpacts = [
       </Table>
     </section>
 
-    <!-- 6. Deliberate Action & Impact Confirmation Modal -->
+    <!-- 6. Impact Confirmation Modal -->
     <section aria-labelledby="modal-heading" class="space-y-4">
       <div>
-        <h2 id="modal-heading" class="text-2xl font-black tracking-tight">
+        <h2 id="modal-heading" class="text-xl font-bold tracking-tight">
           6. Deliberate User-Controlled Actions (`ImpactModal`)
         </h2>
-        <p class="text-sm text-[var(--foreground-muted)]">
+        <p class="mt-1 text-sm text-[var(--foreground-muted)]">
           Destructive deletes, unpublishing, and external triggers never execute implicitly from an
           ambiguous click and never use browser alert() or confirm().
         </p>
       </div>
 
-      <div
-        class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-6"
-      >
+      <AdminCard class="flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="text-sm font-bold text-[var(--foreground)]">
             Selected Technical Document: <span class="tabular-specs">DMO-X2500-DSP_Datasheet_v2.4.pdf</span>
@@ -413,20 +384,21 @@ const sampleImpacts = [
         </div>
 
         <Button
-          variant="destructive"
+          variant="outline-destructive"
+          size="sm"
           type="button"
           ariaHaspopup="dialog"
           ariaControls="demo-impact-modal"
           dataOpenImpactModal="demo-impact-modal"
         >
-          Review Delete Impact...
+          Review Delete Impact…
         </Button>
-      </div>
+      </AdminCard>
 
       <ImpactModal
         id="demo-impact-modal"
         title="Delete Technical Datasheet?"
-        entityName="DMO-X2500-DSP_Datasheet_v2.4.pdf (v2.4 • 25.0 MB)"
+        entityName="DMO-X2500-DSP_Datasheet_v2.4.pdf (v2.4 · 25.0 MB)"
         description="Removing this document detaches it from public product download tables and deletes the underlying UUID object from storage after database commit."
         impacts={sampleImpacts}
         confirmLabel="Confirm & Remove Document"
@@ -438,13 +410,13 @@ const sampleImpacts = [
     <!-- 7. Back-Office Admin Primitives -->
     <section aria-labelledby="admin-primitives-heading" class="space-y-4">
       <div>
-        <h2 id="admin-primitives-heading" class="text-2xl font-bold tracking-tight">
+        <h2 id="admin-primitives-heading" class="text-xl font-bold tracking-tight">
           7. Back-Office Admin Primitives
         </h2>
-        <p class="text-sm text-[var(--foreground-muted)]">
+        <p class="mt-1 text-sm text-[var(--foreground-muted)]">
           Shared building blocks used across all CMS list and editor screens (`AdminPageHeader`,
           `AdminCard`, `FlashBanner`, `FormField`, `SlugField`, `LocaleTabs`, `Pagination`,
-          `EmptyState`).
+          `EmptyState`, `MediaSelectField`, `EditorActionBar`, `FilterBar`).
         </p>
       </div>
 
@@ -516,8 +488,8 @@ const sampleImpacts = [
             const uploaded = ((clamped / 100) * totalMb).toFixed(1);
             detailText.textContent =
               clamped < 100
-                ? `${uploaded} MB / ${totalMb.toFixed(1)} MB • Streaming multipart chunks...`
-                : `${totalMb.toFixed(1)} MB / ${totalMb.toFixed(1)} MB • Upload complete (SHA-256 verified)`;
+                ? `${uploaded} MB / ${totalMb.toFixed(1)} MB · Streaming multipart chunks...`
+                : `${totalMb.toFixed(1)} MB / ${totalMb.toFixed(1)} MB · Upload complete (SHA-256 verified)`;
           }
         };
 

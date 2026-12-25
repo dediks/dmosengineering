@@ -4,6 +4,7 @@ import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import EmptyState from '../../../../components/admin/EmptyState.astro';
+import RowActionsMenu from '../../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../../components/ui/Badge.astro';
 import Button from '../../../../components/ui/Button.astro';
 import Table from '../../../../components/ui/Table.astro';
@@ -64,10 +65,10 @@ const headers = [
     title="Policy & Company Pages"
     subtitle="Manage About Us, OEM Warranty Policy, RMA Claim Procedure, ISO Quality Compliance, and Privacy Policy."
   >
-    <Button slot="actions" href="/admin/content/pages/new" variant="primary" size="md">+ New page</Button>
+    <Button slot="actions" href="/admin/content/pages/new" variant="primary" size="sm">+ New page</Button>
   </AdminPageHeader>
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
   {loadFailed ? (
     <FlashBanner tone="info" message="Pages are temporarily unavailable." />
@@ -91,15 +92,20 @@ const headers = [
               <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>{item.hasIdTranslation ? 'EN+ID' : 'EN'}</Badge>
             </td>
             <td class="px-3.5 py-2.5 text-center">
-              <Badge variant={item.isPublished ? 'eucalyptus' : 'paper'}>{item.isPublished ? 'Published' : 'Draft'}</Badge>
+              <Badge variant={item.isPublished ? 'success' : 'neutral'} dot>{item.isPublished ? 'Published' : 'Draft'}</Badge>
             </td>
             <td class="px-3.5 py-2.5">
-              <div class="flex items-center justify-end gap-2">
-                <Button variant="outline" size="sm" href={`/admin/content/pages/${item.id}`}>Edit</Button>
-                <Button variant="destructive" size="sm" type="button" dataOpenImpactModal={`delete-page-${item.id}`} ariaHaspopup="dialog" ariaControls={`delete-page-${item.id}`}>
-                  Delete…
-                </Button>
-              </div>
+              <RowActionsMenu
+                id={`page-${item.id}`}
+                entityLabel={item.titleEn}
+                primary={{ label: 'Edit', href: `/admin/content/pages/${item.id}`, icon: 'edit' }}
+                items={[
+                  ...(item.isPublished
+                    ? [{ kind: 'link' as const, label: 'View live', href: publicUrl, icon: 'external' as const, external: true }]
+                    : []),
+                  { kind: 'modal', label: 'Delete…', modalId: `delete-page-${item.id}`, icon: 'trash' },
+                ]}
+              />
             </td>
           </tr>
         );

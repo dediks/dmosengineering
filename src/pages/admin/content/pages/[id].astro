@@ -3,9 +3,11 @@ import { z } from 'astro/zod';
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
 import AdminCard from '../../../../components/admin/AdminCard.astro';
+import AdminActionIcon from '../../../../components/admin/AdminActionIcon.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import FormField from '../../../../components/admin/FormField.astro';
 import SlugField from '../../../../components/admin/SlugField.astro';
+import EditorActionBar from '../../../../components/admin/EditorActionBar.astro';
 import LocaleTabs from '../../../../components/admin/LocaleTabs.astro';
 import Button from '../../../../components/ui/Button.astro';
 import SafeMarkdown from '../../../../components/ui/SafeMarkdown.astro';
@@ -129,14 +131,15 @@ if (!loadError && Astro.request.method === 'POST') {
     {existing && (
       <Button
         slot="actions"
-        variant="destructive"
+        variant="outline-destructive"
         size="sm"
         type="button"
         dataOpenImpactModal="delete-current-page"
         ariaHaspopup="dialog"
         ariaControls="delete-current-page"
       >
-        Delete page…
+        <AdminActionIcon name="trash" />
+        <span>Delete page…</span>
       </Button>
     )}
   </AdminPageHeader>
@@ -145,9 +148,9 @@ if (!loadError && Astro.request.method === 'POST') {
 
   {!loadError && (
     <>
-      {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+      {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
-      <form method="POST" action={`/admin/content/pages/${isNew ? 'new' : routeId}`} class="space-y-8">
+      <form method="POST" action={`/admin/content/pages/${isNew ? 'new' : routeId}`} class="space-y-6 pb-8">
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <input type="hidden" name="id" value={isNew ? '' : routeId} />
 
@@ -179,11 +182,11 @@ if (!loadError && Astro.request.method === 'POST') {
 
           <div class="flex flex-wrap items-center gap-6 sm:col-span-2">
             <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" name="showInFooter" checked={formValues.showInFooter} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
+              <input type="checkbox" name="showInFooter" checked={formValues.showInFooter} class="h-4 w-4 accent-[var(--brand-accent)]" />
               Show in footer
             </label>
             <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" name="isPublished" checked={formValues.isPublished} class="h-4 w-4 accent-[var(--brand-eucalyptus)]" />
+              <input type="checkbox" name="isPublished" checked={formValues.isPublished} class="h-4 w-4 accent-[var(--brand-accent)]" />
               Published
             </label>
           </div>
@@ -239,10 +242,17 @@ if (!loadError && Astro.request.method === 'POST') {
           </AdminCard>
         )}
 
-        <div class="flex justify-end gap-3">
-          <Button href="/admin/content/pages" variant="outline" size="md">Cancel</Button>
-          <Button type="submit" variant="primary" size="md">{isNew ? 'Create page' : 'Save changes'}</Button>
-        </div>
+        <EditorActionBar
+          cancelHref="/admin/content/pages"
+          submitLabel={isNew ? 'Create page' : 'Save changes'}
+          liveHref={
+            existing?.isPublished
+              ? existing.slug === 'about'
+                ? '/about'
+                : `/policies/${existing.slug}`
+              : undefined
+          }
+        />
       </form>
 
       {existing && (

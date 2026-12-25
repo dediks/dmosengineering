@@ -1,0 +1,64 @@
+---
+import Button from '../ui/Button.astro';
+
+/**
+ * Sticky floating bottom action bar for long Admin CMS editor forms.
+ * Keeps Save / Cancel always reachable and tracks unsaved changes via `catalog-admin.ts`
+ * without ever auto-saving or mutating state implicitly.
+ */
+export interface Props {
+  cancelHref: string;
+  submitLabel: string;
+  liveHref?: string;
+  liveLabel?: string;
+  class?: string;
+}
+
+const {
+  cancelHref,
+  submitLabel,
+  liveHref,
+  liveLabel = 'View live',
+  class: className = '',
+} = Astro.props;
+---
+
+<div
+  data-editor-action-bar="true"
+  class={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)]/95 px-4 py-3 shadow-[var(--shadow-panel)] backdrop-blur-md ${className}`.trim()}
+>
+  <div class="flex items-center gap-2.5">
+    <span
+      data-editor-dirty-dot="true"
+      aria-hidden="true"
+      class="h-2 w-2 rounded-full bg-[var(--status-success-dot)] transition-colors"
+    />
+    <span
+      data-editor-dirty-indicator="true"
+      data-dirty="false"
+      role="status"
+      aria-live="polite"
+      class="text-xs font-semibold text-[var(--foreground-muted)]"
+    >
+      Ready to save
+    </span>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    {
+      liveHref && (
+        <a
+          href={liveHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-9 items-center gap-1 rounded-md border border-[var(--border)] bg-transparent px-3 text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)]"
+        >
+          <span>{liveLabel}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+    <Button href={cancelHref} variant="outline" size="sm">Cancel</Button>
+    <Button type="submit" variant="primary" size="sm">{submitLabel}</Button>
+  </div>
+</div>

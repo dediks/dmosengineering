@@ -4,6 +4,7 @@ import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../../../components/admin/AdminPageHeader.astro';
 import FlashBanner from '../../../../components/admin/FlashBanner.astro';
 import EmptyState from '../../../../components/admin/EmptyState.astro';
+import RowActionsMenu from '../../../../components/admin/RowActionsMenu.astro';
 import Badge from '../../../../components/ui/Badge.astro';
 import Button from '../../../../components/ui/Button.astro';
 import Table from '../../../../components/ui/Table.astro';
@@ -68,10 +69,10 @@ const typeLabels: Record<string, string> = {
     title="Knowledge & Insights"
     subtitle="Technical articles, whitepapers, and news authored in Markdown with strict server-side DOMPurify sanitization."
   >
-    <Button slot="actions" href="/admin/content/insights/new" variant="primary" size="md">+ New article</Button>
+    <Button slot="actions" href="/admin/content/insights/new" variant="primary" size="sm">+ New article</Button>
   </AdminPageHeader>
 
-  {flash && <FlashBanner tone={flash.tone} message={flash.text} />}
+  {flash && <FlashBanner tone={flash.tone} message={flash.text} dismissible />}
 
   {loadFailed ? (
     <FlashBanner tone="info" message="Articles are temporarily unavailable." />
@@ -91,15 +92,20 @@ const typeLabels: Record<string, string> = {
             <Badge variant={item.hasIdTranslation ? 'accent' : 'paper'}>{item.hasIdTranslation ? 'EN+ID' : 'EN'}</Badge>
           </td>
           <td class="px-3.5 py-2.5 text-center">
-            <Badge variant={item.status === 'published' ? 'eucalyptus' : 'paper'}>{item.status}</Badge>
+            <Badge variant={item.status === 'published' ? 'success' : 'neutral'} dot>{item.status}</Badge>
           </td>
           <td class="px-3.5 py-2.5">
-            <div class="flex items-center justify-end gap-2">
-              <Button variant="outline" size="sm" href={`/admin/content/insights/${item.id}`}>Edit</Button>
-              <Button variant="destructive" size="sm" type="button" dataOpenImpactModal={`delete-article-${item.id}`} ariaHaspopup="dialog" ariaControls={`delete-article-${item.id}`}>
-                Delete…
-              </Button>
-            </div>
+            <RowActionsMenu
+              id={`art-${item.id}`}
+              entityLabel={item.titleEn}
+              primary={{ label: 'Edit', href: `/admin/content/insights/${item.id}`, icon: 'edit' }}
+              items={[
+                ...(item.status === 'published'
+                  ? [{ kind: 'link' as const, label: 'View live', href: `/insights/${item.slug}`, icon: 'external' as const, external: true }]
+                  : []),
+                { kind: 'modal', label: 'Delete…', modalId: `delete-article-${item.id}`, icon: 'trash' },
+              ]}
+            />
           </td>
         </tr>
       ))}

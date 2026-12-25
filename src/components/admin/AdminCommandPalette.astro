@@ -1,0 +1,270 @@
+---
+import AdminNavIcon from './AdminNavIcon.astro';
+import {
+  ADMIN_ROUTES,
+  getAdminNavGroupsForRole,
+  type AdminNavIconId,
+} from '../../lib/admin/navigation';
+import { hasAnyRole, type AdminRole } from '../../lib/auth/rbac';
+
+/**
+ * Keyboard-first Admin Command Palette (`Ctrl+K` / `⌘K`).
+ * Security Invariants:
+ * - Commands are filtered strictly server-side by `user.role` (unauthorized routes are never emitted).
+ * - Pure native `<dialog>` enhanced by `src/scripts/ui-controls.ts` with zero `innerHTML`.
+ */
+export interface Props {
+  role: AdminRole;
+}
+
+const { role } = Astro.props;
+const navGroups = getAdminNavGroupsForRole(role);
+const canAuthorContent = hasAnyRole(role, ['super_admin', 'editor']);
+
+interface QuickCommand {
+  readonly label: string;
+  readonly group: string;
+  readonly href: string;
+  readonly icon: AdminNavIconId;
+  readonly keywords: string;
+}
+
+const quickCreateCommands: QuickCommand[] = canAuthorContent
+  ? [
+      {
+        label: 'New Product',
+        group: 'Create',
+        href: `${ADMIN_ROUTES.products}/new`,
+        icon: 'products',
+        keywords: 'create add product sku amplifier datasheet',
+      },
+      {
+        label: 'New Category',
+        group: 'Create',
+        href: `${ADMIN_ROUTES.categories}/new`,
+        icon: 'categories',
+        keywords: 'create add category hierarchy catalog',
+      },
+      {
+        label: 'Upload Media Image',
+        group: 'Create',
+        href: `${ADMIN_ROUTES.media}#media-upload-form`,
+        icon: 'media',
+        keywords: 'upload image photo webp gallery asset',
+      },
+      {
+        label: 'Upload Technical Document',
+        group: 'Create',
+        href: `${ADMIN_ROUTES.documents}#document-upload-form`,
+        icon: 'documents',
+        keywords: 'upload pdf zip datasheet manual cad',
+      },
+      {
+        label: 'New Solution Page',
+        group: 'Create',
+        href: `${ADMIN_ROUTES.solutions}/new`,
+        icon: 'solutions',
+        keywords: 'create solution application oem partnership',
+      },
+      {
+        label: 'New Insight Article',
+        group: 'Create',
+        href: `${ADMIN_ROUTES.insights}/new`,
+        icon: 'insights',
+        keywords: 'create write article whitepaper blog news',
+      },
+      {
+        label: 'New Policy / Company Page',
+        group: 'Create',
+        href: `${ADMIN_ROUTES.pages}/new`,
+        icon: 'pages',
+        keywords: 'create policy warranty rma iso about page',
+      },
+    ]
+  : [];
+---
+
+<dialog
+  id="admin-command-palette"
+  data-admin-command-palette="true"
+  aria-label="Admin command palette"
+  class="dmo-command-dialog m-auto mt-[10vh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-0 text-[var(--foreground)] shadow-[var(--shadow-panel)]"
+>
+  <div data-cmd-panel="true" class="flex max-h-[72vh] flex-col">
+    <!-- Search Input Header -->
+    <div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="h-4 w-4 shrink-0 text-[var(--foreground-muted)]"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="search"
+        data-cmd-input="true"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Filter admin commands and modules"
+        placeholder="Jump to a module, create content, or run an action…"
+        class="min-w-0 flex-1 bg-transparent text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)]/70 focus:outline-none"
+      />
+      <button
+        type="button"
+        data-cmd-close="true"
+        aria-label="Close command palette"
+        class="inline-flex h-6 items-center rounded border border-[var(--border)] bg-[var(--brand-paper)] px-1.5 font-mono text-[11px] font-semibold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] cursor-pointer"
+      >
+        ESC
+      </button>
+    </div>
+
+    <!-- Scrollable Command List -->
+    <div data-cmd-list="true" class="flex-1 space-y-4 overflow-y-auto p-3">
+      {
+        quickCreateCommands.length > 0 && (
+          <div data-cmd-section="create">
+            <p class="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+              Quick Create
+            </p>
+            <ul class="space-y-0.5">
+              {quickCreateCommands.map((cmd) => (
+                <li>
+                  <a
+                    href={cmd.href}
+                    data-cmd-item="true"
+                    data-cmd-search={`${cmd.label} ${cmd.group} ${cmd.keywords}`.toLowerCase()}
+                    class="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+                  >
+                    <span class="flex min-w-0 items-center gap-2.5">
+                      <AdminNavIcon name={cmd.icon} class="h-4 w-4 shrink-0 text-[var(--brand-accent-text,var(--brand-accent))]" />
+                      <span class="truncate">{cmd.label}</span>
+                    </span>
+                    <span class="shrink-0 rounded bg-[var(--brand-paper)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--foreground-muted)]">
+                      {cmd.group}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <div data-cmd-section="navigate">
+        <p class="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+          Navigation
+        </p>
+        <ul class="space-y-0.5">
+          {
+            navGroups.flatMap((group) =>
+              group.items.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    data-cmd-item="true"
+                    data-cmd-search={`${item.label} ${group.label} ${item.id}`.toLowerCase()}
+                    class="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+                  >
+                    <span class="flex min-w-0 items-center gap-2.5">
+                      <AdminNavIcon name={item.icon} class="h-4 w-4 shrink-0 text-[var(--foreground-muted)]" />
+                      <span class="truncate">{item.label}</span>
+                    </span>
+                    <span class="shrink-0 text-xs text-[var(--foreground-muted)]">
+                      {group.label}
+                    </span>
+                  </a>
+                </li>
+              )),
+            )
+          }
+        </ul>
+      </div>
+
+      <div data-cmd-section="workspace">
+        <p class="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
+          Workspace
+        </p>
+        <ul class="space-y-0.5">
+          <li>
+            <button
+              type="button"
+              data-cmd-item="true"
+              data-cmd-action="toggle-theme"
+              data-cmd-search="toggle theme light dark mode appearance"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+            >
+              <span class="flex min-w-0 items-center gap-2.5">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0 text-[var(--foreground-muted)]">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+                <span class="truncate">Toggle Light / Dark Mode</span>
+              </span>
+              <span class="shrink-0 text-xs text-[var(--foreground-muted)]">Action</span>
+            </button>
+          </li>
+          <li class="hidden lg:block">
+            <button
+              type="button"
+              data-cmd-item="true"
+              data-cmd-action="toggle-sidebar"
+              data-cmd-search="toggle sidebar collapse expand rail compact navigation"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+            >
+              <span class="flex min-w-0 items-center gap-2.5">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0 text-[var(--foreground-muted)]">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <line x1="9" y1="4" x2="9" y2="20" />
+                </svg>
+                <span class="truncate">Toggle Compact Sidebar Rail</span>
+              </span>
+              <span class="shrink-0 text-xs text-[var(--foreground-muted)]">Layout</span>
+            </button>
+          </li>
+          <li>
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cmd-item="true"
+              data-cmd-search="open public website storefront home preview"
+              class="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)]"
+            >
+              <span class="flex min-w-0 items-center gap-2.5">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 shrink-0 text-[var(--foreground-muted)]">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+                <span class="truncate">Open Public Website</span>
+              </span>
+              <span class="shrink-0 text-xs text-[var(--foreground-muted)]">External ↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <p
+        data-cmd-empty="true"
+        hidden
+        class="py-8 text-center text-sm text-[var(--foreground-muted)]"
+      >
+        No matching commands or modules.
+      </p>
+    </div>
+
+    <!-- Keyboard Hints Footer -->
+    <div class="flex items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--brand-paper)]/60 px-4 py-2 text-[11px] text-[var(--foreground-muted)]">
+      <div class="flex items-center gap-3">
+        <span><kbd class="rounded border border-[var(--border)] bg-[var(--card)] px-1 py-0.5 font-mono text-[10px]">↑↓</kbd> Navigate</span>
+        <span><kbd class="rounded border border-[var(--border)] bg-[var(--card)] px-1 py-0.5 font-mono text-[10px]">↵</kbd> Open</span>
+      </div>
+      <span>Role-scoped · DMOS Console</span>
+    </div>
+  </div>
+</dialog>

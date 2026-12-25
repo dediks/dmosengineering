@@ -1,10 +1,11 @@
 ---
 import type { MediaOption, ProductGalleryItem } from '../../lib/catalog/products';
 import FormField from './FormField.astro';
+import MediaSelectField from './MediaSelectField.astro';
 import RepeaterRowActions from './RepeaterRowActions.astro';
 
 /**
- * Single gallery / diagram slot row (also cloned from `<template>` with `index="__INDEX__"`).
+ * Single gallery / diagram slot row with live thumbnail preview (also cloned from `<template>`).
  */
 export interface Props {
   index: string;
@@ -19,27 +20,19 @@ const idPrefix = `gallery-row-${index}`;
 
 <div
   data-repeater-row="true"
-  class="flex flex-wrap items-end gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-3.5"
+  class="flex flex-wrap items-end gap-3 rounded-xl border border-[var(--border)] bg-[var(--brand-paper)]/45 p-3.5"
 >
-  <FormField
-    as="select"
-    size="sm"
+  <MediaSelectField
     id={`${idPrefix}-media`}
     name={`${prefix}.mediaId`}
     label="Media asset"
+    value={row.mediaId ?? ''}
+    options={mediaOptions}
+    emptyLabel="— Select image —"
     required
-    class="min-w-52 flex-1"
-  >
-    <option value="">— Select image —</option>
-    {
-      mediaOptions.map((media) => (
-        <option value={media.id} selected={row.mediaId === media.id}>
-          {media.originalFilename}
-          {media.width && media.height ? ` (${media.width}×${media.height})` : ''}
-        </option>
-      ))
-    }
-  </FormField>
+    compact
+    class="min-w-60 flex-1"
+  />
 
   <FormField
     as="select"
@@ -48,7 +41,7 @@ const idPrefix = `gallery-row-${index}`;
     name={`${prefix}.role`}
     label="Role"
     required
-    class="w-48"
+    class="w-44"
   >
     <option value="gallery" selected={row.role === 'gallery' || !row.role}>Gallery photo</option>
     <option value="dimension_diagram" selected={row.role === 'dimension_diagram'}>Dimension diagram</option>

@@ -3,6 +3,7 @@ import AdminCard from './AdminCard.astro';
 import Badge from '../ui/Badge.astro';
 
 export interface Props {
+  id?: string;
   title: string;
   ariaLabel: string;
   enLabel?: string;
@@ -12,6 +13,7 @@ export interface Props {
 }
 
 const {
+  id,
   title,
   ariaLabel,
   enLabel = 'English (EN) *',
@@ -21,13 +23,17 @@ const {
 } = Astro.props;
 
 const tabClass =
-  'cursor-pointer rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] aria-selected:border-transparent aria-selected:bg-[var(--brand-accent)] aria-selected:text-[#332F29]';
+  'cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold text-[var(--foreground-muted)] transition-all hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--brand-accent)] aria-selected:bg-[var(--card)] aria-selected:text-[var(--foreground)] aria-selected:shadow-xs';
 ---
 
-<AdminCard dataLocaleTabs="true" class={className}>
-  <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
-    <h2 class="text-lg font-bold text-[var(--foreground)]">{title}</h2>
-    <div role="tablist" aria-label={ariaLabel} class="inline-flex gap-1.5">
+<AdminCard id={id} dataLocaleTabs="true" class={className}>
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3.5">
+    <h2 class="text-base font-bold tracking-tight text-[var(--foreground)]">{title}</h2>
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      class="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--brand-paper)] p-1"
+    >
       <button type="button" role="tab" aria-selected="true" data-tab-target="en" class={tabClass}>
         {enLabel}
       </button>
@@ -49,10 +55,10 @@ const tabClass =
   </div>
 
   <div role="tabpanel" data-tab-panel="id" hidden class="space-y-4">
-    <p class="text-xs text-[var(--foreground-muted)]">
-      Optional. Empty Indonesian fields automatically fall back to English on{' '}
-      <Badge variant="paper">{fallbackPath}</Badge> pages.
-    </p>
+    <div class="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--brand-paper)]/65 px-3.5 py-2.5 text-xs text-[var(--foreground-muted)]">
+      <span>Optional localization — empty Indonesian fields automatically fall back to English on</span>
+      <Badge variant="mono">{fallbackPath}</Badge>
+    </div>
     <slot name="id" />
   </div>
 </AdminCard>

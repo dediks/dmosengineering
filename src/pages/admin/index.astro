@@ -3,12 +3,15 @@ import { adminDateTimeFormatter } from '../../lib/format';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import AdminPageHeader from '../../components/admin/AdminPageHeader.astro';
 import AdminCard from '../../components/admin/AdminCard.astro';
+import AdminNavIcon from '../../components/admin/AdminNavIcon.astro';
 import FlashBanner from '../../components/admin/FlashBanner.astro';
 import EmptyState from '../../components/admin/EmptyState.astro';
 import Badge from '../../components/ui/Badge.astro';
-import { ADMIN_ROUTES } from '../../lib/admin/navigation';
+import Button from '../../components/ui/Button.astro';
+import { ADMIN_ROUTES, type AdminNavIconId } from '../../lib/admin/navigation';
+import { hasAnyRole } from '../../lib/auth/rbac';
 import { authRuntime } from '../../lib/auth/runtime';
-import type { DashboardStats } from '../../lib/admin/dashboard';
+import { formatAuditEvent, type DashboardStats } from '../../lib/admin/dashboard';
 
 // Access control: guarded by src/middleware.ts (all authenticated roles); re-checked here defensively.
 const user = Astro.locals.user;
@@ -26,14 +29,18 @@ try {
 
 const numberFormat = new Intl.NumberFormat('en-US');
 const dateFormat = adminDateTimeFormatter('short');
+const canAuthor = hasAnyRole(user.role, ['super_admin', 'editor']);
+const canViewLeads = hasAnyRole(user.role, ['super_admin', 'sales']);
 
 interface StatCard {
   label: string;
   value: string;
-  hint?: string;
+  hint: string;
   href: string;
-  group: string;
+  icon: AdminNavIconId;
+  accent?: boolean;
 }
+
 const cards: StatCard[] = [];
 if (stats?.catalog) {
   cards.push(
@@ -42,50 +49,118 @@ if (stats?.catalog) {
       value: numberFormat.format(stats.catalog.productsTotal),
       hint: `${stats.catalog.productsPublished} published · ${stats.catalog.productsDraft} draft`,
       href: ADMIN_ROUTES.products,
-      group: 'Catalog',
+      icon: 'products',
     },
     {
-      label: 'Technical documents',
-      value: numberFormat.format(stats.catalog.documentsTotal),
-      href: ADMIN_ROUTES.documents,
-      group: 'Assets',
+      label: 'Media & Docs',
+      value: numberFormat.format(stats.catalog.mediaTotal + stats.catalog.documentsTotal),
+      hint: `${stats.catalog.mediaTotal} images · ${stats.catalog.documentsTotal} technical docs`,
+      href: ADMIN_ROUTES.media,
+      icon: 'media',
     },
     {
-      label: 'Total downloads',
+      label: 'Document Downloads',
       value: numberFormat.format(stats.catalog.totalDownloads),
+      hint: 'Public datasheet & CAD downloads',
       href: ADMIN_ROUTES.documents,
-      group: 'Assets',
+      icon: 'documents',
     },
   );
 }
 if (stats?.leads) {
-  cards.push(
-    {
-      label: 'New inquiries',
-      value: numberFormat.format(stats.leads.inquiriesNew),
-      href: `${ADMIN_ROUTES.inquiries}?status=new`,
-      group: 'Sales',
-    },
-    {
-      label: 'All inquiries',
-      value: numberFormat.format(stats.leads.inquiriesTotal),
-      href: ADMIN_ROUTES.inquiries,
-      group: 'Sales',
-    },
-  );
+  cards.push({
+    label: 'B2B Inquiries',
+    value: numberFormat.format(stats.leads.inquiriesNew),
+    hint:
+      stats.leads.inquiriesNew > 0
+        ? `New awaiting triage · ${stats.leads.inquiriesTotal} total`
+        : `${stats.leads.inquiriesInProgress} in progress · ${stats.leads.inquiriesTotal} total`,
+    href: stats.leads.inquiriesNew > 0 ? `${ADMIN_ROUTES.inquiries}?status=new` : ADMIN_ROUTES.inquiries,
+    icon: 'inquiries',
+    accent: stats.leads.inquiriesNew > 0,
+  });
 }
+
+const inquiryBadgeVariant = (status: 'new' | 'in_progress' | 'replied' | 'closed') =>
+  status === 'new'
+    ? 'accent-solid'
+    : status === 'replied'
+      ? 'success'
+      : status === 'in_progress'
+        ? 'warning'
+        : 'neutral';
+
+const auditDotColor = {
+  success: 'bg-[var(--status-success-dot)]',
+  warning: 'bg-[var(--status-warning-dot)]',
+  destructive: 'bg-[var(--destructive)]',
+  accent: 'bg-[var(--brand-accent)]',
+  neutral: 'bg-[var(--foreground-muted)]/55',
+} as const;
+
+const sidebarBadges = stats
+  ? stats.maintenanceEnabled
+    ? { inquiriesNew: stats.leads?.inquiriesNew ?? 0, maintenanceEnabled: true }
+    : { inquiriesNew: stats.leads?.inquiriesNew ?? 0 }
+  : { inquiriesNew: 0 };
+
+const editorShortcuts: { label: string; desc: string; href: string; icon: AdminNavIconId }[] = [
+  { label: 'Products Catalog', desc: 'Specs, galleries & datasheets', href: ADMIN_ROUTES.products, icon: 'products' },
+  { label: 'Categories', desc: 'Parent-child product taxonomy', href: ADMIN_ROUTES.categories, icon: 'categories' },
+  { label: 'Media Library', desc: 'Drag-and-drop WebP images', href: ADMIN_ROUTES.media, icon: 'media' },
+  { label: 'Technical Documents', desc: 'PDF datasheets & CAD archives', href: ADMIN_ROUTES.documents, icon: 'documents' },
+  { label: 'Solutions', desc: 'Applications & OEM models', href: ADMIN_ROUTES.solutions, icon: 'solutions' },
+  { label: 'Insights & Articles', desc: 'Technical guides & whitepapers', href: ADMIN_ROUTES.insights, icon: 'insights' },
+];
 ---
 
-<AdminLayout
-  title="Dashboard"
-  sectionLabel="Overview"
-  sidebarBadges={stats?.leads ? { inquiriesNew: stats.leads.inquiriesNew } : { inquiriesNew: 0 }}
->
-  <AdminPageHeader title={`Welcome, ${user.fullName}`}>
-    <p slot="meta" class="mt-2 text-sm text-[var(--foreground-muted)]">
-      Signed in as <Badge variant="jade">{user.role.replace('_', ' ')}</Badge>
-    </p>
+<AdminLayout title="Dashboard" sectionLabel="Overview" sidebarBadges={sidebarBadges}>
+  <AdminPageHeader
+    title={`Welcome back, ${user.fullName}`}
+    subtitle="Operational overview of your catalog, technical assets, and B2B engineering inquiries."
+  >
+    <div slot="actions" class="flex flex-wrap items-center gap-2">
+      {canAuthor && (
+        <>
+          <Button href={`${ADMIN_ROUTES.products}/new`} variant="primary" size="sm">
+            + New Product
+          </Button>
+          <Button href={ADMIN_ROUTES.media} variant="outline" size="sm">
+            Upload Media
+          </Button>
+        </>
+      )}
+      {canViewLeads && !canAuthor && (
+        <Button href={`${ADMIN_ROUTES.inquiries}?status=new`} variant="primary" size="sm">
+          Review New Inquiries
+        </Button>
+      )}
+    </div>
   </AdminPageHeader>
+
+  {
+    stats?.maintenanceEnabled && (
+      <div
+        role="status"
+        class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-4 py-3 text-sm text-[var(--status-warning-fg)]"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="h-2 w-2 shrink-0 rounded-full bg-[var(--status-warning-dot)]" aria-hidden="true" />
+          <p class="font-semibold">
+            Maintenance Mode is active — public visitors currently see HTTP 503.
+          </p>
+        </div>
+        {user.role === 'super_admin' && (
+          <a
+            href={`${ADMIN_ROUTES.settings}?tab=maintenance`}
+            class="text-xs font-bold underline underline-offset-2 hover:opacity-80"
+          >
+            Manage in Settings →
+          </a>
+        )}
+      </div>
+    )
+  }
 
   {
     statsUnavailable && (
@@ -95,29 +170,49 @@ if (stats?.leads) {
 
   {
     cards.length > 0 && (
-      <section aria-label="Key figures" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section
+        aria-label="Key figures"
+        class={`grid gap-4 sm:grid-cols-2 ${cards.length >= 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
+      >
         {cards.map((card) => (
           <a
             href={card.href}
-            class="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+            class="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
           >
             <AdminCard
               as="article"
               padding="md"
-              class="h-full transition-colors group-hover:border-[var(--brand-eucalyptus)]/45 group-hover:bg-[var(--card)]"
+              class={`h-full transition-[border-color,box-shadow] duration-150 group-hover:border-[var(--brand-accent)]/50 group-hover:shadow-[var(--shadow-panel)] ${
+                card.accent ? 'border-[var(--brand-accent)]/40 bg-[var(--brand-accent-soft)]/35' : ''
+              }`}
             >
               <div class="flex items-center justify-between gap-2">
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--foreground-muted)]">
+                <span class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--foreground-muted)]">
                   {card.label}
-                </h2>
-                <span class="text-xs font-medium text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--foreground)]">
-                  {card.group} →
+                </span>
+                <span
+                  aria-hidden="true"
+                  class={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                    card.accent
+                      ? 'border-[var(--brand-accent)]/30 bg-[var(--brand-accent-soft)] text-[var(--brand-accent-text)]'
+                      : 'border-[var(--border)] bg-[var(--brand-paper)] text-[var(--foreground-muted)] group-hover:text-[var(--foreground)]'
+                  }`}
+                >
+                  <AdminNavIcon name={card.icon} class="h-4 w-4" />
                 </span>
               </div>
-              <p class="mt-2 font-mono text-3xl font-semibold text-[var(--foreground)]">
+              <p class="tabular-specs mt-3 text-3xl font-bold tracking-tight text-[var(--foreground)]">
                 {card.value}
               </p>
-              {card.hint && <p class="mt-1 text-xs text-[var(--foreground-muted)]">{card.hint}</p>}
+              <p class="mt-1.5 flex items-center justify-between gap-2 text-xs text-[var(--foreground-muted)]">
+                <span class="truncate">{card.hint}</span>
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--foreground)]"
+                >
+                  →
+                </span>
+              </p>
             </AdminCard>
           </a>
         ))}
@@ -125,38 +220,171 @@ if (stats?.leads) {
     )
   }
 
-  {
-    stats?.recentAudit && (
-      <section aria-labelledby="recent-audit-heading" class="mt-10">
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 id="recent-audit-heading" class="text-lg font-bold text-[var(--foreground)]">
-            Recent activity
-          </h2>
-          <a
-            href={ADMIN_ROUTES.auditLogs}
-            class="text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] hover:underline"
-          >
-            View all audit logs →
-          </a>
-        </div>
-        {stats.recentAudit.length === 0 ? (
-          <EmptyState variant="plain" message="No audit events recorded yet." class="mt-3" />
-        ) : (
-          <ul class="mt-3 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-            {stats.recentAudit.map((entry) => (
-              <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
-                <span class="font-mono text-[var(--foreground)]">{entry.action}</span>
-                <time
-                  datetime={entry.createdAt.toISOString()}
-                  class="text-xs text-[var(--foreground-muted)]"
+  <div class="mt-6 grid gap-6 lg:grid-cols-12">
+    {/* Primary Workspace Column: Masked Recent Inquiries (Super Admin / Sales) or Quick Modules (Editor) */}
+    {
+      stats?.leads ? (
+        <section
+          aria-labelledby="recent-inquiries-heading"
+          class={stats.recentAudit ? 'lg:col-span-7' : 'lg:col-span-12'}
+        >
+          <AdminCard padding="none" class="overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
+              <div>
+                <h2 id="recent-inquiries-heading" class="text-base font-bold text-[var(--foreground)]">
+                  Recent B2B Inquiries
+                </h2>
+                <p class="mt-0.5 text-xs text-[var(--foreground-muted)]">
+                  Latest masked leads — open any inquiry to view full contact details.
+                </p>
+              </div>
+              <a
+                href={ADMIN_ROUTES.inquiries}
+                class="shrink-0 text-xs font-semibold text-[var(--brand-accent-text,var(--brand-accent))] hover:underline"
+              >
+                Open inbox →
+              </a>
+            </div>
+
+            {stats.leads.recentInquiries.length === 0 ? (
+              <div class="p-6">
+                <EmptyState variant="plain" message="No B2B inquiries received yet." />
+              </div>
+            ) : (
+              <ul class="divide-y divide-[var(--surface-hairline)]">
+                {stats.leads.recentInquiries.map((inq) => (
+                  <li>
+                    <a
+                      href={`${ADMIN_ROUTES.inquiries}/${inq.id}`}
+                      class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[var(--brand-paper)]/55"
+                    >
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                          <span class="truncate text-sm font-semibold text-[var(--foreground)]">
+                            {inq.companyName}
+                          </span>
+                          <span class="tabular-specs shrink-0 text-xs text-[var(--foreground-muted)]">
+                            {inq.referenceNo}
+                          </span>
+                        </div>
+                        <p class="mt-0.5 truncate text-xs text-[var(--foreground-muted)]">
+                          {inq.fullName} · <span class="tabular-specs">{inq.workEmailMasked}</span>
+                        </p>
+                      </div>
+                      <div class="flex shrink-0 items-center gap-2.5">
+                        <Badge variant={inquiryBadgeVariant(inq.status)} dot>
+                          {inq.status.replace('_', ' ')}
+                        </Badge>
+                        <time
+                          datetime={inq.createdAt.toISOString()}
+                          class="tabular-specs hidden text-xs text-[var(--foreground-muted)] sm:inline"
+                        >
+                          {dateFormat.format(inq.createdAt)}
+                        </time>
+                      </div>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AdminCard>
+        </section>
+      ) : (
+        <section aria-labelledby="workspace-shortcuts-heading" class="lg:col-span-12">
+          <AdminCard padding="md">
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <h2 id="workspace-shortcuts-heading" class="text-base font-bold text-[var(--foreground)]">
+                Content &amp; Catalog Modules
+              </h2>
+              <span class="text-xs text-[var(--foreground-muted)]">
+                Press <kbd class="rounded border border-[var(--border)] bg-[var(--brand-paper)] px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd> anytime to jump
+              </span>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {editorShortcuts.map((item) => (
+                <a
+                  href={item.href}
+                  class="group flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 transition-colors hover:border-[var(--brand-accent)]/50 hover:bg-[var(--brand-paper)]/50"
                 >
-                  {dateFormat.format(entry.createdAt)} UTC
-                </time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    )
-  }
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--brand-paper)] text-[var(--foreground-muted)] group-hover:text-[var(--brand-accent-text)]">
+                    <AdminNavIcon name={item.icon} class="h-4 w-4" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-[var(--foreground)]">{item.label}</p>
+                    <p class="mt-0.5 text-xs text-[var(--foreground-muted)]">{item.desc}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </AdminCard>
+        </section>
+      )
+    }
+
+    {/* Secondary Column: Human-Readable Recent Activity Timeline (Super Admin) */}
+    {
+      stats?.recentAudit && (
+        <section aria-labelledby="recent-audit-heading" class="lg:col-span-5">
+          <AdminCard padding="none" class="overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
+              <div>
+                <h2 id="recent-audit-heading" class="text-base font-bold text-[var(--foreground)]">
+                  Recent Activity
+                </h2>
+                <p class="mt-0.5 text-xs text-[var(--foreground-muted)]">
+                  Latest security &amp; content audit events
+                </p>
+              </div>
+              <a
+                href={ADMIN_ROUTES.auditLogs}
+                class="shrink-0 text-xs font-semibold text-[var(--brand-accent-text,var(--brand-accent))] hover:underline"
+              >
+                All logs →
+              </a>
+            </div>
+
+            {stats.recentAudit.length === 0 ? (
+              <div class="p-6">
+                <EmptyState variant="plain" message="No audit events recorded yet." />
+              </div>
+            ) : (
+              <ul class="divide-y divide-[var(--surface-hairline)]">
+                {stats.recentAudit.map((entry) => {
+                  const formatted = formatAuditEvent(entry.action);
+                  return (
+                    <li class="flex items-start gap-3 px-5 py-3">
+                      <span
+                        aria-hidden="true"
+                        class={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${auditDotColor[formatted.tone]}`}
+                      />
+                      <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold text-[var(--foreground)]">
+                          {formatted.label}
+                        </p>
+                        <p class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--foreground-muted)]">
+                          <span>{entry.actorName}</span>
+                          {entry.entityType && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span class="font-mono text-[11px]">{entry.entityType}</span>
+                            </>
+                          )}
+                        </p>
+                      </div>
+                      <time
+                        datetime={entry.createdAt.toISOString()}
+                        class="tabular-specs shrink-0 text-[11px] text-[var(--foreground-muted)]"
+                      >
+                        {dateFormat.format(entry.createdAt)}
+                      </time>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </AdminCard>
+        </section>
+      )
+    }
+  </div>
 </AdminLayout>
