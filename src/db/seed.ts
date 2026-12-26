@@ -291,7 +291,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.amplifierModules,
       locale: 'en' as const,
       name: 'OEM Amplifier Modules',
-      tagline: 'Integrated Class-D power & universal PFC modules for active loudspeaker OEMs.',
+      tagline: 'High-efficiency Class-D modules with universal PFC for active speakers.',
       description:
         'Engineered for loudspeaker manufacturers requiring compact thermal footprints, universal mains compliance, and predictable acoustic headroom.',
       seoTitle: 'OEM Amplifier Modules | DMOS Engineering',
@@ -301,7 +301,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.amplifierModules,
       locale: 'id' as const,
       name: 'Modul Amplifier OEM',
-      tagline: 'Modul daya Kelas-D terintegrasi & PFC universal untuk produsen speaker aktif.',
+      tagline: 'Modul Class-D efisiensi tinggi dengan PFC universal untuk speaker aktif.',
       description:
         'Dirancang bagi pabrikan audio profesional yang membutuhkan dimensi ringkas, manajemen termal presisi, dan keandalan daya kontinu.',
       seoTitle: 'Modul Amplifier OEM | DMOS Engineering',
@@ -351,7 +351,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.rackAmplifiers,
       locale: 'en' as const,
       name: 'Networked Rack Amplifiers',
-      tagline: '1U multi-channel Dante / AES67 installation and touring power platforms.',
+      tagline: 'Customizable 1U multi-channel Dante & AES67 rack power platforms.',
       description:
         'Turnkey rack-mounted amplification platforms ready for private-label OEM branding and system integration.',
       seoTitle: 'Networked Rack Amplifiers | DMOS Engineering',
@@ -361,7 +361,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.rackAmplifiers,
       locale: 'id' as const,
       name: 'Amplifier Rak Jaringan',
-      tagline: 'Platform daya 1U multi-kanal Dante / AES67 untuk instalasi dan tur.',
+      tagline: 'Platform daya rak 1U multi-kanal Dante & AES67 siap kustomisasi.',
       description:
         'Amplifier rak siap pakai dengan dukungan OEM private-label dan kontrol jaringan audio terstandar.',
       seoTitle: 'Amplifier Rak Jaringan | DMOS Engineering',
@@ -371,7 +371,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.controllers,
       locale: 'en' as const,
       name: 'DSP & System Controllers',
-      tagline: 'Dedicated matrix processors, FIR crossover engines, and hardware control surfaces.',
+      tagline: '96 kHz FIR crossover processors and multi-zone system controllers.',
       description:
         'Low-latency acoustic management processors for complex multi-zone venues and stadium arrays.',
       seoTitle: 'DSP & System Controllers | DMOS Engineering',
@@ -381,7 +381,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.controllers,
       locale: 'id' as const,
       name: 'Kontroler Sistem & DSP',
-      tagline: 'Prosesor matriks khusus, mesin crossover FIR, dan panel kontrol perangkat keras.',
+      tagline: 'Prosesor crossover FIR 96 kHz dan kontroler matriks multi-zona.',
       description:
         'Prosesor manajemen akustik berlatensi rendah untuk gedung multi-zona dan tata suara skala besar.',
       seoTitle: 'Kontroler Sistem & DSP | DMOS Engineering',
@@ -391,7 +391,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.software,
       locale: 'en' as const,
       name: 'Control & Telemetry Software',
-      tagline: 'Cross-platform firmware suites, preset authoring tools, and monitoring SDKs.',
+      tagline: 'Cross-platform tuning suites, preset tools, and monitoring SDKs.',
       description:
         'Streamline production-line QC, acoustic tuning, and live venue diagnostics with verified software utilities.',
       seoTitle: 'Control & Telemetry Software | DMOS Engineering',
@@ -401,7 +401,7 @@ export async function seedDatabase(
       categoryId: SEED_IDS.categories.software,
       locale: 'id' as const,
       name: 'Perangkat Lunak Kontrol & Telemetri',
-      tagline: 'Suite firmware lintas platform, perangkat penyetelan preset, dan SDK pemantauan.',
+      tagline: 'Suite penyetelan lintas platform, editor preset, dan SDK pemantauan.',
       description:
         'Mempermudah uji mutu lini produksi, penyetelan akustik, dan diagnostik operasional secara real-time.',
       seoTitle: 'Perangkat Lunak Kontrol & Telemetri | DMOS Engineering',
@@ -1122,7 +1122,7 @@ export async function seedDatabase(
         locale: 'en',
         title: 'Commercial Audio',
         subtitle:
-          '24/7 networked 1U Dante racks, open-API DSP matrices, and high-efficiency Class-D OEM cores for hospitality, wellness, corporate, and retail.',
+          '24/7 networked 1U racks and multi-zone DSP built for hospitality, corporate, and retail.',
         challengeMarkdown:
           'Commercial venues demand continuous thermal reliability, 70V/100V flexibility, and remote fault monitoring.',
         approachMarkdown:
@@ -1137,7 +1137,7 @@ export async function seedDatabase(
         locale: 'id',
         title: 'Audio Komersial',
         subtitle:
-          'Rak 1U Dante multi-zona 24/7, matriks DSP ber-API terbuka, dan inti daya OEM Kelas-D untuk perhotelan, wellness, korporat, dan ritel.',
+          'Rak 1U berjaringan 24/7 dan DSP multi-zona untuk perhotelan, ruang korporat, serta ritel.',
         challengeMarkdown:
           'Gedung komersial menuntut ketahanan termal kontinu, fleksibilitas jalur 70V/100V, serta pemantauan gangguan jarak jauh.',
         approachMarkdown:
@@ -1152,7 +1152,7 @@ export async function seedDatabase(
         locale: 'en',
         title: 'Live Performance',
         subtitle:
-          'High-headroom Class-D OEM modules, 96 kHz FIR protection DSP, and redundant 1U networked racks for touring, theatres, studios, and portable PA.',
+          'High-headroom active PFC modules and 96 kHz FIR protection built for demanding live stages.',
         challengeMarkdown:
           'Touring systems face unstable generator mains, high ambient heat, and demanding crest factors.',
         approachMarkdown:
@@ -1167,7 +1167,7 @@ export async function seedDatabase(
         locale: 'id',
         title: 'Pertunjukan Langsung',
         subtitle:
-          'Modul OEM Kelas-D ber-headroom tinggi, DSP proteksi FIR 96 kHz, dan rak jaringan 1U redundan untuk konser tur, teater, studio, dan PA portabel.',
+          'Modul PFC aktif ber-headroom tinggi dan proteksi FIR 96 kHz untuk panggung konser profesional.',
         challengeMarkdown:
           'Sistem tur menghadapi tegangan generator tidak stabil, suhu lingkungan tinggi, dan beban dinamis ekstrem.',
         approachMarkdown:
@@ -1182,7 +1182,7 @@ export async function seedDatabase(
         locale: 'en',
         title: 'Residential Audio',
         subtitle:
-          'Silent fanless OEM modules, hybrid indoor/outdoor 1U racks, and browser-based multi-zone DSP for modern living and private cinema.',
+          'Silent, fanless Class-D power and multi-zone control for modern homes and home cinema.',
         challengeMarkdown:
           'Architectural subwoofers and home theaters require zero mechanical fan noise inside tight wall cavities.',
         approachMarkdown:
@@ -1197,7 +1197,7 @@ export async function seedDatabase(
         locale: 'id',
         title: 'Audio Residensial',
         subtitle:
-          'Modul OEM senyap tanpa kipas, rak 1U hibrida indoor/outdoor, dan kontrol DSP multi-zona berbasis browser untuk hunian modern dan home cinema.',
+          'Daya Class-D senyap tanpa kipas dan kontrol multi-zona untuk hunian modern serta home cinema.',
         challengeMarkdown:
           'Subwoofer arsitektural dan ruang teater rumah mensyaratkan nol kebisingan kipas di dalam rongga dinding sempit.',
         approachMarkdown:

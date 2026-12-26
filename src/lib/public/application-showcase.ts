@@ -612,7 +612,7 @@ const APPLICATION_FALLBACK_METADATA: Readonly<
       slug: 'residential-audio',
       title: 'Residential Audio',
       subtitle:
-        'Great sound transforms everyday living—seamless in every room, clear in the garden, and powerful in your home cinema.',
+        'Silent, fanless Class-D power and multi-zone control for modern homes and home cinema.',
       challengeMarkdown:
         'Architectural subwoofers, active loudspeakers, and dedicated home theaters require zero mechanical fan noise inside tight wall cavities.',
       approachMarkdown:
@@ -630,7 +630,7 @@ const APPLICATION_FALLBACK_METADATA: Readonly<
       slug: 'residential-audio',
       title: 'Audio Residensial',
       subtitle:
-        'Suara jernih mengubah keseharian di rumah—mengalir mulus di setiap ruang, hangat di taman, dan bertenaga di ruang home cinema.',
+        'Daya Class-D senyap tanpa kipas dan kontrol multi-zona untuk hunian modern serta home cinema.',
       challengeMarkdown:
         'Subwoofer arsitektural, speaker aktif, dan ruang home cinema mensyaratkan nol kebisingan kipas di dalam rongga dinding sempit.',
       approachMarkdown:
@@ -650,7 +650,7 @@ const APPLICATION_FALLBACK_METADATA: Readonly<
       slug: 'commercial-audio',
       title: 'Commercial Audio',
       subtitle:
-        'Amplification systems that drive productivity through clear communication and enhance the atmosphere of commercial installations.',
+        '24/7 networked 1U racks and multi-zone DSP built for hospitality, corporate, and retail.',
       challengeMarkdown:
         'Commercial venues demand continuous thermal reliability, flexible Hi-Z/Lo-Z zoning, and remote supervision.',
       approachMarkdown:
@@ -668,7 +668,7 @@ const APPLICATION_FALLBACK_METADATA: Readonly<
       slug: 'commercial-audio',
       title: 'Audio Komersial',
       subtitle:
-        'Sistem amplifikasi yang mendorong produktivitas lewat komunikasi jernih dan memperkuat atmosfer di setiap ruang bisnis.',
+        'Rak 1U berjaringan 24/7 dan DSP multi-zona untuk perhotelan, ruang korporat, serta ritel.',
       challengeMarkdown:
         'Gedung komersial menuntut ketahanan termal kontinu, fleksibilitas zona Hi-Z/Lo-Z, serta pemantauan jarak jauh.',
       approachMarkdown:
@@ -688,7 +688,7 @@ const APPLICATION_FALLBACK_METADATA: Readonly<
       slug: 'live-performance',
       title: 'Live Performance',
       subtitle:
-        'Powering unforgettable experiences across concerts, theatres, studios, and portable PA with ultra-reliable, high-headroom amplification.',
+        'High-headroom active PFC modules and 96 kHz FIR protection built for demanding live stages.',
       challengeMarkdown:
         'Live stages and venues demand unwavering dynamic headroom, generator-resilient mains, and sonic transparency.',
       approachMarkdown:
@@ -706,7 +706,7 @@ const APPLICATION_FALLBACK_METADATA: Readonly<
       slug: 'live-performance',
       title: 'Pertunjukan Langsung',
       subtitle:
-        'Menghidupkan pengalaman tak terlupakan di panggung konser, teater, studio, dan PA portabel dengan amplifikasi tangguh berdinamika tinggi.',
+        'Modul PFC aktif ber-headroom tinggi dan proteksi FIR 96 kHz untuk panggung konser profesional.',
       challengeMarkdown:
         'Panggung pertunjukan menuntut headroom dinamis penuh, ketahanan tegangan lapangan, dan kejujuran transien.',
       approachMarkdown:

@@ -287,7 +287,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       },
     },
     footer: {
-      tagline: 'Precision Class-D power electronics, DSP control platforms, and OEM engineering partnerships.',
+      tagline: 'Precision Class-D power electronics, DSP platforms, and OEM manufacturing.',
       products: 'Products',
       partnering: 'Partnering',
       policies: 'Policies & Compliance',
@@ -374,7 +374,7 @@ export const PUBLIC_COPY: Readonly<Record<SupportedLocale, PublicUiStrings>> = {
       },
     },
     footer: {
-      tagline: 'Elektronika daya Class-D presisi, platform kontrol DSP, dan kemitraan rekayasa OEM.',
+      tagline: 'Elektronika daya Class-D presisi, platform DSP, dan manufaktur OEM.',
       products: 'Produk',
       partnering: 'Kemitraan',
       policies: 'Kebijakan & Kepatuhan',
