@@ -50,20 +50,6 @@ const hasBypassKey = Boolean(state.bypassKeyHash && state.bypassKeyVersion);
 const hasInvalidKeyError = errorCode === 'invalid';
 const supportEmail = DEFAULT_SITE_SETTINGS.companyProfile.supportEmail;
 
-function formatRetryWindow(seconds: number, indonesian: boolean): string {
-  const totalMinutes = Math.max(1, Math.round(seconds / 60));
-  if (totalMinutes < 60) {
-    return indonesian ? `~${totalMinutes} mnt` : `~${totalMinutes} min`;
-  }
-  const hours = Math.floor(totalMinutes / 60);
-  const remMinutes = totalMinutes % 60;
-  if (remMinutes === 0) {
-    return indonesian ? `~${hours} jam` : `~${hours} ${hours === 1 ? 'hr' : 'hrs'}`;
-  }
-  return indonesian ? `~${hours} jam ${remMinutes} mnt` : `~${hours}h ${remMinutes}m`;
-}
-
-const retryWindowLabel = formatRetryWindow(state.retryAfterSeconds, isId);
 const enLangHref = `/maintenance?lang=en&next=${encodeURIComponent(safeNext)}`;
 const idLangHref = `/maintenance?lang=id&next=${encodeURIComponent(safeNext)}`;
 const currentYear = new Date().getUTCFullYear();
@@ -137,35 +123,13 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         </header>
 
         <!-- Primary Status Content -->
-        <div class="px-5 py-5 sm:px-6 sm:py-6">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-2 rounded-full border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--status-warning-fg)]">
-              <span class="h-2 w-2 rounded-full bg-[var(--status-warning-dot)]" aria-hidden="true"></span>
-              {isId ? 'Pemeliharaan Sistem' : 'Maintenance Active'}
-            </span>
+        <div class="px-5 py-5 sm:px-6">
+          <span class="inline-flex items-center gap-2 rounded-full border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--status-warning-fg)]">
+            <span class="h-2 w-2 rounded-full bg-[var(--status-warning-dot)]" aria-hidden="true"></span>
+            {isId ? 'Pemeliharaan Sistem' : 'Maintenance Active'}
+          </span>
 
-            <span
-              class="tabular-specs inline-flex items-center gap-1.5 text-xs font-medium text-[var(--foreground-muted)]"
-              title={isId ? 'Perkiraan durasi pemeliharaan' : 'Estimated maintenance window'}
-            >
-              <svg
-                class="h-3.5 w-3.5 shrink-0 text-[var(--foreground-muted)]"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="8" cy="8" r="6" />
-                <path d="M8 4.75V8l2.25 1.25" />
-              </svg>
-              <span>{retryWindowLabel}</span>
-            </span>
-          </div>
-
-          <h1 class="mt-4 text-xl font-bold leading-snug tracking-tight text-[var(--foreground)] sm:text-[1.375rem]">
+          <h1 class="mt-3.5 text-xl font-bold leading-snug tracking-tight text-[var(--foreground)] sm:text-[1.375rem]">
             {title}
           </h1>
 
@@ -174,7 +138,7 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
           </p>
 
           <!-- Immediate Visitor Actions -->
-          <div class="mt-5 flex flex-wrap items-center gap-2.5">
+          <div class="mt-4 flex flex-wrap items-center gap-2.5">
             <a
               href={safeNext}
               class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
@@ -250,144 +214,121 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
           )}
         </div>
 
-        <!-- Collapsible Stakeholder Preview Key Access -->
+        <!-- Stakeholder Preview Key Access -->
         {hasBypassKey && (
-          <section class="border-t border-[var(--border)] bg-[var(--brand-paper)]/55" aria-labelledby="preview-access-heading">
-            <details id="preview-key-panel" open={hasInvalidKeyError} class="group">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--brand-paper)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-accent)] sm:px-6 [&::-webkit-details-marker]:hidden">
-                <span id="preview-access-heading" class="inline-flex items-center gap-2">
-                  <svg
-                    class="h-3.5 w-3.5 shrink-0 text-[var(--foreground-muted)]"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="5.25" cy="8" r="2.75" />
-                    <path d="M8 8h6m-2 0v2m-2-2v1.5" />
-                  </svg>
-                  <span>{isId ? 'Punya Preview Key?' : 'Have a Preview Key?'}</span>
-                </span>
+          <section
+            class="border-t border-[var(--border)] bg-[var(--brand-paper)]/55 px-5 py-4 sm:px-6"
+            aria-labelledby="preview-access-heading"
+          >
+            <div class="flex items-center gap-2">
+              <svg
+                class="h-3.5 w-3.5 shrink-0 text-[var(--foreground-muted)]"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="5.25" cy="8" r="2.75" />
+                <path d="M8 8h6m-2 0v2m-2-2v1.5" />
+              </svg>
+              <h2 id="preview-access-heading" class="text-xs font-semibold text-[var(--foreground)]">
+                {isId ? 'Punya Preview Key?' : 'Have a Preview Key?'}
+              </h2>
+            </div>
 
-                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--foreground-muted)]">
-                  <span class="group-open:hidden">{isId ? 'Buka' : 'Unlock'}</span>
-                  <svg
-                    class="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-open:rotate-180"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 6l4 4 4-4" />
-                  </svg>
-                </span>
-              </summary>
-
-              <div class="px-5 pb-5 pt-1 sm:px-6">
-                {hasInvalidKeyError && (
-                  <div
-                    id="maintenance-key-error"
-                    role="alert"
-                    class="mb-3 rounded-[var(--radius-sm)] border border-[var(--destructive-border)] bg-[var(--destructive-soft)] px-3 py-2 text-xs font-medium text-[var(--destructive)]"
-                  >
-                    {isId
-                      ? 'Preview key tidak valid. Periksa kembali key Anda dan coba lagi.'
-                      : 'Invalid preview key. Please verify your key and try again.'}
-                  </div>
-                )}
-
-                <form
-                  method="POST"
-                  action="/api/maintenance/unlock"
-                  data-preview-unlock-form="true"
-                  class="flex flex-col gap-2 sm:flex-row"
-                >
-                  <input type="hidden" name="csrf_token" value={csrfToken} />
-                  <input type="hidden" name="next" value={safeNext} />
-                  <input type="hidden" name="locale" value={locale} />
-
-                  <label for="maintenance-access-key" class="sr-only">
-                    {isId ? 'Preview Access Key' : 'Preview Access Key'}
-                  </label>
-
-                  <div class="relative flex-1">
-                    <input
-                      id="maintenance-access-key"
-                      name="accessKey"
-                      type="password"
-                      required
-                      minlength="8"
-                      maxlength="128"
-                      autocomplete="off"
-                      spellcheck="false"
-                      aria-invalid={hasInvalidKeyError ? 'true' : undefined}
-                      aria-describedby={hasInvalidKeyError ? 'maintenance-key-error' : undefined}
-                      placeholder={isId ? 'Masukkan preview key' : 'Enter preview key'}
-                      class="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--card)] pl-3 pr-10 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--brand-accent)] focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      data-toggle-key-visibility="true"
-                      data-label-show={isId ? 'Tampilkan preview key' : 'Show preview key'}
-                      data-label-hide={isId ? 'Sembunyikan preview key' : 'Hide preview key'}
-                      aria-label={isId ? 'Tampilkan preview key' : 'Show preview key'}
-                      aria-pressed="false"
-                      class="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--brand-accent)]"
-                    >
-                      <svg
-                        data-eye-show="true"
-                        class="h-4 w-4"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z" />
-                        <circle cx="8" cy="8" r="1.75" />
-                      </svg>
-                      <svg
-                        data-eye-hide="true"
-                        class="hidden h-4 w-4"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M2.25 2.25 13.75 13.75" />
-                        <path d="M6.4 4.2A6.5 6.5 0 0 1 8 4c4 0 6.25 4 6.25 4a11.7 11.7 0 0 1-2.05 2.55" />
-                        <path d="M9.55 11.75A6.6 6.6 0 0 1 8 12c-4 0-6.25-4-6.25-4a11.7 11.7 0 0 1 2.2-2.65" />
-                      </svg>
-                    </button>
-                  </div>
-
-                  <button
-                    type="submit"
-                    data-pending-label={isId ? 'Memeriksa...' : 'Checking...'}
-                    class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] bg-[var(--brand-accent)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--brand-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-65"
-                  >
-                    {isId ? 'Buka Pratinjau' : 'Unlock'}
-                  </button>
-                </form>
-
-                <p class="mt-2 text-xs text-[var(--foreground-muted)]">
-                  {isId
-                    ? 'Khusus tim atau mitra terundang yang memiliki kunci akses pratinjau.'
-                    : 'For invited stakeholders and reviewers with an access key.'}
-                </p>
+            {hasInvalidKeyError && (
+              <div
+                id="maintenance-key-error"
+                role="alert"
+                class="mt-2.5 rounded-[var(--radius-sm)] border border-[var(--destructive-border)] bg-[var(--destructive-soft)] px-3 py-2 text-xs font-medium text-[var(--destructive)]"
+              >
+                {isId
+                  ? 'Preview key tidak valid. Periksa kembali key Anda dan coba lagi.'
+                  : 'Invalid preview key. Please verify your key and try again.'}
               </div>
-            </details>
+            )}
+
+            <form
+              method="POST"
+              action="/api/maintenance/unlock"
+              data-preview-unlock-form="true"
+              class="mt-2.5 flex flex-col gap-2 sm:flex-row"
+            >
+              <input type="hidden" name="csrf_token" value={csrfToken} />
+              <input type="hidden" name="next" value={safeNext} />
+              <input type="hidden" name="locale" value={locale} />
+
+              <label for="maintenance-access-key" class="sr-only">
+                {isId ? 'Preview Access Key' : 'Preview Access Key'}
+              </label>
+
+              <div class="relative flex-1">
+                <input
+                  id="maintenance-access-key"
+                  name="accessKey"
+                  type="password"
+                  required
+                  minlength="8"
+                  maxlength="128"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-invalid={hasInvalidKeyError ? 'true' : undefined}
+                  aria-describedby={hasInvalidKeyError ? 'maintenance-key-error' : undefined}
+                  placeholder={isId ? 'Masukkan preview key' : 'Enter preview key'}
+                  class="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--card)] pl-3 pr-10 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground-muted)] focus:border-[var(--brand-accent)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  data-toggle-key-visibility="true"
+                  data-label-show={isId ? 'Tampilkan preview key' : 'Show preview key'}
+                  data-label-hide={isId ? 'Sembunyikan preview key' : 'Hide preview key'}
+                  aria-label={isId ? 'Tampilkan preview key' : 'Show preview key'}
+                  aria-pressed="false"
+                  class="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[var(--foreground-muted)] transition-colors hover:bg-[var(--brand-paper)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--brand-accent)]"
+                >
+                  <svg
+                    data-eye-show="true"
+                    class="h-4 w-4"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z" />
+                    <circle cx="8" cy="8" r="1.75" />
+                  </svg>
+                  <svg
+                    data-eye-hide="true"
+                    class="hidden h-4 w-4"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M2.25 2.25 13.75 13.75" />
+                    <path d="M6.4 4.2A6.5 6.5 0 0 1 8 4c4 0 6.25 4 6.25 4a11.7 11.7 0 0 1-2.05 2.55" />
+                    <path d="M9.55 11.75A6.6 6.6 0 0 1 8 12c-4 0-6.25-4-6.25-4a11.7 11.7 0 0 1 2.2-2.65" />
+                  </svg>
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                data-pending-label={isId ? 'Memeriksa...' : 'Checking...'}
+                class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] bg-[var(--brand-accent)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--brand-accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)] disabled:cursor-not-allowed disabled:opacity-65"
+              >
+                {isId ? 'Buka Pratinjau' : 'Unlock'}
+              </button>
+            </form>
           </section>
         )}
       </div>
@@ -407,16 +348,7 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     {hasBypassKey && (
       <script is:inline nonce={cspNonce}>
         (() => {
-          const panel = document.getElementById('preview-key-panel');
           const keyInput = document.getElementById('maintenance-access-key');
-          if (panel && keyInput) {
-            panel.addEventListener('toggle', () => {
-              if (panel.open) {
-                keyInput.focus();
-              }
-            });
-          }
-
           const toggleBtn = document.querySelector('[data-toggle-key-visibility="true"]');
           if (toggleBtn && keyInput) {
             const showIcon = toggleBtn.querySelector('[data-eye-show="true"]');

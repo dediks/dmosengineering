@@ -497,12 +497,13 @@ describe('M7.2 — Maintenance 503 Page Rendering & Static Security Invariants',
     expect(htmlId).toContain('name="csrf_token"');
     expect(htmlId).toContain('type="password"');
     expect(htmlId).toContain('Punya Preview Key?');
-    expect(htmlId).toContain('~1 jam');
     expect(htmlId).toContain('href="/id/products"');
     expect(htmlId).toContain('data-toggle-key-visibility="true"');
-    expect(htmlId).not.toContain('<details id="preview-key-panel" open');
+    expect(htmlId).not.toContain('<details');
+    expect(htmlId).not.toContain('~1 jam');
+    expect(htmlId).not.toContain('~60');
 
-    // Invalid key error auto-opens the Preview Key panel and renders inline alert
+    // Invalid key error renders inline alert right above the visible preview key input
     const resInvalid = await container.renderToResponse(MaintenancePage, {
       request: new Request('http://127.0.0.1:4321/maintenance?lang=en&error=invalid'),
       locals: {
@@ -515,9 +516,9 @@ describe('M7.2 — Maintenance 503 Page Rendering & Static Security Invariants',
     });
     expect(resInvalid.status).toBe(503);
     const htmlInvalid = await resInvalid.text();
-    expect(htmlInvalid).toContain('<details id="preview-key-panel" open');
     expect(htmlInvalid).toContain('id="maintenance-key-error"');
-    expect(htmlInvalid).toContain('~30 min');
+    expect(htmlInvalid).toContain('id="maintenance-access-key"');
+    expect(htmlInvalid).not.toContain('~30 min');
 
     // Without bypass key configured, form is hidden
     const resNoKey = await container.renderToResponse(MaintenancePage, {
