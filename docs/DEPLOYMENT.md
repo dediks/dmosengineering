@@ -140,8 +140,12 @@ sudo systemctl status dmosengineering.service
 
 ### 5.2 Pemantauan Log & Status Layanan
 ```bash
-# Log aplikasi Node.js secara real-time
+# Log aplikasi Node.js secara real-time (journald)
 sudo journalctl -u dmosengineering.service -f
+
+# File log harian bergaya Laravel (rotasi otomatis & retensi default 14 hari via LOG_DAILY_DAYS)
+# Lokasi default produksi: /var/lib/dmosengineering/storage/logs/app-YYYY-MM-DD.log
+sudo tail -n 100 /var/lib/dmosengineering/storage/logs/app-$(date +%F).log
 
 # Tes respons lokal Node.js & Nginx HTTPS
 curl -sI http://127.0.0.1:4321/ | head -n 10

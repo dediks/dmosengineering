@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { adminRuntime } from '../../../lib/admin/runtime';
+import { appLogger } from '../../../lib/logging';
 import { isUuidV4, objectKeyFor } from '../../../lib/storage';
 
 export const prerender = false;
@@ -15,7 +16,7 @@ function notFound(): Response {
  * GET /api/media/[id] — serves optimized WebP images.
  * Production (R2 + CDN): 302 to the public CDN origin. Otherwise streams from the storage driver.
  */
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ params, locals }) => {
   const id = params.id;
   if (!isUuidV4(id)) return notFound();
 
@@ -46,8 +47,12 @@ export const GET: APIRoute = async ({ params }) => {
     };
     if (object.contentLength !== null) headers['Content-Length'] = String(object.contentLength);
     return new Response(object.body, { status: 200, headers });
-  } catch {
-    console.error('[media] Failed to serve media asset.');
+  } catch (err) {
+    appLogger.error(
+      '[media] Failed to serve media asset',
+      { requestId: locals.requestId, mediaId: id },
+      err,
+    );
     return new Response('Internal Server Error', { status: 500 });
   }
 };

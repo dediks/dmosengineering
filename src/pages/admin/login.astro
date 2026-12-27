@@ -6,6 +6,7 @@ import FormField from '../../components/admin/FormField.astro';
 import Button from '../../components/ui/Button.astro';
 import { authRuntime } from '../../lib/auth/runtime';
 import { loginFormSchema, resolvePostLoginTarget } from '../../lib/auth/schemas';
+import { appLogger } from '../../lib/logging';
 
 // Access control: `/admin/login` is the only public admin page (middleware redirects signed-in users away).
 let errorMessage: string | null = null;
@@ -56,8 +57,11 @@ if (Astro.request.method === 'POST') {
         Astro.response.status = 401;
       }
     } catch (err) {
-      const errorName = err instanceof Error ? err.name : 'UnhandledError';
-      console.error(`[auth] Login failed due to backend error: ${errorName}`);
+      appLogger.error(
+        '[auth] Login failed due to backend error',
+        { requestId: Astro.locals.requestId, path: '/admin/login' },
+        err,
+      );
       errorMessage = 'Authentication service is temporarily unavailable. Please try again shortly.';
       Astro.response.status = 503;
     }

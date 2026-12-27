@@ -9,6 +9,7 @@ import {
   products,
 } from '../../db/schema/index.ts';
 import { recordAuditLog } from '../auth/audit.ts';
+import { appLogger } from '../logging/index.ts';
 import {
   buildStoredName,
   isUuidV4,
@@ -100,8 +101,8 @@ function assertNonEmpty(bytes: Buffer): void {
 async function removeQuietly(storage: StorageProvider, key: string): Promise<void> {
   try {
     await storage.delete(key);
-  } catch {
-    console.error('[uploads] Compensating storage delete failed.');
+  } catch (err) {
+    appLogger.error('[uploads] Compensating storage delete failed', { storageKey: key }, err);
   }
 }
 

@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { appLogger } from '../lib/logging/index.ts';
 import type { SlugRedirectLookup } from '../lib/security/redirects.ts';
 import { hasSlugRedirectLookup, setSlugRedirectLookup } from '../lib/security/redirects.ts';
 import { getDb, schema, type AppDatabase } from './index.ts';
@@ -40,8 +41,11 @@ export function registerDefaultDbSlugRedirects(
       const lookup = createDbSlugRedirectLookup(db);
       return await lookup(normalizedOldPath);
     } catch (err) {
-      const errName = err instanceof Error ? err.name : 'DatabaseError';
-      console.error(`[db] Slug redirect lookup unavailable (${errName}); continuing without redirect.`);
+      appLogger.error(
+        '[db] Slug redirect lookup unavailable; continuing without redirect',
+        { path: normalizedOldPath },
+        err,
+      );
       return null;
     }
   });

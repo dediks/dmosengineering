@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, logHandlers } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -6,6 +6,10 @@ export default defineConfig({
   output: 'server',
   adapter: node({
     mode: 'standalone',
+  }),
+  logger: logHandlers.compose(logHandlers.node(), {
+    entrypoint: './src/lib/logging/astro-destination.ts',
+    config: { level: 'warn' },
   }),
   devToolbar: {
     enabled: false,

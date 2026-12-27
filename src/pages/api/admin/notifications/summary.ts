@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { z } from 'astro/zod';
+import { appLogger } from '../../../../lib/logging';
 import { operationsRuntime } from '../../../../lib/operations/runtime';
 import { jsonError, jsonResponse } from '../../../../lib/uploads/http';
 
@@ -53,8 +54,11 @@ export const GET: APIRoute = async ({ url, locals }) => {
     });
     return jsonResponse(summary, 200, { 'Cache-Control': 'no-store' });
   } catch (err) {
-    const errName = err instanceof Error ? err.name : 'NotificationSummaryError';
-    console.error(`[notifications] Summary query failed (${errName}).`);
+    appLogger.error(
+      '[notifications] Summary query failed',
+      { requestId: locals.requestId, userId: user.id },
+      err,
+    );
     return jsonError(500, 'INTERNAL_SERVER_ERROR', 'Unable to load notifications.');
   }
 };

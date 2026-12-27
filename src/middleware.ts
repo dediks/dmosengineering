@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { APIContext, MiddlewareNext } from 'astro';
 import { defineMiddleware } from 'astro:middleware';
 import {
@@ -42,6 +43,7 @@ import {
 } from './lib/operations/maintenance';
 import { operationsRuntime } from './lib/operations/runtime';
 import type { MaintenanceModeSetting } from './lib/operations/schemas';
+import { appLogger, installProcessErrorLogging, type Logger } from './lib/logging';
 
 export interface SecurityMiddlewareRuntimeConfig {
   /** Overrides the PostgreSQL-backed session lookup (tests / alternative stores). */
@@ -49,6 +51,7 @@ export interface SecurityMiddlewareRuntimeConfig {
   /** Overrides the PostgreSQL-backed maintenance state lookup (tests / alternative stores). */
   readonly resolveMaintenanceMode?: () => Promise<MaintenanceModeSetting>;
   readonly rateLimiter?: SlidingWindowRateLimiter;
+  readonly logger?: Logger;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly isDev?: boolean;
 }
@@ -154,6 +157,7 @@ function withOutgoingHeaders(
 export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRuntimeConfig) {
   const limiter = runtimeConfig?.rateLimiter ?? globalRateLimiter;
   const resolveSession = runtimeConfig?.resolveSession ?? authRuntime.resolveSession;
+  const logger = runtimeConfig?.logger ?? appLogger;
 
   return async (context: APIContext, next: MiddlewareNext): Promise<Response> => {
     const envSource = runtimeConfig?.env ?? process.env;
@@ -183,9 +187,11 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
         ? new URL(requestUrl.toString().replace(/^http:/, 'https:'))
         : requestUrl;
 
+    const requestId = `req_${randomBytes(6).toString('hex')}`;
     const cspNonce = generateCspNonce();
     const clientIp = resolveClientIp(context.request, peerAddress, trustProxy);
 
+    context.locals.requestId = requestId;
     context.locals.cspNonce = cspNonce;
     context.locals.clientIp = clientIp;
     context.locals.locale = pathname === '/id' || pathname.startsWith('/id/') ? 'id' : 'en';
@@ -285,8 +291,7 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
           }
         } catch (err) {
           // Store outage: fail closed for this request (treated as anonymous) but keep the cookie.
-          const errorName = err instanceof Error ? err.name : 'UnhandledError';
-          console.error(`[security] Session lookup failed: ${errorName}`);
+          logger.error('[security] Session lookup failed', { requestId, method, path: pathname }, err);
         }
       }
     }
@@ -429,8 +434,7 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
         try {
           maintenanceState = await operationsRuntime.getCachedMaintenanceMode();
         } catch (err) {
-          const errorName = err instanceof Error ? err.name : 'UnhandledError';
-          console.error(`[maintenance] State lookup failed: ${errorName}`);
+          logger.error('[maintenance] State lookup failed', { requestId, method, path: pathname }, err);
         }
       }
 
@@ -533,8 +537,11 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
           : undefined,
       );
     } catch (err) {
-      const errorName = err instanceof Error ? err.name : 'UnhandledError';
-      console.error(`[security] Unhandled error during ${method} ${pathname}: ${errorName}`);
+      logger.error(
+        `[security] Unhandled error during ${method} ${pathname}`,
+        { requestId, method, path: pathname },
+        err,
+      );
 
       const fallbackError = buildErrorResponse(
         context.request,
@@ -547,5 +554,7 @@ export function createSecurityMiddleware(runtimeConfig?: SecurityMiddlewareRunti
     }
   };
 }
+
+installProcessErrorLogging();
 
 export const onRequest = defineMiddleware(createSecurityMiddleware());

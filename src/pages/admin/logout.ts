@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { ADMIN_ROUTES } from '../../lib/admin/navigation';
 import { authRuntime } from '../../lib/auth/runtime';
+import { appLogger } from '../../lib/logging';
 
 export const prerender = false;
 
@@ -23,8 +24,12 @@ export const POST: APIRoute = async ({ cookies, locals, redirect }) => {
   if (rawToken) {
     try {
       await authRuntime.logout({ rawToken, ipAddress: locals.clientIp ?? null });
-    } catch {
-      console.error('[auth] Logout could not reach the session store; cookie cleared locally.');
+    } catch (err) {
+      appLogger.error(
+        '[auth] Logout could not reach the session store; cookie cleared locally',
+        { requestId: locals.requestId, path: '/admin/logout' },
+        err,
+      );
     }
   }
 

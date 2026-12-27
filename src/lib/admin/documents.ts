@@ -6,6 +6,7 @@ import {
   products,
 } from '../../db/schema/index.ts';
 import { recordAuditLog } from '../auth/audit.ts';
+import { appLogger } from '../logging/index.ts';
 import { objectKeyFor, type StorageProvider } from '../storage/index.ts';
 import { UploadError } from '../uploads/errors.ts';
 import type { ImpactRelation } from './media.ts';
@@ -178,8 +179,12 @@ export async function deleteDocument(
 
   try {
     await storage.delete(objectKeyFor('documents', doc.storedUuidName));
-  } catch {
-    console.error('[documents] Stored object could not be removed; row already deleted.');
+  } catch (err) {
+    appLogger.error(
+      '[documents] Stored object could not be removed; row already deleted',
+      { documentId: doc.id },
+      err,
+    );
   }
 }
 

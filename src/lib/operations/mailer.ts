@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { appLogger } from '../logging/index.ts';
 
 export interface SmtpConfig {
   readonly host: string;
@@ -152,8 +153,11 @@ export async function sendInquiryNotificationEmail(
     });
     return { sent: true };
   } catch (err) {
-    const name = err instanceof Error ? err.name : 'MailError';
-    console.error(`[mailer] Inquiry notification failed (${name}); lead persisted safely.`);
+    appLogger.error(
+      '[mailer] Inquiry notification failed; lead persisted safely',
+      { referenceNo: payload.referenceNo, inquiryType: payload.inquiryType },
+      err,
+    );
     return { sent: false, reason: 'send_failed' };
   }
 }

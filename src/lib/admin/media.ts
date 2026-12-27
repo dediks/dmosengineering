@@ -9,6 +9,7 @@ import {
   solutions,
 } from '../../db/schema/index.ts';
 import { recordAuditLog } from '../auth/audit.ts';
+import { appLogger } from '../logging/index.ts';
 import { objectKeyFor, type StorageProvider } from '../storage/index.ts';
 import { UploadError } from '../uploads/errors.ts';
 
@@ -174,8 +175,12 @@ export async function deleteMediaAsset(
 
   try {
     await storage.delete(objectKeyFor('media', asset.storedUuidName));
-  } catch {
-    console.error('[media] Stored object could not be removed; row already deleted.');
+  } catch (err) {
+    appLogger.error(
+      '[media] Stored object could not be removed; row already deleted',
+      { mediaId: asset.id },
+      err,
+    );
   }
 
   return { impacts };

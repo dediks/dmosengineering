@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { appLogger } from '../logging/index.ts';
 import {
   and,
   count,
@@ -265,8 +266,7 @@ function maybePruneReadNotifications(db: AppDatabase, now: Date): void {
   lastPruneAttemptMs = nowMs;
 
   void pruneExpiredReadNotifications(db, now).catch((err) => {
-    const errName = err instanceof Error ? err.name : 'PruneError';
-    console.error(`[notifications] Retention prune skipped (${errName}).`);
+    appLogger.warning('[notifications] Retention prune skipped', undefined, err);
   });
 }
 
@@ -353,8 +353,11 @@ export async function dispatchNotificationSafely(
   try {
     await createNotification(db, input);
   } catch (err) {
-    const errName = err instanceof Error ? err.name : 'NotificationError';
-    console.error(`[notifications] Dispatch skipped (${errName}).`);
+    appLogger.error(
+      '[notifications] Dispatch skipped',
+      { eventKey: input.eventKey, category: input.category },
+      err,
+    );
   }
 }
 

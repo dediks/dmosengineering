@@ -1,4 +1,5 @@
 import { defineAction, ActionError } from 'astro:actions';
+import { appLogger } from '../lib/logging';
 import { inquirySubmitSchema } from '../lib/operations/schemas';
 import { operationsRuntime } from '../lib/operations/runtime';
 
@@ -18,8 +19,10 @@ export const server = {
             emailSent: result.emailSent,
           };
         } catch (err) {
-          console.error(
-            `[actions] submitInquiry failed: ${err instanceof Error ? err.name : 'UnknownError'}`,
+          appLogger.error(
+            '[actions] submitInquiry failed',
+            { requestId: context.locals.requestId },
+            err,
           );
           throw new ActionError({
             code: 'INTERNAL_SERVER_ERROR',

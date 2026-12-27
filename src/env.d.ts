@@ -32,6 +32,7 @@ declare namespace App {
     maintenanceState?: import('./lib/operations/schemas').MaintenanceModeSetting | null;
     maintenanceNext?: string;
     maintenancePreview?: MaintenancePreviewState | null;
+    requestId?: string;
     cspNonce?: string;
     csrfToken?: string;
     locale?: 'en' | 'id';

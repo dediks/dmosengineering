@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { z } from 'astro/zod';
 import { hasAnyRole } from '../../../lib/auth/rbac';
 import { adminRuntime } from '../../../lib/admin/runtime';
+import { appLogger } from '../../../lib/logging';
 import { UploadError } from '../../../lib/uploads/errors';
 import { jsonError, jsonResponse } from '../../../lib/uploads/http';
 import { MULTIPART_OVERHEAD_BYTES, resolveUploadLimits } from '../../../lib/uploads/limits';
@@ -91,7 +92,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (err instanceof UploadError) {
       return jsonError(err.status, err.code, err.message);
     }
-    console.error(`[upload] Unexpected failure: ${err instanceof Error ? err.name : 'UnknownError'}`);
+    appLogger.error(
+      '[upload] Unexpected upload processing failure',
+      { requestId: locals.requestId, kind: kind.data, actorUserId: user.id },
+      err,
+    );
     return jsonError(500, 'INTERNAL_SERVER_ERROR', 'The upload could not be processed.');
   }
 };

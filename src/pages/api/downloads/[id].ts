@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { adminRuntime } from '../../../lib/admin/runtime';
 import { hasAnyRole } from '../../../lib/auth/rbac';
+import { appLogger } from '../../../lib/logging';
 import { isUuidV4, objectKeyFor } from '../../../lib/storage';
 import { buildAttachmentDisposition } from '../../../lib/uploads/filename';
 
@@ -47,8 +48,12 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
     };
     if (object.contentLength !== null) headers['Content-Length'] = String(object.contentLength);
     return new Response(object.body, { status: 200, headers });
-  } catch {
-    console.error('[downloads] Failed to serve document.');
+  } catch (err) {
+    appLogger.error(
+      '[downloads] Failed to serve document',
+      { requestId: locals.requestId, documentId: id },
+      err,
+    );
     return new Response('Internal Server Error', { status: 500 });
   }
 };
